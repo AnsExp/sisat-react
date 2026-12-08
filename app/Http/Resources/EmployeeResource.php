@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Employee;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
+
+/**
+ * @mixin Employee
+ */
+class EmployeeResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array{
+     *     id: int,
+     *     first_name: string,
+     *     second_first_name: string|null,
+     *     last_name: string,
+     *     second_last_name: string|null,
+     *     full_name: string,
+     *     id_card: string,
+     *     birthday: string|null,
+     *     phone: string|null,
+     *     email: string|null,
+     *     gender: string|null,
+     *     gender_label: string|null,
+     *     company_id: int,
+     *     workspace_id: int,
+     *     position_id: int,
+     *     company: mixed,
+     *     workspace: mixed,
+     *     position: mixed,
+     *     documents: mixed,
+     *     created_at: string|null,
+     *     updated_at: string|null,
+     * }
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'first_name' => $this->first_name,
+            'second_first_name' => $this->second_first_name,
+            'last_name' => $this->last_name,
+            'second_last_name' => $this->second_last_name,
+            'full_name' => Str::squish($this->display_name()),
+            'id_card' => $this->id_card,
+            'birthday' => $this->birthday?->toDateString(),
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'gender' => $this->gender?->value,
+            'gender_label' => $this->gender?->label(),
+            'company_id' => $this->company_id,
+            'workspace_id' => $this->workspace_id,
+            'position_id' => $this->position_id,
+            'company' => CompanyResource::make($this->whenLoaded('company')),
+            'workspace' => WorkspaceResource::make($this->whenLoaded('workspace')),
+            'position' => PositionResource::make($this->whenLoaded('position')),
+            'documents' => DocumentResource::collection($this->whenLoaded('documents')),
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}
