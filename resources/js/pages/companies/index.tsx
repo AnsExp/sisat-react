@@ -2,7 +2,7 @@ import { Deferred, Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import CompaniesTable from '@/components/companies/companies-table';
-import CompaniesTableSkeleton from '@/components/companies/companies-table-skeleton';
+import CompaniesTableSkeleton from '@/components/table-skeleton';
 import CompanyFormDialog from '@/components/companies/company-form-dialog';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';

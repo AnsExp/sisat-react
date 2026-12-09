@@ -14,17 +14,17 @@ use Illuminate\Support\Facades\Date;
  * @property Company $company
  * @property int $sisat_activity_id
  * @property SisatActivity $activity
- * @property array $results
+ * @property array $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['company_id', 'sisat_activity_id', 'results'])]
+#[Fillable(['company_id', 'sisat_activity_id', 'data'])]
 class SisatResult extends Model
 {
     protected function casts()
     {
         return [
-            'results' => 'json',
+            'data' => 'json',
         ];
     }
 

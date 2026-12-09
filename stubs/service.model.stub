@@ -1,0 +1,38 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+
+/**
+ * @mixin {{ model }}
+ */
+class {{ class }}
+{
+    public function store({{ request }} $request): {{ model }}
+    {
+        return DB::transaction(function () use ($request) {
+            return {{ model }}::create([
+                //
+            ]);
+        });
+    }
+
+    public function update({{ request }} $request, {{ model }} ${{ modelVariable }}): {{ model }}
+    {
+        return DB::transaction(function () use ($request, ${{ modelVariable }}) {
+            ${{ modelVariable }}->update([
+                //
+            ]);
+
+            return ${{ modelVariable }};
+        });
+    }
+
+    public function destroy({{ model }} ${{ modelVariable }}): void
+    {
+        DB::transaction(function () use (${{ modelVariable }}) {
+            ${{ modelVariable }}->delete();
+        });
+    }
+}

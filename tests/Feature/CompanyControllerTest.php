@@ -63,6 +63,24 @@ test('companies use their own page parameter', function () {
         );
 });
 
+test('a company is shown with its ciiu', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(1);
+    $company = Company::sole();
+
+    $this->get(route('companies.show', $company))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('companies/show')
+            ->where('company.id', $company->id)
+            ->where('company.name', 'Empresa 01')
+            ->where('company.ciiu.code', 'A0111')
+            ->where('company.workspaces_count', 0)
+            ->where('company.employees_count', 0)
+            ->where('company.sisat_results_count', 0)
+        );
+});
+
 test('a company can be created', function () {
     $this->actingAs(User::factory()->create());
     $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);

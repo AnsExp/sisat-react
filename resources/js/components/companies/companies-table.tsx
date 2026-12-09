@@ -94,7 +94,7 @@ export default function CompaniesTable({
                                         {company.employees_count ?? 0}
                                     </TableCell>
                                     <TableCell className="px-4 text-right tabular-nums">
-                                        <Link href={companiesRoutes.show(company.id)}>
+                                        <Link href={companiesRoutes.show(company)}>
                                             <Eye size={16} />
                                         </Link>
                                     </TableCell>

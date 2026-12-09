@@ -1,0 +1,33 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+
+class {{ class }}
+{
+    public function store({{ request }} $request): Model
+    {
+        return DB::transaction(function () use ($request) {
+            //
+        });
+    }
+
+    public function update({{ request }} $request, Model $model): Model
+    {
+        return DB::transaction(function () use ($request, $model) {
+            $model->update([
+                //
+            ]);
+
+            return $model;
+        });
+    }
+
+    public function destroy(Model $model): void
+    {
+        DB::transaction(function () use ($model) {
+            $model->delete();
+        });
+    }
+}

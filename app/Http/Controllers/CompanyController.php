@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CIIUResource;
 use App\Http\Resources\CompanyResource;
+use App\Http\Resources\EmployeeResource;
+use App\Http\Resources\PositionResource;
+use App\Http\Resources\WorkspaceResource;
 use App\Http\Service\CompanyService;
 use App\Models\Ciiu;
 use App\Models\Company;
+use App\Models\Workspace;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -60,9 +64,20 @@ class CompanyController extends Controller
         $code = trim((string) $request->input('code', ''));
 
         return Inertia::render('companies/show', [
-            'company' => CompanyResource::make($company->load('ciiu'))->resolve(),
+            'company' => CompanyResource::make(
+                $company->load('ciiu')->loadCount(['workspaces', 'employees', 'sisatResults'])
+            )->resolve(),
             'ciius' => Inertia::optional(function () use ($code) {
                 return $this->ciiusResults($code);
+            }),
+            'workspaces' => Inertia::optional(function () use ($company) {
+                return WorkspaceResource::collection($company->workspaces()->orderBy('first_name')->get())->resolve();
+            }),
+            'position' => Inertia::optional(function () use ($request) {
+                return PositionResource::collection(Workspace::find($request->input('worskpace_id'))->positions()->orderBy('name')->get())->resolve();
+            }),
+            'employees' => Inertia::optional(function () use ($company) {
+                return EmployeeResource::collection($company->employees()->orderBy('first_name')->get())->resolve();
             }),
         ]);
     }
@@ -72,7 +87,7 @@ class CompanyController extends Controller
      */
     public function update(CompanyRequest $request, Company $company)
     {
-        $company = $this->service->update($request,$company);
+        $company = $this->service->update($request, $company);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Empresa {$company->name} actualizada."]);
 

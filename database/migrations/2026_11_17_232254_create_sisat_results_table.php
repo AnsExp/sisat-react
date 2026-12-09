@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
             $table->foreignId('sisat_activity_id')->constrained('sisat_activities')->cascadeOnDelete();
-            $table->jsonb('results')->nullable(false);
+            $table->jsonb('data')->nullable(false);
             $table->timestamps();
 
             $table->index('company_id');
