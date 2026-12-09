@@ -47,7 +47,7 @@ export default function CompanyFormDialog({
 }: CompanyFormDialogProps) {
 
     const [ciius, setCiius] = useState<CIIU[]>([]);
-    const [ciiuSelected, setCiiuSelected] = useState<CIIU>();
+    const [ciiuSelected, setCiiuSelected] = useState<CIIU | undefined>(company?.ciiu);
 
     const handleSelectCiiu = (ciiu: CIIU) => {
         setCiius([]);
@@ -152,6 +152,7 @@ export default function CompanyFormDialog({
                                     name="name"
                                     required
                                     autoFocus
+                                    defaultValue={company?.name ?? ''}
                                     aria-invalid={!!errors.name || undefined}
                                     placeholder="Razón social"
                                 />
@@ -166,6 +167,7 @@ export default function CompanyFormDialog({
                                     required
                                     inputMode="numeric"
                                     maxLength={13}
+                                    defaultValue={company?.ruc ?? ''}
                                     aria-invalid={!!errors.ruc || undefined}
                                     placeholder="13 dígitos"
                                 />
@@ -180,6 +182,7 @@ export default function CompanyFormDialog({
                                     id="company-email"
                                     name="email"
                                     type="email"
+                                    defaultValue={company?.email ?? ''}
                                     aria-invalid={!!errors.email || undefined}
                                     placeholder="contacto@empresa.com"
                                 />
@@ -194,6 +197,7 @@ export default function CompanyFormDialog({
                                     id="company-address"
                                     name="address"
                                     rows={5}
+                                    defaultValue={company?.address ?? ''}
                                     placeholder='Avenida Siempre Viva'
                                     aria-invalid={!!errors.address || undefined}
                                 ></Textarea>

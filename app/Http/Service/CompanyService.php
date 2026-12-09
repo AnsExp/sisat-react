@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  */
 class CompanyService
 {
-    public function store(Request $request)
+    public function store(Request $request): Company
     {
         return DB::transaction(function () use ($request) {
             $ciiu = CIIU::findByCode($request->input('ciiu.code'));
@@ -26,6 +26,24 @@ class CompanyService
                 'address' => $request->input('address'),
                 'slug' => $this->uniqueSlug($request->input('name')),
             ]);
+        });
+    }
+
+    public function update(Request $request, Company $company): Company
+    {
+        return DB::transaction(function () use ($request, $company) {
+            $ciiu = CIIU::findByCode($request->input('ciiu.code'));
+
+            $company->update([
+                'name' => $request->input('name'),
+                'email' => $request->input('email'),
+                'ruc' => $request->input('ruc'),
+                'ciiu_id' => $ciiu->id,
+                'address' => $request->input('address'),
+                'slug' => $this->uniqueSlug($request->input('name')),
+            ]);
+
+            return $company;
         });
     }
 

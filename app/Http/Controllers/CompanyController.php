@@ -35,26 +35,9 @@ class CompanyController extends Controller
                     ->withQueryString()
             )),
             'ciius' => Inertia::optional(function () use ($code) {
-                if ($code === '') {
-                    return [];
-                }
-
-                return CIIUResource::collection(
-                    Ciiu::query()
-                        ->whereLike('code', "%{$code}%")
-                        ->limit(20)
-                        ->get()
-                )->resolve();
+                return $this->ciiusResults($code);
             }),
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -72,17 +55,16 @@ class CompanyController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Company $company)
+    public function show(Company $company, Request $request)
     {
-        //
-    }
+        $code = trim((string) $request->input('code', ''));
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Company $company)
-    {
-        //
+        return Inertia::render('companies/show', [
+            'company' => CompanyResource::make($company->load('ciiu'))->resolve(),
+            'ciius' => Inertia::optional(function () use ($code) {
+                return $this->ciiusResults($code);
+            }),
+        ]);
     }
 
     /**
@@ -90,7 +72,11 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company)
     {
-        //
+        $company = $this->service->update($request,$company);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empresa {$company->name} actualizada."]);
+
+        return to_route('companies.show', $company);
     }
 
     /**
@@ -98,6 +84,22 @@ class CompanyController extends Controller
      */
     public function destroy(Company $company)
     {
-        //
+        $company->delete();
+
+        return to_route('companies.index');
+    }
+
+    private function ciiusResults(string $code)
+    {
+        if ($code === '') {
+            return [];
+        }
+
+        return CIIUResource::collection(
+            Ciiu::query()
+                ->whereLike('code', "%{$code}%")
+                ->limit(20)
+                ->get()
+        )->resolve();
     }
 }

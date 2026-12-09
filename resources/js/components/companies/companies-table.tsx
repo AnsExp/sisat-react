@@ -11,6 +11,9 @@ import {
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
 import type { Company, Paginated } from '@/types';
+import { Link } from '@inertiajs/react';
+import companiesRoutes from '@/routes/companies';
+import { Eye } from 'lucide-react';
 
 type CompaniesTableProps = {
     companies: Paginated<Company>;
@@ -40,13 +43,12 @@ export default function CompaniesTable({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="px-4">Nombre</TableHead>
-                            <TableHead className="px-4">RUC</TableHead>
-                            <TableHead className="px-4">CIIU</TableHead>
-                            <TableHead className="px-4">Email</TableHead>
-                            <TableHead className="px-4 text-right">
-                                Empleados
-                            </TableHead>
+                            <TableHead>Nombre</TableHead>
+                            <TableHead>RUC</TableHead>
+                            <TableHead>CIIU</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Empleados</TableHead>
+                            <TableHead></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -88,8 +90,13 @@ export default function CompaniesTable({
                                     <TableCell className="px-4">
                                         {company.email || '—'}
                                     </TableCell>
-                                    <TableCell className="px-4 text-right tabular-nums">
+                                    <TableCell className="px-4 tabular-nums">
                                         {company.employees_count ?? 0}
+                                    </TableCell>
+                                    <TableCell className="px-4 text-right tabular-nums">
+                                        <Link href={companiesRoutes.show(company.id)}>
+                                            <Eye size={16} />
+                                        </Link>
                                     </TableCell>
                                 </TableRow>
                             ))
