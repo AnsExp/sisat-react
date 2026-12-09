@@ -61,6 +61,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/', [SisatController::class, 'show'])->name('sisat.show');
 
+            // SISAT modules are global, not children of the company: no scoped bindings.
+            Route::prefix('/{module:slug}')->withoutScopedBindings()->group(function () {
+
+                Route::get('/', [SisatController::class, 'module'])->name('sisat.module');
+
+                Route::prefix('/{activity:slug}')->group(function () {
+
+                    Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity');
+
+                });
+
+            });
+
         });
 
     });

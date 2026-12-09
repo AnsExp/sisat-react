@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { index as companiesIndex } from '@/routes/companies';
 import type { Company, Paginated } from '@/types';
 import sisat from '@/routes/sisat';
+import SisatController from '@/actions/App/Http/Controllers/SisatController';
 
 type IndexProps = {
     companies?: Paginated<Company>;
@@ -19,22 +20,12 @@ export default function Index({ companies }: IndexProps) {
 
     return (
         <>
-            <Head title="Empresas" />
+            <Head title="Empresas SISAT" />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <Heading
-                        title="Empresas"
-                        description="Empresas registradas en el sistema"
-                    />
-                    <CompanyFormDialog
-                        open={isCreateDialogOpen}
-                        onOpenChange={setIsCreateDialogOpen}
-                        trigger={
-                            <Button>
-                                <Plus />
-                                Nueva empresa
-                            </Button>
-                        }
+                        title="Empresas SISAT"
+                        description="Empresas registradas en el sistema SISAT"
                     />
                 </div>
 
@@ -61,8 +52,8 @@ export default function Index({ companies }: IndexProps) {
 Index.layout = {
     breadcrumbs: [
         {
-            title: 'Empresas',
-            href: companiesIndex(),
+            title: 'SISAT',
+            href: SisatController.index(),
         },
     ],
 };

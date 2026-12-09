@@ -67,17 +67,17 @@ function createSisatScenario(): Company
 test('guests are redirected to the login page', function () {
     $company = createSisatScenario();
 
-    $this->get(route('sisat.index', $company))->assertRedirect(route('login'));
+    $this->get(route('sisat.show', $company))->assertRedirect(route('login'));
 });
 
 test('the sisat page shows the compliance of the company by module and activity', function () {
     $this->actingAs(User::factory()->create());
     $company = createSisatScenario();
 
-    $this->get(route('sisat.index', $company))
+    $this->get(route('sisat.show', $company))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/index')
+            ->component('sisat/show')
             ->where('company.slug', 'acme')
             ->missing('compliance')
             ->loadDeferredProps(fn (Assert $reload) => $reload
@@ -106,4 +106,39 @@ test('the sisat page shows the compliance of the company by module and activity'
                 ->where('compliance.modules.1.status', 'completed')
             )
         );
+});
+
+test('the guidance planning module page renders its data', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
+
+    $this->get(route('sisat.module', [$company, $module]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/modules/guidance-planning')
+            ->where('company.slug', 'acme')
+            ->where('module.slug', 'guidance-planning')
+            ->where('summary.total', 6)
+            ->has('indicators', 4)
+            ->has('activities', 6)
+            ->has('milestones', 4)
+        );
+});
+
+test('a module without its own page is not found', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+
+    $this->get(route('sisat.module', [$company, 'prueba-vigilancia']))
+        ->assertNotFound()
+        ->assertInertia(fn (Assert $page) => $page->component('errors/not-found'));
+});
+
+test('an activity is not found under a module it does not belong to', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+
+    $this->get(route('sisat.activity', [$company, 'prueba-vigilancia', 'prueba-diagnostico']))
+        ->assertNotFound();
 });

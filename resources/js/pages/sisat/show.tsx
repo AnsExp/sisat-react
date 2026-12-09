@@ -130,9 +130,8 @@ export default function Index({ company, compliance }: IndexProps) {
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
             { title: 'SISAT', href: sisatIndex() },
+            { title: company.name, href: companiesShow(company.slug) },
         ],
     });
 

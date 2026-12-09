@@ -232,7 +232,7 @@ export default function Show({ company }: ShowProps) {
                             icon={Users}
                         />
                     </Link>
-                    <Link href={sisat.index(company)}>
+                    <Link href={sisat.show(company)}>
                         <StatCard
                             title="Resultados SISAT"
                             value={company.sisat_results_count ?? 0}
