@@ -117,7 +117,7 @@ export default function CompanyFormDialog({
                                             placeholder="A0111.11"
                                             onChange={handleChangeInputCiiu}
                                         />
-                                        <InputError message={errors.ciiu_id} />
+                                        <InputError message={errors['ciiu.code']} />
                                         <div className="no-scrollbar -mx-2 max-h-[50vh] overflow-y-auto px-2">
                                             <ul role="listbox" className="flex flex-col gap-1.5">
                                                 {ciius.map((ciiu) => (

@@ -28,7 +28,7 @@ export default function Show({ company }: ShowProps) {
                         company={company}
                         title={company.name}
                         trigger={
-                            <Button>
+                            <Button size={'sm'} variant={'ghost'}>
                                 <Pen />
                             </Button>
                         }
