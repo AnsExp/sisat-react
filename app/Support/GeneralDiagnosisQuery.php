@@ -110,13 +110,13 @@ final class GeneralDiagnosisQuery
             ->results()
             ->getQuery()
             ->getQuery()
-            ->selectRaw("DISTINCT ON ((results->'employee'->>'id')::bigint)
-                (results->'employee'->>'id')::bigint AS employee_id,
-                results->'evaluation'->>'type' AS type,
+            ->selectRaw("DISTINCT ON ((data->'employee'->>'id')::bigint)
+                (data->'employee'->>'id')::bigint AS employee_id,
+                data->'evaluation'->>'type' AS type,
                 created_at")
             ->where('company_id', $this->company->id)
-            ->whereRaw("results->'employee'->>'id' IS NOT NULL")
-            ->orderByRaw("(results->'employee'->>'id')::bigint")
+            ->whereRaw("data->'employee'->>'id' IS NOT NULL")
+            ->orderByRaw("(data->'employee'->>'id')::bigint")
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }

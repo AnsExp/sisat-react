@@ -4,6 +4,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PositionController;
+use App\Http\Controllers\SisatController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             });
 
         });
+
+    });
+
+    Route::prefix('/sisat/{company:slug}')->group(function () {
+
+        Route::get('/', [SisatController::class, 'index'])->name('sisat.index');
 
     });
 

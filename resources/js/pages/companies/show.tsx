@@ -32,6 +32,7 @@ import {
 } from '@/routes/companies';
 import type { Company, RiskLevel } from '@/types';
 import employees from '@/routes/employees';
+import sisat from '@/routes/sisat';
 import workspaces from '@/routes/workspaces';
 
 type ShowProps = {
@@ -231,12 +232,14 @@ export default function Show({ company }: ShowProps) {
                             icon={Users}
                         />
                     </Link>
-                    <StatCard
-                        title="Resultados SISAT"
-                        value={company.sisat_results_count ?? 0}
-                        hint="Evaluaciones realizadas"
-                        icon={ClipboardList}
-                    />
+                    <Link href={sisat.index(company)}>
+                        <StatCard
+                            title="Resultados SISAT"
+                            value={company.sisat_results_count ?? 0}
+                            hint="Evaluaciones realizadas"
+                            icon={ClipboardList}
+                        />
+                    </Link>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
@@ -337,7 +340,7 @@ export default function Show({ company }: ShowProps) {
                                                     style={{
                                                         backgroundColor:
                                                             riskLevelColors[
-                                                            ciiu.level
+                                                                ciiu.level
                                                             ],
                                                     }}
                                                 />

@@ -1,0 +1,109 @@
+<?php
+
+use App\Enums\RiskLevel;
+use App\Enums\WorkStaff;
+use App\Models\CIIU;
+use App\Models\Company;
+use App\Models\SisatActivity;
+use App\Models\SisatModule;
+use App\Models\SisatResult;
+use App\Models\User;
+use App\Modules\ActivityCalculator;
+use App\Modules\ModuleChecker;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    ModuleChecker::flush();
+    ActivityCalculator::flush();
+});
+
+/**
+ * Creates an activity that applies only to companies of the given risk
+ * levels. Its slugs have no calculator class, so a result completes it.
+ *
+ * @param  list<string>  $levels
+ */
+function createSisatActivity(SisatModule $module, string $name, array $levels = ['low']): SisatActivity
+{
+    return SisatActivity::forceCreate([
+        'name' => $name,
+        'slug' => 'prueba-'.str($name)->slug(),
+        'sisat_module_id' => $module->id,
+        'responsable' => WorkStaff::SECURITY_MONITOR,
+        'rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => $levels]],
+    ]);
+}
+
+/**
+ * A low risk company without employees and three modules:
+ *
+ * - Planificación: "Diagnóstico" done, "Mapa de procesos" pending and
+ *   "Plan de altos riesgos" not applicable.
+ * - Vigilancia: "Exámenes" done.
+ * - Emergencias: only activities that do not apply, so it is left out.
+ */
+function createSisatScenario(): Company
+{
+    $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = Company::forceCreate(['name' => 'Acme', 'slug' => 'acme', 'ruc' => '0000000000001', 'ciiu_id' => $ciiu->id]);
+
+    $planning = SisatModule::forceCreate(['name' => 'Planificación', 'slug' => 'prueba-planificacion']);
+    $surveillance = SisatModule::forceCreate(['name' => 'Vigilancia', 'slug' => 'prueba-vigilancia']);
+    $emergencies = SisatModule::forceCreate(['name' => 'Emergencias', 'slug' => 'prueba-emergencias']);
+
+    $diagnosis = createSisatActivity($planning, 'Diagnóstico');
+    createSisatActivity($planning, 'Mapa de procesos');
+    createSisatActivity($planning, 'Plan de altos riesgos', ['high']);
+    $exams = createSisatActivity($surveillance, 'Exámenes');
+    createSisatActivity($emergencies, 'Simulacro', ['high']);
+
+    foreach ([$diagnosis, $exams] as $activity) {
+        SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => []]);
+    }
+
+    return $company;
+}
+
+test('guests are redirected to the login page', function () {
+    $company = createSisatScenario();
+
+    $this->get(route('sisat.index', $company))->assertRedirect(route('login'));
+});
+
+test('the sisat page shows the compliance of the company by module and activity', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+
+    $this->get(route('sisat.index', $company))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/index')
+            ->where('company.slug', 'acme')
+            ->missing('compliance')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.progress', 66.7)
+                ->where('compliance.summary', [
+                    'modules' => 2,
+                    'completedModules' => 1,
+                    'activities' => 3,
+                    'completed' => 2,
+                    'inProgress' => 0,
+                    'pending' => 1,
+                    'notApplicable' => 1,
+                ])
+                ->has('compliance.modules', 2)
+                ->where('compliance.modules.0.name', 'Planificación')
+                ->where('compliance.modules.0.progress', 50)
+                ->where('compliance.modules.0.status', 'in_progress')
+                ->where('compliance.modules.0.notApplicable', 1)
+                ->has('compliance.modules.0.activities', 2)
+                ->where('compliance.modules.0.activities.0.name', 'Diagnóstico')
+                ->where('compliance.modules.0.activities.0.progress', 100)
+                ->where('compliance.modules.0.activities.0.status', 'completed')
+                ->where('compliance.modules.0.activities.1.progress', 0)
+                ->where('compliance.modules.0.activities.1.status', 'pending')
+                ->where('compliance.modules.1.name', 'Vigilancia')
+                ->where('compliance.modules.1.status', 'completed')
+            )
+        );
+});

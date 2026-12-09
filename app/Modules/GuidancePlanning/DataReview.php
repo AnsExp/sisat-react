@@ -19,7 +19,7 @@ class DataReview implements ActivityItem
 
         $totalanAlized = $activity->results()
             ->where('company_id', $company->id)
-            ->where('results->status', WorkIncidentStatus::ANALYZED->value)
+            ->where('data->status', WorkIncidentStatus::ANALYZED->value)
             ->count();
 
         return $totalanAlized / $total;
