@@ -117,6 +117,11 @@ class Employee extends Model
         return $this->morphMany(Document::class, 'documentable');
     }
 
+    public function employeeVulnerability()
+    {
+        return $this->hasMany(EmployeeVulnerability::class);
+    }
+
     public function display_name(bool $lastnamesFirst = false)
     {
         if ($lastnamesFirst) {
