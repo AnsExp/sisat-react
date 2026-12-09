@@ -32,6 +32,7 @@ import {
 } from '@/routes/companies';
 import type { Company, RiskLevel } from '@/types';
 import employees from '@/routes/employees';
+import workspaces from '@/routes/workspaces';
 
 type ShowProps = {
     company: Company;
@@ -214,12 +215,14 @@ export default function Show({ company }: ShowProps) {
                 </Card>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard
-                        title="Areas de trabajo"
-                        value={company.workspaces_count ?? 0}
-                        hint="Sedes registradas"
-                        icon={Building2}
-                    />
+                    <Link href={workspaces.index(company)}>
+                        <StatCard
+                            title="Areas de trabajo"
+                            value={company.workspaces_count ?? 0}
+                            hint="Sedes registradas"
+                            icon={Building2}
+                        />
+                    </Link>
                     <Link href={employees.index(company)}>
                         <StatCard
                             title="Empleados"

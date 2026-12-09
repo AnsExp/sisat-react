@@ -3,22 +3,54 @@
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\PositionController;
+use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
     Route::prefix('/companies')->group(function () {
+
         Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
-        Route::get('/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
         Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
-        Route::put('/{company:slug}', [CompanyController::class, 'update'])->name('companies.update');
-        Route::get('/{company:slug}/employees', [EmployeeController::class, 'index'])->name('employees.index');
-        Route::post('/{company:slug}/employees', [EmployeeController::class, 'store'])->name('employees.store');
-        Route::post('/{company:slug}/employees/import', [EmployeeController::class, 'import'])->name('employees.import');
-        Route::get('/{company:slug}/employees/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
+
+        Route::prefix('/{company:slug}')->group(function () {
+
+            Route::get('/', [CompanyController::class, 'show'])->name('companies.show');
+            Route::put('/', [CompanyController::class, 'update'])->name('companies.update');
+
+            Route::prefix('/employees')->group(function () {
+
+                Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
+                Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
+                Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
+                Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
+
+            });
+
+            Route::prefix('/workspaces')->group(function () {
+
+                Route::get('/', [WorkspaceController::class, 'index'])->name('workspaces.index');
+                Route::post('/', [WorkspaceController::class, 'store'])->name('workspaces.store');
+
+                Route::scopeBindings()->prefix('/{workspace}')->group(function () {
+                    Route::put('/', [WorkspaceController::class, 'update'])->name('workspaces.update');
+                    Route::delete('/', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
+                    Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
+                    Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update');
+                    Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
+                });
+
+            });
+
+        });
+
     });
+
 });
 
 require __DIR__.'/settings.php';

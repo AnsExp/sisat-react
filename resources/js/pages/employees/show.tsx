@@ -123,7 +123,7 @@ export default function Show({ company, employee }: ShowProps) {
                 title: employee.full_name,
                 href: employeesShow({
                     company: company.slug,
-                    employee: employee.id,
+                    employee: employee,
                 }),
             },
         ],
