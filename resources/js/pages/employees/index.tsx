@@ -65,11 +65,11 @@ export default function Index({ company, data }: IndexProps) {
                         />
                     </div>
                 </div>
-                <Deferred
-                    data='data'
-                    fallback={<CompaniesTableSkeleton />}
-                >
-                    <EmployeesTable employees={data} />
+                <Deferred data="data" fallback={<CompaniesTableSkeleton />}>
+                    <EmployeesTable
+                        employees={data}
+                        companySlug={company.slug}
+                    />
                 </Deferred>
             </div>
         </>

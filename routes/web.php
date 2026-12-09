@@ -17,6 +17,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{company:slug}/employees', [EmployeeController::class, 'index'])->name('employees.index');
         Route::post('/{company:slug}/employees', [EmployeeController::class, 'store'])->name('employees.store');
         Route::post('/{company:slug}/employees/import', [EmployeeController::class, 'import'])->name('employees.import');
+        Route::get('/{company:slug}/employees/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
     });
 });
 

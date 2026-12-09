@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+import { Eye } from 'lucide-react';
 import DataPagination from '@/components/data-pagination';
 import {
     Table,
@@ -9,16 +11,20 @@ import {
 } from '@/components/ui/table';
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
+import { show as employeesShow } from '@/routes/employees';
 import type { Employee, Paginated } from '@/types';
 
 type EmployeesTableProps = {
     employees: Paginated<Employee>;
+    /** Slug of the company, used to link each employee to its page. */
+    companySlug: string;
     propName?: string;
     pageName?: string;
 };
 
 export default function EmployeesTable({
     employees,
+    companySlug,
     propName = 'data',
     pageName = 'page',
 }: EmployeesTableProps) {
@@ -44,13 +50,16 @@ export default function EmployeesTable({
                             <TableHead className="px-4">Email</TableHead>
                             <TableHead className="px-4">Teléfono</TableHead>
                             <TableHead className="px-4">Género</TableHead>
+                            <TableHead className="px-4">
+                                <span className="sr-only">Acciones</span>
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {employees.data.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
+                                    colSpan={6}
                                     className="h-24 text-center text-muted-foreground"
                                 >
                                     No hay empleados registrados.
@@ -73,6 +82,19 @@ export default function EmployeesTable({
                                     </TableCell>
                                     <TableCell className="px-4">
                                         {employee.gender_label || '—'}
+                                    </TableCell>
+                                    <TableCell className="px-4 text-right">
+                                        <Link
+                                            href={employeesShow({
+                                                company: companySlug,
+                                                employee: employee,
+                                            })}
+                                            className="inline-flex text-muted-foreground hover:text-foreground"
+                                            aria-label={`Ver ${employee.full_name}`}
+                                            prefetch
+                                        >
+                                            <Eye className="size-4" />
+                                        </Link>
                                     </TableCell>
                                 </TableRow>
                             ))

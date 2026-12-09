@@ -74,9 +74,14 @@ class EmployeeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Employee $employee)
+    public function show(Company $company, Employee $employee)
     {
-        //
+        return Inertia::render('employees/show', [
+            'company' => CompanyResource::make($company)->resolve(),
+            'employee' => EmployeeResource::make(
+                $employee->load(['workspace', 'position', 'documents' => fn ($query) => $query->latest()])
+            )->resolve(),
+        ]);
     }
 
     /**

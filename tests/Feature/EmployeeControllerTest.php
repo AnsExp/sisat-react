@@ -126,6 +126,34 @@ test('workspaces and positions are loaded only on partial reloads', function () 
     ])->get(route('employees.index', [$company, 'workspace' => $otherWorkspace->id]))->assertNotFound();
 });
 
+test('an employee is shown with the workspace and position', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+    $employee = Employee::sole();
+    $employee->update(['workspace_id' => $workspace->id, 'position_id' => $workspace->positions()->sole()->id]);
+
+    $this->get(route('employees.show', [$company, $employee]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('employees/show')
+            ->where('company.slug', 'acme')
+            ->where('employee.id', $employee->id)
+            ->where('employee.full_name', 'Ana Pérez')
+            ->where('employee.workspace.name', 'Producción')
+            ->where('employee.position.name', 'Operario')
+            ->has('employee.documents', 0)
+        );
+});
+
+test('an employee is not shown through another company', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanyWithEmployees('acme', ['Ana']);
+    $otherCompany = createCompanyWithEmployees('otra', []);
+
+    $this->get(route('employees.show', [$otherCompany, Employee::sole()]))->assertNotFound();
+});
+
 test('positions are empty when no workspace is given', function () {
     $this->actingAs(User::factory()->create());
     $company = createCompanyWithEmployees('acme', []);
