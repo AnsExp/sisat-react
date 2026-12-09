@@ -9,10 +9,12 @@ use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Http\Service\EmployeeDashboardService;
 use App\Http\Service\EmployeeImportService;
 use App\Http\Service\EmployeeService;
 use App\Models\Company;
 use App\Models\Employee;
+use App\Models\VulnerabilityGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -54,6 +56,38 @@ class EmployeeController extends Controller
                     ->paginate(config('app.page_limit'))
                     ->withQueryString(),
             )),
+        ]);
+    }
+
+    /**
+     * Summary of the employees of the company, segmented by workspace,
+     * position, gender, age group and vulnerability group.
+     */
+    public function dashboard(Company $company, Request $request, EmployeeDashboardService $dashboard)
+    {
+        $listFilters = $this->listFilters($request);
+        $vulnerabilityGroupId = filter_var($request->query('vulnerability_group_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        $filters = [
+            'workspace_id' => $listFilters['workspace_id'],
+            'position_id' => $listFilters['position_id'],
+            'gender' => $listFilters['gender'],
+            'min_age' => $listFilters['min_age'],
+            'max_age' => $listFilters['max_age'],
+            'vulnerability_group_id' => $vulnerabilityGroupId ?: null,
+        ];
+
+        return Inertia::render('employees/dashboard', [
+            'company' => CompanyResource::make($company)->resolve(),
+            'filters' => $filters,
+            'workspaces' => WorkspaceResource::collection(
+                $company->workspaces()
+                    ->with(['positions' => fn ($query) => $query->orderBy('name')])
+                    ->orderBy('name')
+                    ->get()
+            )->resolve(),
+            'vulnerabilityGroups' => VulnerabilityGroup::query()->orderBy('name')->get(['id', 'name']),
+            'stats' => Inertia::defer(fn () => $dashboard->build($company, $filters)),
         ]);
     }
 

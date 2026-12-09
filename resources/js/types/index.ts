@@ -13,3 +13,4 @@ export type * from './sisat-result';
 export type * from './ui';
 export type * from './user-resource';
 export type * from './workspace';
+export type * from './employee-dashboard';

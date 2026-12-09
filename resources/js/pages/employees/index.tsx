@@ -1,5 +1,5 @@
-import { Deferred, Head, router, setLayoutProps } from '@inertiajs/react';
-import { Plus, Upload } from 'lucide-react';
+import { Deferred, Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import { LayoutDashboard, Plus, Upload } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import EmployeeImportDialog from '@/components/employees/employee-import-dialog';
@@ -12,7 +12,7 @@ import {
     index as companiesIndex,
     show as companiesShow,
 } from '@/routes/companies';
-import { index as employeesIndex } from '@/routes/employees';
+import employees, { index as employeesIndex } from '@/routes/employees';
 import type {
     Company,
     Employee,
@@ -138,6 +138,12 @@ export default function Index({
                                 </Button>
                             }
                         />
+                        <Button variant={'outline'} asChild>
+                            <Link href={employees.dashboard(company)}>
+                                <LayoutDashboard />
+                                Dashboard
+                            </Link>
+                        </Button>
                         <EmployeeFormDialog
                             company={company}
                             open={isCreateDialogOpen}
