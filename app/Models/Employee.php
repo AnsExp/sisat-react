@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -35,6 +37,64 @@ class Employee extends Model
             'gender' => Gender::class,
             'birthday' => 'datetime:Y-m-d',
         ];
+    }
+
+    /**
+     * The columns the employees list can be sorted by.
+     *
+     * @var list<string>
+     */
+    public const SORTABLE = ['name', 'id_card', 'age', 'created_at'];
+
+    /**
+     * Filters and sorts the employees with the values of the list filters.
+     *
+     * @param  array{
+     *     search: string|null,
+     *     workspace_id: int|null,
+     *     position_id: int|null,
+     *     gender: string|null,
+     *     min_age: int|null,
+     *     max_age: int|null,
+     *     sort: string,
+     *     direction: string,
+     * }  $filters
+     */
+    #[Scope]
+    protected function filter(Builder $query, array $filters): void
+    {
+        $searchTerms = preg_split('/\s+/', trim((string) $filters['search']), flags: PREG_SPLIT_NO_EMPTY);
+
+        foreach ($searchTerms as $term) {
+            $query->where(function (Builder $query) use ($term) {
+                foreach (['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card'] as $column) {
+                    $query->orWhereLike($column, "%{$term}%");
+                }
+            });
+        }
+
+        $query
+            ->when($filters['workspace_id'], fn (Builder $query, int $workspaceId) => $query->where('workspace_id', $workspaceId))
+            ->when($filters['position_id'], fn (Builder $query, int $positionId) => $query->where('position_id', $positionId))
+            ->when($filters['gender'], fn (Builder $query, string $gender) => $query->where('gender', $gender))
+            ->when($filters['min_age'] !== null, fn (Builder $query) => $query->whereDate(
+                'birthday', '<=', today()->subYears($filters['min_age'])
+            ))
+            ->when($filters['max_age'] !== null, fn (Builder $query) => $query->whereDate(
+                'birthday', '>', today()->subYears($filters['max_age'] + 1)
+            ));
+
+        $direction = $filters['direction'] === 'desc' ? 'desc' : 'asc';
+
+        match ($filters['sort']) {
+            'id_card' => $query->orderBy('id_card', $direction),
+            'created_at' => $query->orderBy('created_at', $direction),
+            // Being older means an earlier birthday, so the direction is inverted.
+            'age' => $query->orderBy('birthday', $direction === 'asc' ? 'desc' : 'asc'),
+            default => $query->orderBy('first_name', $direction)->orderBy('last_name', $direction),
+        };
+
+        $query->orderBy('id');
     }
 
     public function company()

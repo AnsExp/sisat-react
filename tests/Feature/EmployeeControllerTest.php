@@ -91,7 +91,7 @@ function createWorkspace(Company $company, string $name, array $positionNames = 
     return $workspace;
 }
 
-test('workspaces and positions are loaded only on partial reloads', function () {
+test('workspaces come with their positions and positions are loaded only on partial reloads', function () {
     $this->actingAs(User::factory()->create());
     $company = createCompanyWithEmployees('acme', []);
     $production = createWorkspace($company, 'Producción', ['Operario', 'Supervisor']);
@@ -100,13 +100,13 @@ test('workspaces and positions are loaded only on partial reloads', function () 
 
     $this->get(route('employees.index', $company))
         ->assertInertia(fn (Assert $page) => $page
-            ->missing('workspaces')
             ->missing('positions')
-            ->reloadOnly('workspaces', fn (Assert $reload) => $reload
-                ->has('workspaces', 2)
-                ->where('workspaces.0.name', 'Administración')
-                ->where('workspaces.1.name', 'Producción')
-            )
+            ->has('workspaces', 2)
+            ->where('workspaces.0.name', 'Administración')
+            ->has('workspaces.0.positions', 1)
+            ->where('workspaces.1.name', 'Producción')
+            ->where('workspaces.1.positions.0.name', 'Operario')
+            ->where('workspaces.1.positions.1.name', 'Supervisor')
         );
 
     $this->get(route('employees.index', [$company, 'workspace' => $production->id]))
@@ -316,4 +316,118 @@ test('the csv file must have the required columns', function () {
     ])->assertSessionHasErrors('file');
 
     expect(Employee::count())->toBe(0);
+});
+
+/**
+ * Creates an employee of the company with the given attributes.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function createFilterableEmployee(Company $company, array $attributes): Employee
+{
+    return Employee::forceCreate([
+        'last_name' => 'Pérez',
+        'id_card' => fake()->unique()->numerify('##########'),
+        'birthday' => '1990-01-01',
+        'company_id' => $company->id,
+        ...$attributes,
+    ]);
+}
+
+/**
+ * Loads the deferred employees list with the given query and returns the
+ * full names in the order they are listed.
+ *
+ * @param  array<string, mixed>  $query
+ * @return list<string>
+ */
+function listedEmployeeNames(Company $company, array $query = []): array
+{
+    $names = [];
+
+    test()->get(route('employees.index', [$company, ...$query]))
+        ->assertInertia(function (Assert $page) use (&$names) {
+            $page->loadDeferredProps(function (Assert $reload) use (&$names) {
+                $names = collect($reload->toArray()['props']['data']['data'])->pluck('full_name')->all();
+            });
+        });
+
+    return $names;
+}
+
+test('employees can be searched by any name or the id card', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Ana', 'second_first_name' => 'Lucía', 'last_name' => 'Torres', 'id_card' => '1711111111']);
+    createFilterableEmployee($company, ['first_name' => 'Carlos', 'last_name' => 'Mora', 'id_card' => '0922222222']);
+
+    expect(listedEmployeeNames($company, ['search' => 'lucía']))->toBe(['Ana Lucía Torres'])
+        ->and(listedEmployeeNames($company, ['search' => '09222']))->toBe(['Carlos Mora'])
+        ->and(listedEmployeeNames($company, ['search' => 'ana torres']))->toBe(['Ana Lucía Torres'])
+        ->and(listedEmployeeNames($company, ['search' => 'ana mora']))->toBe([]);
+});
+
+test('employees can be filtered by workspace, position and gender', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $production = createWorkspace($company, 'Producción', ['Operario', 'Supervisor']);
+    $operator = $production->positions()->where('name', 'Operario')->sole();
+    $administration = createWorkspace($company, 'Administración', ['Contador']);
+
+    createFilterableEmployee($company, ['first_name' => 'Ana', 'gender' => 'female', 'workspace_id' => $production->id, 'position_id' => $operator->id]);
+    createFilterableEmployee($company, ['first_name' => 'Bruno', 'gender' => 'male', 'workspace_id' => $production->id, 'position_id' => $operator->id]);
+    createFilterableEmployee($company, ['first_name' => 'Carla', 'gender' => 'female', 'workspace_id' => $administration->id]);
+
+    expect(listedEmployeeNames($company, ['workspace_id' => $production->id]))->toBe(['Ana Pérez', 'Bruno Pérez'])
+        ->and(listedEmployeeNames($company, ['position_id' => $operator->id, 'gender' => 'female']))->toBe(['Ana Pérez'])
+        ->and(listedEmployeeNames($company, ['gender' => 'female']))->toBe(['Ana Pérez', 'Carla Pérez']);
+});
+
+test('employees can be filtered by an age range', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Joven', 'birthday' => '2006-06-16']);
+    createFilterableEmployee($company, ['first_name' => 'Veinte', 'birthday' => '2006-06-15']);
+    createFilterableEmployee($company, ['first_name' => 'Treinta', 'birthday' => '1996-06-15']);
+    createFilterableEmployee($company, ['first_name' => 'Treintaiuno', 'birthday' => '1995-06-15']);
+
+    expect(listedEmployeeNames($company, ['min_age' => 20, 'max_age' => 30]))->toBe(['Treinta Pérez', 'Veinte Pérez'])
+        ->and(listedEmployeeNames($company, ['max_age' => 19]))->toBe(['Joven Pérez'])
+        ->and(listedEmployeeNames($company, ['min_age' => 31]))->toBe(['Treintaiuno Pérez']);
+});
+
+test('employees can be sorted', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Bruno', 'id_card' => '0300000000', 'birthday' => '1980-01-01']);
+    createFilterableEmployee($company, ['first_name' => 'Ana', 'id_card' => '0200000000', 'birthday' => '2000-01-01']);
+    createFilterableEmployee($company, ['first_name' => 'Carla', 'id_card' => '0100000000', 'birthday' => '1990-01-01']);
+
+    expect(listedEmployeeNames($company))->toBe(['Ana Pérez', 'Bruno Pérez', 'Carla Pérez'])
+        ->and(listedEmployeeNames($company, ['sort' => 'name', 'direction' => 'desc']))->toBe(['Carla Pérez', 'Bruno Pérez', 'Ana Pérez'])
+        ->and(listedEmployeeNames($company, ['sort' => 'id_card']))->toBe(['Carla Pérez', 'Ana Pérez', 'Bruno Pérez'])
+        ->and(listedEmployeeNames($company, ['sort' => 'age']))->toBe(['Ana Pérez', 'Carla Pérez', 'Bruno Pérez'])
+        ->and(listedEmployeeNames($company, ['sort' => 'age', 'direction' => 'desc']))->toBe(['Bruno Pérez', 'Carla Pérez', 'Ana Pérez']);
+});
+
+test('invalid filters are ignored and the applied filters are returned', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana', 'Bruno']);
+
+    $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters', [
+                'search' => null,
+                'workspace_id' => null,
+                'position_id' => null,
+                'gender' => null,
+                'min_age' => null,
+                'max_age' => null,
+                'sort' => 'name',
+                'direction' => 'asc',
+            ])
+            ->loadDeferredProps(fn (Assert $reload) => $reload->has('data.data', 2))
+        );
 });

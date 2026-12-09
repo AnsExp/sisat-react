@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Gender;
 use App\Http\Requests\EmployeeImportRequest;
 use App\Http\Requests\EmployeeRequest;
 use App\Http\Resources\CompanyResource;
@@ -13,6 +14,7 @@ use App\Http\Service\EmployeeService;
 use App\Models\Company;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class EmployeeController extends Controller
@@ -24,11 +26,17 @@ class EmployeeController extends Controller
      */
     public function index(Company $company, Request $request)
     {
+        $filters = $this->listFilters($request);
+
         return Inertia::render('employees/index', [
             'company' => CompanyResource::make($company)->resolve(),
-            'workspaces' => Inertia::optional(fn () => WorkspaceResource::collection(
-                $company->workspaces()->orderBy('name')->get()
-            )->resolve()),
+            'filters' => $filters,
+            'workspaces' => WorkspaceResource::collection(
+                $company->workspaces()
+                    ->with(['positions' => fn ($query) => $query->orderBy('name')])
+                    ->orderBy('name')
+                    ->get()
+            )->resolve(),
             'positions' => Inertia::optional(fn () => $request->filled('workspace')
                 ? PositionResource::collection(
                     $company->workspaces()
@@ -41,10 +49,55 @@ class EmployeeController extends Controller
             'data' => Inertia::defer(fn () => EmployeeResource::collection(
                 $company
                     ->employees()
-                    ->orderBy('first_name')
-                    ->paginate(config('app.page_limit')),
+                    ->with(['workspace', 'position'])
+                    ->filter($filters)
+                    ->paginate(config('app.page_limit'))
+                    ->withQueryString(),
             )),
         ]);
+    }
+
+    /**
+     * Reads the filters of the employees list from the query string. Invalid
+     * values are ignored instead of failing the request.
+     *
+     * @return array{
+     *     search: string|null,
+     *     workspace_id: int|null,
+     *     position_id: int|null,
+     *     gender: string|null,
+     *     min_age: int|null,
+     *     max_age: int|null,
+     *     sort: string,
+     *     direction: string,
+     * }
+     */
+    private function listFilters(Request $request): array
+    {
+        $positiveInteger = fn (string $key): ?int => filter_var(
+            $request->query($key),
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]],
+        ) ?: null;
+
+        $age = function (string $key) use ($request): ?int {
+            $age = filter_var($request->query($key), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 120]]);
+
+            return $age === false ? null : $age;
+        };
+
+        $sort = $request->query('sort');
+
+        return [
+            'search' => Str::limit(trim((string) $request->query('search')), 100, '') ?: null,
+            'workspace_id' => $positiveInteger('workspace_id'),
+            'position_id' => $positiveInteger('position_id'),
+            'gender' => Gender::tryFrom((string) $request->query('gender'))?->value,
+            'min_age' => $age('min_age'),
+            'max_age' => $age('max_age'),
+            'sort' => in_array($sort, Employee::SORTABLE, true) ? $sort : 'name',
+            'direction' => $request->query('direction') === 'desc' ? 'desc' : 'asc',
+        ];
     }
 
     /**

@@ -28,3 +28,21 @@ export type Employee = {
     created_at: string | null;
     updated_at: string | null;
 };
+
+export type EmployeeSort = 'name' | 'id_card' | 'age' | 'created_at';
+
+export type SortDirection = 'asc' | 'desc';
+
+/**
+ * Filters of the employees list, as the server applied them.
+ */
+export type EmployeeFilters = {
+    search: string | null;
+    workspace_id: number | null;
+    position_id: number | null;
+    gender: Gender | null;
+    min_age: number | null;
+    max_age: number | null;
+    sort: EmployeeSort;
+    direction: SortDirection;
+};

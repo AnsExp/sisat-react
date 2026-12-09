@@ -1,27 +1,81 @@
-import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
+import { Deferred, Head, router, setLayoutProps } from '@inertiajs/react';
 import { Plus, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import EmployeeImportDialog from '@/components/employees/employee-import-dialog';
+import EmployeesFilters from '@/components/employees/employees-filters';
 import EmployeesTable from '@/components/employees/employees-table';
 import Heading from '@/components/heading';
+import CompaniesTableSkeleton from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
 import {
     index as companiesIndex,
     show as companiesShow,
 } from '@/routes/companies';
 import { index as employeesIndex } from '@/routes/employees';
-import type { Company, Employee, Paginated } from '@/types';
-import CompaniesTableSkeleton from '@/components/table-skeleton';
+import type {
+    Company,
+    Employee,
+    EmployeeFilters,
+    EmployeeSort,
+    Paginated,
+    Workspace,
+} from '@/types';
 
 type IndexProps = {
     company: Company;
-    data: Paginated<Employee>;
+    filters: EmployeeFilters;
+    workspaces: Workspace[];
+    data?: Paginated<Employee>;
 };
 
-export default function Index({ company, data }: IndexProps) {
+/**
+ * Query string of the filters, without the empty ones nor the default sort,
+ * so the URL stays short.
+ */
+function filtersQuery(
+    filters: EmployeeFilters,
+): Record<string, string | number> {
+    const query: Record<string, string | number> = {};
+
+    for (const [key, value] of Object.entries(filters)) {
+        if (value !== null && value !== '') {
+            query[key] = value;
+        }
+    }
+
+    if (query.sort === 'name') {
+        delete query.sort;
+    }
+
+    if (query.direction === 'asc') {
+        delete query.direction;
+    }
+
+    return query;
+}
+
+function hasActiveFilters(filters: EmployeeFilters): boolean {
+    return (
+        !!filters.search ||
+        filters.workspace_id !== null ||
+        filters.position_id !== null ||
+        filters.gender !== null ||
+        filters.min_age !== null ||
+        filters.max_age !== null
+    );
+}
+
+export default function Index({
+    company,
+    filters: appliedFilters,
+    workspaces,
+    data,
+}: IndexProps) {
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+    const [filters, setFilters] = useState<EmployeeFilters>(appliedFilters);
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     setLayoutProps({
         breadcrumbs: [
@@ -30,6 +84,38 @@ export default function Index({ company, data }: IndexProps) {
             { title: 'Empleados', href: employeesIndex(company.slug) },
         ],
     });
+
+    const applyFilters = useCallback(
+        (nextFilters: EmployeeFilters) => {
+            setFilters(nextFilters);
+
+            // The page is not sent, so every filter change starts on page 1.
+            router.get(
+                employeesIndex(company.slug).url,
+                filtersQuery(nextFilters),
+                {
+                    only: ['data', 'filters'],
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                    onStart: () => setIsRefreshing(true),
+                    onFinish: () => setIsRefreshing(false),
+                },
+            );
+        },
+        [company.slug],
+    );
+
+    const handleSortChange = (sort: EmployeeSort) => {
+        applyFilters({
+            ...filters,
+            sort,
+            direction:
+                filters.sort === sort && filters.direction === 'asc'
+                    ? 'desc'
+                    : 'asc',
+        });
+    };
 
     return (
         <>
@@ -65,11 +151,38 @@ export default function Index({ company, data }: IndexProps) {
                         />
                     </div>
                 </div>
+
+                <EmployeesFilters
+                    filters={filters}
+                    workspaces={workspaces}
+                    onChange={applyFilters}
+                />
+
                 <Deferred data="data" fallback={<CompaniesTableSkeleton />}>
-                    <EmployeesTable
-                        employees={data}
-                        companySlug={company.slug}
-                    />
+                    {data && (
+                        <div className="flex flex-col gap-2">
+                            <p className="text-sm text-muted-foreground">
+                                {data.meta.total === 1
+                                    ? '1 empleado'
+                                    : `${data.meta.total} empleados`}
+                                {hasActiveFilters(filters) &&
+                                    ' coinciden con los filtros'}
+                            </p>
+                            <EmployeesTable
+                                employees={data}
+                                companySlug={company.slug}
+                                sort={filters.sort}
+                                direction={filters.direction}
+                                onSortChange={handleSortChange}
+                                isRefreshing={isRefreshing}
+                                emptyMessage={
+                                    hasActiveFilters(filters)
+                                        ? 'Ningún empleado coincide con los filtros.'
+                                        : 'No hay empleados registrados.'
+                                }
+                            />
+                        </div>
+                    )}
                 </Deferred>
             </div>
         </>

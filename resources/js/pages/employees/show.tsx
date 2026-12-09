@@ -23,6 +23,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { ageFrom } from '@/lib/age';
 import {
     index as companiesIndex,
     show as companiesShow,
@@ -61,20 +62,6 @@ function formatDate(
         : new Date(value);
 
     return formatter.format(date);
-}
-
-function ageFrom(birthday: string | null): number | null {
-    if (!birthday) {
-        return null;
-    }
-
-    const [year, month, day] = birthday.split('-').map(Number);
-    const today = new Date();
-    const hasHadBirthdayThisYear =
-        today.getMonth() + 1 > month ||
-        (today.getMonth() + 1 === month && today.getDate() >= day);
-
-    return today.getFullYear() - year - (hasHadBirthdayThisYear ? 0 : 1);
 }
 
 function initialsOf(employee: Employee): string {
