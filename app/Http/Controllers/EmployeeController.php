@@ -100,6 +100,11 @@ class EmployeeController extends Controller
      */
     public function destroy(Employee $employee)
     {
-        //
+        $company = $employee->company;
+        $this->service->destroy($employee);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$employee->display_name()} fue eliminado."]);
+
+        return to_route('employees.index', $company);
     }
 }
