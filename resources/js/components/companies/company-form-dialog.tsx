@@ -1,5 +1,5 @@
-import { Form } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { Form, router } from '@inertiajs/react';
+import { ChangeEvent, useEffect, useState, type ReactNode } from 'react';
 import CompanyController from '@/actions/App/Http/Controllers/CompanyController';
 import CiiuCombobox from '@/components/ciiu-combobox';
 import InputError from '@/components/input-error';
@@ -17,8 +17,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { Company } from '@/types';
-import { Textarea } from '../ui/textarea';
+import { CIIU, Company } from '@/types';
+import { Textarea } from '@/components/ui/textarea';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Card } from '../ui/card';
+import { X } from 'lucide-react';
 
 type CompanyFormDialogProps = {
     company?: Company;
@@ -42,6 +45,23 @@ export default function CompanyFormDialog({
     title = 'Nueva empresa',
     description = 'Registra los datos de la empresa.',
 }: CompanyFormDialogProps) {
+
+    const [ciius, setCiius] = useState<CIIU[]>([]);
+    const [ciiuSelected, setCiiuSelected] = useState<CIIU>();
+
+    const handleSelectCiiu = (ciiu: CIIU) => {
+        setCiius([]);
+        setCiiuSelected(ciiu);
+    }
+
+    const handleChangeInputCiiu = (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+        router.reload({
+            data: { code: e.target.value },
+            only: ['ciius'],
+            onSuccess: res => setCiius(res.props.ciius as CIIU[])
+        });
+    }
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -60,8 +80,73 @@ export default function CompanyFormDialog({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="company-name">Nombre</Label>
+                            <Field>
+                                {
+                                    ciiuSelected &&
+                                    <Card className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-lg p-2.5 text-left font-normal hover:bg-accent">
+                                        <div className="flex w-full items-center justify-between gap-2">
+                                            <span className="font-mono text-xs font-semibold text-primary">
+                                                {ciiuSelected.code}
+                                            </span>
+
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setCiiuSelected(undefined)}
+                                                aria-label="Quitar selección"
+                                                className="h-6 w-6 shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
+
+                                        {ciiuSelected.description && (
+                                            <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                                                {ciiuSelected.description}
+                                            </span>
+                                        )}
+
+                                        <input name="ciiu[code]" value={ciiuSelected.code} type='hidden' />
+                                    </Card>
+                                }
+                                {
+                                    !ciiuSelected &&
+                                    <>
+                                        <Input
+                                            placeholder="A0111.11"
+                                            onChange={handleChangeInputCiiu}
+                                        />
+                                        <InputError message={errors.ciiu_id} />
+                                        <div className="no-scrollbar -mx-2 max-h-[50vh] overflow-y-auto px-2">
+                                            <ul role="listbox" className="flex flex-col gap-1.5">
+                                                {ciius.map((ciiu) => (
+                                                    <li key={ciiu.id} role="option">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            onClick={() => handleSelectCiiu(ciiu)}
+                                                            className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-lg p-2.5 text-left font-normal hover:bg-accent"
+                                                        >
+                                                            <span className="font-mono text-xs font-semibold text-primary">
+                                                                {ciiu.code}
+                                                            </span>
+
+                                                            {ciiu.description && (
+                                                                <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                                                                    {ciiu.description}
+                                                                </span>
+                                                            )}
+                                                        </Button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </>
+                                }
+                            </Field>
+                            <Field>
+                                <FieldLabel htmlFor="company-name">Nombre</FieldLabel>
                                 <Input
                                     id="company-name"
                                     name="name"
@@ -71,7 +156,7 @@ export default function CompanyFormDialog({
                                     placeholder="Razón social"
                                 />
                                 <InputError message={errors.name} />
-                            </div>
+                            </Field>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="company-ruc">RUC</Label>
@@ -85,25 +170,6 @@ export default function CompanyFormDialog({
                                     placeholder="13 dígitos"
                                 />
                                 <InputError message={errors.ruc} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="company-ciiu">
-                                    Actividad económica (CIIU)
-                                </Label>
-                                <Input
-                                    id="company-ciiu"
-                                    name="ciiu[code]"
-                                    required
-                                    // inputMode="numeric"
-                                    maxLength={13}
-                                    aria-invalid={!!errors.ciiu_id || undefined}
-                                    placeholder="A0111.11"
-                                />
-                                {/* <CiiuCombobox
-                                    invalid={!!errors.ciiu_id}
-                                /> */}
-                                <InputError message={errors.ciiu_id} />
                             </div>
 
                             <div className="grid gap-2">

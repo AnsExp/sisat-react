@@ -11,11 +11,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class CIIUSearchController extends Controller
 {
     /**
-     * Maximum number of CIIU codes returned per search.
-     */
-    public const int LIMIT = 20;
-
-    /**
      * Search CIIU codes by code or description.
      */
     public function __invoke(Request $request): AnonymousResourceCollection
@@ -31,7 +26,6 @@ class CIIUSearchController extends Controller
                 ->where('code', 'like', "{$search}%")
                 ->orWhere('description', 'like', "%{$search}%"))
             ->orderBy('code')
-            ->limit(self::LIMIT)
             ->get();
 
         return CIIUResource::collection($ciius);

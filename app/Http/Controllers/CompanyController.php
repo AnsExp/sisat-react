@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyRequest;
+use App\Http\Resources\CIIUResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Service\CompanyService;
+use App\Models\Ciiu;
 use App\Models\Company;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
-use Inertia\Response;
 
 class CompanyController extends Controller
 {
@@ -21,15 +21,31 @@ class CompanyController extends Controller
      * The companies are deferred: the page renders first and the table is
      * loaded (and later paginated) through partial reloads of this prop only.
      */
-    public function index(): Response
+    public function index(Request $request)
     {
+        $code = trim((string) $request->input('code', ''));
+
         return Inertia::render('companies/index', [
-            'companies' => Inertia::defer(fn () => CompanyResource::collection(Company::query()
-                ->with('ciiu')
-                ->withCount('employees')
-                ->orderBy('name')
-                ->paginate(perPage: config('app.page_limit'), pageName: 'companies_page')
-                ->withQueryString())),
+            'companies' => Inertia::defer(fn () => CompanyResource::collection(
+                Company::query()
+                    ->with('ciiu')
+                    ->withCount('employees')
+                    ->orderBy('name')
+                    ->paginate(perPage: config('app.page_limit'), pageName: 'companies_page')
+                    ->withQueryString()
+            )),
+            'ciius' => Inertia::optional(function () use ($code) {
+                if ($code === '') {
+                    return [];
+                }
+
+                return CIIUResource::collection(
+                    Ciiu::query()
+                        ->whereLike('code', "%{$code}%")
+                        ->limit(20)
+                        ->get()
+                )->resolve();
+            }),
         ]);
     }
 
