@@ -14,15 +14,18 @@ import type { Company, Paginated } from '@/types';
 import { Link } from '@inertiajs/react';
 import companiesRoutes from '@/routes/companies';
 import { Eye } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 type CompaniesTableProps = {
     companies: Paginated<Company>;
     propName?: string;
     pageName?: string;
+    renderAction?: (company: Company) => ReactNode;
 };
 
 export default function CompaniesTable({
     companies,
+    renderAction,
     propName = 'companies',
     pageName = 'companies_page',
 }: CompaniesTableProps) {
@@ -93,10 +96,13 @@ export default function CompaniesTable({
                                     <TableCell className="px-4 tabular-nums">
                                         {company.employees_count ?? 0}
                                     </TableCell>
-                                    <TableCell className="px-4 text-right tabular-nums">
-                                        <Link href={companiesRoutes.show(company)}>
-                                            <Eye size={16} />
-                                        </Link>
+                                    <TableCell className="px-4 tabular-nums">
+                                        <div className='flex gap-2 justify-end'>
+                                            <Link href={companiesRoutes.show(company)}>
+                                                <Eye size={16} />
+                                            </Link>
+                                            {renderAction?.(company)}
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))

@@ -53,9 +53,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     });
 
-    Route::prefix('/sisat/{company:slug}')->group(function () {
+    Route::prefix('/sisat')->group(function () {
 
         Route::get('/', [SisatController::class, 'index'])->name('sisat.index');
+
+        Route::prefix('/{company:slug}')->group(function () {
+
+            Route::get('/', [SisatController::class, 'show'])->name('sisat.show');
+
+        });
 
     });
 

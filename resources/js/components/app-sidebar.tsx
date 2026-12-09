@@ -3,7 +3,8 @@ import {
     BookOpen,
     LucideBuilding2,
     FolderGit2,
-    LayoutGrid
+    LayoutGrid,
+    Landmark
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -21,6 +22,7 @@ import {
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 import companies from '@/routes/companies';
+import sisat from '@/routes/sisat';
 
 const mainNavItems: NavItem[] = [
     {
@@ -65,8 +67,8 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'SISAT y Plan Anual',
-        href: dashboard(),
-        icon: LayoutGrid,
+        href: sisat.index(),
+        icon: Landmark,
     },
     {
         title: 'Indicadores',
