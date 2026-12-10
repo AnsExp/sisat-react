@@ -1,4 +1,4 @@
-import { ChevronDown, UserRound } from 'lucide-react';
+import { ChevronDown, UserRound, UsersRound } from 'lucide-react';
 import {
     ComplianceBar,
     ComplianceStatusLabel,
@@ -11,9 +11,13 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
-import type { ActivityCompliance, ModuleCompliance } from '@/types';
+import type { ActivityCompliance, Company, ModuleCompliance } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Link } from '@inertiajs/react';
+import sisat from '@/routes/sisat';
 
 type ModuleCardProps = {
+    company: Company;
     module: ModuleCompliance;
     /** Activities shown, after the status filter of the page. */
     activities: ActivityCompliance[];
@@ -26,6 +30,7 @@ type ModuleCardProps = {
  */
 export default function ModuleCard({
     module,
+    company,
     activities,
     isOpen,
     onOpenChange,
@@ -38,7 +43,14 @@ export default function ModuleCard({
                 <CollapsibleTrigger className="flex w-full flex-col gap-3 rounded-xl p-4 text-left hover:bg-accent/50">
                     <div className="flex w-full items-start justify-between gap-4">
                         <div className="flex min-w-0 flex-col gap-1">
-                            <span className="font-semibold">{module.name}</span>
+                            <span className="font-semibold">
+                                {module.name}
+                                <Button asChild className='ms-2 text-xs' variant={'outline'} size={'sm'}>
+                                    <Link href={sisat.module({ module, company })}>
+                                        Ver detalles
+                                    </Link>
+                                </Button>
+                            </span>
                             <span className="text-sm text-muted-foreground">
                                 {module.completed} de {total}{' '}
                                 {total === 1
@@ -78,41 +90,43 @@ export default function ModuleCard({
                     ) : (
                         <ul className="divide-y border-t">
                             {activities.map((activity) => (
-                                <li
-                                    key={activity.id}
-                                    className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
-                                >
-                                    <div className="flex min-w-0 flex-col gap-1">
-                                        <span className="text-sm font-medium">
-                                            {activity.name}
-                                        </span>
-                                        {activity.responsable && (
-                                            <span className="flex items-start gap-1 text-xs text-muted-foreground">
-                                                <UserRound className="mt-px size-3.5 shrink-0" />
-                                                <span>
-                                                    {activity.responsable}
-                                                    {activity.support &&
-                                                        ` · Apoyo: ${activity.support}`}
-                                                </span>
+                                <li key={activity.id}>
+                                    <Link className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6" href={sisat.activity({ module, company, activity })}>
+                                        <div className="flex min-w-0 flex-col gap-1">
+                                            <span className="text-sm font-medium">
+                                                {activity.name}
                                             </span>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-col gap-1.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <ComplianceStatusLabel
+                                            {activity.responsable && (
+                                                <span className="flex items-start gap-1 text-xs text-muted-foreground">
+                                                    <UserRound className="mt-px size-3.5 shrink-0" />
+                                                    {activity.responsable}
+                                                    {
+                                                        activity.support &&
+                                                        <>
+                                                            <UsersRound className="mt-px size-3.5 shrink-0" />
+                                                            {activity.support}
+                                                        </>
+                                                    }
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <ComplianceStatusLabel
+                                                    status={activity.status}
+                                                />
+                                                <span className="text-sm font-medium tabular-nums">
+                                                    {formatPercentage(
+                                                        activity.progress,
+                                                    )}
+                                                </span>
+                                            </div>
+                                            <ComplianceBar
+                                                progress={activity.progress}
                                                 status={activity.status}
                                             />
-                                            <span className="text-sm font-medium tabular-nums">
-                                                {formatPercentage(
-                                                    activity.progress,
-                                                )}
-                                            </span>
                                         </div>
-                                        <ComplianceBar
-                                            progress={activity.progress}
-                                            status={activity.status}
-                                        />
-                                    </div>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
