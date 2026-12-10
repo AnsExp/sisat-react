@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
+use App\Modules\ActivityCalculator;
 use Inertia\Inertia;
 
 class ProcessMapping implements ActivityData
@@ -22,6 +23,9 @@ class ProcessMapping implements ActivityData
             'module' => SisatModuleResource::make($module)->resolve(),
             'activity' => SisatActivityResource::make($activity)->resolve(),
             'can_export' => true,
+            'progress' => Inertia::defer(function () use ($company, $activity) {
+                return ActivityCalculator::calculate($company, $activity);
+            }),
             'pagination' => Inertia::defer(function () use ($activity, $company) {
                 return MappedProcessResource::collection(
                     SisatResult::where('sisat_activity_id', $activity->id)

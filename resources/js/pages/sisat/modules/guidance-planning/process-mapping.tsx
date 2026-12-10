@@ -1,6 +1,7 @@
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import ActivityHeader from '@/components/sisat/activity-header';
+import ActivityProgress from '@/components/sisat/activity-progress';
 import ProcessDeleteDialog from '@/components/sisat/process-mapping/process-delete-dialog';
 import ProcessFormDialog from '@/components/sisat/process-mapping/process-form-dialog';
 import ProcessMapDialog from '@/components/sisat/process-mapping/process-map-dialog';
@@ -16,6 +17,7 @@ type ProcessMappingProps = {
     module: SisatModule;
     activity: SisatActivity;
     can_export: boolean;
+    progress?: number;
     pagination?: Paginated<MappedProcess>
 };
 
@@ -28,6 +30,7 @@ export default function ProcessMapping({
     module,
     pagination,
     activity,
+    progress,
     can_export,
 }: ProcessMappingProps) {
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -68,6 +71,8 @@ export default function ProcessMapping({
                     </>
                 }
             />
+
+            <ActivityProgress progress={progress} />
 
             <Deferred
                 data='pagination'

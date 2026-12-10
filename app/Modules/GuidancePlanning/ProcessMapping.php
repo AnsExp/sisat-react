@@ -22,7 +22,7 @@ class ProcessMapping implements ActivityItem
         $results = $activity
             ->results()
             ->where('company_id', $company->id)
-            ->whereNotNull('results->process_map')
+            ->whereNotNull('data->process_map')
             ->count();
 
         return $results / $totalResults;
