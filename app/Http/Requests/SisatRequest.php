@@ -38,7 +38,7 @@ class SisatRequest extends FormRequest
         /** @var SisatRules $rules */
         $rules = app($this->rulesClass());
 
-        return $rules->rules($this->company(), $this->module(), $this->activity());
+        return $rules->rules($this, $this->company(), $this->module(), $this->activity());
     }
 
     /**
