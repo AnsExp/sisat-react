@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react';
 import {
-    ComplianceBar,
     ComplianceStatusLabel,
     formatPercentage,
 } from '@/components/sisat/compliance-status';
@@ -15,6 +15,10 @@ type ActivityProgressProps = {
     progress?: number;
 };
 
+/** Hue of the bar at 0 % (red) and at 100 % (green), in OKLCH. */
+const EMPTY_HUE = 25;
+const FULL_HUE = 145;
+
 /** Status of a percentage, with the same limits as SisatProgressService. */
 function statusOf(percentage: number): ComplianceStatus {
     if (percentage >= 100) {
@@ -22,6 +26,53 @@ function statusOf(percentage: number): ComplianceStatus {
     }
 
     return percentage > 0 ? 'in_progress' : 'pending';
+}
+
+/**
+ * Color of the bar for a percentage: from red, through amber, to green.
+ */
+function barColor(percentage: number): string {
+    const hue = EMPTY_HUE + ((FULL_HUE - EMPTY_HUE) * percentage) / 100;
+
+    return `oklch(0.68 0.17 ${hue})`;
+}
+
+/**
+ * Bar that fills from its previous value (0 on mount) to the percentage,
+ * changing its color as it fills. Without animation when the user prefers
+ * reduced motion.
+ */
+function AnimatedProgressBar({ percentage }: { percentage: number }) {
+    const [shownPercentage, setShownPercentage] = useState(0);
+
+    useEffect(() => {
+        // Two frames, so the empty bar is painted before it starts to fill.
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() =>
+                setShownPercentage(percentage),
+            );
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [percentage]);
+
+    return (
+        <div
+            role="progressbar"
+            aria-valuenow={percentage}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1 w-full overflow-hidden rounded-full bg-muted"
+        >
+            <div
+                className="h-full rounded-full transition-[width,background-color] duration-1000 ease-out motion-reduce:transition-none"
+                style={{
+                    width: `${shownPercentage}%`,
+                    backgroundColor: barColor(shownPercentage),
+                }}
+            />
+        </div>
+    );
 }
 
 /**
@@ -44,7 +95,7 @@ export default function ActivityProgress({ progress }: ActivityProgressProps) {
                         <span className="text-sm text-muted-foreground">
                             Avance de la actividad
                         </span>
-                        <span className="text-4xl font-semibold tabular-nums">
+                        <span className="font-semibold tabular-nums">
                             {formatPercentage(percentage)}
                         </span>
                     </div>
@@ -53,11 +104,7 @@ export default function ActivityProgress({ progress }: ActivityProgressProps) {
                         className="text-sm"
                     />
                 </div>
-                <ComplianceBar
-                    progress={percentage}
-                    status={status}
-                    className="h-3"
-                />
+                <AnimatedProgressBar percentage={percentage} />
             </CardContent>
         </Card>
     );
