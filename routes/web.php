@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
     });
+
+    Route::get('/documents/{document:sha256}', DocumentController::class)->name('document');
 
 });
 

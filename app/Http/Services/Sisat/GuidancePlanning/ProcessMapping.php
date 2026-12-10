@@ -35,6 +35,8 @@ class ProcessMapping implements StoresActivityResult
             $result->data = $data;
             $result->save();
 
+            $result->documents()->create($data['process_map']);
+
             return $result;
         } elseif ($validated['step'] === 'delete') {
             $result = $activity->results()

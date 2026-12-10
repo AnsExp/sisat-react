@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $documentable_type
  * @property int $documentable_id
- * @property string $key
+ * @property string|null $key
  * @property string $filename
  * @property string $filepath
  * @property string $sha256

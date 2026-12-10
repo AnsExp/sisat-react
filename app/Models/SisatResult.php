@@ -55,4 +55,9 @@ class SisatResult extends Model
 
         return $at ? Date::parse($at) : null;
     }
+
+    public function documents()
+    {
+        return $this->morphMany(Document::class, 'documentable');
+    }
 }

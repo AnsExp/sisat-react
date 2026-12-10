@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->string('key')->nullable(true);
             $table->string('filename')->nullable(false);
             $table->string('filepath')->nullable(false);
-            $table->string('sha256')->nullable(false);
+            $table->string('sha256')->nullable(false)->unique(true);
             $table->timestamps();
         });
     }

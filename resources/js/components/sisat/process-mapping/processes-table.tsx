@@ -28,6 +28,8 @@ import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 import type { MappedProcess } from './types';
+import { Link } from '@inertiajs/react';
+import { document } from '@/routes';
 
 type ProcessesTableProps = {
     processes: Paginated<MappedProcess>;
@@ -70,6 +72,8 @@ export default function ProcessesTable({
         propName,
         pageName,
     );
+
+    console.log(processes)
 
     return (
         <Card
@@ -144,12 +148,14 @@ export default function ProcessesTable({
                                     <TableCell className="px-5">
                                         <div className="flex justify-end gap-1">
                                             {process.process_map ? (
-                                                <Button
+                                                <Button asChild
                                                     variant="ghost"
                                                     size="sm"
                                                 >
-                                                    <Download />
-                                                    Descargar
+                                                    <a href={document(process.process_map).url}>
+                                                        <Download />
+                                                        Descargar
+                                                    </a>
                                                 </Button>
                                             ) : (
                                                 <Button

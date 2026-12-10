@@ -32,6 +32,7 @@ class MappedProcessResource extends JsonResource
             'name' => $this->data['name'],
             'process_map' => $processMap === null ? null : [
                 'filename' => $processMap['filename'],
+                'sha256' => $processMap['sha256'],
             ],
         ];
     }
