@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Gender;
 use App\Http\Requests\EmployeeImportRequest;
+use App\Http\Requests\EmployeeListRequest;
 use App\Http\Requests\EmployeeRequest;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
@@ -16,7 +16,6 @@ use App\Models\Company;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class EmployeeController extends Controller
@@ -26,9 +25,9 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Company $company, Request $request)
+    public function index(Company $company, EmployeeListRequest $request)
     {
-        $filters = $this->listFilters($request);
+        $filters = $request->filters();
 
         return Inertia::render('employees/index', [
             'company' => CompanyResource::make($company)->resolve(),
@@ -63,9 +62,9 @@ class EmployeeController extends Controller
      * Summary of the employees of the company, segmented by workspace,
      * position, gender, age group and vulnerability group.
      */
-    public function dashboard(Company $company, Request $request, EmployeeDashboardService $dashboard)
+    public function dashboard(Company $company, EmployeeListRequest $request, EmployeeDashboardService $dashboard)
     {
-        $listFilters = $this->listFilters($request);
+        $listFilters = $request->filters();
         $vulnerabilityGroupId = filter_var($request->query('vulnerability_group_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         $filters = [
@@ -89,49 +88,6 @@ class EmployeeController extends Controller
             'vulnerabilityGroups' => VulnerabilityGroup::query()->orderBy('name')->get(['id', 'name']),
             'stats' => Inertia::defer(fn () => $dashboard->build($company, $filters)),
         ]);
-    }
-
-    /**
-     * Reads the filters of the employees list from the query string. Invalid
-     * values are ignored instead of failing the request.
-     *
-     * @return array{
-     *     search: string|null,
-     *     workspace_id: int|null,
-     *     position_id: int|null,
-     *     gender: string|null,
-     *     min_age: int|null,
-     *     max_age: int|null,
-     *     sort: string,
-     *     direction: string,
-     * }
-     */
-    private function listFilters(Request $request): array
-    {
-        $positiveInteger = fn (string $key): ?int => filter_var(
-            $request->query($key),
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]],
-        ) ?: null;
-
-        $age = function (string $key) use ($request): ?int {
-            $age = filter_var($request->query($key), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 120]]);
-
-            return $age === false ? null : $age;
-        };
-
-        $sort = $request->query('sort');
-
-        return [
-            'search' => Str::limit(trim((string) $request->query('search')), 100, '') ?: null,
-            'workspace_id' => $positiveInteger('workspace_id'),
-            'position_id' => $positiveInteger('position_id'),
-            'gender' => Gender::tryFrom((string) $request->query('gender'))?->value,
-            'min_age' => $age('min_age'),
-            'max_age' => $age('max_age'),
-            'sort' => in_array($sort, Employee::SORTABLE, true) ? $sort : 'name',
-            'direction' => $request->query('direction') === 'desc' ? 'desc' : 'asc',
-        ];
     }
 
     /**

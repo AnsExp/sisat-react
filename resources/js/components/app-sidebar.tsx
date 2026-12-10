@@ -4,7 +4,8 @@ import {
     LucideBuilding2,
     FolderGit2,
     LayoutGrid,
-    Landmark
+    Landmark,
+    FileText
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -23,6 +24,7 @@ import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 import companies from '@/routes/companies';
 import sisat from '@/routes/sisat';
+import femo from '@/routes/femo';
 
 const mainNavItems: NavItem[] = [
     {
@@ -42,8 +44,8 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Evaluaciones FEMO',
-        href: dashboard(),
-        icon: LayoutGrid,
+        href: femo.index(),
+        icon: FileText,
     },
     {
         title: 'Ausentismo',

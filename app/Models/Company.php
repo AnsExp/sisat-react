@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -26,7 +27,8 @@ class Company extends Model
 {
     /**
      * Summary of workspaces
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Workspace, Company>
+     *
+     * @return HasMany<Workspace, Company>
      */
     public function workspaces()
     {
@@ -46,5 +48,10 @@ class Company extends Model
     public function sisatResults()
     {
         return $this->hasMany(SisatResult::class);
+    }
+
+    public static function findBySlug(string $slug)
+    {
+        return self::where('slug', $slug)->first();
     }
 }

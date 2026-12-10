@@ -29,6 +29,8 @@ type EmployeesTableProps = {
     emptyMessage?: string;
     propName?: string;
     pageName?: string;
+    /** Extra buttons shown in the actions column, before the view link. */
+    actions?: (employee: Employee) => ReactNode;
 };
 
 const registeredAtFormatter = new Intl.DateTimeFormat('es', {
@@ -97,6 +99,7 @@ export default function EmployeesTable({
     emptyMessage = 'No hay empleados registrados.',
     propName = 'data',
     pageName = 'page',
+    actions,
 }: EmployeesTableProps) {
     const { goToPage, pageUrl, isLoading } = usePaginatedProp(
         propName,
@@ -215,17 +218,20 @@ export default function EmployeesTable({
                                                 : '—'}
                                         </TableCell>
                                         <TableCell className="px-4 text-right">
-                                            <Link
-                                                href={employeesShow({
-                                                    company: companySlug,
-                                                    employee: employee,
-                                                })}
-                                                className="inline-flex text-muted-foreground hover:text-foreground"
-                                                aria-label={`Ver ${employee.full_name}`}
-                                                prefetch
-                                            >
-                                                <Eye className="size-4" />
-                                            </Link>
+                                            <div className="inline-flex items-center gap-2">
+                                                {actions?.(employee)}
+                                                <Link
+                                                    href={employeesShow({
+                                                        company: companySlug,
+                                                        employee: employee,
+                                                    })}
+                                                    className="inline-flex text-muted-foreground hover:text-foreground"
+                                                    aria-label={`Ver ${employee.full_name}`}
+                                                    prefetch
+                                                >
+                                                    <Eye className="size-4" />
+                                                </Link>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 );
