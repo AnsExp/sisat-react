@@ -1,38 +1,23 @@
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import ActivityHeader from '@/components/sisat/activity-header';
+import ProcessDeleteDialog from '@/components/sisat/process-mapping/process-delete-dialog';
 import ProcessFormDialog from '@/components/sisat/process-mapping/process-form-dialog';
 import ProcessMapDialog from '@/components/sisat/process-mapping/process-map-dialog';
 import ProcessesTable from '@/components/sisat/process-mapping/processes-table';
 import type { MappedProcess } from '@/components/sisat/process-mapping/types';
 import { Button } from '@/components/ui/button';
-import type { Company, SisatActivity, SisatModule } from '@/types';
+import type { Company, Paginated, SisatActivity, SisatModule } from '@/types';
+import { Deferred } from '@inertiajs/react';
+import TableSkeleton from '@/components/table-skeleton';
 
 type ProcessMappingProps = {
     company: Company;
     module: SisatModule;
     activity: SisatActivity;
     can_export: boolean;
+    pagination?: Paginated<MappedProcess>
 };
-
-/**
- * Example processes while the page is visual only; they will come from the
- * server (App\Http\Sisat\GuidancePlanning\ProcessMapping).
- */
-const exampleProcesses: MappedProcess[] = [
-    {
-        id: 1,
-        name: 'Recepción de materia prima',
-        process_map: { filename: 'mapa-recepcion-materia-prima.pdf' },
-    },
-    { id: 2, name: 'Mover producto', process_map: null },
-    {
-        id: 3,
-        name: 'Almacenamiento en bodega',
-        process_map: { filename: 'almacenamiento-bodega.pdf' },
-    },
-    { id: 4, name: 'Despacho de pedidos', process_map: null },
-];
 
 /**
  * Page of the "process mapping" activity of the "guidance and planning"
@@ -41,6 +26,7 @@ const exampleProcesses: MappedProcess[] = [
 export default function ProcessMapping({
     company,
     module,
+    pagination,
     activity,
     can_export,
 }: ProcessMappingProps) {
@@ -48,6 +34,8 @@ export default function ProcessMapping({
     const [processToMap, setProcessToMap] = useState<MappedProcess | null>(
         null,
     );
+    const [processToDelete, setProcessToDelete] =
+        useState<MappedProcess | null>(null);
 
     return (
         <div className="flex h-full flex-1 flex-col gap-4 p-4">
@@ -81,14 +69,34 @@ export default function ProcessMapping({
                 }
             />
 
-            <ProcessesTable
-                processes={exampleProcesses}
-                onUploadMap={setProcessToMap}
-            />
+            <Deferred
+                data='pagination'
+                fallback={<TableSkeleton />}
+            >
+                {
+                    pagination &&
+                    <ProcessesTable
+                        processes={pagination}
+                        onUploadMap={setProcessToMap}
+                        onDelete={setProcessToDelete}
+                    />
+                }
+            </Deferred>
 
             <ProcessMapDialog
+                company={company}
+                module={module}
+                activity={activity}
                 process={processToMap}
                 onClose={() => setProcessToMap(null)}
+            />
+
+            <ProcessDeleteDialog
+                company={company}
+                module={module}
+                activity={activity}
+                process={processToDelete}
+                onClose={() => setProcessToDelete(null)}
             />
         </div>
     );

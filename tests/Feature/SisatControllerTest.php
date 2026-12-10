@@ -10,6 +10,7 @@ use App\Models\SisatResult;
 use App\Models\User;
 use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
+use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -207,4 +208,98 @@ test('the result of an activity is not found when the activity can not take it',
     'under a module it does not belong to' => ['prueba-planificacion', 'prueba-con-servicio'],
     'without rules' => ['prueba-resultados', 'prueba-sin-reglas'],
     'without a class that stores it' => ['prueba-resultados', 'prueba-sin-servicio'],
+]);
+
+test('the process mapping page lists the processes of the company with their map', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $otherCompany = Company::forceCreate(['name' => 'Otra', 'slug' => 'otra', 'ruc' => '0000000000002', 'ciiu_id' => $company->ciiu_id]);
+    $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
+    $activity = createSisatActivity($module, 'Mapeo de procesos');
+    $activity->forceFill(['slug' => 'process-mapping'])->save();
+    $mapped = SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => [
+        'name' => 'Mover producto',
+        'process_map' => ['path' => 'guidance-planning/process-mapping/abc.pdf', 'filename' => 'mapa.pdf', 'sha256' => 'abc'],
+    ]]);
+    $pending = SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => [
+        'name' => 'Despachar pedidos',
+        'process_map' => null,
+    ]]);
+    SisatResult::forceCreate(['company_id' => $otherCompany->id, 'sisat_activity_id' => $activity->id, 'data' => [
+        'name' => 'Proceso de otra empresa',
+        'process_map' => null,
+    ]]);
+
+    $response = $this->get(route('sisat.activity', [$company, $module, $activity]));
+
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/modules/guidance-planning/process-mapping')
+            ->missing('pagination')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('pagination.meta.total', 2)
+                ->has('pagination.links')
+                ->where('pagination.data', [
+                    ['id' => $mapped->id, 'name' => 'Mover producto', 'process_map' => ['filename' => 'mapa.pdf']],
+                    ['id' => $pending->id, 'name' => 'Despachar pedidos', 'process_map' => null],
+                ])
+            )
+        );
+});
+
+/**
+ * The "process mapping" activity, with its real slugs so its rules and
+ * service classes are resolved.
+ */
+function createProcessMappingActivity(): SisatActivity
+{
+    $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
+    $activity = createSisatActivity($module, 'Mapeo de procesos');
+    $activity->forceFill(['slug' => 'process-mapping'])->save();
+
+    return $activity;
+}
+
+function createMappedProcess(Company $company, SisatActivity $activity, string $name): SisatResult
+{
+    return SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => [
+        'name' => $name,
+        'process_map' => null,
+    ]]);
+}
+
+test('a process of the company is deleted from the process mapping activity', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $activity = createProcessMappingActivity();
+    $process = createMappedProcess($company, $activity, 'Mover producto');
+    $kept = createMappedProcess($company, $activity, 'Despachar pedidos');
+
+    $this->post(route('sisat.result', [$company, 'guidance-planning', $activity]), [
+        'step' => 'delete',
+        'result' => ['id' => $process->id],
+    ])->assertRedirect(route('sisat.activity', [$company, 'guidance-planning', $activity]));
+
+    $this->assertModelMissing($process);
+    $this->assertModelExists($kept);
+});
+
+test('a process of another company can not be changed from the process mapping activity', function (array $payload) {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $otherCompany = Company::forceCreate(['name' => 'Otra', 'slug' => 'otra', 'ruc' => '0000000000002', 'ciiu_id' => $company->ciiu_id]);
+    $activity = createProcessMappingActivity();
+    $foreignProcess = createMappedProcess($otherCompany, $activity, 'Proceso de otra empresa');
+
+    $this->post(route('sisat.result', [$company, 'guidance-planning', $activity]), [
+        ...$payload,
+        'result' => ['id' => $foreignProcess->id],
+    ])->assertInvalid(['result.id']);
+
+    expect($foreignProcess->fresh())
+        ->not->toBeNull()
+        ->data->toBe(['name' => 'Proceso de otra empresa', 'process_map' => null]);
+})->with([
+    'deleting it' => [['step' => 'delete']],
+    'uploading its map' => fn () => ['step' => 'map', 'document' => UploadedFile::fake()->create('mapa.pdf', 10)],
 ]);

@@ -1,4 +1,12 @@
-import { Download, FileText, Layers, LayoutGrid, Upload } from 'lucide-react';
+import {
+    Download,
+    FileText,
+    Layers,
+    LayoutGrid,
+    Trash2,
+    Upload,
+} from 'lucide-react';
+import DataPagination from '@/components/data-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,12 +24,20 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { usePaginatedProp } from '@/hooks/use-paginated-prop';
+import { cn } from '@/lib/utils';
+import type { Paginated } from '@/types';
 import type { MappedProcess } from './types';
 
 type ProcessesTableProps = {
-    processes: MappedProcess[];
+    processes: Paginated<MappedProcess>;
+    /** Name of the paginated prop, reloaded alone when the page changes. */
+    propName?: string;
+    pageName?: string;
     /** Called with the process whose map will be uploaded. */
     onUploadMap: (process: MappedProcess) => void;
+    /** Called with the process to delete. */
+    onDelete: (process: MappedProcess) => void;
 };
 
 function EmptyProcesses() {
@@ -46,22 +62,33 @@ function EmptyProcesses() {
 export default function ProcessesTable({
     processes,
     onUploadMap,
+    onDelete,
+    propName = 'pagination',
+    pageName = 'page',
 }: ProcessesTableProps) {
+    const { goToPage, pageUrl, isLoading } = usePaginatedProp(
+        propName,
+        pageName,
+    );
+
     return (
-        <Card className="gap-0 py-0">
+        <Card
+            className={cn('gap-0 py-0 transition-opacity', isLoading && 'opacity-50')}
+            aria-busy={isLoading}
+        >
             <CardHeader className="flex flex-row items-center justify-between gap-4 border-b px-5 py-4">
                 <div className="flex flex-col gap-1">
                     <CardTitle>Procesos registrados</CardTitle>
                     <CardDescription>
-                        {processes.length}{' '}
-                        {processes.length === 1 ? 'registro' : 'registros'}
+                        {processes.meta.total}{' '}
+                        {processes.meta.total === 1 ? 'registro' : 'registros'}
                     </CardDescription>
                 </div>
                 <Badge variant="secondary">Listado</Badge>
             </CardHeader>
 
             <CardContent className="px-0">
-                {processes.length === 0 ? (
+                {processes.meta.total === 0 ? (
                     <EmptyProcesses />
                 ) : (
                     <Table>
@@ -77,7 +104,7 @@ export default function ProcessesTable({
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {processes.map((process) => (
+                            {processes.data.map((process) => (
                                 <TableRow key={process.id}>
                                     <TableCell className="px-5">
                                         <div className="flex items-center gap-3">
@@ -115,7 +142,7 @@ export default function ProcessesTable({
                                         )}
                                     </TableCell>
                                     <TableCell className="px-5">
-                                        <div className="flex justify-end">
+                                        <div className="flex justify-end gap-1">
                                             {process.process_map ? (
                                                 <Button
                                                     variant="ghost"
@@ -136,6 +163,18 @@ export default function ProcessesTable({
                                                     Subir mapa
                                                 </Button>
                                             )}
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                aria-label={`Eliminar ${process.name}`}
+                                                title="Eliminar"
+                                                onClick={() =>
+                                                    onDelete(process)
+                                                }
+                                            >
+                                                <Trash2 />
+                                            </Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -144,6 +183,17 @@ export default function ProcessesTable({
                     </Table>
                 )}
             </CardContent>
+
+            {processes.meta.last_page > 1 && (
+                <div className="border-t px-5 py-3">
+                    <DataPagination
+                        meta={processes.meta}
+                        pageUrl={pageUrl}
+                        onPageChange={goToPage}
+                        disabled={isLoading}
+                    />
+                </div>
+            )}
         </Card>
     );
 }

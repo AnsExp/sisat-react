@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { TriangleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +22,8 @@ type ConfirmDeleteDialogProps = {
     onOpenChange: (open: boolean) => void;
     title: string;
     description: string;
+    /** Extra fields sent with the request, e.g. hidden inputs. */
+    children?: ReactNode;
 };
 
 /**
@@ -33,6 +36,7 @@ export default function ConfirmDeleteDialog({
     onOpenChange,
     title,
     description,
+    children,
 }: ConfirmDeleteDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -53,6 +57,8 @@ export default function ConfirmDeleteDialog({
                 >
                     {({ processing, errors }) => (
                         <>
+                            {children}
+
                             {Object.values(errors).map((message) => (
                                 <InputError key={message} message={message} />
                             ))}

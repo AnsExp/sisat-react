@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function CompaniesTableSkeleton({
+export default function TableSkeleton({
     rows = 8,
 }: {
     rows?: number;
