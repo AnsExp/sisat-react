@@ -1,6 +1,7 @@
 <?php
 
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -73,5 +74,25 @@ if (! function_exists('download')) {
             fn () => print ($storage->get($path)),
             $filename ?? basename($path),
         );
+    }
+}
+
+if (! function_exists('store_document')) {
+    function store_document(UploadedFile $document)
+    {
+        $storage = storage();
+
+        $sha256 = sha256($document->getContent());
+
+        $storage->put(
+            "{$sha256}.{$document->getClientOriginalExtension()}",
+            $document->getContent()
+        );
+
+        return [
+            'filename' => $document->getClientOriginalName(),
+            'filepath' => "{$sha256}.{$document->getClientOriginalExtension()}",
+            'sha256' => $sha256,
+        ];
     }
 }

@@ -2,27 +2,39 @@
 
 namespace App\Http\Sisat;
 
+use App\Http\Resources\CompanyResource;
+use App\Http\Resources\SisatModuleResource;
 use App\Models\Company;
 use App\Models\SisatModule;
 use Illuminate\Support\Str;
 
 final class SisatModuleData
 {
-    public static function data(Company $company, SisatModule $module)
+    /**
+     * Props of the page of a module: the company and the module with its
+     * activities, plus the data of its own class, App\Http\Sisat\{Module},
+     * which takes precedence.
+     *
+     * @return array<string, mixed>
+     */
+    public static function data(Company $company, SisatModule $module): array
     {
-        $moduleClass = Str::pascal($module->slug);
-        $class = "App\\Http\\Sisat\\{$moduleClass}";
+        $base = [
+            'company' => CompanyResource::make($company)->resolve(),
+            'module' => SisatModuleResource::make(
+                $module->load(['activities' => fn ($query) => $query->orderBy('id')])
+            )->resolve(),
+        ];
 
-        if (! class_exists($class)) {
-            return [];
+        $class = 'App\\Http\\Sisat\\'.Str::pascal($module->slug);
+
+        if (! class_exists($class) || ! is_subclass_of($class, ModuleData::class)) {
+            return $base;
         }
 
-        $moduleData = new $class;
+        /** @var ModuleData $moduleData */
+        $moduleData = app($class);
 
-        if ($moduleData instanceof ModuleData) {
-            return $moduleData->data($company, $module);
-        }
-
-        return [];
+        return array_merge($base, $moduleData->data($company, $module));
     }
 }

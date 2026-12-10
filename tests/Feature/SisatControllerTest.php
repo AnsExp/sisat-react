@@ -10,6 +10,7 @@ use App\Models\SisatResult;
 use App\Models\User;
 use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
+use Database\Seeders\SisatSeeder;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -303,3 +304,48 @@ test('a process of another company can not be changed from the process mapping a
     'deleting it' => [['step' => 'delete']],
     'uploading its map' => fn () => ['step' => 'map', 'document' => UploadedFile::fake()->create('mapa.pdf', 10)],
 ]);
+
+test('every seeded sisat module and activity has its page', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $this->seed(SisatSeeder::class);
+    $modules = SisatModule::query()->with('activities')->whereNotLike('slug', 'prueba-%')->get();
+
+    expect($modules)->toHaveCount(10)
+        ->and($modules->flatMap->activities)->toHaveCount(59);
+
+    foreach ($modules as $module) {
+        $this->get(route('sisat.module', [$company, $module]))->assertOk();
+
+        foreach ($module->activities as $activity) {
+            $this->get(route('sisat.activity', [$company, $module, $activity]))->assertOk();
+        }
+    }
+});
+
+test('the pages without their own data class get the company, the module and the activity', function () {
+    $this->actingAs(User::factory()->create());
+    $company = createSisatScenario();
+    $module = SisatModule::forceCreate(['name' => 'Análisis de información', 'slug' => 'information-analysis']);
+    $activity = createSisatActivity($module, 'Línea base de peligros');
+    $activity->forceFill(['slug' => 'work-hazard-baseline'])->save();
+
+    $this->get(route('sisat.module', [$company, $module]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/modules/information-analysis')
+            ->where('company.slug', 'acme')
+            ->where('module.slug', 'information-analysis')
+            ->where('module.activities.0.slug', 'work-hazard-baseline')
+        );
+
+    $this->get(route('sisat.activity', [$company, $module, $activity]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/modules/information-analysis/work-hazard-baseline')
+            ->where('company.slug', 'acme')
+            ->where('module.slug', 'information-analysis')
+            ->where('activity.slug', 'work-hazard-baseline')
+            ->where('activity.name', 'Línea base de peligros')
+        );
+});

@@ -28,20 +28,9 @@ class ProcessMapping implements StoresActivityResult
             $document = $validated['document'];
             $result = SisatResult::find($validated['result']['id']);
 
-            $storage = storage();
-            $sha256 = sha256($document->getContent());
-            $storage->put(
-                "{$sha256}.{$document->getClientOriginalExtension()}",
-                $document->getContent()
-            );
-
             $data = $result->data;
 
-            $data['process_map'] = [
-                'filename' => $document->getClientOriginalName(),
-                'filepath' => "{$sha256}.{$document->getClientOriginalExtension()}",
-                'sha256' => $sha256,
-            ];
+            $data['process_map'] = store_document($document);
 
             $result->data = $data;
             $result->save();
