@@ -33,7 +33,6 @@ export default function NotFound() {
                             >
                                 404
                             </span>
-                            <SearchX className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" />
                         </div>
                         <h1 className="text-2xl font-semibold">
                             Página no encontrada
