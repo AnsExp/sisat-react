@@ -28,7 +28,6 @@ import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 import type { MappedProcess } from './types';
-import { Link } from '@inertiajs/react';
 import { document } from '@/routes';
 
 type ProcessesTableProps = {
