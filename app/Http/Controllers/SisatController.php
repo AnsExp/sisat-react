@@ -2,21 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SisatRequest;
 use App\Http\Resources\CIIUResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Service\SisatProgressService;
+use App\Http\Service\SisatService;
 use App\Http\Sisat\SisatActivityData;
 use App\Http\Sisat\SisatModuleData;
 use App\Models\Ciiu;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SisatController extends Controller
 {
+    public function __construct(private SisatService $service) {}
+
     /**
      * SISAT compliance of the company: global, per module and per activity.
      */
@@ -92,5 +97,16 @@ class SisatController extends Controller
         abort(404);
     }
 
-    public function result() {}
+    /**
+     * Stores the result of a SISAT activity of the company. SisatRequest checks
+     * that the activity belongs to the module and validates with its rules.
+     */
+    public function result(SisatRequest $request, Company $company, SisatModule $module, SisatActivity $activity): RedirectResponse
+    {
+        $this->service->store($company, $module, $activity, $request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Resultado de {$activity->name} guardado."]);
+
+        return to_route('sisat.activity', [$company, $module, $activity]);
+    }
 }

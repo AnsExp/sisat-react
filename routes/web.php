@@ -69,6 +69,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::prefix('/{activity:slug}')->group(function () {
 
                     Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity');
+                    Route::post('/', [SisatController::class, 'result'])->name('sisat.result');
 
                 });
 

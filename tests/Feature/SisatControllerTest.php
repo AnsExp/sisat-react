@@ -142,3 +142,69 @@ test('an activity is not found under a module it does not belong to', function (
     $this->get(route('sisat.activity', [$company, 'prueba-vigilancia', 'prueba-diagnostico']))
         ->assertNotFound();
 });
+
+/**
+ * The "prueba-resultados" module with the activities of the fixture classes
+ * and one activity without classes.
+ *
+ * @return array{0: Company, 1: SisatModule}
+ */
+function createSisatResultScenario(): array
+{
+    require_once __DIR__.'/../Fixtures/SisatActivityClasses.php';
+
+    $company = createSisatScenario();
+    $module = SisatModule::forceCreate(['name' => 'Resultados', 'slug' => 'prueba-resultados']);
+
+    createSisatActivity($module, 'Con servicio');
+    createSisatActivity($module, 'Sin servicio');
+    createSisatActivity($module, 'Sin reglas');
+
+    return [$company, $module];
+}
+
+test('guests can not store the result of an activity', function () {
+    [$company, $module] = createSisatResultScenario();
+
+    $this->post(route('sisat.result', [$company, $module, 'prueba-con-servicio']), ['score' => 80])
+        ->assertRedirect(route('login'));
+
+    $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug('prueba-con-servicio')->id]);
+});
+
+test('the result of an activity stores only its validated data', function () {
+    $this->actingAs(User::factory()->create());
+    [$company, $module] = createSisatResultScenario();
+    $activity = SisatActivity::findBySlug('prueba-con-servicio');
+
+    $this->post(route('sisat.result', [$company, $module, $activity]), ['score' => 80, 'unvalidated' => 'x'])
+        ->assertRedirect(route('sisat.activity', [$company, $module, $activity]));
+
+    $result = SisatResult::query()->where('sisat_activity_id', $activity->id)->sole();
+    expect($result->company_id)->toBe($company->id)
+        ->and($result->data)->toBe(['score' => 80]);
+});
+
+test('the result of an activity is not stored when it fails the activity rules', function () {
+    $this->actingAs(User::factory()->create());
+    [$company, $module] = createSisatResultScenario();
+
+    $this->post(route('sisat.result', [$company, $module, 'prueba-con-servicio']), ['score' => 150])
+        ->assertInvalid(['score']);
+
+    $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug('prueba-con-servicio')->id]);
+});
+
+test('the result of an activity is not found when the activity can not take it', function (string $moduleSlug, string $activitySlug) {
+    $this->actingAs(User::factory()->create());
+    [$company] = createSisatResultScenario();
+
+    $this->post(route('sisat.result', [$company, $moduleSlug, $activitySlug]), ['score' => 80])
+        ->assertNotFound();
+
+    $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug($activitySlug)->id]);
+})->with([
+    'under a module it does not belong to' => ['prueba-planificacion', 'prueba-con-servicio'],
+    'without rules' => ['prueba-resultados', 'prueba-sin-reglas'],
+    'without a class that stores it' => ['prueba-resultados', 'prueba-sin-servicio'],
+]);
