@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Service;
+namespace App\Http\Services;
 
-use App\Http\Service\Sisat\StoresActivityResult;
+use App\Http\Services\Sisat\StoresActivityResult;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
@@ -14,13 +14,13 @@ class SisatService
 {
     /**
      * Stores the result of the activity with its own class,
-     * App\Http\Service\Sisat\{Module}\{Activity}. Not found when the activity has none.
+     * App\Http\Services\Sisat\{Module}\{Activity}. Not found when the activity has none.
      *
      * @param  array<string, mixed>  $validated
      */
     public function store(Company $company, SisatModule $module, SisatActivity $activity, array $validated): SisatResult
     {
-        $class = 'App\\Http\\Service\\Sisat\\'.Str::pascal($module->slug).'\\'.Str::pascal($activity->slug);
+        $class = 'App\\Http\\Services\\Sisat\\'.Str::pascal($module->slug).'\\'.Str::pascal($activity->slug);
 
         abort_unless(class_exists($class) && is_subclass_of($class, StoresActivityResult::class), 404);
 

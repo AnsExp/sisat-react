@@ -15,25 +15,25 @@ $generatedServices = [
 
 beforeEach(function () use ($generatedServices) {
     foreach ($generatedServices as $service) {
-        if (File::exists(app_path("Http/Service/{$service}"))) {
-            $this->fail("app/Http/Service/{$service} already exists; rename it in this test so it is not deleted.");
+        if (File::exists(app_path("Http/Services/{$service}"))) {
+            $this->fail("app/Http/Services/{$service} already exists; rename it in this test so it is not deleted.");
         }
     }
 });
 
 afterEach(function () use ($generatedServices) {
     foreach ($generatedServices as $service) {
-        File::delete(app_path("Http/Service/{$service}"));
+        File::delete(app_path("Http/Services/{$service}"));
     }
 });
 
 test('it creates the service of a model with store, update and destroy', function () {
     $this->artisan('make:service', ['--model' => 'SisatActivity'])->assertSuccessful();
 
-    $contents = File::get(app_path('Http/Service/SisatActivityService.php'));
+    $contents = File::get(app_path('Http/Services/SisatActivityService.php'));
 
     expect($contents)
-        ->toContain('namespace App\Http\Service;')
+        ->toContain('namespace App\Http\Services;')
         ->toContain('use App\Models\SisatActivity;')
         ->toContain('class SisatActivityService')
         ->toContain('public function store(Request $request): SisatActivity')
@@ -45,7 +45,7 @@ test('it creates the service of a model with store, update and destroy', functio
 test('it accepts a custom service name', function () {
     $this->artisan('make:service', ['name' => 'GeneratedPositionService', '--model' => 'Position'])->assertSuccessful();
 
-    expect(File::get(app_path('Http/Service/GeneratedPositionService.php')))
+    expect(File::get(app_path('Http/Services/GeneratedPositionService.php')))
         ->toContain('class GeneratedPositionService')
         ->toContain('public function destroy(Position $position): void');
 });
@@ -53,7 +53,7 @@ test('it accepts a custom service name', function () {
 test('it creates a generic service without a model', function () {
     $this->artisan('make:service', ['name' => 'GeneratedReportService'])->assertSuccessful();
 
-    expect(File::get(app_path('Http/Service/GeneratedReportService.php')))
+    expect(File::get(app_path('Http/Services/GeneratedReportService.php')))
         ->toContain('class GeneratedReportService')
         ->toContain('public function update(Request $request, Model $model): Model');
 });
@@ -61,7 +61,7 @@ test('it creates a generic service without a model', function () {
 test('it uses the default request when none is given', function () {
     $this->artisan('make:service', ['--model' => 'SisatActivity'])->assertSuccessful();
 
-    expect(File::get(app_path('Http/Service/SisatActivityService.php')))
+    expect(File::get(app_path('Http/Services/SisatActivityService.php')))
         ->toContain("use App\Models\SisatActivity;\nuse Illuminate\Http\Request;\nuse Illuminate\Support\Facades\DB;")
         ->toContain('public function store(Request $request): SisatActivity');
 });
@@ -69,7 +69,7 @@ test('it uses the default request when none is given', function () {
 test('it receives the custom request in store and update', function () {
     $this->artisan('make:service', ['--model' => 'SisatActivity', '--request' => 'CompanyRequest'])->assertSuccessful();
 
-    expect(File::get(app_path('Http/Service/SisatActivityService.php')))
+    expect(File::get(app_path('Http/Services/SisatActivityService.php')))
         ->toContain("use App\Http\Requests\CompanyRequest;\nuse App\Models\SisatActivity;\nuse Illuminate\Support\Facades\DB;")
         ->not->toContain('use Illuminate\Http\Request;')
         ->toContain('public function store(CompanyRequest $request): SisatActivity')
@@ -79,7 +79,7 @@ test('it receives the custom request in store and update', function () {
 test('it receives the custom request in a service without a model', function () {
     $this->artisan('make:service', ['name' => 'GeneratedReportService', '--request' => 'EmployeeRequest'])->assertSuccessful();
 
-    expect(File::get(app_path('Http/Service/GeneratedReportService.php')))
+    expect(File::get(app_path('Http/Services/GeneratedReportService.php')))
         ->toContain("use App\Http\Requests\EmployeeRequest;\nuse Illuminate\Database\Eloquent\Model;")
         ->toContain('public function update(EmployeeRequest $request, Model $model): Model')
         ->toContain('public function destroy(Model $model): void');
@@ -88,13 +88,13 @@ test('it receives the custom request in a service without a model', function () 
 test('it fails when the request does not exist', function () {
     $this->artisan('make:service', ['--model' => 'SisatActivity', '--request' => 'UnknownRequest'])->assertFailed();
 
-    expect(File::exists(app_path('Http/Service/SisatActivityService.php')))->toBeFalse();
+    expect(File::exists(app_path('Http/Services/SisatActivityService.php')))->toBeFalse();
 });
 
 test('it fails when the model does not exist', function () {
     $this->artisan('make:service', ['--model' => 'Unknown'])->assertFailed();
 
-    expect(File::exists(app_path('Http/Service/UnknownService.php')))->toBeFalse();
+    expect(File::exists(app_path('Http/Services/UnknownService.php')))->toBeFalse();
 });
 
 test('it fails without a name or a model', function () {
@@ -102,9 +102,9 @@ test('it fails without a name or a model', function () {
 });
 
 test('it does not overwrite an existing service', function () {
-    $original = File::get(app_path('Http/Service/CompanyService.php'));
+    $original = File::get(app_path('Http/Services/CompanyService.php'));
 
     $this->artisan('make:service', ['--model' => 'Company']);
 
-    expect(File::get(app_path('Http/Service/CompanyService.php')))->toBe($original);
+    expect(File::get(app_path('Http/Services/CompanyService.php')))->toBe($original);
 });

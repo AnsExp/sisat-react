@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PositionRequest;
-use App\Http\Service\PositionService;
+use App\Http\Services\PositionService;
 use App\Models\Company;
 use App\Models\Position;
 use App\Models\Workspace;

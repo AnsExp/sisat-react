@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WorkspaceRequest;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\WorkspaceResource;
-use App\Http\Service\WorkspaceService;
+use App\Http\Services\WorkspaceService;
 use App\Models\Company;
 use App\Models\Workspace;
 use Inertia\Inertia;

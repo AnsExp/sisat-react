@@ -14,10 +14,11 @@ namespace App\Http\Requests\Sisat\PruebaResultados {
     use App\Models\Company;
     use App\Models\SisatActivity;
     use App\Models\SisatModule;
+    use Illuminate\Http\Request;
 
     class PruebaConServicio implements SisatRules
     {
-        public function rules(Company $company, SisatModule $module, SisatActivity $activity): array
+        public function rules(Request $request, Company $company, SisatModule $module, SisatActivity $activity): array
         {
             return ['score' => ['required', 'integer', 'between:0,100']];
         }
@@ -26,9 +27,9 @@ namespace App\Http\Requests\Sisat\PruebaResultados {
     class PruebaSinServicio extends PruebaConServicio {}
 }
 
-namespace App\Http\Service\Sisat\PruebaResultados {
+namespace App\Http\Services\Sisat\PruebaResultados {
 
-    use App\Http\Service\Sisat\StoresActivityResult;
+    use App\Http\Services\Sisat\StoresActivityResult;
     use App\Models\Company;
     use App\Models\SisatActivity;
     use App\Models\SisatModule;

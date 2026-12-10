@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Service\Sisat\GuidancePlanning;
+namespace App\Http\Services\Sisat\GuidancePlanning;
 
-use App\Http\Service\Sisat\StoresActivityResult;
+use App\Http\Services\Sisat\StoresActivityResult;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;

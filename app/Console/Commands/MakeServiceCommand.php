@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
- * Generates a service class in app/Http/Service with the store, update and
+ * Generates a service class in app/Http/Services with the store, update and
  * destroy methods, following the structure of CompanyService.
  *
  * Without --model the methods receive a generic Eloquent model, and without
@@ -87,7 +87,7 @@ class MakeServiceCommand extends GeneratorCommand
      */
     protected function getDefaultNamespace($rootNamespace): string
     {
-        return $rootNamespace.'\Http\Service';
+        return $rootNamespace.'\Http\Services';
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\WorkspaceResource;
-use App\Http\Service\CompanyService;
+use App\Http\Services\CompanyService;
 use App\Models\Ciiu;
 use App\Models\Company;
 use App\Models\Workspace;

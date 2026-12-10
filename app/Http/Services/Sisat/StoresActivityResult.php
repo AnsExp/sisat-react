@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Service\Sisat;
+namespace App\Http\Services\Sisat;
 
 use App\Models\Company;
 use App\Models\SisatActivity;
@@ -9,7 +9,7 @@ use App\Models\SisatResult;
 
 /**
  * Stores the result of one SISAT activity. Implemented by
- * App\Http\Service\Sisat\{Module}\{Activity}.
+ * App\Http\Services\Sisat\{Module}\{Activity}.
  */
 interface StoresActivityResult
 {
