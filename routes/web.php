@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\FemoController;
+use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
 use App\Http\Controllers\WorkspaceController;
@@ -15,6 +16,7 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
+    Route::get('info', InfoController::class)->name('info');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');

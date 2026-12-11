@@ -5,14 +5,6 @@ import EmployeesFilters from '@/components/employees/employees-filters';
 import EmployeesTable from '@/components/employees/employees-table';
 import FemoFormDialog from '@/components/femo/femo-form-dialog';
 import TableSkeleton from '@/components/table-skeleton';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { index as femoIndex } from '@/routes/femo';
 import type {
     Company,
@@ -23,11 +15,8 @@ import type {
     Workspace,
 } from '@/types';
 
-type CompanyOption = Pick<Company, 'slug' | 'name'>;
-
 type IndexProps = {
-    companies: CompanyOption[];
-    company: Company;
+    currentCompany: Company;
     filters: EmployeeFilters;
     workspaces: Workspace[];
     data?: Paginated<Employee>;
@@ -71,8 +60,7 @@ function hasActiveFilters(filters: EmployeeFilters): boolean {
 }
 
 export default function Index({
-    companies,
-    company,
+    currentCompany: company,
     filters: appliedFilters,
     workspaces,
     data,
@@ -148,28 +136,6 @@ export default function Index({
                             </p>
                         </div>
                     </header>
-
-                    <div className="flex flex-col gap-1.5 sm:w-72">
-                        <Label htmlFor="femo-company">Empresa</Label>
-                        <Select
-                            value={company.slug}
-                            onValueChange={changeCompany}
-                        >
-                            <SelectTrigger id="femo-company" className="w-full">
-                                <SelectValue placeholder="Selecciona una empresa" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {companies.map((option) => (
-                                    <SelectItem
-                                        key={option.slug}
-                                        value={option.slug}
-                                    >
-                                        {option.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
                 </div>
 
                 <EmployeesFilters

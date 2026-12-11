@@ -6,7 +6,8 @@ import {
     FolderGit2,
     LayoutGrid,
     Landmark,
-    FileText
+    FileText,
+    Info
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -30,7 +31,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { dashboard } from '@/routes';
+import { dashboard, info } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
 import companies from '@/routes/companies';
@@ -47,11 +48,6 @@ const mainNavItems: NavItem[] = [
         title: 'Guía de Inicio',
         href: dashboard(),
         icon: LayoutGrid,
-    },
-    {
-        title: 'Empresas',
-        href: companies.index(),
-        icon: LucideBuilding2,
     },
     {
         title: 'Evaluaciones FEMO',
@@ -100,6 +96,11 @@ const footerNavItems: NavItem[] = [
         title: 'Documentation',
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
+    },
+    {
+        title: 'Información de Empresa',
+        href: info(),
+        icon: Info,
     },
 ];
 

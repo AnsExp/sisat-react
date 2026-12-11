@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EmployeeListRequest;
-use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\WorkspaceResource;
-use App\Models\Company;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -17,15 +16,11 @@ class FemoController extends Controller
      */
     public function index(EmployeeListRequest $request)
     {
-        $companies = Company::orderBy('name')->select('slug', 'name')->get();
-        $slug = $request->input('company', null);
-        $company = Company::findBySlug($slug ?? $companies->first()->slug);
+        $company = CurrentCompany::get($request);
         $company->load('ciiu');
         $filters = $request->filters();
 
         return Inertia::render('femo/index', [
-            'companies' => $companies,
-            'company' => CompanyResource::make($company)->resolve(),
             'filters' => $filters,
             'workspaces' => WorkspaceResource::collection(
                 $company->workspaces()
