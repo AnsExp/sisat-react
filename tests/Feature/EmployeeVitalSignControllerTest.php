@@ -34,7 +34,7 @@ test('the vital signs of an employee are saved and shown', function () {
     $this->actingAs(User::factory()->create());
     $employee = createEmployeeForVitalSigns();
 
-    $this->put(route('employees.vital-signs.update', $employee), [
+    $this->put(route('employees.vital-signs', $employee), [
         'height' => '172.5',
         'weight' => '68',
         'laterality' => 'left',
@@ -61,7 +61,7 @@ test('updating the vital signs replaces the stored values and removes the empty 
         ['key' => 'blood_type', 'value' => 'O+'],
     ]);
 
-    $this->put(route('employees.vital-signs.update', $employee), [
+    $this->put(route('employees.vital-signs', $employee), [
         'height' => '175',
         'blood_type' => '',
     ])->assertSessionHasNoErrors();
@@ -73,7 +73,7 @@ test('invalid vital signs are rejected', function () {
     $this->actingAs(User::factory()->create());
     $employee = createEmployeeForVitalSigns();
 
-    $this->put(route('employees.vital-signs.update', $employee), [
+    $this->put(route('employees.vital-signs', $employee), [
         'height' => '900',
         'weight' => 'abc',
         'laterality' => 'up',

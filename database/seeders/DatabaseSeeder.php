@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             UsersSeeder::class,
             CiiuSeeder::class,
             CiuoSeeder::class,
+            VulnerabilityGroupSeeder::class,
             CompanySeeder::class,
             SisatSeeder::class,
         ]);

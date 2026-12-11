@@ -9,6 +9,9 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 - [ ] **Ausentismo de trabajadores**
 - [ ] **Capacitaciones**
 - [ ] **Grupos vulnerables**
+  - [x] Catálogo común a todas las empresas (`VulnerabilityGroupSeeder`) con CRUD en `/vulnerability-groups` (modales de crear, editar y eliminar).
+  - [ ] Asignar grupos a cada empleado (`employee_vulnerabilities`, con vigencia) desde su ficha.
+  - [ ] Unificar las listas sueltas con el catálogo: la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php` y las de atención prioritaria del FEMO.
   - Ya existen los modelos `VulnerabilityGroup` y `EmployeeVulnerability`, el filtro en `employees/dashboard` y la página SISAT `information-analysis/vulnerable-groups-followup`. Revisar qué se reutiliza.
 - [ ] **Indicadores generales de la empresa**
 

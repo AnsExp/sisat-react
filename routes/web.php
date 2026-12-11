@@ -9,6 +9,7 @@ use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
+use App\Http\Controllers\VulnerabilityGroupController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
             Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update');
             Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
         });
+
+    });
+
+    Route::prefix('/vulnerability-groups')->group(function () {
+
+        Route::get('/', [VulnerabilityGroupController::class, 'index'])->name('vulnerability-groups.index');
+        Route::post('/', [VulnerabilityGroupController::class, 'store'])->name('vulnerability-groups.store');
+        Route::put('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'update'])->name('vulnerability-groups.update');
+        Route::delete('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'destroy'])->name('vulnerability-groups.destroy');
 
     });
 

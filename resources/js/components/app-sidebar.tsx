@@ -35,6 +35,7 @@ import { dashboard, info } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
 import sisat from '@/routes/sisat';
+import vulnerabilityGroups from '@/routes/vulnerability-groups';
 import femo from '@/routes/femo';
 
 const mainNavItems: NavItem[] = [
@@ -60,7 +61,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Grupos Vulnerables',
-        href: dashboard(),
+        href: vulnerabilityGroups.index(),
         icon: LayoutGrid,
     },
     {

@@ -6,6 +6,30 @@ import type { Workspace } from './workspace';
 /**
  * Occupation of the International Standard Classification of Occupations.
  */
+/** A group of the shared catalog of vulnerability groups. */
+export type VulnerabilityGroup = {
+    id: number;
+    slug: string;
+    name: string;
+    description: string | null;
+    /** Employees of the current company in the group today. */
+    employees_count?: number;
+};
+
+/** A vulnerability group an employee belongs to, in a period. */
+export type EmployeeVulnerability = {
+    id: number;
+    employee_id: number;
+    vulnerability_group_id: number;
+    valid_from: string;
+    /** Null while the condition has no end date. */
+    valid_to: string | null;
+    /** In force today: already started and not yet ended. */
+    is_active: boolean;
+    notes: string | null;
+    vulnerability_group?: VulnerabilityGroup;
+};
+
 export type Ciuo = {
     id: number;
     code: string;
@@ -53,6 +77,7 @@ export type Employee = {
     ciuo?: Ciuo | null;
     documents?: Document[];
     vital_signs?: EmployeeVitalSigns;
+    vulnerabilities?: EmployeeVulnerability[];
     created_at: string | null;
     updated_at: string | null;
 };
