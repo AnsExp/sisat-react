@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\CompanyResource;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'currentCompany' => CompanyResource::make(CurrentCompany::get())->resolve(),
+            'allowedCompanies' => CompanyResource::collection(CurrentCompany::allowed())->resolve(),
         ];
     }
 }
