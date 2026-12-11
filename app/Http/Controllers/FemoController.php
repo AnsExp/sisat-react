@@ -47,7 +47,7 @@ class FemoController extends Controller
     public function form(Employee $employee)
     {
         return Inertia::render('femo/form', [
-            'employee' => EmployeeResource::make($employee->load(['workspace', 'position']))->resolve(),
+            'employee' => EmployeeResource::make($employee->load(['workspace', 'position', 'ciuo', 'vitalSigns']))->resolve(),
         ]);
     }
 

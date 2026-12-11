@@ -102,8 +102,6 @@ test('a complete femo evaluation passes the validation', function () {
     $employee = femoEmployee();
 
     $this->post(route('femo.store', $employee), validFemoPayload([
-        'ciuo' => ['code' => '4110'],
-        'blood_type' => 'O+',
         'priority_care' => ['pregnant' => 'on'],
         'blood_pressure' => '120/80',
         'temperature' => '36.5',
@@ -143,9 +141,31 @@ test('invalid femo values are rejected', function (array $input, string $field, 
 })->with([
     'future attention date' => [['attended_at' => '2099-01-01'], 'attended_at', 'El campo fecha de atención no puede ser una fecha futura.'],
     'unknown aptitude' => [['aptitude' => 'fit_with_limitations'], 'aptitude', 'La aptitud médica seleccionada no es válida.'],
-    'unknown ciuo' => [['ciuo' => ['code' => '9999']], 'ciuo.code', 'El valor seleccionado en puesto de trabajo (CIUO) no existe.'],
     'blood pressure without slash' => [['blood_pressure' => '120'], 'blood_pressure', 'La presión arterial debe tener el formato 120/80.'],
     'temperature out of range' => [['temperature' => '370'], 'temperature', 'El campo temperatura debe estar entre 30 y 45.'],
     'malformed cie-10 code' => [['diagnoses' => [['code' => '10Z']]], 'diagnoses.0.code', 'El código CIE-10 debe tener el formato Z10 o Z10.0.'],
     'more than six diagnoses' => [['diagnoses' => array_fill(0, 7, ['type' => 'pre'])], 'diagnoses', 'No se pueden registrar más de 6 elementos en diagnósticos.'],
 ]);
+
+test('the femo form receives the ciuo and the vital signs of the employee', function () {
+    $this->actingAs(User::factory()->create());
+    $employee = femoEmployee();
+    $employee->vitalSigns()->createMany([
+        ['key' => 'height', 'value' => '165'],
+        ['key' => 'weight', 'value' => '60.5'],
+        ['key' => 'laterality', 'value' => 'right'],
+        ['key' => 'blood_type', 'value' => 'A+'],
+    ]);
+
+    $this->get(route('femo.form', $employee))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('femo/form')
+            ->where('employee.ciuo.code', '4110')
+            ->where('employee.ciuo.title', 'Empleado de oficina')
+            ->where('employee.vital_signs.height', '165')
+            ->where('employee.vital_signs.weight', '60.5')
+            ->where('employee.vital_signs.laterality', 'right')
+            ->where('employee.vital_signs.blood_type', 'A+')
+        );
+});

@@ -119,27 +119,43 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee)
     {
+        $employee->load('vitalSigns');
+
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
-                $employee->load(['workspace', 'position', 'documents' => fn ($query) => $query->latest()])
+                $employee->load(['workspace', 'position', 'vitalSigns', 'documents' => fn ($query) => $query->latest()])
+            )->resolve(),
+            'workspaces' => WorkspaceResource::collection(
+                $employee->company->workspaces()
+                    ->with(['positions' => fn ($query) => $query->orderBy('name')])
+                    ->orderBy('name')
+                    ->get()
             )->resolve(),
         ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Update the specified resource in storage.
      */
-    public function edit(Employee $employee)
+    public function vitalSigns(Request $request, Employee $employee)
     {
-        //
+        $employee = $this->service->update($request, $employee);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} creado."]);
+
+        return to_route('employees.show');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Employee $employee)
+    public function update(EmployeeRequest $request, Employee $employee)
     {
-        //
+        $employee = $this->service->update($request, $employee);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} creado."]);
+
+        return to_route('employees.show');
     }
 
     /**

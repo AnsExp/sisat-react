@@ -4,6 +4,7 @@ namespace App\Http\Services;
 
 use App\Models\Company;
 use App\Models\Employee;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -34,12 +35,36 @@ class EmployeeService
 
     public function update(Request $request, Employee $employee): Employee
     {
-        return DB::transaction(function () use ($employee) {
+        return DB::transaction(function () use ($request, $employee) {
+
+            $company = CurrentCompany::get($request);
+
             $employee->update([
                 //
             ]);
 
             return $employee;
+        });
+    }
+
+    /**
+     * Saves the vital signs of the employee, one row per key. A key sent
+     * empty removes the stored value.
+     *
+     * @param  array<string, string|int|float|null>  $vitalSigns
+     */
+    public function updateVitalSigns(Employee $employee, array $vitalSigns): void
+    {
+        DB::transaction(function () use ($employee, $vitalSigns) {
+            foreach ($vitalSigns as $key => $value) {
+                if ($value === null || $value === '') {
+                    $employee->vitalSigns()->where('key', $key)->delete();
+
+                    continue;
+                }
+
+                $employee->vitalSigns()->updateOrCreate(['key' => $key], ['value' => (string) $value]);
+            }
         });
     }
 

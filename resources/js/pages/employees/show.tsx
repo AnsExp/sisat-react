@@ -1,44 +1,55 @@
-import { Head, Link, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, setLayoutProps } from "@inertiajs/react";
 import {
     Briefcase,
+    BriefcaseMedical,
     Building2,
     Cake,
     CalendarClock,
     CalendarPlus,
+    Droplet,
     FileText,
+    Hand,
     Hash,
     Mail,
     MapPinned,
+    Pencil,
     Phone,
+    Ruler,
     UserRound,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
+    Weight,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import { ageFrom } from '@/lib/age';
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { ageFrom } from "@/lib/age";
 import {
     index as employeesIndex,
     show as employeesShow,
-} from '@/routes/employees';
-import type { Company, Employee } from '@/types';
+} from "@/routes/employees";
+import type { Company, Employee, Workspace } from "@/types";
+import { info } from "@/routes";
+import { Button } from "@/components/ui/button";
+import EmployeeFormDialog from "@/components/employees/employee-form-dialog";
+import EmployeeVitalSignsDialog from "@/components/employees/employee-vital-signs-dialog";
 
 type ShowProps = {
     currentCompany: Company;
     employee: Employee;
+    workspaces: Workspace[];
 };
 
-const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
+const longDateFormatter = new Intl.DateTimeFormat("es", { dateStyle: "long" });
 
-const shortDateFormatter = new Intl.DateTimeFormat('es', {
-    dateStyle: 'medium',
+const shortDateFormatter = new Intl.DateTimeFormat("es", {
+    dateStyle: "medium",
 });
 
 /**
@@ -96,10 +107,17 @@ function EmptyValue() {
     );
 }
 
-export default function Show({ currentCompany: company, employee }: ShowProps) {
+export default function Show({
+    currentCompany: company,
+    employee,
+    workspaces,
+}: ShowProps) {
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [isVitalSignsDialogOpen, setIsVitalSignsDialogOpen] = useState(false);
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empleados', href: employeesIndex() },
+            { title: "Empleados", href: employeesIndex() },
+            { title: company.name, href: info() },
             {
                 title: employee.full_name,
                 href: employeesShow({
@@ -111,6 +129,7 @@ export default function Show({ currentCompany: company, employee }: ShowProps) {
 
     const age = ageFrom(employee.birthday);
     const documents = employee.documents ?? [];
+    const vitalSigns = employee.vital_signs;
 
     return (
         <>
@@ -127,6 +146,38 @@ export default function Show({ currentCompany: company, employee }: ShowProps) {
                         <div className="flex flex-col gap-1.5">
                             <h1 className="text-2xl font-semibold tracking-tight">
                                 {employee.full_name}
+                                <EmployeeFormDialog
+                                    employee={employee}
+                                    workspaces={workspaces}
+                                    open={dialogOpen}
+                                    onOpenChange={setDialogOpen}
+                                    title={employee.full_name}
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            className="ms-2"
+                                            variant="ghost"
+                                            size="sm"
+                                        >
+                                            <Pencil />
+                                        </Button>
+                                    }
+                                />
+                                <EmployeeVitalSignsDialog
+                                    employee={employee}
+                                    open={isVitalSignsDialogOpen}
+                                    onOpenChange={setIsVitalSignsDialogOpen}
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            className="ms-1"
+                                            variant="ghost"
+                                            size="sm"
+                                        >
+                                            <BriefcaseMedical />
+                                        </Button>
+                                    }
+                                />
                             </h1>
                             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                                 <span className="tabular-nums">
@@ -173,7 +224,7 @@ export default function Show({ currentCompany: company, employee }: ShowProps) {
                                                 {formatDate(employee.birthday)}
                                                 {age !== null && (
                                                     <span className="font-normal text-muted-foreground">
-                                                        {' '}
+                                                        {" "}
                                                         · {age} años
                                                     </span>
                                                 )}
@@ -279,27 +330,90 @@ export default function Show({ currentCompany: company, employee }: ShowProps) {
                         </Card>
                     </div>
 
-                    <Card className="h-fit">
-                        <CardHeader>
-                            <CardTitle>Información laboral</CardTitle>
-                            <CardDescription>
-                                Empresa, área y cargo
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <dl className="flex flex-col gap-6">
-                                <DetailItem
-                                    icon={MapPinned}
-                                    label="Área de trabajo"
+                    <div className="flex flex-col gap-4">
+                        <Card className="h-fit">
+                            <CardHeader>
+                                <CardTitle>Información laboral</CardTitle>
+                                <CardDescription>
+                                    Empresa, área y cargo
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <dl className="flex flex-col gap-6">
+                                    <DetailItem
+                                        icon={MapPinned}
+                                        label="Área de trabajo"
+                                    >
+                                        {employee.workspace?.name ?? (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                    <DetailItem icon={Briefcase} label="Cargo">
+                                        {employee.position?.name ?? (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                </dl>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="h-fit">
+                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                <div className="flex flex-col gap-1.5">
+                                    <CardTitle>Información médica</CardTitle>
+                                    <CardDescription>
+                                        Medidas y datos médicos del empleado
+                                    </CardDescription>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label="Editar información médica"
+                                    onClick={() =>
+                                        setIsVitalSignsDialogOpen(true)
+                                    }
                                 >
-                                    {employee.workspace?.name ?? <EmptyValue />}
-                                </DetailItem>
-                                <DetailItem icon={Briefcase} label="Cargo">
-                                    {employee.position?.name ?? <EmptyValue />}
-                                </DetailItem>
-                            </dl>
-                        </CardContent>
-                    </Card>
+                                    <Pencil />
+                                </Button>
+                            </CardHeader>
+                            <CardContent>
+                                <dl className="flex flex-col gap-6">
+                                    <DetailItem icon={Ruler} label="Altura">
+                                        {vitalSigns?.height ? (
+                                            <span className="tabular-nums">
+                                                {vitalSigns.height} cm
+                                            </span>
+                                        ) : (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                    <DetailItem icon={Weight} label="Peso">
+                                        {vitalSigns?.weight ? (
+                                            <span className="tabular-nums">
+                                                {vitalSigns.weight} kg
+                                            </span>
+                                        ) : (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                    <DetailItem icon={Hand} label="Lateralidad">
+                                        {vitalSigns?.laterality_label ?? (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                    <DetailItem
+                                        icon={Droplet}
+                                        label="Tipo de sangre"
+                                    >
+                                        {vitalSigns?.blood_type ?? (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                </dl>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             </div>
         </>

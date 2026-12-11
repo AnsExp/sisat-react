@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeVitalSignController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
@@ -26,6 +26,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
         Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
         Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::put('/{employee:id_card}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::put('/{employee:id_card}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
         Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();

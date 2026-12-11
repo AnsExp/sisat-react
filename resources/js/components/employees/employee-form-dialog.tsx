@@ -1,5 +1,5 @@
-import { Form, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Form } from '@inertiajs/react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import EmployeeController from '@/actions/App/Http/Controllers/EmployeeController';
 import InputError from '@/components/input-error';
@@ -24,13 +24,15 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
-import type { Company, Gender, Position, Workspace } from '@/types';
+import type { Employee, Gender, Position, Workspace } from '@/types';
 
 type EmployeeFormDialogProps = {
-    /** Company the employee belongs to. */
-    company: Company;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** Workspaces of the company, each with its positions loaded. */
+    workspaces: Workspace[];
+    /** Employee to edit. Without it the dialog creates a new one. */
+    employee?: Employee;
     /** Optional element that opens the dialog (e.g. a button). */
     trigger?: ReactNode;
     title?: string;
@@ -44,66 +46,47 @@ const genderOptions: { value: Gender; label: string }[] = [
 ];
 
 /**
- * Dialog with the employee form. It stores a new employee of the given
- * company and closes itself once the server accepts the data.
+ * Dialog with the employee form. It stores a new employee, or updates the
+ * given one, and closes itself once the server accepts the data.
  */
 export default function EmployeeFormDialog({
-    company,
     open,
     onOpenChange,
+    workspaces,
+    employee,
     trigger,
     title = 'Nuevo empleado',
     description = 'Registra los datos del empleado.',
 }: EmployeeFormDialogProps) {
-    const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-    const [positions, setPositions] = useState<Position[]>([]);
-    const [workspaceId, setWorkspaceId] = useState('');
-    const [positionId, setPositionId] = useState('');
-    const [isLoadingWorkspaces, setIsLoadingWorkspaces] = useState(false);
-    const [isLoadingPositions, setIsLoadingPositions] = useState(false);
+    const initialWorkspaceId = employee ? String(employee.workspace_id) : '';
+    const initialPositionId = employee ? String(employee.position_id) : '';
+    const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId);
+    const [positionId, setPositionId] = useState(initialPositionId);
 
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        router.reload({
-            only: ['workspaces'],
-            onStart: () => setIsLoadingWorkspaces(true),
-            onFinish: () => setIsLoadingWorkspaces(false),
-            onSuccess: (page) =>
-                setWorkspaces((page.props.workspaces as Workspace[]) ?? []),
-        });
-    }, [open]);
+    const positions: Position[] =
+        workspaces.find((workspace) => String(workspace.id) === workspaceId)
+            ?.positions ?? [];
 
     const handleWorkspaceChange = (selectedWorkspaceId: string) => {
         setWorkspaceId(selectedWorkspaceId);
         setPositionId('');
-        setPositions([]);
-
-        // Radix also calls this with '' when the form is reset after saving.
-        if (!selectedWorkspaceId) {
-            return;
-        }
-
-        router.reload({
-            only: ['positions'],
-            data: { workspace: selectedWorkspaceId },
-            onStart: () => setIsLoadingPositions(true),
-            onFinish: () => setIsLoadingPositions(false),
-            onSuccess: (page) =>
-                setPositions((page.props.positions as Position[]) ?? []),
-        });
     };
 
     const resetWorkspaceAndPosition = () => {
-        setWorkspaceId('');
-        setPositionId('');
-        setPositions([]);
+        setWorkspaceId(initialWorkspaceId);
+        setPositionId(initialPositionId);
+    };
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (isOpen) {
+            resetWorkspaceAndPosition();
+        }
+
+        onOpenChange(isOpen);
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
             <DialogContent className="sm:max-w-2xl">
@@ -113,12 +96,12 @@ export default function EmployeeFormDialog({
                 </DialogHeader>
 
                 <Form
-                    {...EmployeeController.store.form(company.slug)}
+                    {...(employee ? EmployeeController.update.form(employee) : EmployeeController.store.form())}
                     options={{ preserveScroll: true }}
                     resetOnSuccess
                     onSuccess={() => {
                         resetWorkspaceAndPosition();
-                        onOpenChange(false);
+                        handleOpenChange(false);
                     }}
                     className="grid gap-4"
                 >
@@ -133,6 +116,7 @@ export default function EmployeeFormDialog({
                                         id="employee-first-name"
                                         name="first_name"
                                         required
+                                        defaultValue={employee?.first_name}
                                         autoFocus
                                         aria-invalid={
                                             !!errors.first_name || undefined
@@ -148,6 +132,7 @@ export default function EmployeeFormDialog({
                                     <Input
                                         id="employee-second-first-name"
                                         name="second_first_name"
+                                        defaultValue={employee?.second_first_name ?? ''}
                                         aria-invalid={
                                             !!errors.second_first_name ||
                                             undefined
@@ -166,6 +151,7 @@ export default function EmployeeFormDialog({
                                         id="employee-last-name"
                                         name="last_name"
                                         required
+                                        defaultValue={employee?.last_name}
                                         aria-invalid={
                                             !!errors.last_name || undefined
                                         }
@@ -179,6 +165,7 @@ export default function EmployeeFormDialog({
                                     </FieldLabel>
                                     <Input
                                         id="employee-second-last-name"
+                                        defaultValue={employee?.second_last_name ?? ''}
                                         name="second_last_name"
                                         aria-invalid={
                                             !!errors.second_last_name ||
@@ -199,6 +186,7 @@ export default function EmployeeFormDialog({
                                         name="id_card"
                                         required
                                         inputMode="numeric"
+                                        defaultValue={employee?.id_card}
                                         maxLength={20}
                                         aria-invalid={
                                             !!errors.id_card || undefined
@@ -216,6 +204,7 @@ export default function EmployeeFormDialog({
                                         name="birthday"
                                         type="date"
                                         required
+                                        defaultValue={employee?.birthday ?? ''}
                                         aria-invalid={
                                             !!errors.birthday || undefined
                                         }
@@ -232,6 +221,7 @@ export default function EmployeeFormDialog({
                                         name="email"
                                         type="email"
                                         placeholder="nombre@empresa.com"
+                                        defaultValue={employee?.email ?? ''}
                                         aria-invalid={
                                             !!errors.email || undefined
                                         }
@@ -248,6 +238,7 @@ export default function EmployeeFormDialog({
                                         name="phone"
                                         type="tel"
                                         maxLength={20}
+                                        defaultValue={employee?.phone ?? ''}
                                         aria-invalid={
                                             !!errors.phone || undefined
                                         }
@@ -259,7 +250,10 @@ export default function EmployeeFormDialog({
                                     <FieldLabel htmlFor="employee-gender">
                                         Género
                                     </FieldLabel>
-                                    <Select name="gender">
+                                    <Select
+                                        name="gender"
+                                        defaultValue={employee?.gender ?? ''}
+                                    >
                                         <SelectTrigger
                                             id="employee-gender"
                                             className="w-full"
@@ -293,7 +287,6 @@ export default function EmployeeFormDialog({
                                         name="workspace[id]"
                                         value={workspaceId}
                                         onValueChange={handleWorkspaceChange}
-                                        disabled={isLoadingWorkspaces}
                                     >
                                         <SelectTrigger
                                             id="employee-workspace"
@@ -303,13 +296,7 @@ export default function EmployeeFormDialog({
                                                 undefined
                                             }
                                         >
-                                            <SelectValue
-                                                placeholder={
-                                                    isLoadingWorkspaces
-                                                        ? 'Cargando áreas...'
-                                                        : 'Selecciona el área'
-                                                }
-                                            />
+                                            <SelectValue placeholder="Selecciona el área" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {workspaces.length === 0 ? (
@@ -344,9 +331,7 @@ export default function EmployeeFormDialog({
                                         name="position[id]"
                                         value={positionId}
                                         onValueChange={setPositionId}
-                                        disabled={
-                                            !workspaceId || isLoadingPositions
-                                        }
+                                        disabled={!workspaceId}
                                     >
                                         <SelectTrigger
                                             id="employee-position"
@@ -358,11 +343,9 @@ export default function EmployeeFormDialog({
                                         >
                                             <SelectValue
                                                 placeholder={
-                                                    !workspaceId
-                                                        ? 'Primero elige un área'
-                                                        : isLoadingPositions
-                                                          ? 'Cargando cargos...'
-                                                          : 'Selecciona el cargo'
+                                                    workspaceId
+                                                        ? 'Selecciona el cargo'
+                                                        : 'Primero elige un área'
                                                 }
                                             />
                                         </SelectTrigger>

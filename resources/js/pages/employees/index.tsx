@@ -145,7 +145,7 @@ export default function Index({
                             </Link>
                         </Button>
                         <EmployeeFormDialog
-                            company={company}
+                            workspaces={workspaces}
                             open={isCreateDialogOpen}
                             onOpenChange={setIsCreateDialogOpen}
                             trigger={

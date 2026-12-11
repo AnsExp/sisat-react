@@ -49,14 +49,11 @@ class FemoRequest extends FormRequest
             'establishment' => $shortText,
             'clinical_history_number' => ['nullable', 'string', 'max:50'],
             'file_number' => ['nullable', 'string', 'max:50'],
-            'blood_type' => ['nullable', Rule::in(['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'])],
-            'laterality' => ['nullable', Rule::in(['right', 'left', 'both'])],
             'priority_care' => ['nullable', 'array:pregnant,disability,catastrophic_illness,breastfeeding,older_adult'],
             'priority_care.*' => $checkbox,
 
             // B. Motivo de consulta
             'evaluation_type' => ['required', Rule::enum(EvaluationType::class)],
-            'ciuo.code' => ['nullable', 'exists:ciuos,code'],
             'attended_at' => ['required', 'date', 'before_or_equal:today'],
             'admission_date' => $pastDate,
             'return_date' => ['exclude_unless:evaluation_type,'.EvaluationType::REFOUND->value, 'required', 'date'],
@@ -205,13 +202,10 @@ class FemoRequest extends FormRequest
             'establishment' => 'establecimiento / centro de trabajo',
             'clinical_history_number' => 'número de historia clínica',
             'file_number' => 'número de archivo',
-            'blood_type' => 'grupo sanguíneo',
-            'laterality' => 'lateralidad',
             'priority_care' => 'atención prioritaria',
             'priority_care.*' => 'atención prioritaria',
 
             'evaluation_type' => 'motivo de consulta',
-            'ciuo.code' => 'puesto de trabajo (CIUO)',
             'attended_at' => 'fecha de atención',
             'admission_date' => 'fecha de ingreso al trabajo',
             'return_date' => 'fecha de reintegro',

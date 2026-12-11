@@ -1,31 +1,31 @@
-import { DatabaseZap, Plus, Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { DatabaseZap, Plus, Trash2 } from "lucide-react";
+import { useId, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export type Option = { value: string; label: string };
 
 export const yesNoOptions: Option[] = [
-    { value: 'yes', label: 'Sí' },
-    { value: 'no', label: 'No' },
+    { value: "yes", label: "Sí" },
+    { value: "no", label: "No" },
 ];
 
 /**
@@ -74,7 +74,7 @@ export function SubSection({
     className?: string;
 }) {
     return (
-        <div className={cn('grid gap-3', className)}>
+        <div className={cn("grid gap-3", className)}>
             <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {title}
             </h4>
@@ -112,10 +112,14 @@ export function FormField({
     className,
     fromSystem = false,
     disabled,
+    name,
     ...inputProps
 }: {
     label: string;
-    /** The value comes from the database: it is marked and cannot be edited. */
+    /**
+     * The value comes from the database: it is marked, cannot be edited and
+     * has no name, so it is not sent with the form.
+     */
     fromSystem?: boolean;
 } & ComponentProps<typeof Input>) {
     const generatedId = useId();
@@ -129,6 +133,7 @@ export function FormField({
             </FieldLabel>
             <Input
                 id={fieldId}
+                name={fromSystem ? undefined : name}
                 disabled={disabled || fromSystem}
                 {...inputProps}
             />
@@ -160,21 +165,35 @@ export function SelectField({
     options,
     defaultValue,
     required,
+    fromSystem = false,
     className,
 }: {
     label: string;
-    name: string;
+    name?: string;
     options: Option[];
     defaultValue?: string;
     required?: boolean;
+    /**
+     * The value comes from the database: it is marked, cannot be edited and
+     * has no name, so it is not sent with the form.
+     */
+    fromSystem?: boolean;
     className?: string;
 }) {
     const id = useId();
 
     return (
         <Field className={className}>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Select name={name} defaultValue={defaultValue} required={required}>
+            <FieldLabel htmlFor={id}>
+                {label}
+                {fromSystem && <SystemFieldMark />}
+            </FieldLabel>
+            <Select
+                name={fromSystem ? undefined : name}
+                defaultValue={defaultValue}
+                required={required}
+                disabled={fromSystem}
+            >
                 <SelectTrigger id={id} className="w-full">
                     <SelectValue placeholder="Selecciona" />
                 </SelectTrigger>
@@ -261,7 +280,7 @@ export function ChoiceCards({
             onValueChange={onValueChange}
             required={required}
             className={cn(
-                'grid gap-3 sm:grid-cols-2 lg:grid-cols-4',
+                "grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
                 className,
             )}
         >
