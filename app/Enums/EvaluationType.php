@@ -9,7 +9,8 @@ enum EvaluationType: string
     case REFOUND = 'refound';
     case WITHDRAWAL = 'withdrawal';
 
-    public function label(){
+    public function label()
+    {
         return match ($this) {
             EvaluationType::INCOME => 'Ingreso',
             EvaluationType::NEWSPAPER => 'Periódico',

@@ -11,7 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ageFrom } from '@/lib/age';
 import { cn } from '@/lib/utils';
 import type { Company, Employee } from '@/types';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 type FemoFormDialogProps = {
     /** Company the employee works for, shown as read-only data. */
@@ -61,10 +62,10 @@ const steps = [
 ];
 
 const evaluationTypeOptions: Option[] = [
-    { value: 'pre_employment', label: 'Ingreso' },
-    { value: 'periodic', label: 'Periódica' },
-    { value: 'return', label: 'Reintegro' },
-    { value: 'exit', label: 'Retiro' },
+    { value: 'income', label: 'Ingreso' },
+    { value: 'newspaper', label: 'Periódico' },
+    { value: 'refound', label: 'Reintegro' },
+    { value: 'withdrawal', label: 'Retiro' },
 ];
 
 const habitOptions: Option[] = [
@@ -118,10 +119,14 @@ export default function FemoFormDialog({
                 </DialogHeader>
 
                 {/* Mounted only while open, so every opening starts on the first step. */}
-                <FemoForm
-                    company={company}
-                    onClose={() => onOpenChange(false)}
-                />
+                {
+                    employee &&
+                    <FemoForm
+                        employee={employee}
+                        company={company}
+                        onClose={() => onOpenChange(false)}
+                    />
+                }
             </DialogContent>
         </Dialog>
     );
@@ -167,8 +172,10 @@ function PatientSummary({ employee }: { employee: Employee }) {
 
 function FemoForm({
     company,
+    employee,
     onClose,
 }: {
+    employee: Employee;
     company: Company;
     onClose: () => void;
 }) {
@@ -243,17 +250,17 @@ function FemoForm({
                 {stepSection(
                     0,
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <TextField
+                        <FormField
                             label="Empresa"
                             defaultValue={company.name}
                             disabled
-                            />
-                        <TextField
+                        />
+                        <FormField
                             label="RUC"
                             defaultValue={company.ruc}
                             disabled
-                            />
-                        <TextField
+                        />
+                        <FormField
                             label="CIIU"
                             defaultValue={company.ciiu?.code}
                             disabled
@@ -264,170 +271,49 @@ function FemoForm({
                 {stepSection(
                     1,
                     <>
-                        <TextareaField
-                            id="femo-consultation-reason"
-                            label="Motivo de consulta"
-                            name="consultation_reason"
-                            required
-                        />
-                        <TextareaField
-                            id="femo-consultation-notes"
-                            label="Observaciones"
-                            name="consultation_notes"
-                        />
-                    </>,
-                )}
-
-                {stepSection(
-                    2,
-                    <>
-                        <TextareaField
-                            id="femo-clinical-history"
-                            label="Antecedentes clínicos"
-                            name="clinical_history"
-                        />
-                        <TextareaField
-                            id="femo-surgical-history"
-                            label="Antecedentes quirúrgicos"
-                            name="surgical_history"
-                        />
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <TextField
-                                id="femo-allergies"
-                                label="Alergias"
-                                name="allergies"
+                            <FormField
+                                label="Puesto de trabajo"
+                                defaultValue={employee.position?.name}
+                                disabled
                             />
-                            <TextField
-                                id="femo-medication"
-                                label="Medicación habitual"
-                                name="medication"
+                            <FormField
+                                label="Fecha de atención"
+                                type='date'
+                                required
                             />
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <SelectField
-                                id="femo-tobacco"
-                                label="Consumo de tabaco"
-                                name="tobacco"
-                                options={habitOptions}
+                            <FormField
+                                label="Fecha de ingreso"
+                                type='date'
+                                required
                             />
-                            <SelectField
-                                id="femo-alcohol"
-                                label="Consumo de alcohol"
-                                name="alcohol"
-                                options={habitOptions}
-                            />
-                            <SelectField
-                                id="femo-drugs"
-                                label="Otras sustancias"
-                                name="drugs"
-                                options={habitOptions}
-                            />
-                        </div>
-                    </>,
-                )}
-
-                {stepSection(
-                    3,
-                    <>
-                        <TextareaField
-                            id="femo-current-illness"
-                            label="Descripción de la enfermedad o problema actual"
-                            name="current_illness"
-                            rows={6}
-                        />
-                        <TextField
-                            id="femo-illness-duration"
-                            label="Tiempo de evolución"
-                            name="illness_duration"
-                            placeholder="Ej. 2 semanas"
-                        />
-                    </>,
-                )}
-
-                {stepSection(
-                    4,
-                    <>
-                        <div className="grid gap-4 sm:grid-cols-4">
-                            <TextField
-                                id="femo-blood-pressure"
-                                label="Presión arterial"
-                                name="blood_pressure"
-                                placeholder="120/80"
-                            />
-                            <TextField
-                                id="femo-heart-rate"
-                                label="Frec. cardíaca"
-                                name="heart_rate"
-                                type="number"
-                                min={0}
-                            />
-                            <TextField
-                                id="femo-respiratory-rate"
-                                label="Frec. respiratoria"
-                                name="respiratory_rate"
-                                type="number"
-                                min={0}
-                            />
-                            <TextField
-                                id="femo-temperature"
-                                label="Temperatura (°C)"
-                                name="temperature"
-                                type="number"
-                                step="0.1"
-                            />
-                            <TextField
-                                id="femo-oxygen-saturation"
-                                label="Saturación O₂ (%)"
-                                name="oxygen_saturation"
-                                type="number"
-                                min={0}
-                                max={100}
-                            />
-                            <TextField
-                                id="femo-weight"
-                                label="Peso (kg)"
-                                name="weight"
-                                type="number"
-                                min={0}
-                                step="0.1"
-                            />
-                            <TextField
-                                id="femo-height"
-                                label="Talla (cm)"
-                                name="height"
-                                type="number"
-                                min={0}
-                                step="0.1"
+                            <FormField
+                                label="Fecha de retiro"
+                                type='date'
+                                required
                             />
                         </div>
 
-                        <fieldset className="grid gap-3">
-                            <legend className="mb-2 text-sm font-medium">
-                                Regiones con hallazgos
-                            </legend>
-                            <div className="grid gap-3 sm:grid-cols-3">
-                                {examRegions.map((region) => (
-                                    <label
-                                        key={region.value}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            name="regions_with_findings[]"
-                                            value={region.value}
-                                        />
-                                        {region.label}
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
+                        <RadioGroup className="grid-cols-4" required>
+                            {evaluationTypeOptions.map(option => (
+                                <FieldLabel htmlFor={'femo-form-' + option.value}>
+                                    <Field orientation="horizontal">
+                                        <FieldContent>
+                                            <FieldTitle>{option.label}</FieldTitle>
+                                        </FieldContent>
+                                        <RadioGroupItem value={option.value} id={'femo-form-' + option.value} required />
+                                    </Field>
+                                </FieldLabel>
+                            ))}
+                        </RadioGroup>
 
-                        <TextareaField
-                            id="femo-regional-findings"
-                            label="Descripción de los hallazgos"
-                            name="regional_findings"
-                        />
-                    </>,
+                        <Field>
+                            <FieldLabel htmlFor='femo-step-2-observations'>Observación</FieldLabel>
+                            <Textarea id='femo-step-2-observations' />
+                        </Field>
+                    </>
                 )}
+
             </div>
 
             <DialogFooter className="border-t px-6 py-4 sm:justify-between">
@@ -493,7 +379,7 @@ function Stepper({
                                 className={cn(
                                     'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
                                     isCurrent &&
-                                        'border-primary bg-primary text-primary-foreground',
+                                    'border-primary bg-primary text-primary-foreground',
                                     isDone && 'border-primary text-primary',
                                 )}
                             >
@@ -519,7 +405,7 @@ function Stepper({
     );
 }
 
-function TextField({
+function FormField({
     id,
     label,
     ...inputProps
