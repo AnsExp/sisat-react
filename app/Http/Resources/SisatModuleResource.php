@@ -30,7 +30,7 @@ class SisatModuleResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
-            'activities' => SisatActivityResource::collection($this->whenLoaded('activities')),
+            'activities' => $this->whenLoaded('activities', fn ($activities) => SisatActivityResource::collection($activities)->resolve()),
             'activities_count' => $this->whenCounted('activities'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

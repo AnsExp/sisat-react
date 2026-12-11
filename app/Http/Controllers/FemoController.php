@@ -20,6 +20,7 @@ class FemoController extends Controller
         $companies = Company::orderBy('name')->select('slug', 'name')->get();
         $slug = $request->input('company', null);
         $company = Company::findBySlug($slug ?? $companies->first()->slug);
+        $company->load('ciiu');
         $filters = $request->filters();
 
         return Inertia::render('femo/index', [

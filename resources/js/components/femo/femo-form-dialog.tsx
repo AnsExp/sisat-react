@@ -244,46 +244,19 @@ function FemoForm({
                     0,
                     <div className="grid gap-4 sm:grid-cols-2">
                         <TextField
-                            id="femo-company"
                             label="Empresa"
                             defaultValue={company.name}
-                            readOnly
-                        />
+                            disabled
+                            />
                         <TextField
-                            id="femo-company-ruc"
                             label="RUC"
                             defaultValue={company.ruc}
-                            readOnly
-                        />
+                            disabled
+                            />
                         <TextField
-                            id="femo-health-facility"
-                            label="Establecimiento de salud"
-                            name="health_facility"
-                            required
-                        />
-                        <TextField
-                            id="femo-medical-record"
-                            label="Número de historia clínica"
-                            name="medical_record_number"
-                        />
-                        <TextField
-                            id="femo-file-number"
-                            label="Número de archivo"
-                            name="file_number"
-                        />
-                        <TextField
-                            id="femo-attended-at"
-                            label="Fecha de atención"
-                            name="attended_at"
-                            type="date"
-                            required
-                        />
-                        <SelectField
-                            id="femo-evaluation-type"
-                            label="Tipo de evaluación"
-                            name="evaluation_type"
-                            options={evaluationTypeOptions}
-                            required
+                            label="CIIU"
+                            defaultValue={company.ciiu?.code}
+                            disabled
                         />
                     </div>,
                 )}
@@ -550,7 +523,7 @@ function TextField({
     id,
     label,
     ...inputProps
-}: { id: string; label: string } & ComponentProps<typeof Input>) {
+}: { id?: string; label: string } & ComponentProps<typeof Input>) {
     return (
         <Field>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>

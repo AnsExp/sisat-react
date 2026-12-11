@@ -32,8 +32,8 @@ class SisatResultResource extends JsonResource
             'company_id' => $this->company_id,
             'sisat_activity_id' => $this->sisat_activity_id,
             'results' => $this->results,
-            'company' => CompanyResource::make($this->whenLoaded('company')),
-            'activity' => SisatActivityResource::make($this->whenLoaded('activity')),
+            'company' => $this->whenLoaded('company', fn ($company) => CompanyResource::make($company)->resolve()),
+            'activity' => $this->whenLoaded('activity', fn ($activity) => SisatActivityResource::make($activity)->resolve()),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
