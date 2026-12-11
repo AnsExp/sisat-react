@@ -26,14 +26,11 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
 import type { Company, RiskLevel } from '@/types';
 import employees from '@/routes/employees';
 import sisat from '@/routes/sisat';
 import workspaces from '@/routes/workspaces';
+import { info } from '@/routes';
 
 type ShowProps = {
     company: Company;
@@ -154,8 +151,7 @@ export default function Info({ company }: ShowProps) {
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company) },
+            { title: company.name, href: info() },
         ],
     });
 
@@ -216,7 +212,7 @@ export default function Info({ company }: ShowProps) {
                 </Card>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <Link href={workspaces.index(company)}>
+                    <Link href={workspaces.index()}>
                         <StatCard
                             title="Areas de trabajo"
                             value={company.workspaces_count ?? 0}
@@ -224,7 +220,7 @@ export default function Info({ company }: ShowProps) {
                             icon={Building2}
                         />
                     </Link>
-                    <Link href={employees.index(company)}>
+                    <Link href={employees.index()}>
                         <StatCard
                             title="Empleados"
                             value={company.employees_count ?? 0}
@@ -232,7 +228,7 @@ export default function Info({ company }: ShowProps) {
                             icon={Users}
                         />
                     </Link>
-                    <Link href={sisat.show(company)}>
+                    <Link href={sisat.show()}>
                         <StatCard
                             title="Resultados SISAT"
                             value={company.sisat_results_count ?? 0}

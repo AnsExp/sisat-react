@@ -12,7 +12,6 @@ import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
 import type { Company, Paginated } from '@/types';
 import { Link } from '@inertiajs/react';
-import companiesRoutes from '@/routes/companies';
 import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -98,7 +97,7 @@ export default function CompaniesTable({
                                     </TableCell>
                                     <TableCell className="px-4 tabular-nums">
                                         <div className='flex gap-2 justify-end'>
-                                            <Link href={companiesRoutes.show(company)}>
+                                            <Link>
                                                 <Eye size={16} />
                                             </Link>
                                             {renderAction?.(company)}

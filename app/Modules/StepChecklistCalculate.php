@@ -33,7 +33,7 @@ abstract class StepChecklistCalculate implements ActivityItem
         $records = $activity->results()
             ->where('company_id', $company->id)
             ->get()
-            ->filter(fn (SisatResult $record) => array_key_exists('status', $record->results ?? []));
+            ->filter(fn (SisatResult $record) => array_key_exists('status', $record->data ?? []));
 
         if ($records->isEmpty()) {
             return $this->whenEmpty();
@@ -42,6 +42,6 @@ abstract class StepChecklistCalculate implements ActivityItem
         $cases = $this->steps()::cases();
         $last = end($cases)->value;
 
-        return $records->filter(fn (SisatResult $record) => $record->results['status'] === $last)->count() / $records->count();
+        return $records->filter(fn (SisatResult $record) => $record->data['status'] === $last)->count() / $records->count();
     }
 }

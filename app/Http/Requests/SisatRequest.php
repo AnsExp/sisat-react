@@ -6,6 +6,7 @@ use App\Http\Requests\Sisat\SisatRules;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
+use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -16,6 +17,8 @@ use Illuminate\Support\Str;
  */
 class SisatRequest extends FormRequest
 {
+    private ?SisatRules $activityRules = null;
+
     /**
      * The activity must belong to the module and have its own rules: an activity
      * without rules does not take results. Both cases are not found.
@@ -35,10 +38,40 @@ class SisatRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var SisatRules $rules */
-        $rules = app($this->rulesClass());
+        return $this->activityRules()->rules($this, $this->company(), $this->module(), $this->activity());
+    }
 
-        return $rules->rules($this, $this->company(), $this->module(), $this->activity());
+    /**
+     * Messages of the activity's rules class, when it defines them.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        $rules = $this->activityRules();
+
+        return method_exists($rules, 'messages') ? $rules->messages() : [];
+    }
+
+    /**
+     * Attribute names of the activity's rules class, when it defines them.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $rules = $this->activityRules();
+
+        return method_exists($rules, 'attributes') ? $rules->attributes() : [];
+    }
+
+    /**
+     * The rules class of the activity, the same instance for the rules, the
+     * messages and the attributes.
+     */
+    private function activityRules(): SisatRules
+    {
+        return $this->activityRules ??= app($this->rulesClass());
     }
 
     /**
@@ -51,9 +84,12 @@ class SisatRequest extends FormRequest
         return class_exists($class) && is_subclass_of($class, SisatRules::class) ? $class : null;
     }
 
+    /**
+     * The company the user is working on: SISAT routes do not carry it.
+     */
     private function company(): Company
     {
-        return $this->route('company');
+        return CurrentCompany::get($this);
     }
 
     private function module(): SisatModule

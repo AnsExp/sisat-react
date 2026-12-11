@@ -20,10 +20,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
-import {
     dashboard as employeesDashboard,
     index as employeesIndex,
 } from '@/routes/employees';
@@ -35,6 +31,7 @@ import type {
     VulnerabilityGroupOption,
     Workspace,
 } from '@/types';
+import { info } from '@/routes';
 
 type DashboardProps = {
     company: Company;
@@ -129,10 +126,9 @@ export default function Dashboard({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
-            { title: 'Empleados', href: employeesIndex(company.slug) },
-            { title: 'Dashboard', href: employeesDashboard(company.slug) },
+            { title: company.name, href: info() },
+            { title: 'Empleados', href: employeesIndex() },
+            { title: 'Dashboard', href: employeesDashboard() },
         ],
     });
 
@@ -141,7 +137,7 @@ export default function Dashboard({
             setFilters(nextFilters);
 
             router.get(
-                employeesDashboard(company.slug).url,
+                employeesDashboard().url,
                 filtersQuery(nextFilters),
                 {
                     only: ['stats', 'filters'],
@@ -171,7 +167,7 @@ export default function Dashboard({
                         description={`Composición del personal de ${company.name}`}
                     />
                     <Button variant="outline" asChild>
-                        <Link href={employeesIndex(company.slug)}>
+                        <Link href={employeesIndex()}>
                             <List />
                             Ver listado
                         </Link>

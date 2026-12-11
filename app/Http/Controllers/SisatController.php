@@ -16,7 +16,6 @@ use App\Models\SisatModule;
 use App\Support\CurrentCompany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -102,13 +101,12 @@ class SisatController extends Controller
      * Stores the result of a SISAT activity of the company. SisatRequest checks
      * that the activity belongs to the module and validates with its rules.
      */
-    public function result(SisatRequest $request, Company $company, SisatModule $module, SisatActivity $activity): RedirectResponse
+    public function result(SisatRequest $request, SisatModule $module, SisatActivity $activity): RedirectResponse
     {
-        Log::info(json_encode($request->all()));
-        $this->service->store($company, $module, $activity, $request->validated());
+        $this->service->store(CurrentCompany::get($request), $module, $activity, $request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Resultado de {$activity->name} guardado."]);
 
-        return to_route('sisat.activity', [$company, $module, $activity]);
+        return back(fallback: route('sisat.activity', [$module, $activity]));
     }
 }

@@ -1,7 +1,5 @@
 import { Form, router } from '@inertiajs/react';
-import { ChangeEvent, useEffect, useState, type ReactNode } from 'react';
-import CompanyController from '@/actions/App/Http/Controllers/CompanyController';
-import CiiuCombobox from '@/components/ciiu-combobox';
+import { ChangeEvent, useState, type ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,7 +71,7 @@ export default function CompanyFormDialog({
                 </DialogHeader>
 
                 <Form
-                    {...(company ? CompanyController.update.form(company.id) : CompanyController.store.form())}
+                    // {...CompanyController.update.form(company)}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
                     className="grid gap-4"

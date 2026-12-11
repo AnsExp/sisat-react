@@ -8,10 +8,6 @@ import EmployeesTable from '@/components/employees/employees-table';
 import Heading from '@/components/heading';
 import CompaniesTableSkeleton from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
-import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
 import employees, { index as employeesIndex } from '@/routes/employees';
 import type {
     Company,
@@ -21,6 +17,7 @@ import type {
     Paginated,
     Workspace,
 } from '@/types';
+import { info } from '@/routes';
 
 type IndexProps = {
     company: Company;
@@ -79,9 +76,8 @@ export default function Index({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
-            { title: 'Empleados', href: employeesIndex(company.slug) },
+            { title: company.name, href: info() },
+            { title: 'Empleados', href: employeesIndex() },
         ],
     });
 
@@ -91,7 +87,7 @@ export default function Index({
 
             // The page is not sent, so every filter change starts on page 1.
             router.get(
-                employeesIndex(company.slug).url,
+                employeesIndex().url,
                 filtersQuery(nextFilters),
                 {
                     only: ['data', 'filters'],
@@ -139,7 +135,7 @@ export default function Index({
                             }
                         />
                         <Button variant={'outline'} asChild>
-                            <Link href={employees.dashboard(company)}>
+                            <Link href={employees.dashboard()}>
                                 <LayoutDashboard />
                                 Dashboard
                             </Link>

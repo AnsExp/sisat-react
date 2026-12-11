@@ -1,4 +1,4 @@
-import { Head, Link, setLayoutProps } from "@inertiajs/react";
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     Briefcase,
     BriefcaseMedical,
@@ -17,28 +17,28 @@ import {
     Ruler,
     UserRound,
     Weight,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { ageFrom } from "@/lib/age";
+} from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { ageFrom } from '@/lib/age';
 import {
     index as employeesIndex,
     show as employeesShow,
-} from "@/routes/employees";
-import type { Company, Employee, Workspace } from "@/types";
-import { info } from "@/routes";
-import { Button } from "@/components/ui/button";
-import EmployeeFormDialog from "@/components/employees/employee-form-dialog";
-import EmployeeVitalSignsDialog from "@/components/employees/employee-vital-signs-dialog";
+} from '@/routes/employees';
+import type { Company, Employee, Workspace } from '@/types';
+import { info } from '@/routes';
+import { Button } from '@/components/ui/button';
+import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
+import EmployeeVitalSignsDialog from '@/components/employees/employee-vital-signs-dialog';
 
 type ShowProps = {
     currentCompany: Company;
@@ -46,10 +46,10 @@ type ShowProps = {
     workspaces: Workspace[];
 };
 
-const longDateFormatter = new Intl.DateTimeFormat("es", { dateStyle: "long" });
+const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
 
-const shortDateFormatter = new Intl.DateTimeFormat("es", {
-    dateStyle: "medium",
+const shortDateFormatter = new Intl.DateTimeFormat('es', {
+    dateStyle: 'medium',
 });
 
 /**
@@ -116,7 +116,7 @@ export default function Show({
     const [isVitalSignsDialogOpen, setIsVitalSignsDialogOpen] = useState(false);
     setLayoutProps({
         breadcrumbs: [
-            { title: "Empleados", href: employeesIndex() },
+            { title: 'Empleados', href: employeesIndex() },
             { title: company.name, href: info() },
             {
                 title: employee.full_name,
@@ -224,7 +224,7 @@ export default function Show({
                                                 {formatDate(employee.birthday)}
                                                 {age !== null && (
                                                     <span className="font-normal text-muted-foreground">
-                                                        {" "}
+                                                        {' '}
                                                         · {age} años
                                                     </span>
                                                 )}

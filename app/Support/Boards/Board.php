@@ -18,7 +18,16 @@ final class Board
 {
     public static function has(SisatActivity $activity): bool
     {
-        return config("sisat_boards.{$activity->slug}") !== null;
+        return config(self::configKey($activity)) !== null;
+    }
+
+    /**
+     * The configuration is keyed by the activity slug with underscores
+     * (health_safety_training), while the slugs use hyphens.
+     */
+    private static function configKey(SisatActivity $activity): string
+    {
+        return 'sisat_boards.'.str_replace('-', '_', $activity->slug);
     }
 
     /**
@@ -26,7 +35,7 @@ final class Board
      */
     public static function config(SisatActivity $activity, ?string $pattern = null): array
     {
-        $config = config("sisat_boards.{$activity->slug}");
+        $config = config(self::configKey($activity));
 
         if ($config === null || ($pattern !== null && $config['pattern'] !== $pattern)) {
             throw new InvalidArgumentException("La actividad {$activity->slug} no tiene un tablero «{$pattern}» en config/sisat_boards.php.");

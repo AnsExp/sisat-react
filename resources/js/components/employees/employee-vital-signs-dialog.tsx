@@ -1,8 +1,8 @@
-import { Form } from "@inertiajs/react";
-import type { ReactNode } from "react";
-import EmployeeVitalSignController from "@/actions/App/Http/Controllers/EmployeeVitalSignController";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import EmployeeVitalSignController from '@/actions/App/Http/Controllers/EmployeeVitalSignController';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -12,18 +12,18 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import type { BloodType, Employee, Laterality } from "@/types";
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import type { BloodType, Employee, Laterality } from '@/types';
 
 type EmployeeVitalSignsDialogProps = {
     employee: Employee;
@@ -34,20 +34,20 @@ type EmployeeVitalSignsDialogProps = {
 };
 
 const lateralityOptions: { value: Laterality; label: string }[] = [
-    { value: "right", label: "Diestro" },
-    { value: "left", label: "Zurdo" },
-    { value: "both", label: "Ambidiestro" },
+    { value: 'right', label: 'Diestro' },
+    { value: 'left', label: 'Zurdo' },
+    { value: 'both', label: 'Ambidiestro' },
 ];
 
 const bloodTypeOptions: BloodType[] = [
-    "O+",
-    "O-",
-    "A+",
-    "A-",
-    "B+",
-    "B-",
-    "AB+",
-    "AB-",
+    'O+',
+    'O-',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'AB+',
+    'AB-',
 ];
 
 /**
@@ -96,7 +96,7 @@ export default function EmployeeVitalSignsDialog({
                                         min={30}
                                         max={250}
                                         placeholder="170"
-                                        defaultValue={vitalSigns?.height ?? ""}
+                                        defaultValue={vitalSigns?.height ?? ''}
                                         aria-invalid={
                                             !!errors.height || undefined
                                         }
@@ -117,7 +117,7 @@ export default function EmployeeVitalSignsDialog({
                                         min={1}
                                         max={400}
                                         placeholder="70"
-                                        defaultValue={vitalSigns?.weight ?? ""}
+                                        defaultValue={vitalSigns?.weight ?? ''}
                                         aria-invalid={
                                             !!errors.weight || undefined
                                         }
@@ -132,7 +132,7 @@ export default function EmployeeVitalSignsDialog({
                                     <Select
                                         name="laterality"
                                         defaultValue={
-                                            vitalSigns?.laterality ?? ""
+                                            vitalSigns?.laterality ?? ''
                                         }
                                     >
                                         <SelectTrigger
@@ -165,7 +165,7 @@ export default function EmployeeVitalSignsDialog({
                                     <Select
                                         name="blood_type"
                                         defaultValue={
-                                            vitalSigns?.blood_type ?? ""
+                                            vitalSigns?.blood_type ?? ''
                                         }
                                     >
                                         <SelectTrigger

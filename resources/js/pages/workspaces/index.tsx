@@ -14,13 +14,10 @@ import {
 import WorkspaceCard from '@/components/workspaces/workspace-card';
 import WorkspaceEmployeesChart from '@/components/workspaces/workspace-employees-chart';
 import NameFormDialog from '@/components/workspaces/name-form-dialog';
-import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { Company, Workspace } from '@/types';
 import employees from '@/routes/employees';
+import { info } from '@/routes';
 
 type IndexProps = {
     company: Company;
@@ -66,9 +63,8 @@ export default function Index({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
-            { title: 'Áreas de trabajo', href: workspacesIndex(company.slug) },
+            { title: company.name, href: info() },
+            { title: 'Áreas de trabajo', href: workspacesIndex() },
         ],
     });
 
@@ -87,7 +83,7 @@ export default function Index({
                         description={`Estructura organizacional de ${company.name}`}
                     />
                     <NameFormDialog
-                        form={WorkspaceController.store.form(company.slug)}
+                        form={WorkspaceController.store.form()}
                         open={isWorkspaceDialogOpen}
                         onOpenChange={setIsWorkspaceDialogOpen}
                         title="Nueva área de trabajo"
@@ -116,7 +112,7 @@ export default function Index({
                         hint="Entre todas las áreas"
                         icon={Briefcase}
                     />
-                    <Link href={employees.index(company)}>
+                    <Link href={employees.index()}>
                         <StatCard
                             title="Empleados"
                             value={employeesCount}

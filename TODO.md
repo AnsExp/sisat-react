@@ -16,6 +16,25 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 
 - [ ] **SISAT** (iniciado, pendiente)
   - Los slugs de módulos y de actividades son únicos en todo el sistema, aunque las migraciones no lo obliguen.
+  - Se traduce desde la versión Livewire (`resources/views/pages/sisat`), por grupos de actividades que se comportan igual. Las carpetas `companies/` (stand-by) se ignoran: fue un experimento suspendido.
+  - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
+  - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
+  - [ ] Grupo A: `management-planning`, `quality-improvement-program`, `accident-investigation-procedure` (reutilizan `case-board`).
+  - [ ] Grupo B — diagnóstico por empleado: `general-diagnosis` (hoy solo visual), `mental-diagnosis`, `physical-diagnosis`.
+  - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, `health-records-updating`, ...).
+  - [ ] Grupo D — módulo por defecto (tabla de documentos).
+  - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
+  - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
+    - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
+    - [ ] Por trabajador (`workers`, ya hay tablero genérico): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
+    - [ ] Programa (`program`): `health-promotion-evaluation`, `specialized-epidemiological-monitoring`.
+    - [ ] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis`.
+    - [ ] Casos (`cases`): `work-reintegration-program` (reutilizar `case-board`).
+    - [ ] Propias: `basic-services-inspection`, `risk-control-systems-followup`.
+  - **Comunicación y capacitación** (`communication-training`):
+    - [x] `risk-communication-worker`: tablero genérico por trabajador (`components/sisat/workers-board/`, clases base `WorkersBoardData`, `WorkersBoardRules`, `WorkersBoardResult`). Un registro por trabajador; al actualizarlo, el anterior pasa a `data.history`.
+    - [x] `health-safety-training`: tablero genérico de programa anual (`components/sisat/program-board/`, clases base `ProgramBoardData`, `ProgramBoardRules`, `ProgramBoardResult`). Sirve también para `health-promotion-evaluation`, `specialized-epidemiological-monitoring`, `drills-execution`, `public-health-programs`, `workplace-mental-health-program`.
+  - [ ] `ControlSystemSchedule`, `SisatResultResource` y los calculadores de `ManagementPlanning` y `RiskControlSystemsFollowup` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
   - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: CIUO, grupo sanguíneo y lateralidad se toman del empleado.

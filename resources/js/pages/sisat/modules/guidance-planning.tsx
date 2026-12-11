@@ -14,7 +14,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { index as sisatIndex, show as sisatShow } from '@/routes/sisat';
+import sisat, { show as sisatShow } from '@/routes/sisat';
 import type { Company, ComplianceStatus } from '@/types';
 
 type GuidancePlanningProps = {
@@ -61,8 +61,7 @@ export default function GuidancePlanning({
 }: GuidancePlanningProps) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'SISAT', href: sisatIndex() },
-            { title: company.name, href: sisatShow(company.slug) },
+            { title: 'SISAT', href: sisat.show() },
             { title: module.name, href: '#' },
         ],
     });

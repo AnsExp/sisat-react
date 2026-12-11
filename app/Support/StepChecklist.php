@@ -13,7 +13,7 @@ use InvalidArgumentException;
 /**
  * Lista de pasos de un ítem, guardada en su único registro de sisat_results:
  *
- *   results = [
+ *   data = [
  *     '{sujeto}' => ['id' => …] | ['name' => …],   // puesto, área, ítem ingresado…
  *     'status'   => último paso marcado | null,
  *     'stages'   => ['{paso}' => ['at' => ISO8601, 'user_id' => …], …],
@@ -40,7 +40,7 @@ final class StepChecklist
      */
     public function current(): ?StepFlow
     {
-        return $this->steps::tryFrom($this->record->results['status'] ?? '');
+        return $this->steps::tryFrom($this->record->data['status'] ?? '');
     }
 
     public function isChecked(StepFlow $step): bool
@@ -85,7 +85,7 @@ final class StepChecklist
             return true;
         }
 
-        $results = $this->record->results;
+        $results = $this->record->data;
 
         if ($checked) {
             $results['stages'][$step->value] = ['at' => now()->toIso8601String(), 'user_id' => auth()->id()];
@@ -95,7 +95,7 @@ final class StepChecklist
             $results['status'] = $step->previous()?->value;
         }
 
-        $this->record->results = $results;
+        $this->record->data = $results;
         $this->record->save();
 
         return true;
@@ -113,7 +113,7 @@ final class StepChecklist
     {
         self::assertSteps($steps);
 
-        $current = collect($records)->map(fn (SisatResult $record) => $steps::tryFrom($record->results['status'] ?? ''));
+        $current = collect($records)->map(fn (SisatResult $record) => $steps::tryFrom($record->data['status'] ?? ''));
         $totals = ['items' => $current->count(), 'steps' => []];
 
         foreach ($steps::cases() as $step) {
@@ -140,20 +140,20 @@ final class StepChecklist
         $existing = $activity->results()
             ->where('company_id', $company->id)
             ->get()
-            ->filter(fn (SisatResult $record) => isset($record->results[$subject]['id']))
-            ->keyBy(fn (SisatResult $record) => (int) $record->results[$subject]['id']);
+            ->filter(fn (SisatResult $record) => isset($record->data[$subject]['id']))
+            ->keyBy(fn (SisatResult $record) => (int) $record->data[$subject]['id']);
 
         return $ids->mapWithKeys(fn (int $id) => [
             $id => $existing->get($id) ?? $activity->results()->create([
                 'company_id' => $company->id,
-                'results' => [$subject => ['id' => $id], 'status' => null, 'stages' => []],
+                'data' => [$subject => ['id' => $id], 'status' => null, 'stages' => []],
             ]),
         ]);
     }
 
     /**
      * Registros de ítems ingresados por el usuario en el mismo módulo
-     * (results.item.name), ordenados por nombre.
+     * (data.item.name), ordenados por nombre.
      *
      * @return Collection<int, SisatResult>
      */
@@ -162,8 +162,8 @@ final class StepChecklist
         return $activity->results()
             ->where('company_id', $company->id)
             ->get()
-            ->filter(fn (SisatResult $record) => isset($record->results['item']['name']))
-            ->sortBy(fn (SisatResult $record) => mb_strtolower($record->results['item']['name']))
+            ->filter(fn (SisatResult $record) => isset($record->data['item']['name']))
+            ->sortBy(fn (SisatResult $record) => mb_strtolower($record->data['item']['name']))
             ->values();
     }
 

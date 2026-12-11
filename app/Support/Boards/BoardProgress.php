@@ -41,7 +41,7 @@ final class BoardProgress
     {
         $last = array_key_last($config['stages']);
 
-        return [$records->where('results.status', $last)->count(), $records->count()];
+        return [$records->where('data.status', $last)->count(), $records->count()];
     }
 
     /**
@@ -53,7 +53,7 @@ final class BoardProgress
     private static function workers(array $config, Collection $records, Company $company): array
     {
         $ok = array_key_first($config['states']);
-        $done = $records->where('results.state', $ok)->count();
+        $done = $records->where('data.state', $ok)->count();
 
         return [$done, $config['population'] ? $records->count() : $company->employees()->count()];
     }
@@ -65,10 +65,10 @@ final class BoardProgress
      */
     private static function program(Collection $records): array
     {
-        $due = $records->filter(fn (SisatResult $record) => ($record->results['year'] ?? null) === now()->year
-            && ($record->results['month'] ?? 13) <= now()->month);
+        $due = $records->filter(fn (SisatResult $record) => ($record->data['year'] ?? null) === now()->year
+            && ($record->data['month'] ?? 13) <= now()->month);
 
-        return [$due->filter(fn (SisatResult $record) => ! empty($record->results['execution']))->count(), $due->count()];
+        return [$due->filter(fn (SisatResult $record) => ! empty($record->data['execution']))->count(), $due->count()];
     }
 
     /**
@@ -78,7 +78,7 @@ final class BoardProgress
      */
     private static function report(Collection $records): array
     {
-        return [$records->filter(fn (SisatResult $record) => ! empty($record->results['issued']))->count(), $records->count()];
+        return [$records->filter(fn (SisatResult $record) => ! empty($record->data['issued']))->count(), $records->count()];
     }
 
     /**
@@ -88,7 +88,7 @@ final class BoardProgress
      */
     private static function document(array $config, Collection $records): array
     {
-        $checks = $records->first()?->results['checks'] ?? [];
+        $checks = $records->first()?->data['checks'] ?? [];
 
         return [count(array_intersect_key($checks, $config['checklist'])), count($config['checklist'])];
     }
@@ -103,7 +103,7 @@ final class BoardProgress
         $executed = 0;
         $due = 0;
 
-        foreach ($records->filter(fn (SisatResult $record) => isset($record->results['system'])) as $record) {
+        foreach ($records->filter(fn (SisatResult $record) => isset($record->data['system'])) as $record) {
             $compliance = (new ControlSystemSchedule($record))->compliance(now()->year);
             $executed += $compliance['executed'];
             $due += $compliance['due'];
@@ -119,6 +119,6 @@ final class BoardProgress
      */
     private static function controls(Collection $records): array
     {
-        return [$records->where('results.state', 'implemented')->count(), $records->count()];
+        return [$records->where('data.state', 'implemented')->count(), $records->count()];
     }
 }

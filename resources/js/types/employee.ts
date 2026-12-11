@@ -1,7 +1,7 @@
-import type { Company } from "./company";
-import type { Document } from "./document";
-import type { Position } from "./position";
-import type { Workspace } from "./workspace";
+import type { Company } from './company';
+import type { Document } from './document';
+import type { Position } from './position';
+import type { Workspace } from './workspace';
 
 /**
  * Occupation of the International Standard Classification of Occupations.
@@ -13,11 +13,11 @@ export type Ciuo = {
     level: number;
 };
 
-export type Gender = "male" | "female" | "other";
+export type Gender = 'male' | 'female' | 'other';
 
-export type Laterality = "right" | "left" | "both";
+export type Laterality = 'right' | 'left' | 'both';
 
-export type BloodType = "O+" | "O-" | "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-";
+export type BloodType = 'O+' | 'O-' | 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-';
 
 /**
  * Medical information of the employee. Height is in cm and weight in kg.
@@ -57,9 +57,9 @@ export type Employee = {
     updated_at: string | null;
 };
 
-export type EmployeeSort = "name" | "id_card" | "age" | "created_at";
+export type EmployeeSort = 'name' | 'id_card' | 'age' | 'created_at';
 
-export type SortDirection = "asc" | "desc";
+export type SortDirection = 'asc' | 'desc';
 
 /**
  * Filters of the employees list, as the server applied them.

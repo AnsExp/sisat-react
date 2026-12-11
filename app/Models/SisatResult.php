@@ -39,11 +39,11 @@ class SisatResult extends Model
     }
 
     /**
-     * Datos guardados de una etapa del flujo (results.stages.{stage}), o null si no la alcanzó.
+     * Datos guardados de una etapa del flujo (data.stages.{stage}), o null si no la alcanzó.
      */
     public function stage(string $stage): ?array
     {
-        return $this->results['stages'][$stage] ?? null;
+        return $this->data['stages'][$stage] ?? null;
     }
 
     /**
