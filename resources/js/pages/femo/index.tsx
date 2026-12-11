@@ -1,11 +1,10 @@
-import { Deferred, Head, router } from '@inertiajs/react';
+import { Deferred, Head, Link, router } from '@inertiajs/react';
 import { Building2, ClipboardList } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import EmployeesFilters from '@/components/employees/employees-filters';
 import EmployeesTable from '@/components/employees/employees-table';
-import FemoFormDialog from '@/components/femo/femo-form-dialog';
 import TableSkeleton from '@/components/table-skeleton';
-import { index as femoIndex } from '@/routes/femo';
+import femo, { index as femoIndex } from '@/routes/femo';
 import type {
     Company,
     Employee,
@@ -14,6 +13,7 @@ import type {
     Paginated,
     Workspace,
 } from '@/types';
+import { Button } from '@/components/ui/button';
 
 type IndexProps = {
     currentCompany: Company;
@@ -159,27 +159,19 @@ export default function Index({
                                         : 'No hay empleados registrados.'
                                 }
                                 actions={(employee) => (
-                                    <button
-                                        type="button"
-                                        onClick={() => openFemoDialog(employee)}
+                                    <Link
+                                        href={femo.form(employee)}
                                         className="inline-flex text-muted-foreground hover:text-foreground"
-                                        aria-label={`Evaluación FEMO de ${employee.full_name}`}
-                                        title="Evaluación FEMO"
+                                        aria-label={`Formulario Femo ${employee.full_name}`}
+                                        prefetch
                                     >
                                         <ClipboardList className="size-4" />
-                                    </button>
+                                    </Link>
                                 )}
                             />
                         </div>
                     )}
                 </Deferred>
-
-                <FemoFormDialog
-                    company={company}
-                    employee={femoEmployee}
-                    open={isFemoDialogOpen}
-                    onOpenChange={setIsFemoDialogOpen}
-                />
             </div>
         </>
     );

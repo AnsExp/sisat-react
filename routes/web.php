@@ -91,6 +91,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('/femo')->group(function () {
 
         Route::get('/', [FemoController::class, 'index'])->name('femo.index');
+        Route::get('/{employee:id_card}', [FemoController::class, 'form'])->name('femo.form');
 
     });
 

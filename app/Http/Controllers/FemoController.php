@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EmployeeListRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Models\Employee;
 use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -42,9 +43,11 @@ class FemoController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function form(Employee $employee)
     {
-        //
+        return Inertia::render('femo/form', [
+            'employee' => EmployeeResource::make($employee->load(['workspace', 'position']))->resolve(),
+        ]);
     }
 
     /**
