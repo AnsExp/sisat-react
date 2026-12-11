@@ -16,7 +16,7 @@ import type {
 } from '@/types';
 
 type DashboardProps = {
-    company: Company;
+    currentCompany: Company;
     kpis: DashboardKpi[];
     moduleCompliance: ModuleComplianceItem[];
     incidents: IncidentsItem[];
@@ -30,7 +30,7 @@ export default function Dashboard({
     incidents,
     riskLevels,
     exams,
-    company,
+    currentCompany: company,
 }: DashboardProps) {
     return (
         <>

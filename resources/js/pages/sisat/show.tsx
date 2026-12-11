@@ -14,20 +14,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
-import { index as sisatIndex } from '@/routes/sisat';
 import type {
     Company,
     ComplianceStatus,
     ModuleCompliance,
     SisatCompliance,
 } from '@/types';
+import sisat from '@/routes/sisat';
 
 type IndexProps = {
-    company: Company;
+    currentCompany: Company;
     compliance?: SisatCompliance;
 };
 
@@ -76,8 +72,8 @@ function GlobalProgressCard({ compliance }: { compliance: SisatCompliance }) {
         compliance.progress >= 100
             ? 'completed'
             : compliance.progress > 0
-              ? 'in_progress'
-              : 'pending';
+                ? 'in_progress'
+                : 'pending';
 
     return (
         <Card className="py-5">
@@ -124,14 +120,13 @@ function SisatSkeleton() {
     );
 }
 
-export default function Index({ company, compliance }: IndexProps) {
+export default function Index({ currentCompany: company, compliance }: IndexProps) {
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [openModuleIds, setOpenModuleIds] = useState<number[]>([]);
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'SISAT', href: sisatIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
+            { title: 'SISAT', href: sisat.show() },
         ],
     });
 
@@ -157,8 +152,8 @@ export default function Index({ company, compliance }: IndexProps) {
                 statusFilter === 'all'
                     ? module.activities
                     : module.activities.filter(
-                          (activity) => activity.status === statusFilter,
-                      ),
+                        (activity) => activity.status === statusFilter,
+                    ),
         }))
         .filter(
             ({ activities }) => statusFilter === 'all' || activities.length > 0,
@@ -273,9 +268,9 @@ export default function Index({ company, compliance }: IndexProps) {
                                                     allOpen
                                                         ? []
                                                         : visibleModules.map(
-                                                              ({ module }) =>
-                                                                  module.id,
-                                                          ),
+                                                            ({ module }) =>
+                                                                module.id,
+                                                        ),
                                                 )
                                             }
                                         >

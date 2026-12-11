@@ -13,7 +13,7 @@ import { Deferred } from '@inertiajs/react';
 import TableSkeleton from '@/components/table-skeleton';
 
 type ProcessMappingProps = {
-    company: Company;
+    currentCompany: Company;
     module: SisatModule;
     activity: SisatActivity;
     can_export: boolean;
@@ -26,7 +26,7 @@ type ProcessMappingProps = {
  * SISAT module: the processes of the work activity and their maps.
  */
 export default function ProcessMapping({
-    company,
+    currentCompany: company,
     module,
     pagination,
     activity,

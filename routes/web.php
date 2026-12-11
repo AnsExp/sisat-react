@@ -17,69 +17,49 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
 
-    Route::get('info', InfoController::class)->name('info');
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/info', InfoController::class)->name('info');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
 
-    Route::prefix('/companies')->group(function () {
+    Route::prefix('/employees')->group(function () {
 
-        Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
-        Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
+        Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
+        Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
+        Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
 
-        Route::prefix('/{company:slug}')->group(function () {
+    });
 
-            Route::get('/', [CompanyController::class, 'show'])->name('companies.show');
-            Route::put('/', [CompanyController::class, 'update'])->name('companies.update');
+    Route::prefix('/workspaces')->group(function () {
 
-            Route::prefix('/employees')->group(function () {
+        Route::get('/', [WorkspaceController::class, 'index'])->name('workspaces.index');
+        Route::post('/', [WorkspaceController::class, 'store'])->name('workspaces.store');
 
-                Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
-                Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
-                Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
-                Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
-                Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
-
-            });
-
-            Route::prefix('/workspaces')->group(function () {
-
-                Route::get('/', [WorkspaceController::class, 'index'])->name('workspaces.index');
-                Route::post('/', [WorkspaceController::class, 'store'])->name('workspaces.store');
-
-                Route::scopeBindings()->prefix('/{workspace}')->group(function () {
-                    Route::put('/', [WorkspaceController::class, 'update'])->name('workspaces.update');
-                    Route::delete('/', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
-                    Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
-                    Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update');
-                    Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
-                });
-
-            });
-
+        Route::scopeBindings()->prefix('/{workspace}')->group(function () {
+            Route::put('/', [WorkspaceController::class, 'update'])->name('workspaces.update');
+            Route::delete('/', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
+            Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
+            Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update');
+            Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
         });
 
     });
 
     Route::prefix('/sisat')->group(function () {
 
-        Route::get('/', [SisatController::class, 'index'])->name('sisat.index');
+        Route::get('/', [SisatController::class, 'show'])->name('sisat.show');
 
-        Route::prefix('/{company:slug}')->group(function () {
+        // SISAT modules are global, not children of the company: no scoped bindings.
+        Route::prefix('/{module:slug}')->withoutScopedBindings()->group(function () {
 
-            Route::get('/', [SisatController::class, 'show'])->name('sisat.show');
+            Route::get('/', [SisatController::class, 'module'])->name('sisat.module');
 
-            // SISAT modules are global, not children of the company: no scoped bindings.
-            Route::prefix('/{module:slug}')->withoutScopedBindings()->group(function () {
+            Route::prefix('/{activity:slug}')->group(function () {
 
-                Route::get('/', [SisatController::class, 'module'])->name('sisat.module');
-
-                Route::prefix('/{activity:slug}')->group(function () {
-
-                    Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity');
-                    Route::post('/', [SisatController::class, 'result'])->name('sisat.result');
-
-                });
+                Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity');
+                Route::post('/', [SisatController::class, 'result'])->name('sisat.result');
 
             });
 

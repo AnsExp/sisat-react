@@ -34,7 +34,6 @@ import {
 import { dashboard, info } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
-import companies from '@/routes/companies';
 import sisat from '@/routes/sisat';
 import femo from '@/routes/femo';
 
@@ -76,7 +75,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'SISAT y Plan Anual',
-        href: sisat.index(),
+        href: sisat.show(),
         icon: Landmark,
     },
     {

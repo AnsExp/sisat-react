@@ -2,17 +2,15 @@ import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Card, CardContent } from '@/components/ui/card';
-import {
+import sisat, {
     activity as sisatActivity,
-    index as sisatIndex,
     module as sisatModule,
-    show as sisatShow,
 } from '@/routes/sisat';
 import type { Company, SisatModule } from '@/types';
 import PendingImplementation from './pending-implementation';
 
 export type ModulePlaceholderProps = {
-    company: Company;
+    currentCompany: Company;
     module: SisatModule;
 };
 
@@ -21,16 +19,15 @@ export type ModulePlaceholderProps = {
  * file to implement and links to the activities of the module.
  */
 export default function ModulePlaceholder({
-    company,
+    currentCompany: company,
     module,
 }: ModulePlaceholderProps) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'SISAT', href: sisatIndex() },
-            { title: company.name, href: sisatShow(company.slug) },
+            { title: 'SISAT', href: sisat.show() },
             {
                 title: module.name,
-                href: sisatModule([company.slug, module.slug]),
+                href: sisatModule(module),
             },
         ],
     });
@@ -56,7 +53,6 @@ export default function ModulePlaceholder({
                                     <li key={activity.id}>
                                         <Link
                                             href={sisatActivity([
-                                                company.slug,
                                                 module.slug,
                                                 activity.slug,
                                             ])}

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\RiskLevel;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,16 +17,10 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request): Response
     {
-        $validated = $request->validate([
-            'company' => ['nullable', 'integer', 'exists:companies,id'],
-        ]);
-
-        $companies = Company::orderBy('name')->get();
-        $selectedCompany = $companies->firstWhere('id', $validated['company'] ?? null) ?? $companies->first();
+        $currentCompany = CurrentCompany::get($request);
 
         return Inertia::render('dashboard', [
-            'companies' => CompanyResource::collection($companies)->resolve(),
-            'selectedCompanyId' => $selectedCompany?->id,
+            'selectedCompanyId' => $currentCompany?->id,
             'kpis' => $this->kpis(),
             'moduleCompliance' => $this->moduleCompliance(),
             'incidents' => $this->incidents(),

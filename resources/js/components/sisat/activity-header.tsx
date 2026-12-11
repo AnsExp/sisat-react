@@ -2,11 +2,9 @@ import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import { Building2, UserRound, UsersRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
-import {
+import sisat, {
     activity as sisatActivity,
-    index as sisatIndex,
     module as sisatModule,
-    show as sisatShow,
 } from '@/routes/sisat';
 import type { Company, SisatActivity, SisatModule } from '@/types';
 
@@ -48,15 +46,14 @@ export default function ActivityHeader({
 }: ActivityHeaderProps) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'SISAT', href: sisatIndex() },
-            { title: company.name, href: sisatShow(company.slug) },
+            { title: 'SISAT', href: sisat.show() },
             {
                 title: shorten(module.name, BREADCRUMB_MAX_LENGTH),
-                href: sisatModule([company.slug, module.slug]),
+                href: sisatModule(module),
             },
             {
                 title: shorten(activity.name, BREADCRUMB_MAX_LENGTH),
-                href: sisatActivity([company.slug, module.slug, activity.slug]),
+                href: sisatActivity({ module, activity }),
             },
         ],
     });
@@ -68,7 +65,7 @@ export default function ActivityHeader({
                 <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                         <Link
-                            href={sisatModule([company.slug, module.slug])}
+                            href={sisatModule(module)}
                             className="font-medium hover:text-foreground"
                         >
                             {module.name}

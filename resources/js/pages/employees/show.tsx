@@ -25,17 +25,13 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { ageFrom } from '@/lib/age';
 import {
-    index as companiesIndex,
-    show as companiesShow,
-} from '@/routes/companies';
-import {
     index as employeesIndex,
     show as employeesShow,
 } from '@/routes/employees';
 import type { Company, Employee } from '@/types';
 
 type ShowProps = {
-    company: Company;
+    currentCompany: Company;
     employee: Employee;
 };
 
@@ -100,16 +96,13 @@ function EmptyValue() {
     );
 }
 
-export default function Show({ company, employee }: ShowProps) {
+export default function Show({ currentCompany: company, employee }: ShowProps) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Empresas', href: companiesIndex() },
-            { title: company.name, href: companiesShow(company.slug) },
-            { title: 'Empleados', href: employeesIndex(company.slug) },
+            { title: 'Empleados', href: employeesIndex() },
             {
                 title: employee.full_name,
                 href: employeesShow({
-                    company: company.slug,
                     employee: employee,
                 }),
             },
@@ -295,14 +288,6 @@ export default function Show({ company, employee }: ShowProps) {
                         </CardHeader>
                         <CardContent>
                             <dl className="flex flex-col gap-6">
-                                <DetailItem icon={Building2} label="Empresa">
-                                    <Link
-                                        href={companiesShow(company.slug)}
-                                        className="underline-offset-4 hover:underline"
-                                    >
-                                        {company.name}
-                                    </Link>
-                                </DetailItem>
                                 <DetailItem
                                     icon={MapPinned}
                                     label="Área de trabajo"
