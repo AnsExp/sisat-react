@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { DatabaseZap, Plus, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 export type Option = { value: string; label: string };
@@ -78,19 +83,55 @@ export function SubSection({
     );
 }
 
+/**
+ * Mark for the fields filled from the database, which the user does not
+ * have to type.
+ */
+export function SystemFieldMark() {
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <span
+                    tabIndex={0}
+                    className="inline-flex text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                    <DatabaseZap className="size-3.5" aria-hidden />
+                    <span className="sr-only">(dato del sistema)</span>
+                </span>
+            </TooltipTrigger>
+            <TooltipContent>
+                Se completa con los datos del sistema
+            </TooltipContent>
+        </Tooltip>
+    );
+}
+
 export function FormField({
     id,
     label,
     className,
+    fromSystem = false,
+    disabled,
     ...inputProps
-}: { label: string } & ComponentProps<typeof Input>) {
+}: {
+    label: string;
+    /** The value comes from the database: it is marked and cannot be edited. */
+    fromSystem?: boolean;
+} & ComponentProps<typeof Input>) {
     const generatedId = useId();
     const fieldId = id ?? generatedId;
 
     return (
         <Field className={className}>
-            <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
-            <Input id={fieldId} {...inputProps} />
+            <FieldLabel htmlFor={fieldId}>
+                {label}
+                {fromSystem && <SystemFieldMark />}
+            </FieldLabel>
+            <Input
+                id={fieldId}
+                disabled={disabled || fromSystem}
+                {...inputProps}
+            />
         </Field>
     );
 }

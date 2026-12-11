@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\Gender;
 use App\Enums\RiskLevel;
 use App\Models\Ciiu;
+use App\Models\Ciuo;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\Position;
@@ -98,6 +99,7 @@ class CompanySeeder extends Seeder
                         $positionsIndex[] = $position;
                     }
                 }
+                $ciuoIds = Ciuo::where('level', 4)->pluck('id');
                 for ($i = 0; $i < $employeesCount; $i++) {
                     $gender = fake()->randomElement($genders);
                     $currentPosition = fake()->randomElement($positionsIndex);
@@ -114,6 +116,7 @@ class CompanySeeder extends Seeder
                         'position_id' => $currentPosition->id,
                         'workspace_id' => $currentPosition->workspace->id,
                         'company_id' => $currentPosition->workspace->company->id,
+                        'ciuo_id' => $ciuoIds->random(),
                     ]);
                 }
             }

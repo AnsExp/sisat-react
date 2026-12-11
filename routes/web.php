@@ -10,11 +10,12 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
 use App\Http\Controllers\WorkspaceController;
+use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
 
     Route::get('info', InfoController::class)->name('info');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -92,6 +93,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/', [FemoController::class, 'index'])->name('femo.index');
         Route::get('/{employee:id_card}', [FemoController::class, 'form'])->name('femo.form');
+        Route::post('/{employee:id_card}', [FemoController::class, 'store'])->name('femo.store');
 
     });
 

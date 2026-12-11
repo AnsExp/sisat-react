@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EmployeeListRequest;
+use App\Http\Requests\FemoRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\Employee;
@@ -53,10 +54,7 @@ class FemoController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        //
-    }
+    public function store(FemoRequest $request, Employee $employee) {}
 
     /**
      * Display the specified resource.

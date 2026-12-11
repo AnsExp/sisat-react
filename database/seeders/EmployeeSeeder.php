@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Gender;
+use App\Models\Ciuo;
 use App\Models\Employee;
 use App\Models\Position;
 use Illuminate\Database\Seeder;
@@ -15,6 +16,7 @@ class EmployeeSeeder extends Seeder
     public function run(): void
     {
         $genders = [Gender::MALE->value, Gender::FEMALE->value];
+        $ciuoIds = Ciuo::where('level', 4)->pluck('id');
         for ($i = 0; $i < 1000; $i++) {
             $position = Position::inRandomOrder()->first();
             $gender = fake()->randomElement($genders);
@@ -30,6 +32,7 @@ class EmployeeSeeder extends Seeder
                 'position_id' => $position->id,
                 'workspace_id' => $position->workspace->id,
                 'company_id' => $position->workspace->company->id,
+                'ciuo_id' => $ciuoIds->random(),
             ]);
         }
     }

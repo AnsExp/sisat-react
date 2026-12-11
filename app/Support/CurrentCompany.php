@@ -8,33 +8,36 @@ use Illuminate\Http\Request;
 
 final class CurrentCompany
 {
-    private static ?Company $resolved = null;
-
-    private static bool $wasResolved = false;
+    /**
+     * Request attribute where the company is kept, so it is resolved once
+     * per request and never leaks into the next one.
+     */
+    private const ATTRIBUTE = 'current_company';
 
     public static function get(?Request $request = null): ?Company
     {
-        if (self::$wasResolved) {
-            return self::$resolved;
+        $request ??= request();
+
+        if ($request->attributes->has(self::ATTRIBUTE)) {
+            return $request->attributes->get(self::ATTRIBUTE);
         }
 
-        $request ??= request();
         $user = $request->user();
 
         if (! $user instanceof User) {
-            return self::cache(null);
+            return self::cache($request, null);
         }
 
         $companyId = $request->session()->get('current_company_id');
 
-        return self::cache($companyId ? Company::find($companyId) : Company::orderBy('name')->first());
+        return self::cache($request, $companyId ? Company::find($companyId) : Company::orderBy('name')->first());
     }
 
     public static function set(Company $company, ?Request $request = null)
     {
         $request ??= request();
         $request->session()->put('current_company_id', $company->id);
-        self::cache($company);
+        self::cache($request, $company);
     }
 
     public static function allowed(?Request $request = null)
@@ -44,10 +47,9 @@ final class CurrentCompany
         return Company::orderBy('name')->get();
     }
 
-    private static function cache(?Company $company)
+    private static function cache(Request $request, ?Company $company): ?Company
     {
-        self::$resolved = $company;
-        self::$wasResolved = true;
+        $request->attributes->set(self::ATTRIBUTE, $company);
 
         return $company;
     }

@@ -34,5 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($response->statusCode() === 404 && ! $response->request->expectsJson()) {
                 return $response->render('errors/not-found')->withSharedData();
             }
+
+            if ($response->statusCode() === 403 && ! $response->request->expectsJson()) {
+                return $response->render('errors/forbidden', [
+                    'message' => $response->exception->getMessage(),
+                ])->withSharedData();
+            }
         });
     })->create();

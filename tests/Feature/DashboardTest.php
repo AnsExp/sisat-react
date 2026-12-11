@@ -12,8 +12,8 @@ test('guests are redirected to the login page', function () {
 });
 
 test('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
-    $this->actingAs($user);
+    $this->actingAs(User::factory()->create());
+    createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
 
     $response = $this->get(route('dashboard'));
     $response->assertOk();
@@ -21,6 +21,7 @@ test('authenticated users can visit the dashboard', function () {
 
 test('the dashboard sends the chart data', function () {
     $this->actingAs(User::factory()->create());
+    createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
 
     $this->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
@@ -74,6 +75,7 @@ test('the dashboard selects the requested company', function () {
 
 test('the dashboard rejects an unknown company', function () {
     $this->actingAs(User::factory()->create());
+    createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
 
     $this->get(route('dashboard', ['company' => 999]))
         ->assertSessionHasErrors('company');

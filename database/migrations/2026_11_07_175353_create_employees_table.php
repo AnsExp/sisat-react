@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('phone')->nullable(true);
             $table->string('email')->nullable(true);
             $table->string('gender')->nullable(true);
+            $table->foreignId('ciuo_id')->nullable(true)->constrained('ciuos')->cascadeOnUpdate();
             $table->foreignId('company_id')->nullable(false)->constrained('companies')->cascadeOnDelete();
             $table->foreignId('workspace_id')->nullable(true)->constrained('workspaces')->cascadeOnUpdate();
             $table->foreignId('position_id')->nullable(true)->constrained('positions')->cascadeOnUpdate();

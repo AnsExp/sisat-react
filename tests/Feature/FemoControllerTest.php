@@ -2,6 +2,7 @@
 
 use App\Enums\RiskLevel;
 use App\Models\CIIU;
+use App\Models\Ciuo;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\User;
@@ -15,6 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 function createFemoCompany(string $slug, string $name, array $firstNames): Company
 {
     $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $ciuo = Ciuo::firstOrCreate(['code' => '4110'], ['level' => 4, 'title' => 'Empleado de oficina', 'definition' => 'Tareas de oficina.']);
 
     $company = Company::forceCreate([
         'name' => $name,
@@ -30,6 +32,7 @@ function createFemoCompany(string $slug, string $name, array $firstNames): Compa
             'id_card' => sprintf('%010d', $company->id * 1000 + $index),
             'birthday' => '1990-01-01',
             'company_id' => $company->id,
+            'ciuo_id' => $ciuo->id,
         ]);
     }
 
@@ -73,3 +76,76 @@ test('the employees of the selected company are listed with the filters applied'
             )
         );
 });
+
+/**
+ * The smallest FEMO evaluation the form can send.
+ *
+ * @return array<string, mixed>
+ */
+function validFemoPayload(array $overrides = []): array
+{
+    return [
+        'evaluation_type' => 'newspaper',
+        'attended_at' => '2026-12-01',
+        'aptitude' => 'fit_with_restrictions',
+        ...$overrides,
+    ];
+}
+
+function femoEmployee(): Employee
+{
+    return createFemoCompany('alfa', 'Alfa', ['Ana'])->employees()->first();
+}
+
+test('a complete femo evaluation passes the validation', function () {
+    $this->actingAs(User::factory()->create());
+    $employee = femoEmployee();
+
+    $this->post(route('femo.store', $employee), validFemoPayload([
+        'ciuo' => ['code' => '4110'],
+        'blood_type' => 'O+',
+        'priority_care' => ['pregnant' => 'on'],
+        'blood_pressure' => '120/80',
+        'temperature' => '36.5',
+        'physical_exam' => ['2c' => 'on'],
+        'risks' => ['fisico__ruido' => ['description' => 'Maquinaria', '3' => 'on']],
+        'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
+        'gynecological' => ['family_planning' => 'yes', 'family_planning_method' => 'DIU'],
+    ]))->assertSessionHasNoErrors();
+});
+
+test('the reason, the attention date and the aptitude are required', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('femo.store', femoEmployee()), [])
+        ->assertSessionHasErrors([
+            'evaluation_type' => 'Selecciona el motivo de consulta.',
+            'attended_at' => 'El campo fecha de atención es obligatorio.',
+            'aptitude' => 'Selecciona la aptitud médica.',
+        ]);
+});
+
+test('the date of the evaluation type is required', function (string $type, string $field, string $message) {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('femo.store', femoEmployee()), validFemoPayload(['evaluation_type' => $type]))
+        ->assertSessionHasErrors([$field => $message]);
+})->with([
+    'reintegro' => ['refound', 'return_date', 'El campo fecha de reintegro es obligatorio.'],
+    'retiro' => ['withdrawal', 'last_work_day', 'El campo fecha del último día laboral es obligatorio.'],
+]);
+
+test('invalid femo values are rejected', function (array $input, string $field, string $message) {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('femo.store', femoEmployee()), validFemoPayload($input))
+        ->assertSessionHasErrors([$field => $message]);
+})->with([
+    'future attention date' => [['attended_at' => '2099-01-01'], 'attended_at', 'El campo fecha de atención no puede ser una fecha futura.'],
+    'unknown aptitude' => [['aptitude' => 'fit_with_limitations'], 'aptitude', 'La aptitud médica seleccionada no es válida.'],
+    'unknown ciuo' => [['ciuo' => ['code' => '9999']], 'ciuo.code', 'El valor seleccionado en puesto de trabajo (CIUO) no existe.'],
+    'blood pressure without slash' => [['blood_pressure' => '120'], 'blood_pressure', 'La presión arterial debe tener el formato 120/80.'],
+    'temperature out of range' => [['temperature' => '370'], 'temperature', 'El campo temperatura debe estar entre 30 y 45.'],
+    'malformed cie-10 code' => [['diagnoses' => [['code' => '10Z']]], 'diagnoses.0.code', 'El código CIE-10 debe tener el formato Z10 o Z10.0.'],
+    'more than six diagnoses' => [['diagnoses' => array_fill(0, 7, ['type' => 'pre'])], 'diagnoses', 'No se pueden registrar más de 6 elementos en diagnósticos.'],
+]);

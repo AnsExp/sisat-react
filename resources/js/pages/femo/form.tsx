@@ -11,6 +11,7 @@ import {
     RepeatableRows,
     SelectField,
     SubSection,
+    SystemFieldMark,
     TextareaField,
     yesNoOptions,
 } from '@/components/femo/femo-fields';
@@ -35,6 +36,7 @@ type EvaluationType = 'income' | 'newspaper' | 'refound' | 'withdrawal';
 const steps = [
     {
         title: 'Datos y motivo',
+        hasSystemFields: true,
         description:
             'A. Datos del establecimiento y del usuario · B. Motivo de consulta',
     },
@@ -49,6 +51,7 @@ const steps = [
     },
     {
         title: 'Factores de riesgo',
+        hasSystemFields: true,
         description: 'G. Factores de riesgo del trabajo actual',
     },
     {
@@ -96,7 +99,7 @@ const evaluationTypeOptions: (Option & {
 const aptitudeOptions = [
     { value: 'fit', label: 'Apto' },
     { value: 'fit_under_observation', label: 'Apto en observación' },
-    { value: 'fit_with_limitations', label: 'Apto con limitaciones' },
+    { value: 'fit_with_restrictions', label: 'Apto con limitaciones' },
     { value: 'unfit', label: 'No apto' },
 ];
 
@@ -306,6 +309,13 @@ function FemoForm({
                     <p className="text-sm text-muted-foreground">
                         {steps[currentStep].description}
                     </p>
+                    {steps[currentStep].hasSystemFields && (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <SystemFieldMark />
+                            Los campos con esta marca se completan con los datos
+                            del sistema y no hace falta ingresarlos.
+                        </p>
+                    )}
                 </div>
 
                 {stepSection(
@@ -453,12 +463,12 @@ function EstablishmentStep({
                         <FormField
                             label="RUC"
                             defaultValue={company.ruc}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="CIIU"
                             defaultValue={company.ciiu?.code ?? 'A0111.11'}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Establecimiento / centro de trabajo"
@@ -483,38 +493,38 @@ function EstablishmentStep({
                         <FormField
                             label="Primer apellido"
                             defaultValue={employee.last_name}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Segundo apellido"
                             defaultValue={employee.second_last_name ?? ''}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Primer nombre"
                             defaultValue={employee.first_name}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Segundo nombre"
                             defaultValue={employee.second_first_name ?? ''}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Sexo"
                             defaultValue={employee.gender_label ?? ''}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Fecha de nacimiento"
                             type="date"
                             defaultValue={employee.birthday ?? ''}
-                            disabled
+                            fromSystem
                         />
                         <FormField
                             label="Edad"
                             defaultValue={age !== null ? `${age} años` : ''}
-                            disabled
+                            fromSystem
                         />
                         <SelectField
                             label="Grupo sanguíneo"
@@ -984,7 +994,7 @@ function RiskFactorsStep({ employee }: { employee: Employee }) {
             <FormField
                 label="Puesto de trabajo"
                 defaultValue={employee.position?.name ?? ''}
-                disabled
+                fromSystem
                 className="sm:max-w-sm"
             />
             <FemoRiskFactors />

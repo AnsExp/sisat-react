@@ -24,11 +24,13 @@ use Illuminate\Support\Carbon;
  * @property int $company_id
  * @property int $workspace_id
  * @property int $position_id
+ * @property int $ciuo_id
+ * @property Ciuo $ciuo
  * @property Company $company
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id'])]
+#[Fillable(['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
 class Employee extends Model
 {
     public function casts()
@@ -120,6 +122,16 @@ class Employee extends Model
     public function employeeVulnerability()
     {
         return $this->hasMany(EmployeeVulnerability::class);
+    }
+
+    public function ciuo()
+    {
+        return $this->belongsTo(Ciuo::class);
+    }
+
+    public function vitalSigns()
+    {
+        return $this->hasMany(EmployeeVitalSign::class);
     }
 
     public function display_name(bool $lastnamesFirst = false)

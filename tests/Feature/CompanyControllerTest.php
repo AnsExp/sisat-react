@@ -83,7 +83,8 @@ test('a company is shown with its ciiu', function () {
 
 test('a company can be created', function () {
     $this->actingAs(User::factory()->create());
-    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    createCompanies(1);
+    $ciiu = CIIU::sole();
 
     $this->post(route('companies.store'), [
         'name' => 'Acme Industrial',
@@ -95,7 +96,7 @@ test('a company can be created', function () {
         ->assertRedirect(route('companies.index'))
         ->assertSessionHasNoErrors();
 
-    $company = Company::sole();
+    $company = Company::where('ruc', '1790012345001')->sole();
 
     expect($company->name)->toBe('Acme Industrial')
         ->and($company->slug)->toBe('acme-industrial')
