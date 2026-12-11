@@ -44,7 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'currentCompany' => CompanyResource::make(CurrentCompany::get())->resolve(),
+            'currentCompany' => ($company = CurrentCompany::get()) ? CompanyResource::make($company)->resolve() : null,
             'allowedCompanies' => CompanyResource::collection(CurrentCompany::allowed())->resolve(),
         ];
     }

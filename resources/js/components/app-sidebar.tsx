@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import {
     BookOpen,
     LucideBuilding2,
@@ -15,12 +16,22 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { dashboard } from '@/routes';
+import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
 import companies from '@/routes/companies';
 import sisat from '@/routes/sisat';
@@ -93,6 +104,18 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+
+    const { currentCompany, allowedCompanies } = usePage().props;
+    const [switching, setSwitching] = useState(false);
+
+    const switchCompany = (slug: string) => {
+        router.put(currentCompanyRoutes.update(slug), {}, {
+            preserveScroll: true,
+            onStart: () => setSwitching(true),
+            onFinish: () => setSwitching(false),
+        });
+    };
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -106,6 +129,28 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
+
+            {currentCompany && (
+                <SidebarGroup className="py-0 group-data-[collapsible=icon]:hidden">
+                    <SidebarGroupLabel>Empresa</SidebarGroupLabel>
+                    <Select
+                        value={currentCompany.slug}
+                        onValueChange={switchCompany}
+                        disabled={switching || allowedCompanies.length < 2}
+                    >
+                        <SelectTrigger className="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {allowedCompanies.map((company) => (
+                                <SelectItem key={company.id} value={company.slug}>
+                                    {company.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </SidebarGroup>
+            )}
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
