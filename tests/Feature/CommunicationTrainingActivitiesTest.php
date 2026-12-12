@@ -10,6 +10,7 @@ use App\Models\SisatModule;
 use App\Models\SisatResult;
 use App\Models\User;
 use App\Modules\ActivityCalculator;
+use App\Modules\ModuleChecker;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     ActivityCalculator::flush();
+    ModuleChecker::flush();
     Storage::fake('local');
     Carbon::setTestNow('2026-06-15 10:00:00');
     $this->actingAs(User::factory()->create());
@@ -125,7 +127,8 @@ test('the training program shows the activities of the year with their state and
         'company_id' => $this->company->id, 'sisat_activity_id' => $activity->id,
         'data' => ['activity' => ['name' => $name], 'year' => $year, 'month' => $month, 'invited' => 10, 'execution' => $execution],
     ]);
-    $program('Uso de EPP', 2026, 3, ['date' => '2026-03-10', 'participants' => 8, 'invited' => 10, 'document' => null]);
+    $program('Uso de EPP', 2026, 3, ['date' => '2026-03-10', 'participants' => 8, 'invited' => 10, 'document' => null, 'modality' => 'external', 'evaluated' => 8, 'approved' => 6]);
+    $program('Sin datos de eficacia', 2026, 4, ['date' => '2026-04-10', 'participants' => 5, 'invited' => 10, 'document' => null]);
     $program('Inducción', 2026, 1);
     $program('Orden y limpieza', 2026, 11);
     $program('Del año pasado', 2025, 5);
@@ -135,14 +138,18 @@ test('the training program shows the activities of the year with their state and
             ->component('sisat/modules/communication-training/health-safety-training')
             ->where('year', 2026)
             ->where('board.participation', 'Capacitados / convocados')
+            ->where('board.training', true)
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->has('program.items', 3)
+                ->has('program.items', 4)
                 ->where('program.items.0.name', 'Inducción')
                 ->where('program.items.0.state', 'late')
                 ->where('program.items.1.state', 'done')
-                ->where('program.items.2.state', 'planned')
-                ->where('program.totals', ['executed' => 1, 'due' => 2, 'participants' => 8, 'invited' => 10])
-                ->where('progress', 0.5)
+                ->where('program.items.1.execution.modality_label', 'Externa')
+                ->where('program.items.2.execution.modality_label', null)
+                ->where('program.items.2.execution.evaluated', null)
+                ->where('program.items.3.state', 'planned')
+                ->where('program.totals', ['executed' => 2, 'due' => 3, 'participants' => 13, 'invited' => 20, 'evaluated' => 8, 'approved' => 6])
+                ->where('progress', fn ($progress) => round($progress, 4) === 0.6667)
             )
         );
 });
@@ -155,12 +162,56 @@ test('an activity is programmed, executed once and removed', function () {
         ->assertSessionHasNoErrors();
     $item = SisatResult::sole();
 
-    $execution = ['step' => 'execute', 'result' => ['id' => $item->id], 'date' => '2026-06-14', 'participants' => 11];
+    $execution = ['step' => 'execute', 'result' => ['id' => $item->id], 'date' => '2026-06-14', 'participants' => 11, 'modality' => 'internal', 'evaluated' => 10, 'approved' => 9];
     $this->post($url, $execution)->assertSessionHasNoErrors();
     $this->post($url, $execution)->assertInvalid(['result.id' => 'La actividad ya tiene su ejecución registrada.']);
 
-    expect($item->fresh()->data['execution'])->toMatchArray(['date' => '2026-06-14', 'participants' => 11, 'invited' => 12]);
+    expect($item->fresh()->data['execution'])->toMatchArray(['date' => '2026-06-14', 'participants' => 11, 'invited' => 12, 'modality' => 'internal', 'evaluated' => 10, 'approved' => 9]);
 
     $this->post($url, ['step' => 'delete', 'result' => ['id' => $item->id]])->assertSessionHasNoErrors();
     $this->assertModelMissing($item);
+});
+
+test('the execution of a training needs a consistent evaluation', function (array $payload, string $field) {
+    $activity = createCommunicationActivity($this->module, 'health-safety-training');
+    $item = SisatResult::forceCreate(['company_id' => $this->company->id, 'sisat_activity_id' => $activity->id, 'data' => [
+        'activity' => ['name' => 'Uso de EPP'], 'year' => 2026, 'month' => 6, 'invited' => 10, 'execution' => null,
+    ]]);
+
+    $this->post(route('sisat.result', [$this->module, $activity]), [
+        'step' => 'execute', 'result' => ['id' => $item->id], 'date' => '2026-06-14',
+        'participants' => 8, 'modality' => 'internal', 'evaluated' => 8, 'approved' => 8,
+        ...$payload,
+    ])->assertInvalid([$field]);
+
+    expect($item->fresh()->data['execution'])->toBeNull();
+})->with([
+    'without modality' => [['modality' => null], 'modality'],
+    'unknown modality' => [['modality' => 'mixta'], 'modality'],
+    'more evaluated than participants' => [['evaluated' => 9], 'evaluated'],
+    'more approved than evaluated' => [['evaluated' => 5, 'approved' => 6], 'approved'],
+]);
+
+test('the module page shows the real progress of the activities that apply to the company', function () {
+    $communication = createCommunicationActivity($this->module, 'risk-communication-worker');
+    $training = createCommunicationActivity($this->module, 'health-safety-training');
+    $training->forceFill(['rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['high']]]])->save();
+    SisatResult::forceCreate(['company_id' => $this->company->id, 'sisat_activity_id' => $communication->id, 'data' => [
+        'employee' => ['id' => $this->ana->id], 'state' => 'informado',
+    ]]);
+
+    $this->get(route('sisat.module', $this->module))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/modules/communication-training')
+            ->has('module.activities', 2)
+            ->missing('compliance')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.progress', fn ($progress) => (float) $progress === 50.0)
+                ->where('compliance.status', 'in_progress')
+                ->where('compliance.notApplicable', 1)
+                ->has('compliance.activities', 1)
+                ->where('compliance.activities.0.slug', 'risk-communication-worker')
+            )
+        );
 });

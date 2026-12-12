@@ -2,16 +2,20 @@
 
 namespace App\Http\Requests\Sisat;
 
+use App\Enums\TrainingModality;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
+use App\Support\Boards\Board;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
  * Rules of a "program" board: "store" programs an activity in a month of
- * the year, "execute" registers its execution and "delete" removes it.
+ * the year, "execute" registers its execution and "delete" removes it. When
+ * the board is of trainings (config "training"), the execution also has its
+ * modality and how many workers were evaluated and approved.
  * Each activity extends it in App\Http\Requests\Sisat\{Module}\{Activity}.
  */
 class ProgramBoardRules implements SisatRules
@@ -43,6 +47,12 @@ class ProgramBoardRules implements SisatRules
             $rules['date'] = ['required', 'date', 'before_or_equal:today'];
             $rules['participants'] = ['required', 'integer', 'min:0'];
             $rules['document'] = ['nullable', 'file', 'mimetypes:application/pdf', 'max:2048'];
+
+            if (Board::config($activity, 'program')['training'] ?? false) {
+                $rules['modality'] = ['required', Rule::enum(TrainingModality::class)];
+                $rules['evaluated'] = ['required', 'integer', 'min:0', 'lte:participants'];
+                $rules['approved'] = ['required', 'integer', 'min:0', 'lte:evaluated'];
+            }
         }
 
         return $rules;
@@ -68,6 +78,13 @@ class ProgramBoardRules implements SisatRules
             'date.before_or_equal' => 'La fecha de ejecución no puede ser posterior a hoy.',
             'participants.required' => 'Indica cuántos trabajadores participaron.',
             'participants.*' => 'Los participantes deben ser 0 o más.',
+            'modality.*' => 'Selecciona si la capacitación fue interna o externa.',
+            'evaluated.required' => 'Indica cuántos trabajadores se evaluaron.',
+            'evaluated.lte' => 'Los evaluados no pueden ser más que los participantes.',
+            'evaluated.*' => 'Los evaluados deben ser 0 o más.',
+            'approved.required' => 'Indica cuántos trabajadores aprobaron.',
+            'approved.lte' => 'Los aprobados no pueden ser más que los evaluados.',
+            'approved.*' => 'Los aprobados deben ser 0 o más.',
             'document.file' => 'La evidencia debe ser un archivo.',
             'document.mimetypes' => 'La evidencia debe ser un PDF.',
             'document.max' => 'La evidencia no debe pesar más de 2 MB.',

@@ -12,7 +12,7 @@
 | Patrones:
 |  - cases:    tablero de casos por etapas (item, employee, types, stages).
 |  - workers:  registro por trabajador (population, action, fields, states).
-|  - program:  programa anual de actividades (participation, suggestions).
+|  - program:  programa anual de actividades (participation, suggestions, training opcional).
 |  - report:   informes por período (sections, suggestions).
 |  - document: ciclo de vida de un documento (checklist, suggestions).
 |  - schedule: cronograma de verificaciones (item, suggestions).
@@ -231,6 +231,8 @@ return [
     'health_safety_training' => [
         'pattern' => 'program',
         'participation' => 'Capacitados / convocados',
+        // La ejecución registra también la modalidad, los evaluados y los aprobados.
+        'training' => true,
         'suggestions' => [
             'Inducción en SST',
             'Uso correcto de EPP',

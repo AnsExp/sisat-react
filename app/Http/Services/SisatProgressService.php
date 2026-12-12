@@ -74,6 +74,19 @@ class SisatProgressService
     }
 
     /**
+     * Progress of a single module, with its activities that apply to the company.
+     *
+     * @return array<string, mixed>
+     */
+    public function module(Company $company, SisatModule $module): array
+    {
+        $company->loadMissing('ciiu');
+        $module->loadMissing(['activities' => fn ($query) => $query->orderBy('id')]);
+
+        return $this->moduleProgress($company, $module);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function moduleProgress(Company $company, SisatModule $module): array

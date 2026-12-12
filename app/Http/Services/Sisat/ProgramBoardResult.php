@@ -49,6 +49,16 @@ class ProgramBoardResult implements StoresActivityResult
             'invited' => $data['invited'],
             'document' => $document,
         ];
+
+        // Only the boards of trainings validate these fields.
+        if (isset($validated['modality'])) {
+            $data['execution'] += [
+                'modality' => $validated['modality'],
+                'evaluated' => (int) $validated['evaluated'],
+                'approved' => (int) $validated['approved'],
+            ];
+        }
+
         $item->update(['data' => $data]);
 
         if ($document !== null) {

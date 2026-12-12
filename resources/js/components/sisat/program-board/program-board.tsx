@@ -182,6 +182,19 @@ export default function ProgramBoard({
                                     )}
                                 </span>
                             </div>
+                            {board.training && (
+                                <div title="Eficacia: trabajadores que aprueban ÷ trabajadores evaluados">
+                                    <span className="text-muted-foreground">
+                                        Aprobados / evaluados{' '}
+                                    </span>
+                                    <span className="font-semibold tabular-nums">
+                                        {participation(
+                                            totals.approved,
+                                            totals.evaluated,
+                                        )}
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     )}
                 </CardHeader>
@@ -217,6 +230,16 @@ export default function ProgramBoard({
                                             <TableHead>
                                                 {board.participation}
                                             </TableHead>
+                                            {board.training && (
+                                                <>
+                                                    <TableHead>
+                                                        Aprobados / evaluados
+                                                    </TableHead>
+                                                    <TableHead>
+                                                        Modalidad
+                                                    </TableHead>
+                                                </>
+                                            )}
                                             <TableHead className="px-5">
                                                 <span className="sr-only">
                                                     Acciones
@@ -261,6 +284,30 @@ export default function ProgramBoard({
                                                         </span>
                                                     )}
                                                 </TableCell>
+                                                {board.training && (
+                                                    <>
+                                                        <TableCell className="tabular-nums">
+                                                            {item.execution
+                                                                ?.evaluated !=
+                                                            null
+                                                                ? participation(
+                                                                      item
+                                                                          .execution
+                                                                          .approved ??
+                                                                          0,
+                                                                      item
+                                                                          .execution
+                                                                          .evaluated,
+                                                                  )
+                                                                : '—'}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {item.execution
+                                                                ?.modality_label ??
+                                                                '—'}
+                                                        </TableCell>
+                                                    </>
+                                                )}
                                                 <TableCell className="px-5">
                                                     <div className="flex items-center justify-end gap-1">
                                                         {item.execution
@@ -339,6 +386,7 @@ export default function ProgramBoard({
                 module={module}
                 activity={activity}
                 item={executingItem}
+                training={board.training}
                 onClose={() => setExecutingItem(null)}
             />
 
