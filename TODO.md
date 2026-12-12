@@ -39,6 +39,11 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] `health-safety-training`: tablero genérico de programa anual (`components/sisat/program-board/`, clases base `ProgramBoardData`, `ProgramBoardRules`, `ProgramBoardResult`). Sirve también para `health-promotion-evaluation`, `specialized-epidemiological-monitoring`, `drills-execution`, `public-health-programs`, `workplace-mental-health-program`.
       - Con `training => true` en `config/sisat_boards.php`, la ejecución pide además modalidad, evaluados y aprobados (indicador de eficacia 3.b.3). Solo lo usa esta actividad.
     - [x] Página del módulo: resumen con el avance real (`components/sisat/module-summary.tsx` y `SisatProgressService::module`), reutilizable en los demás módulos.
+  - **Acciones preventivas** (`preventive-actions`):
+    - [x] `hierarchy-risk-controls`: plan de medidas según la jerarquía de controles (componentes en `components/sisat/hierarchy-risk-controls/`).
+      - [ ] Falta el indicador 4.a.2 (riesgos reducidos a nivel tolerable): exige registrar la reevaluación del riesgo.
+    - [x] `safety-plans`: pasos por ítem ingresado (`step-checklist`).
+    - [x] Página del módulo con `module-summary` (datos en `ModuleComplianceData`, común con `communication-training`).
   - [ ] `ControlSystemSchedule`, `SisatResultResource` y los calculadores de `ManagementPlanning` y `RiskControlSystemsFollowup` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
