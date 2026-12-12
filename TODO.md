@@ -24,7 +24,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
   - [ ] Grupo A: `management-planning` (reutiliza `case-board`).
   - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
-    - [ ] El avance de las tres sale de `GeneralDiagnosisQuery`, que lee `sisat_results`, pero los diagnósticos se guardan en `documents`: no suben el porcentaje.
+    - [x] Avance de las tres: trabajadores con un diagnóstico de hace un año o menos ÷ total de trabajadores (`DiagnosisCalculate`). `GeneralDiagnosisQuery` solo lo usa Livewire.
   - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, ...).
   - [ ] Grupo D — módulo por defecto (tabla de documentos).
   - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).

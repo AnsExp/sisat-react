@@ -28,8 +28,8 @@ abstract class DiagnosisData implements ActivityData
             'data' => Inertia::defer(function () use ($company) {
                 $filter = request('filter');
                 $employees = $company->employees()
-                    ->when($filter === 'diagnosed', fn (Builder $query) => $query->whereHas('documents', $this->currentDiagnosis(...)))
-                    ->when($filter === 'undiagnosed', fn (Builder $query) => $query->whereDoesntHave('documents', $this->currentDiagnosis(...)))
+                    ->when($filter === 'diagnosed', fn (Builder $query) => $query->whereHas('documents', fn (Builder $query) => $query->currentDiagnosis($this->key())))
+                    ->when($filter === 'undiagnosed', fn (Builder $query) => $query->whereDoesntHave('documents', fn (Builder $query) => $query->currentDiagnosis($this->key())))
                     ->with(['workspace', 'position'])
                     ->orderBy('first_name')
                     ->orderBy('id')
@@ -46,14 +46,5 @@ abstract class DiagnosisData implements ActivityData
                 return DocumentResource::collection($employee->documents()->where('key', $this->key())->latest()->latest('id')->get())->resolve();
             }),
         ];
-    }
-
-    /**
-     * A diagnosis is current when it was uploaded a year ago or less.
-     */
-    private function currentDiagnosis(Builder $query): void
-    {
-        $query->where('key', $this->key())
-            ->where('created_at', '>=', now()->subYear());
     }
 }

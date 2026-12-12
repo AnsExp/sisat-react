@@ -2,24 +2,12 @@
 
 namespace App\Modules\GuidancePlanning;
 
-use App\Models\Company;
-use App\Models\SisatActivity;
-use App\Modules\ActivityItem;
-use App\Support\GeneralDiagnosisQuery;
+use App\Modules\DiagnosisCalculate;
 
-class MentalDiagnosis implements ActivityItem
+class MentalDiagnosis extends DiagnosisCalculate
 {
-    /**
-     * Porcentaje de trabajadores considerados con diagnostico mental vigente.
-     */
-    public function calculate(Company $company, SisatActivity $activity)
+    protected function key(): string
     {
-        $stats = (new GeneralDiagnosisQuery($company, $activity))->stats();
-
-        if ($stats['considered'] === 0) {
-            return 0;
-        }
-
-        return $stats['diagnosed'] / $stats['considered'];
+        return 'mental_diagnosis';
     }
 }

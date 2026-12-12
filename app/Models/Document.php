@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +22,15 @@ use Illuminate\Support\Carbon;
 #[Fillable(['key', 'filename', 'filepath', 'sha256'])]
 class Document extends Model
 {
+    /**
+     * Documents of the diagnosis that are current: uploaded a year ago or less.
+     */
+    #[Scope]
+    protected function currentDiagnosis(Builder $query, string $key): void
+    {
+        $query->where('key', $key)->where('created_at', '>=', now()->subYear());
+    }
+
     public function documentable()
     {
         return $this->morphTo();

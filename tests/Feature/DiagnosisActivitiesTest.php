@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\User;
+use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
+    ActivityCalculator::flush();
     ModuleChecker::flush();
     Carbon::setTestNow('2026-06-15 10:00:00');
     $this->actingAs(User::factory()->create());
@@ -119,4 +121,19 @@ test('a diagnosis is uploaded with the key of its activity', function (string $s
     expect($employee->documents()->sole())
         ->key->toBe(str_replace('-', '_', $slug))
         ->filename->toBe('examen.pdf');
+})->with('diagnoses');
+
+test('the progress is the employees with a current diagnosis out of all of them', function (string $slug) {
+    $activity = diagnosisActivity($slug);
+    $foreign = diagnosisEmployee($this->otherCompany, 'Ajeno', '0999999999');
+    $foreign->documents()->create(['key' => str_replace('-', '_', $slug), 'filename' => 'x.pdf', 'filepath' => 'x.pdf', 'sha256' => 'x']);
+
+    // "Actual", "Limite" and "Renovado" out of six employees.
+    expect(ActivityCalculator::calculate($this->company, $activity))->toEqual(0.5);
+})->with('diagnoses');
+
+test('the progress is zero without employees', function (string $slug) {
+    $activity = diagnosisActivity($slug);
+
+    expect(ActivityCalculator::calculate($this->otherCompany, $activity))->toEqual(0);
 })->with('diagnoses');
