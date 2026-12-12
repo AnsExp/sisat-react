@@ -65,7 +65,14 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] `immunization-program` (por trabajador), `public-health-programs` y `workplace-mental-health-program` (programa anual), `primary-health-care-program` (casos, con el indicador 8.c.1).
     - [x] Página del módulo con `module-summary`.
     - [ ] Faltan los elementos del programa de salud mental (8.d.1), los casos de salud mental con seguimiento (8.d.2) y la tasa de ausentismo por causa médica.
+  - **Mantenimiento de registros** (`records-maintenance`):
+    - [x] Pasos por ítem: `occupational-health-policies-records`, `health-care-records`, `compliance-evidence-records` (ingresados) y `occupational-exposure-records` (GES).
+    - [x] Casos: `occupational-diseases-records` y `work-accidents-records` (clase base `RegisteredCasesData`, comparan sus registros con los casos de 7.d y 5.a) y `control-entities-records` (sin trabajador).
+    - [x] `health-records-updating`: por trabajador, configurado en `config/sisat_boards.php`. Una evidencia PDF por actualización (en Livewire eran varias). Los enums `HealthRecordsUpdating*` solo los usa Livewire.
+    - [x] Página del módulo con `module-summary`.
+    - [ ] Faltan el plazo de los requerimientos (9.h.1) y los incidentes de acceso no autorizado (9.f).
   - **Decisiones pendientes** (recomendaciones):
+    - [ ] **Acceso a datos de salud**: no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entrega cualquier PDF sin comprobar la empresa. Recomendación: restringir por rol (ya está `spatie/permission`) antes de cargar datos reales.
     - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
     - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
     - [ ] `documents.sha256` es único: subir dos veces el mismo PDF falla con error 500 (p. ej. una lista de inspección para varios equipos). Recomendación: quitar la restricción con una migración.

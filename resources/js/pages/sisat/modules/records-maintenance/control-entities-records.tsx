@@ -1,12 +1,16 @@
-import ActivityPlaceholder, {
-    type ActivityPlaceholderProps,
-} from '@/components/sisat/placeholders/activity-placeholder';
+import CaseBoard from '@/components/sisat/case-board/case-board';
+import type { CaseBoardPageProps } from '@/components/sisat/case-board/case-board';
 
 /**
- * Page of the "control-entities-records" activity of the "records-maintenance" SISAT module.
- *
- * Not implemented yet: shows the shared placeholder.
+ * Page of the "control entities records" activity of the "records
+ * maintenance" SISAT module (literal 9.h): received → in preparation →
+ * answered.
  */
-export default function ControlEntitiesRecords(props: ActivityPlaceholderProps) {
-    return <ActivityPlaceholder {...props} />;
+export default function ControlEntitiesRecords(props: CaseBoardPageProps) {
+    return (
+        <CaseBoard
+            {...props}
+            description="Registros de seguridad y salud en el trabajo solicitados por los entes de control."
+        />
+    );
 }

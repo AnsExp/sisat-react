@@ -158,8 +158,9 @@ export default function WorkersBoard({
                 <Alert>
                     <Lock />
                     <AlertDescription>
-                        Información confidencial: solo la ven los profesionales
-                        de la salud del SISAT (Arts. 44 y 45).
+                        Información confidencial: solo deben consultarla y
+                        registrarla los profesionales de la salud del SISAT
+                        (Arts. 44 y 45).
                     </AlertDescription>
                 </Alert>
             )}

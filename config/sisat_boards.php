@@ -481,6 +481,23 @@ return [
         ],
     ],
 
+    // 9.f · Mantener actualizado el expediente de salud
+    'health_records_updating' => [
+        'pattern' => 'workers',
+        'population' => null,
+        'action' => 'Actualizar expediente',
+        'confidential' => true,
+        'fields' => [
+            'evaluaciones' => ['label' => 'Evaluaciones', 'options' => ['Completas', 'Faltan']],
+            'examenes' => ['label' => 'Exámenes', 'options' => ['Completos', 'Faltan']],
+        ],
+        // El primer estado es el que cumple.
+        'states' => [
+            'completo' => ['label' => 'Completo', 'tone' => 'ok'],
+            'incompleto' => ['label' => 'Incompleto', 'tone' => 'bad'],
+        ],
+    ],
+
     // 9.h · Todos los demás registros en materia de SST solicitados por los entes de control
     'control_entities_records' => [
         'pattern' => 'cases',
