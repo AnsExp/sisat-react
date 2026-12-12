@@ -4,11 +4,7 @@ import { Employee } from '@/types';
 /**
  * Card with the employee a diagnosis dialog is about.
  */
-export default function EmployeeSummary({
-    employee,
-}: {
-    employee: Employee;
-}) {
+export default function EmployeeSummary({ employee }: { employee: Employee }) {
     return (
         <div className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">

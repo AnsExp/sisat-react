@@ -22,6 +22,8 @@ import { document as documentRoute } from '@/routes';
 
 type DiagnosisDocumentsDialogProps = {
     employee: Employee | null;
+    /** Name of the diagnosis in the title. */
+    diagnosisName: string;
     documents: Document[];
     onClose: () => void;
 };
@@ -37,6 +39,7 @@ function shorten(text: string, maxLength: number): string {
 
 export default function DiagnosisDocumentsDialog({
     employee,
+    diagnosisName,
     documents,
     onClose,
 }: DiagnosisDocumentsDialogProps) {
@@ -48,11 +51,11 @@ export default function DiagnosisDocumentsDialog({
             <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>
                     <DialogTitle>
-                        Historial de documentos de diagnóstico
+                        Historial de documentos de {diagnosisName}
                     </DialogTitle>
                     <DialogDescription>
-                        Documentos subidos para el trabajador, del más
-                        reciente al más antiguo.
+                        Documentos subidos para el trabajador, del más reciente
+                        al más antiguo.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -81,9 +84,8 @@ export default function DiagnosisDocumentsDialog({
                                         colSpan={5}
                                         className="h-24 text-center text-muted-foreground"
                                     >
-                                        Este trabajador aún no tiene
-                                        documentos. Súbelos desde la tabla de
-                                        trabajadores.
+                                        Este trabajador aún no tiene documentos.
+                                        Súbelos desde la tabla de trabajadores.
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -91,7 +93,9 @@ export default function DiagnosisDocumentsDialog({
                                     <TableRow key={document.id}>
                                         <TableCell className="px-3 tabular-nums">
                                             {dateFormatter.format(
-                                                new Date(document?.created_at ?? ''),
+                                                new Date(
+                                                    document?.created_at ?? '',
+                                                ),
                                             )}
                                         </TableCell>
                                         <TableCell className="px-3">
@@ -120,7 +124,12 @@ export default function DiagnosisDocumentsDialog({
                                                     title="Descargar"
                                                     aria-label={`Descargar ${document.filename}`}
                                                 >
-                                                    <Link href={documentRoute(document)} target='_blank'>
+                                                    <Link
+                                                        href={documentRoute(
+                                                            document,
+                                                        )}
+                                                        target="_blank"
+                                                    >
                                                         <Download size={16} />
                                                     </Link>
                                                 </Button>

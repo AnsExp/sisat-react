@@ -27,6 +27,8 @@ import sisat from '@/routes/sisat';
 
 type DiagnosisStoreDialogProps = {
     employee: Employee | null;
+    /** Name of the diagnosis in the title. */
+    diagnosisName: string;
     module: SisatModule;
     activity: SisatActivity;
     onClose: () => void;
@@ -36,6 +38,7 @@ export default function DiagnosisStoreDialog({
     module,
     activity,
     employee,
+    diagnosisName,
     onClose,
 }: DiagnosisStoreDialogProps) {
     return (
@@ -45,11 +48,17 @@ export default function DiagnosisStoreDialog({
         >
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Subir documento de diagnóstico</DialogTitle>
+                    <DialogTitle>
+                        Subir documento de {diagnosisName}
+                    </DialogTitle>
                 </DialogHeader>
 
                 {employee && (
-                    <Form action={sisat.result({ module, activity })} className="grid gap-4" onSuccess={() => onClose()}>
+                    <Form
+                        action={sisat.result({ module, activity })}
+                        className="grid gap-4"
+                        onSuccess={() => onClose()}
+                    >
                         <EmployeeSummary employee={employee} />
 
                         <Alert>
@@ -66,7 +75,11 @@ export default function DiagnosisStoreDialog({
                             </AlertDescription>
                         </Alert>
 
-                        <input name='employee[id]' type='hidden' value={employee.id} />
+                        <input
+                            name="employee[id]"
+                            type="hidden"
+                            value={employee.id}
+                        />
                         <Field>
                             <FieldLabel htmlFor="diagnosis-type">
                                 Tipo de examen

@@ -23,7 +23,8 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
   - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
   - [ ] Grupo A: `management-planning` (reutiliza `case-board`).
-  - [ ] Grupo B — diagnóstico por empleado: `general-diagnosis` (hoy solo visual), `mental-diagnosis`, `physical-diagnosis`.
+  - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
+    - [ ] El avance de las tres sale de `GeneralDiagnosisQuery`, que lee `sisat_results`, pero los diagnósticos se guardan en `documents`: no suben el porcentaje.
   - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, ...).
   - [ ] Grupo D — módulo por defecto (tabla de documentos).
   - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
