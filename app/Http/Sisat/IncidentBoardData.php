@@ -1,50 +1,69 @@
 <?php
 
-namespace App\Http\Sisat\GuidancePlanning;
+namespace App\Http\Sisat;
 
-use App\Enums\WorkIncidentStatus;
-use App\Enums\WorkIncidentType;
+use App\Enums\Concerns\CaseFlow;
 use App\Http\Resources\WorkIncidentResource;
-use App\Http\Sisat\ActivityData;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
 use App\Modules\ActivityCalculator;
+use BackedEnum;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /**
- * Board of the "data review" activity: the cases of work accidents,
- * occupational diseases and incidents, one column per stage.
+ * Props of a board of incidents: the cases of the employees, one column per
+ * stage. Each activity extends it in App\Http\Sisat\{Module}\{Activity}.
  */
-class DataReview implements ActivityData
+abstract class IncidentBoardData implements ActivityData
 {
     /** Cases per page in each column. */
     private const PER_PAGE = 5;
+
+    /**
+     * @return class-string<CaseFlow>
+     */
+    abstract protected function stages(): string;
+
+    /**
+     * Enum with the types of case, which has a label().
+     *
+     * @return class-string<BackedEnum>
+     */
+    abstract protected function types(): string;
+
+    /**
+     * @return class-string<WorkIncidentResource>
+     */
+    protected function resource(): string
+    {
+        return WorkIncidentResource::class;
+    }
 
     public function data(Company $company, SisatModule $module, SisatActivity $activity): array
     {
         $columns = [];
 
-        foreach (WorkIncidentStatus::cases() as $stage) {
+        foreach ($this->stages()::cases() as $stage) {
             $columns[self::columnProp($stage)] = Inertia::defer(fn () => $this->casesIn($company, $activity, $stage), 'board');
         }
 
         return [
-            'stages' => array_map(fn (WorkIncidentStatus $stage) => [
+            'stages' => array_map(fn (CaseFlow $stage) => [
                 'value' => $stage->value,
                 'label' => $stage->label(),
                 'plural_label' => $stage->pluralLabel(),
                 'detail_hint' => $stage->detailHint(),
-            ], WorkIncidentStatus::cases()),
-            'work_incident_types' => array_map(fn (WorkIncidentType $type) => [
+            ], $this->stages()::cases()),
+            'work_incident_types' => array_map(fn (BackedEnum $type) => [
                 'value' => $type->value,
                 'label' => $type->label(),
-            ], WorkIncidentType::cases()),
+            ], $this->types()::cases()),
             'progress' => Inertia::defer(fn () => ActivityCalculator::calculate($company, $activity)),
             'totals' => Inertia::defer(fn () => $this->stageTotals($company, $activity), 'board'),
             'employees' => Inertia::defer(fn () => $company->employees()
@@ -63,7 +82,7 @@ class DataReview implements ActivityData
      * Name of the prop with the cases of a column, also used as the prefix
      * of its page parameter, so each column paginates on its own.
      */
-    public static function columnProp(WorkIncidentStatus $stage): string
+    public static function columnProp(CaseFlow $stage): string
     {
         return "{$stage->value}_cases";
     }
@@ -74,7 +93,7 @@ class DataReview implements ActivityData
      * When the last case of the page moved to another stage, the last page
      * with cases is shown.
      */
-    private function casesIn(Company $company, SisatActivity $activity, WorkIncidentStatus $stage): AnonymousResourceCollection
+    private function casesIn(Company $company, SisatActivity $activity, CaseFlow $stage): AnonymousResourceCollection
     {
         $query = $activity->results()
             ->where('company_id', $company->id)
@@ -91,7 +110,7 @@ class DataReview implements ActivityData
 
         $this->loadEmployees($cases);
 
-        return WorkIncidentResource::collection($cases->withQueryString());
+        return $this->resource()::collection($cases->withQueryString());
     }
 
     /**
@@ -121,13 +140,13 @@ class DataReview implements ActivityData
         $currentStages = $activity->results()
             ->where('company_id', $company->id)
             ->get(['data'])
-            ->map(fn (SisatResult $case) => WorkIncidentStatus::tryFrom($case->data['status'] ?? ''))
+            ->map(fn (SisatResult $case) => $this->stages()::tryFrom($case->data['status'] ?? ''))
             ->filter();
 
         $totals = [];
 
-        foreach (WorkIncidentStatus::cases() as $stage) {
-            $totals[$stage->value] = $currentStages->filter(fn (WorkIncidentStatus $current) => $current->hasReached($stage))->count();
+        foreach ($this->stages()::cases() as $stage) {
+            $totals[$stage->value] = $currentStages->filter(fn (CaseFlow $current) => $current->hasReached($stage))->count();
         }
 
         return $totals;

@@ -12,7 +12,7 @@ use Carbon\CarbonInterface;
  * Cronograma de verificaciones de un sistema de control (literal 2.1.c), leído
  * del único registro del sistema:
  *
- *   results = [
+ *   data = [
  *     'system' => ['name' => …, 'frequency' => 3, 'start' => '2026-01'],
  *     'verifications' => [
  *       '2026-01' => ['date' => …, 'outcome' => 'conforming', 'findings' => …,
@@ -29,17 +29,17 @@ final class ControlSystemSchedule
 
     public function name(): string
     {
-        return $this->result->results['system']['name'];
+        return $this->result->data['system']['name'];
     }
 
     public function frequency(): VerificationFrequency
     {
-        return VerificationFrequency::from($this->result->results['system']['frequency']);
+        return VerificationFrequency::from($this->result->data['system']['frequency']);
     }
 
     public function start(): string
     {
-        return $this->result->results['system']['start'];
+        return $this->result->data['system']['start'];
     }
 
     public function isScheduled(string $month): bool
@@ -54,7 +54,7 @@ final class ControlSystemSchedule
      */
     public function verification(string $month): ?array
     {
-        return $this->result->results['verifications'][$month] ?? null;
+        return $this->result->data['verifications'][$month] ?? null;
     }
 
     public function state(string $month, ?CarbonInterface $today = null): VerificationState
@@ -106,7 +106,7 @@ final class ControlSystemSchedule
      */
     public function latestOutcome(): ?VerificationOutcome
     {
-        $verifications = $this->result->results['verifications'] ?? [];
+        $verifications = $this->result->data['verifications'] ?? [];
 
         if ($verifications === []) {
             return null;

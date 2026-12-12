@@ -2,16 +2,18 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Concerns\CaseFlow;
 use App\Enums\WorkIncidentStatus;
 use App\Enums\WorkIncidentType;
 use App\Models\Employee;
 use App\Models\SisatResult;
+use BackedEnum;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
 
 /**
- * A case of the "data review" board, stored in the data of a SisatResult.
+ * A case of a board of incidents, stored in the data of a SisatResult.
  * The employee is read from the "employee" relation set by the page. Only
  * the filename of the evidence is exposed, not its storage path.
  *
@@ -19,6 +21,26 @@ use Illuminate\Support\Str;
  */
 class WorkIncidentResource extends JsonResource
 {
+    /**
+     * Stages of the board; the ones of "data review" by default.
+     *
+     * @return class-string<CaseFlow>
+     */
+    protected function stages(): string
+    {
+        return WorkIncidentStatus::class;
+    }
+
+    /**
+     * Types of case of the board.
+     *
+     * @return class-string<BackedEnum>
+     */
+    protected function types(): string
+    {
+        return WorkIncidentType::class;
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -40,7 +62,7 @@ class WorkIncidentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $type = WorkIncidentType::tryFrom($this->data['work_incident'] ?? '');
+        $type = $this->types()::tryFrom($this->data['work_incident'] ?? '');
 
         /** @var Employee|null $employee */
         $employee = $this->relationLoaded('employee') ? $this->getRelation('employee') : null;
@@ -56,8 +78,8 @@ class WorkIncidentResource extends JsonResource
                 'id' => $employee->id,
                 'full_name' => Str::squish($employee->display_name()),
             ],
-            'stages' => collect(WorkIncidentStatus::cases())
-                ->mapWithKeys(fn (WorkIncidentStatus $stage) => [$stage->value => $this->stageData($stage)])
+            'stages' => collect($this->stages()::cases())
+                ->mapWithKeys(fn (CaseFlow $stage) => [$stage->value => $this->stageData($stage)])
                 ->all(),
         ];
     }
@@ -69,11 +91,11 @@ class WorkIncidentResource extends JsonResource
      *
      * @return array{reached_at: string, date: string|null, details: string|null, document: array{filename: string, sha256: string}|null}|null
      */
-    private function stageData(WorkIncidentStatus $stage): ?array
+    private function stageData(CaseFlow $stage): ?array
     {
         $stageData = $this->stage($stage->value);
         $reachedAt = $this->stageAt($stage->value)
-            ?? ($stage === WorkIncidentStatus::REGISTERED ? $this->created_at : null);
+            ?? ($stage->isFirst() ? $this->created_at : null);
 
         if ($reachedAt === null) {
             return null;

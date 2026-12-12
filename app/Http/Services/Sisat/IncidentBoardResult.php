@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Http\Services\Sisat\GuidancePlanning;
+namespace App\Http\Services\Sisat;
 
-use App\Enums\WorkIncidentStatus;
-use App\Http\Services\Sisat\StoresActivityResult;
+use App\Enums\Concerns\CaseFlow;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
@@ -11,12 +10,18 @@ use App\Models\SisatResult;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Cases of the "data review" board. Each case keeps its current stage in
+ * Cases of a board of incidents (see IncidentBoardRules). Each case keeps its current stage in
  * data.status and what happened at each stage in data.stages.{stage}; the
- * previous stages are never changed.
+ * previous stages are never changed. Each activity extends it in
+ * App\Http\Services\Sisat\{Module}\{Activity}.
  */
-class DataReview implements StoresActivityResult
+abstract class IncidentBoardResult implements StoresActivityResult
 {
+    /**
+     * @return class-string<CaseFlow>
+     */
+    abstract protected function stages(): string;
+
     public function store(Company $company, SisatModule $module, SisatActivity $activity, array $validated): SisatResult
     {
         return match ($validated['step']) {
@@ -32,6 +37,8 @@ class DataReview implements StoresActivityResult
      */
     private function register(Company $company, SisatActivity $activity, array $validated): SisatResult
     {
+        $firstStage = $this->stages()::cases()[0]->value;
+
         return $activity->results()->create([
             'company_id' => $company->id,
             'data' => [
@@ -39,9 +46,9 @@ class DataReview implements StoresActivityResult
                 'employee' => ['id' => (int) $validated['employee']['id']],
                 'date' => $validated['date'],
                 'description' => $validated['description'] ?? null,
-                'status' => WorkIncidentStatus::REGISTERED->value,
+                'status' => $firstStage,
                 'stages' => [
-                    WorkIncidentStatus::REGISTERED->value => $this->stamp(),
+                    $firstStage => $this->stamp(),
                 ],
             ],
         ]);
@@ -62,7 +69,7 @@ class DataReview implements StoresActivityResult
             ->findOrFail($validated['result']['id']);
 
         $data = $incident->data;
-        $nextStage = WorkIncidentStatus::from($data['status'])->next();
+        $nextStage = $this->stages()::from($data['status'])->next();
 
         $data['status'] = $nextStage->value;
         $data['stages'][$nextStage->value] = [

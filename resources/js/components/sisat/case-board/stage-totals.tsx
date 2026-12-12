@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import type { BoardStage, StageTotals as Totals } from './types';
 
 type StageTotalsProps = {
@@ -17,7 +18,12 @@ export default function StageTotals({ stages, totals }: StageTotalsProps) {
 
     return (
         <Card className="gap-0 overflow-hidden py-0">
-            <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div
+                className={cn(
+                    'grid grid-cols-1 divide-y sm:divide-x sm:divide-y-0',
+                    stages.length > 3 ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
+                )}
+            >
                 {stages.map((stage, index) => {
                     const total = totals?.[stage.value] ?? 0;
                     const percentage =

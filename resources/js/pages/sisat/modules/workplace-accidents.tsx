@@ -1,12 +1,15 @@
-import ModulePlaceholder, {
-    type ModulePlaceholderProps,
-} from '@/components/sisat/placeholders/module-placeholder';
+import ModuleSummary from '@/components/sisat/module-summary';
+import type { ModuleSummaryPageProps } from '@/components/sisat/module-summary';
 
 /**
- * Page of the "workplace-accidents" SISAT module.
- *
- * Not implemented yet: shows the shared placeholder.
+ * Page of the "workplace accidents" SISAT module: its progress and the
+ * progress of each activity.
  */
-export default function WorkplaceAccidents(props: ModulePlaceholderProps) {
-    return <ModulePlaceholder {...props} />;
+export default function WorkplaceAccidents(props: ModuleSummaryPageProps) {
+    return (
+        <ModuleSummary
+            {...props}
+            description="Investigación, reporte y seguimiento de los accidentes e incidentes de trabajo."
+        />
+    );
 }

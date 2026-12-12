@@ -25,7 +25,7 @@ class RiskControlSystemsFollowup implements ActivityItem
         $systems = $activity->results()
             ->where('company_id', $company->id)
             ->get()
-            ->filter(fn (SisatResult $result) => isset($result->results['system']['name']))
+            ->filter(fn (SisatResult $result) => isset($result->data['system']['name']))
             ->map(fn (SisatResult $result) => new ControlSystemSchedule($result));
 
         foreach ($systems as $system) {

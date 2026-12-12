@@ -1,13 +1,8 @@
 import type { BoardCase } from '@/components/sisat/case-board/types';
 
-export type WorkIncidentType =
-    | 'work_accident'
-    | 'occupational_disease'
-    | 'incident';
-
 /** A type of case, as the select shows it. */
 export type WorkIncidentTypeOption = {
-    value: WorkIncidentType;
+    value: string;
     label: string;
 };
 
@@ -18,11 +13,11 @@ export type IncidentEmployee = {
 };
 
 /**
- * A case of the "data review" board: a work accident, an occupational
- * disease or an incident of an employee.
+ * A case of a board of incidents: a work accident, an occupational disease
+ * or an incident of an employee.
  */
 export type WorkIncident = BoardCase & {
-    work_incident: WorkIncidentType | null;
+    work_incident: string | null;
     work_incident_label: string;
     description: string | null;
     /** Null when the employee no longer exists. */

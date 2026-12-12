@@ -31,6 +31,8 @@ import type { IncidentEmployee, WorkIncidentTypeOption } from './types';
 type IncidentStoreDialogProps = {
     module: SisatModule;
     activity: SisatActivity;
+    title: string;
+    description: string;
     workIncidentTypes: WorkIncidentTypeOption[];
     /** Undefined while the deferred prop loads. */
     employees?: IncidentEmployee[];
@@ -47,6 +49,8 @@ type IncidentStoreDialogProps = {
 export default function IncidentStoreDialog({
     module,
     activity,
+    title,
+    description,
     workIncidentTypes,
     employees,
     open,
@@ -61,11 +65,8 @@ export default function IncidentStoreDialog({
 
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Nuevo caso</DialogTitle>
-                    <DialogDescription>
-                        Registra el accidente, la enfermedad ocupacional o el
-                        incidente de un trabajador.
-                    </DialogDescription>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
 
                 <Form

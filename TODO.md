@@ -22,7 +22,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - Se traduce desde la versión Livewire (`resources/views/pages/sisat`), por grupos de actividades que se comportan igual. Las carpetas `companies/` (stand-by) se ignoran: fue un experimento suspendido.
   - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
   - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
-  - [ ] Grupo A: `management-planning`, `quality-improvement-program`, `accident-investigation-procedure` (reutilizan `case-board`).
+  - [ ] Grupo A: `management-planning`, `quality-improvement-program` (reutilizan `case-board`).
   - [ ] Grupo B — diagnóstico por empleado: `general-diagnosis` (hoy solo visual), `mental-diagnosis`, `physical-diagnosis`.
   - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, `health-records-updating`, ...).
   - [ ] Grupo D — módulo por defecto (tabla de documentos).
@@ -44,7 +44,19 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
       - [ ] Falta el indicador 4.a.2 (riesgos reducidos a nivel tolerable): exige registrar la reevaluación del riesgo.
     - [x] `safety-plans`: pasos por ítem ingresado (`step-checklist`).
     - [x] Página del módulo con `module-summary` (datos en `ModuleComplianceData`, común con `communication-training`).
-  - [ ] `ControlSystemSchedule`, `SisatResultResource` y los calculadores de `ManagementPlanning` y `RiskControlSystemsFollowup` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
+  - **Accidentes de trabajo** (`workplace-accidents`):
+    - [x] `accident-investigation-procedure`: tablero de casos con los empleados. Comparte con `data-review` las clases base `IncidentBoardData`, `IncidentBoardRules`, `IncidentBoardResult` y `components/sisat/incident-board/`.
+      - El plazo del aviso al IESS (10 días laborables) está en `App\Support\AccidentNotice` y no descuenta feriados.
+      - [ ] Faltan los indicadores 5.a.3 (acciones correctivas con responsable y plazo), 5.a.4 (requisitos del procedimiento) y los índices de frecuencia y gravedad (días perdidos y horas-hombre).
+    - [x] Página del módulo con `module-summary`.
+  - **Preparación ante emergencias** (`emergency-preparedness`):
+    - [x] `major-accident-risk-evaluation`, `emergency-action-plan`: tablero genérico de documento (`components/sisat/document-board/`, clases base `DocumentBoardData`, `DocumentBoardRules`, `DocumentBoardResult`, etapas en `DocumentStage`).
+    - [x] `emergency-equipment-maintenance`: tablero genérico de cronograma (`components/sisat/schedule-board/`, clases base `ScheduleBoardData`, `ScheduleBoardRules`, `ScheduleBoardResult`). El formato es el de `risk-control-systems-followup`, que puede reutilizarlo.
+    - [x] `emergency-contingency-plans` (áreas de la empresa) y `brigade-recruitment-training` (brigadas ingresadas): pasos por ítem.
+    - [x] `first-response-training`: por trabajador. `drills-execution`: programa anual.
+    - [x] Página del módulo con `module-summary`.
+    - [ ] Faltan los indicadores 6.c.2 (brigadistas que conocen el plan), 6.e.2 por brigadista (hoy es por brigada) y 6.g.2 (hallazgos del simulacro cerrados), el tiempo de primera atención y el vencimiento anual (documentos de más de 12 meses y entrenamientos de años anteriores siguen contando).
+  - [ ] `SisatResultResource` y los calculadores de `ManagementPlanning` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
   - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: CIUO, grupo sanguíneo y lateralidad se toman del empleado.

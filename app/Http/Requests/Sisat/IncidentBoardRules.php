@@ -1,29 +1,39 @@
 <?php
 
-namespace App\Http\Requests\Sisat\GuidancePlanning;
+namespace App\Http\Requests\Sisat;
 
-use App\Enums\WorkIncidentStatus;
-use App\Enums\WorkIncidentType;
-use App\Http\Requests\Sisat\SisatRules;
+use App\Enums\Concerns\CaseFlow;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
+use BackedEnum;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Cases of the "data review" board: "store" registers a case and "advance"
- * moves it to its next stage.
+ * Rules of a board of incidents: "store" registers a case and "advance"
+ * moves it to its next stage. Each activity extends it in
+ * App\Http\Requests\Sisat\{Module}\{Activity}.
  */
-class DataReview implements SisatRules
+abstract class IncidentBoardRules implements SisatRules
 {
+    /**
+     * @return class-string<CaseFlow>
+     */
+    abstract protected function stages(): string;
+
+    /**
+     * @return class-string<BackedEnum>
+     */
+    abstract protected function types(): string;
+
     public function rules(Request $request, Company $company, SisatModule $module, SisatActivity $activity): array
     {
         $rules = ['step' => ['required', 'string', Rule::in(['store', 'advance']), 'bail']];
 
         if ($request->input('step') === 'store') {
-            $rules['work_incident'] = ['required', Rule::enum(WorkIncidentType::class)];
+            $rules['work_incident'] = ['required', Rule::enum($this->types())];
             $rules['employee.id'] = ['required', 'integer', Rule::exists('employees', 'id')->where('company_id', $company->id)];
             $rules['date'] = ['required', 'date', 'before_or_equal:today'];
             $rules['description'] = ['nullable', 'string', 'max:5000'];
@@ -64,7 +74,7 @@ class DataReview implements SisatRules
      */
     private function advanceableStatus(?SisatResult $incident): array
     {
-        $status = WorkIncidentStatus::tryFrom($incident?->data['status'] ?? '');
+        $status = $this->stages()::tryFrom($incident?->data['status'] ?? '');
 
         return $status && ! $status->isLast() ? [$status->value] : [];
     }

@@ -2,10 +2,15 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\CaseFlow;
 use App\Enums\Concerns\StageFlow;
-use App\Enums\Concerns\StepFlow;
 
-enum AccidentInvestigationProcedureStep: string implements StepFlow
+/**
+ * Etapas de un accidente o incidente de trabajo (literal 5.a).
+ *
+ * Flujo: registrado → aviso a seguridad social → investigado → acciones cerradas.
+ */
+enum AccidentInvestigationProcedureStep: string implements CaseFlow
 {
     use StageFlow;
 
@@ -21,7 +26,6 @@ enum AccidentInvestigationProcedureStep: string implements StepFlow
             self::SOCIAL_SECURITY => 'Aviso a seguridad social',
             self::INVESTIGATED => 'Investigado',
             self::CLOSED_ACTIONS => 'Acciones cerradas',
-            default => 'Sin definir',
         };
     }
 
@@ -32,9 +36,9 @@ enum AccidentInvestigationProcedureStep: string implements StepFlow
     {
         return match ($this) {
             self::REGISTERED => 'Registrados',
-            self::SOCIAL_SECURITY => 'Clasificados',
-            self::INVESTIGATED => 'Analizados',
-            default => 'Sin definir',
+            self::SOCIAL_SECURITY => 'Con aviso',
+            self::INVESTIGATED => 'Investigados',
+            self::CLOSED_ACTIONS => 'Con acciones cerradas',
         };
     }
 
@@ -45,9 +49,9 @@ enum AccidentInvestigationProcedureStep: string implements StepFlow
     {
         return match ($this) {
             self::REGISTERED => 'Descripción del suceso',
-            self::SOCIAL_SECURITY => 'Clasificación del caso (tipo de accidente o enfermedad de la lista OIT)',
-            self::INVESTIGATED => 'Causas, puestos afectados y recomendaciones',
-            default => 'Sin definir',
+            self::SOCIAL_SECURITY => 'Número del aviso presentado; si es un incidente, indica que no aplica',
+            self::INVESTIGATED => 'Causas inmediatas y básicas, y acciones correctivas definidas',
+            self::CLOSED_ACTIONS => 'Acciones correctivas cerradas y verificación de su eficacia',
         };
     }
 }
