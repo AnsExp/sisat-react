@@ -10,12 +10,14 @@ class UsersSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate([
-            'email' => 'rooseveltabrigo@gmail.com'
+        $user = User::updateOrCreate([
+            'email' => 'rooseveltabrigo@gmail.com',
         ], [
             'name' => 'Roosevelt Stalin Remache Abrigo',
             'email' => 'rooseveltabrigo@gmail.com',
             'password' => Hash::make('roosevelt99'),
         ]);
+
+        $user->assignRole('super_admin');
     }
 }
