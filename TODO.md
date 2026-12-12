@@ -22,16 +22,16 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - Se traduce desde la versión Livewire (`resources/views/pages/sisat`), por grupos de actividades que se comportan igual. Las carpetas `companies/` (stand-by) se ignoran: fue un experimento suspendido.
   - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
   - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
-  - [ ] Grupo A: `management-planning`, `quality-improvement-program` (reutilizan `case-board`).
+  - [ ] Grupo A: `management-planning` (reutiliza `case-board`).
   - [ ] Grupo B — diagnóstico por empleado: `general-diagnosis` (hoy solo visual), `mental-diagnosis`, `physical-diagnosis`.
-  - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, `health-records-updating`, ...).
+  - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, ...).
   - [ ] Grupo D — módulo por defecto (tabla de documentos).
   - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
   - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
     - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
     - [ ] Por trabajador (`workers`, ya hay tablero genérico): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
     - [ ] Programa (`program`): `health-promotion-evaluation`, `specialized-epidemiological-monitoring`.
-    - [ ] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis`.
+    - [ ] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis` (ya hay tablero genérico `report-board`).
     - [ ] Casos (`cases`): `work-reintegration-program` (reutilizar `case-board`).
     - [ ] Propias: `basic-services-inspection`, `risk-control-systems-followup`.
   - **Comunicación y capacitación** (`communication-training`):
@@ -71,8 +71,16 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] `health-records-updating`: por trabajador, configurado en `config/sisat_boards.php`. Una evidencia PDF por actualización (en Livewire eran varias). Los enums `HealthRecordsUpdating*` solo los usa Livewire.
     - [x] Página del módulo con `module-summary`.
     - [ ] Faltan el plazo de los requerimientos (9.h.1) y los incidentes de acceso no autorizado (9.f).
+  - **Seguimiento y evaluación** (`monitoring-evaluation`):
+    - [x] `health-work-data-analysis`, `trends-indicators-analysis`: tablero genérico de informes por período (`components/sisat/report-board/`, clases base `ReportBoardData`, `ReportBoardRules`, `ReportBoardResult`).
+    - [x] `quality-improvement-program` y `new-health-services-needs`: casos, configurados en `config/sisat_boards.php`. Los enums `QualityImprovementProgram*` solo los usa Livewire.
+    - [x] `occupational-epidemiological-research`: programa anual (una evidencia PDF por estudio; en Livewire eran varias). El enum `OccupationalEpidemiologicalResearchStatus` solo lo usa Livewire.
+    - [x] `internal-audit-compliance`: pasos por cada componente SISAT que aplica a la empresa.
+    - [x] Página del módulo con `module-summary`.
+    - [ ] Faltan el plazo de las acciones de mejora (10.a.1), los indicadores clave que cumplen su meta (10.d.2) y los requisitos de la auditoría anual (10.e.2).
   - **Decisiones pendientes** (recomendaciones):
-    - [ ] **Acceso a datos de salud**: no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entrega cualquier PDF sin comprobar la empresa. Recomendación: restringir por rol (ya está `spatie/permission`) antes de cargar datos reales.
+    - [ ] Plazos: 7.d.1, 9.h.1 y 10.a.1 miden si el caso se cerró a tiempo, pero los casos no tienen fecha límite. Recomendación: agregar una fecha límite opcional al tablero de casos, que resuelve los tres.
+    - [ ] **Acceso a datos de salud** (se pospone mientras el proyecto esté en desarrollo; resolver antes de producción): no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entrega cualquier PDF sin comprobar la empresa. Recomendación: restringir por rol (ya está `spatie/permission`) y comprobar la empresa al descargar, antes de cargar datos reales. Falta definir los roles y qué ve cada uno.
     - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
     - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
     - [ ] `documents.sha256` es único: subir dos veces el mismo PDF falla con error 500 (p. ej. una lista de inspección para varios equipos). Recomendación: quitar la restricción con una migración.

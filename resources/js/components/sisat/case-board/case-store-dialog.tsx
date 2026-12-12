@@ -40,6 +40,8 @@ type CaseStoreDialogProps = {
     dateLabel: string;
     /** Whether the case belongs to an employee. */
     hasEmployee: boolean;
+    /** What the employee is in the case. */
+    employeeLabel: string;
     /** Undefined while the deferred prop loads. */
     employees?: CaseEmployee[];
     open: boolean;
@@ -62,6 +64,7 @@ export default function CaseStoreDialog({
     typeLabel,
     dateLabel,
     hasEmployee,
+    employeeLabel,
     employees,
     open,
     onOpenChange,
@@ -121,7 +124,7 @@ export default function CaseStoreDialog({
                             {hasEmployee && (
                                 <Field>
                                     <FieldLabel htmlFor="case-employee">
-                                        Trabajador
+                                        {employeeLabel}
                                     </FieldLabel>
                                     <Select
                                         name="employee[id]"

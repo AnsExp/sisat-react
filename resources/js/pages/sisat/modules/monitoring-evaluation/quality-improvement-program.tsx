@@ -1,12 +1,16 @@
-import ActivityPlaceholder, {
-    type ActivityPlaceholderProps,
-} from '@/components/sisat/placeholders/activity-placeholder';
+import CaseBoard from '@/components/sisat/case-board/case-board';
+import type { CaseBoardPageProps } from '@/components/sisat/case-board/case-board';
 
 /**
- * Page of the "quality-improvement-program" activity of the "monitoring-evaluation" SISAT module.
- *
- * Not implemented yet: shows the shared placeholder.
+ * Page of the "quality improvement program" activity of the "monitoring and
+ * evaluation" SISAT module (literal 10.a): identified → planned → executed →
+ * effectiveness verified.
  */
-export default function QualityImprovementProgram(props: ActivityPlaceholderProps) {
-    return <ActivityPlaceholder {...props} />;
+export default function QualityImprovementProgram(props: CaseBoardPageProps) {
+    return (
+        <CaseBoard
+            {...props}
+            description="Acciones de mejora continua de la calidad de los SISAT, desde que se identifican hasta que se verifica su eficacia."
+        />
+    );
 }

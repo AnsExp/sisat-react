@@ -1,12 +1,15 @@
-import ActivityPlaceholder, {
-    type ActivityPlaceholderProps,
-} from '@/components/sisat/placeholders/activity-placeholder';
+import ReportBoard from '@/components/sisat/report-board/report-board';
+import type { ReportBoardPageProps } from '@/components/sisat/report-board/report-board';
 
 /**
- * Page of the "trends-indicators-analysis" activity of the "monitoring-evaluation" SISAT module.
- *
- * Not implemented yet: shows the shared placeholder.
+ * Page of the "trends and indicators analysis" activity of the "monitoring
+ * and evaluation" SISAT module (literal 10.d): the report of each semester.
  */
-export default function TrendsIndicatorsAnalysis(props: ActivityPlaceholderProps) {
-    return <ActivityPlaceholder {...props} />;
+export default function TrendsIndicatorsAnalysis(props: ReportBoardPageProps) {
+    return (
+        <ReportBoard
+            {...props}
+            description="Tendencias de exposición, morbilidad, accidentes, enfermedades profesionales y ausentismo."
+        />
+    );
 }

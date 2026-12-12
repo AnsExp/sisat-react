@@ -10,7 +10,7 @@
 | references/activities. Clave: slug de la actividad.
 |
 | Patrones:
-|  - cases:    tablero de casos por etapas (item, employee, types, stages).
+|  - cases:    tablero de casos por etapas (item, employee, employee_label opcional, types, stages).
 |  - workers:  registro por trabajador (population, action, fields, states).
 |  - program:  programa anual de actividades (participation, suggestions, training opcional).
 |  - report:   informes por período (sections, suggestions).
@@ -515,6 +515,25 @@ return [
         ],
     ],
 
+    // 10.a · Programa de mejoramiento continuo de la calidad de los SISAT
+    'quality_improvement_program' => [
+        'pattern' => 'cases',
+        'item' => 'Acción de mejora',
+        'employee' => true,
+        'employee_label' => 'Responsable',
+        'types' => [
+            'audit_finding' => 'Hallazgo de auditoría',
+            'indicator_below_target' => 'Indicador bajo meta',
+            'employee_suggestion' => 'Sugerencia de trabajadores',
+        ],
+        'stages' => [
+            'identified' => 'Identificada',
+            'planned' => 'Planificada',
+            'executed' => 'Ejecutada',
+            'effectiveness_verified' => 'Eficacia verificada',
+        ],
+    ],
+
     // 10.b · Análisis de datos de las condiciones de trabajo y salud en el trabajo
     'health_work_data_analysis' => [
         'pattern' => 'report',
@@ -529,6 +548,17 @@ return [
             'Informe 2024',
             'Informe 2025',
             'Informe 2026',
+        ],
+    ],
+
+    // 10.c · Investigación epidemiológica ocupacional en ámbitos de salud en el trabajo
+    'occupational_epidemiological_research' => [
+        'pattern' => 'program',
+        'participation' => 'Participantes / muestra',
+        'suggestions' => [
+            'Prevalencia de hipoacusia en producción',
+            'Lumbalgia en bodega',
+            'Estrés laboral en administración',
         ],
     ],
 

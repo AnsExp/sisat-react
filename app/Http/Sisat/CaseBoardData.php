@@ -28,10 +28,13 @@ class CaseBoardData implements ActivityData
 
     public function data(Company $company, SisatModule $module, SisatActivity $activity): array
     {
+        $config = Board::config($activity, 'cases');
+
         return [
             'board' => [
-                'item' => Board::config($activity, 'cases')['item'],
+                'item' => $config['item'],
                 'employee' => $this->hasEmployee($activity),
+                'employee_label' => $config['employee_label'] ?? 'Trabajador',
                 'types' => $this->typeOptions($activity),
             ],
             ...$this->boardProps($company, $activity),

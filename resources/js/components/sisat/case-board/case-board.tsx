@@ -10,6 +10,8 @@ export type CaseBoardPageProps = CasesPageProps<ConfiguredCase> & {
         /** What a case is: "Hallazgo", "Caso sospechoso"... */
         item: string;
         employee: boolean;
+        /** What the employee is in the case: "Trabajador", "Responsable"... */
+        employee_label: string;
         types: CaseTypeOption[];
     };
 };
@@ -35,7 +37,7 @@ export default function CaseBoard({
     indicators,
     ...page
 }: CaseBoardProps) {
-    const { item, employee, types } = page.board;
+    const { item, employee, employee_label, types } = page.board;
 
     return (
         <CaseBoardLayout
@@ -46,6 +48,7 @@ export default function CaseBoard({
             typeField="type"
             caseTypeLabel={(boardCase) => boardCase.type_label}
             hasEmployee={employee}
+            employeeLabel={employee_label}
             storeTitle={`Registrar ${lowerFirst(item)}`}
             storeDescription={`El registro empieza en la etapa «${page.stages[0]?.label}».`}
             renderExtra={({ description: details }) =>

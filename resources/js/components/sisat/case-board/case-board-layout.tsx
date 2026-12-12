@@ -44,6 +44,8 @@ type CaseBoardLayoutProps<TCase extends CaseWithEmployee> = {
     caseTypeLabel: (boardCase: TCase) => string;
     /** Whether each case belongs to an employee. */
     hasEmployee: boolean;
+    /** What the employee is in the case. */
+    employeeLabel?: string;
     /** Title of the dialog that registers a case, and text of its button. */
     storeTitle: string;
     storeDescription: string;
@@ -72,6 +74,7 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
     typeField,
     caseTypeLabel,
     hasEmployee,
+    employeeLabel = 'Trabajador',
     storeTitle,
     storeDescription,
     typeLabel = 'Tipo',
@@ -101,6 +104,7 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
                         typeLabel={typeLabel}
                         dateLabel={dateLabel}
                         hasEmployee={hasEmployee}
+                        employeeLabel={employeeLabel}
                         employees={page.employees}
                         open={isStoreDialogOpen}
                         onOpenChange={setIsStoreDialogOpen}
@@ -150,10 +154,13 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
                                                 {caseTypeLabel(boardCase)}
                                             </p>
                                             {hasEmployee && (
-                                                <p className="text-muted-foreground">
+                                                <p
+                                                    className="text-muted-foreground"
+                                                    title={employeeLabel}
+                                                >
                                                     {boardCase.employee
                                                         ?.full_name ??
-                                                        'Trabajador no encontrado'}
+                                                        `${employeeLabel} no encontrado`}
                                                 </p>
                                             )}
                                             {renderExtra?.(boardCase)}
