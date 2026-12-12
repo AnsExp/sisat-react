@@ -91,7 +91,6 @@ function Muted({ children }: { children: ReactNode }) {
 
 export default function EmployeesTable({
     employees,
-    companySlug,
     sort,
     direction,
     onSortChange,

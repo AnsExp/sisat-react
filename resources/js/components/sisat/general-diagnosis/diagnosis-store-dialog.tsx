@@ -1,5 +1,4 @@
 import { TriangleAlert } from 'lucide-react';
-import type { FormEvent } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,28 +20,24 @@ import {
 } from '@/components/ui/select';
 import EmployeeSummary from './employee-summary';
 import { evaluationTypeLabels } from './types';
-import type { DiagnosedEmployee, EvaluationType } from './types';
+import type { EvaluationType } from './types';
+import { Employee, SisatActivity, SisatModule } from '@/types';
+import { Form } from '@inertiajs/react';
+import sisat from '@/routes/sisat';
 
 type DiagnosisStoreDialogProps = {
-    /** Employee whose diagnosis is uploaded; closed while it is null. */
-    employee: DiagnosedEmployee | null;
+    employee: Employee | null;
+    module: SisatModule;
+    activity: SisatActivity;
     onClose: () => void;
 };
 
-/**
- * Dialog to upload a diagnosis document of an employee with its exam type.
- *
- * Visual only: it closes without sending the file to the server yet.
- */
 export default function DiagnosisStoreDialog({
+    module,
+    activity,
     employee,
     onClose,
 }: DiagnosisStoreDialogProps) {
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        onClose();
-    };
-
     return (
         <Dialog
             open={employee !== null}
@@ -54,7 +49,7 @@ export default function DiagnosisStoreDialog({
                 </DialogHeader>
 
                 {employee && (
-                    <form onSubmit={handleSubmit} className="grid gap-4">
+                    <Form action={sisat.result({ module, activity })} className="grid gap-4" onSuccess={() => onClose()}>
                         <EmployeeSummary employee={employee} />
 
                         <Alert>
@@ -71,6 +66,7 @@ export default function DiagnosisStoreDialog({
                             </AlertDescription>
                         </Alert>
 
+                        <input name='employee[id]' type='hidden' value={employee.id} />
                         <Field>
                             <FieldLabel htmlFor="diagnosis-type">
                                 Tipo de examen
@@ -118,7 +114,7 @@ export default function DiagnosisStoreDialog({
                                 Guardar para {employee.full_name.split(' ')[0]}
                             </Button>
                         </DialogFooter>
-                    </form>
+                    </Form>
                 )}
             </DialogContent>
         </Dialog>

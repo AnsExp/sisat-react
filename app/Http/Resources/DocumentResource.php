@@ -31,8 +31,6 @@ class DocumentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'documentable_type' => $this->documentable_type,
-            'documentable_id' => $this->documentable_id,
             'key' => $this->key,
             'filename' => $this->filename,
             'sha256' => $this->sha256,

@@ -1,5 +1,5 @@
 import { IdCard, UserRound } from 'lucide-react';
-import type { DiagnosedEmployee } from './types';
+import { Employee } from '@/types';
 
 /**
  * Card with the employee a diagnosis dialog is about.
@@ -7,7 +7,7 @@ import type { DiagnosedEmployee } from './types';
 export default function EmployeeSummary({
     employee,
 }: {
-    employee: DiagnosedEmployee;
+    employee: Employee;
 }) {
     return (
         <div className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3">
@@ -18,8 +18,8 @@ export default function EmployeeSummary({
                 <p className="truncate font-medium">{employee.full_name}</p>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     <IdCard className="size-3.5" />
-                    {employee.id_card} · {employee.workspace} ·{' '}
-                    {employee.position}
+                    {employee.id_card} · {employee.workspace?.name} ·{' '}
+                    {employee.position?.name}
                 </p>
             </div>
         </div>

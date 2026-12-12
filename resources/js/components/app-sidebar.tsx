@@ -2,12 +2,12 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import {
     BookOpen,
-    LucideBuilding2,
     FolderGit2,
     LayoutGrid,
     Landmark,
     FileText,
-    Info
+    Info,
+    HeartHandshake
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -62,7 +62,7 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Grupos Vulnerables',
         href: vulnerabilityGroups.index(),
-        icon: LayoutGrid,
+        icon: HeartHandshake,
     },
     {
         title: 'EPP',

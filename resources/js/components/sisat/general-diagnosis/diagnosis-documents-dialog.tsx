@@ -1,5 +1,4 @@
 import { Download, FileText } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -17,13 +16,13 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import EmployeeSummary from './employee-summary';
-import { evaluationTypeLabels } from './types';
-import type { DiagnosedEmployee, DiagnosisDocument } from './types';
+import { Document, Employee } from '@/types';
+import { Link } from '@inertiajs/react';
+import { document as documentRoute } from '@/routes';
 
 type DiagnosisDocumentsDialogProps = {
-    /** Employee whose documents are listed; closed while it is null. */
-    employee: DiagnosedEmployee | null;
-    documents: DiagnosisDocument[];
+    employee: Employee | null;
+    documents: Document[];
     onClose: () => void;
 };
 
@@ -32,16 +31,10 @@ const dateFormatter = new Intl.DateTimeFormat('es', {
     timeStyle: 'short',
 });
 
-/** Cuts the text with an ellipsis after the given length. */
 function shorten(text: string, maxLength: number): string {
     return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
-/**
- * History of the diagnosis documents of an employee, newest first.
- *
- * Visual only: "Descargar" does not download the document yet.
- */
 export default function DiagnosisDocumentsDialog({
     employee,
     documents,
@@ -73,7 +66,6 @@ export default function DiagnosisDocumentsDialog({
                                 <TableHead className="px-3">
                                     Tipo de examen
                                 </TableHead>
-                                <TableHead className="px-3">Archivo</TableHead>
                                 <TableHead className="px-3">
                                     Firma de seguridad
                                 </TableHead>
@@ -99,17 +91,8 @@ export default function DiagnosisDocumentsDialog({
                                     <TableRow key={document.id}>
                                         <TableCell className="px-3 tabular-nums">
                                             {dateFormatter.format(
-                                                new Date(document.created_at),
+                                                new Date(document?.created_at ?? ''),
                                             )}
-                                        </TableCell>
-                                        <TableCell className="px-3">
-                                            <Badge variant="secondary">
-                                                {document.type
-                                                    ? evaluationTypeLabels[
-                                                          document.type
-                                                      ]
-                                                    : 'Sin especificar'}
-                                            </Badge>
                                         </TableCell>
                                         <TableCell className="px-3">
                                             <span
@@ -131,12 +114,15 @@ export default function DiagnosisDocumentsDialog({
                                         <TableCell className="px-3">
                                             <div className="flex justify-end">
                                                 <Button
+                                                    asChild
                                                     variant="ghost"
                                                     size="icon"
                                                     title="Descargar"
                                                     aria-label={`Descargar ${document.filename}`}
                                                 >
-                                                    <Download />
+                                                    <Link href={documentRoute(document)} target='_blank'>
+                                                        <Download size={16} />
+                                                    </Link>
                                                 </Button>
                                             </div>
                                         </TableCell>

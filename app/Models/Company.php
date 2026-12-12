@@ -35,6 +35,10 @@ class Company extends Model
         return $this->hasMany(Workspace::class);
     }
 
+    /**
+     * Summary of employees
+     * @return HasMany<Employee, Company>
+     */
     public function employees()
     {
         return $this->hasMany(Employee::class);

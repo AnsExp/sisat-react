@@ -10,42 +10,16 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type {
-    DiagnosedEmployee,
-    DiagnosisFilter,
-    DiagnosisStatus,
-} from './types';
+import type { DiagnosisFilter } from './types';
+import { Employee } from '@/types';
 
 type EmployeesTableProps = {
-    employees: DiagnosedEmployee[];
+    employees: Employee[];
     filter: DiagnosisFilter;
-    onFilterChange: (filter: DiagnosisFilter) => void;
     /** Called with the employee whose documents are listed. */
-    onShowDocuments: (employee: DiagnosedEmployee) => void;
+    onShowDocuments: (employee: Employee) => void;
     /** Called with the employee whose diagnosis is uploaded. */
-    onUploadDiagnosis: (employee: DiagnosedEmployee) => void;
-};
-
-const statusBadges: Record<
-    DiagnosisStatus,
-    { label: string; className: string }
-> = {
-    current: {
-        label: 'Vigente',
-        className:
-            'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-    },
-    expiring: {
-        label: 'Por vencer',
-        className:
-            'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    },
-    missing: {
-        label: 'Sin diagnóstico',
-        className:
-            'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400',
-    },
+    onUploadDiagnosis: (employee: Employee) => void;
 };
 
 const columnCount = 5;
@@ -56,33 +30,11 @@ const columnCount = 5;
 export default function EmployeesTable({
     employees,
     filter,
-    onFilterChange,
     onShowDocuments,
     onUploadDiagnosis,
 }: EmployeesTableProps) {
     return (
         <div className="flex flex-col gap-4">
-            <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={filter}
-                onValueChange={(value) => {
-                    if (value) {
-                        onFilterChange(value as DiagnosisFilter);
-                    }
-                }}
-                className="self-start"
-            >
-                <ToggleGroupItem value="all">Todos</ToggleGroupItem>
-                <ToggleGroupItem value="diagnosed">
-                    Diagnosticados
-                </ToggleGroupItem>
-                <ToggleGroupItem value="undiagnosed">
-                    Sin diagnosticar
-                </ToggleGroupItem>
-            </ToggleGroup>
-
             <Card className="py-0">
                 <CardContent className="px-0">
                     <Table>
@@ -113,8 +65,8 @@ export default function EmployeesTable({
                                 </TableRow>
                             ) : (
                                 employees.map((employee) => {
-                                    const badge =
-                                        statusBadges[employee.status];
+                                    // const badge =
+                                    //     statusBadges[employee.status];
 
                                     return (
                                         <TableRow key={employee.id}>
@@ -129,18 +81,18 @@ export default function EmployeesTable({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4">
-                                                {employee.workspace}
+                                                {employee.workspace?.name}
                                             </TableCell>
                                             <TableCell className="px-4">
-                                                {employee.position}
+                                                {employee.position?.name}
                                             </TableCell>
                                             <TableCell className="px-4">
-                                                <Badge
+                                                {/* <Badge
                                                     variant="outline"
                                                     className={badge.className}
                                                 >
                                                     {badge.label}
-                                                </Badge>
+                                                </Badge> */}
                                             </TableCell>
                                             <TableCell className="px-4">
                                                 <div className="flex justify-end gap-1">
