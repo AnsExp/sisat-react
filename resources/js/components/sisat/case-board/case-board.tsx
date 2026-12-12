@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import CaseBoardLayout from './case-board-layout';
 import type { CasesPageProps } from './case-board-layout';
 import type { CaseTypeOption, ConfiguredCase } from './types';
@@ -16,6 +17,8 @@ export type CaseBoardPageProps = CasesPageProps<ConfiguredCase> & {
 type CaseBoardProps = CaseBoardPageProps & {
     /** Text under the title: what the activity is about. */
     description: string;
+    /** Indicators of the activity, under the totals of the stages. */
+    indicators?: ReactNode;
 };
 
 /** "Presunta EP" → "presunta EP": only the first letter, to keep acronyms. */
@@ -27,13 +30,18 @@ function lowerFirst(text: string): string {
  * Whole page of a "cases" activity, whose types and stages come from
  * config/sisat_boards.php. The progress is cases in the last stage ÷ cases.
  */
-export default function CaseBoard({ description, ...page }: CaseBoardProps) {
+export default function CaseBoard({
+    description,
+    indicators,
+    ...page
+}: CaseBoardProps) {
     const { item, employee, types } = page.board;
 
     return (
         <CaseBoardLayout
             page={page}
             description={description}
+            indicators={indicators}
             types={types}
             typeField="type"
             caseTypeLabel={(boardCase) => boardCase.type_label}

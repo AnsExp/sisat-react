@@ -61,7 +61,12 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] `similar-exposure-groups-diseases`: pasos por GES (los registrados en `exposure-groups-identification`).
     - [x] Página del módulo con `module-summary`.
     - [ ] Faltan el plazo de reporte de las presuntas EP (7.d.1: hoy solo se ve cuántas se reportaron), los requisitos del procedimiento (7.d.2), la prevalencia de manifestaciones tempranas por GES y la tasa de incidencia de EP.
+  - **Cuidado de la salud general** (`general-health-care`), todo con tableros genéricos ya existentes:
+    - [x] `immunization-program` (por trabajador), `public-health-programs` y `workplace-mental-health-program` (programa anual), `primary-health-care-program` (casos, con el indicador 8.c.1).
+    - [x] Página del módulo con `module-summary`.
+    - [ ] Faltan los elementos del programa de salud mental (8.d.1), los casos de salud mental con seguimiento (8.d.2) y la tasa de ausentismo por causa médica.
   - **Decisiones pendientes** (recomendaciones):
+    - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
     - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
     - [ ] `documents.sha256` es único: subir dos veces el mismo PDF falla con error 500 (p. ej. una lista de inspección para varios equipos). Recomendación: quitar la restricción con una migración.
     - [ ] Actividades de casos sin ningún caso (accidentes, enfermedades) muestran 0 %. Recomendación: contarlas como 100 %, porque no tener accidentes no es un incumplimiento.
