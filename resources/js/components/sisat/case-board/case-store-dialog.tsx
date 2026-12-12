@@ -1,6 +1,5 @@
 import { Form } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { today } from '@/components/sisat/case-board/format';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,16 +25,23 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import sisat from '@/routes/sisat';
 import type { SisatActivity, SisatModule } from '@/types';
-import type { IncidentEmployee, WorkIncidentTypeOption } from './types';
+import { today } from './format';
+import type { CaseEmployee, CaseTypeOption } from './types';
 
-type IncidentStoreDialogProps = {
+type CaseStoreDialogProps = {
     module: SisatModule;
     activity: SisatActivity;
     title: string;
     description: string;
-    workIncidentTypes: WorkIncidentTypeOption[];
+    types: CaseTypeOption[];
+    /** Name of the field of the type in the request. */
+    typeField: string;
+    typeLabel: string;
+    dateLabel: string;
+    /** Whether the case belongs to an employee. */
+    hasEmployee: boolean;
     /** Undefined while the deferred prop loads. */
-    employees?: IncidentEmployee[];
+    employees?: CaseEmployee[];
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** Optional element that opens the dialog (e.g. a button). */
@@ -46,17 +52,21 @@ type IncidentStoreDialogProps = {
  * Registers a new case of the board. The case starts in the first stage
  * and closes the dialog once the server accepts it.
  */
-export default function IncidentStoreDialog({
+export default function CaseStoreDialog({
     module,
     activity,
     title,
     description,
-    workIncidentTypes,
+    types,
+    typeField,
+    typeLabel,
+    dateLabel,
+    hasEmployee,
     employees,
     open,
     onOpenChange,
     trigger,
-}: IncidentStoreDialogProps) {
+}: CaseStoreDialogProps) {
     const isLoadingEmployees = employees === undefined;
 
     return (
@@ -81,21 +91,21 @@ export default function IncidentStoreDialog({
                             <input type="hidden" name="step" value="store" />
 
                             <Field>
-                                <FieldLabel htmlFor="incident-type">
-                                    Tipo de incidente
+                                <FieldLabel htmlFor="case-type">
+                                    {typeLabel}
                                 </FieldLabel>
-                                <Select name="work_incident" required>
+                                <Select name={typeField} required>
                                     <SelectTrigger
-                                        id="incident-type"
+                                        id="case-type"
                                         className="w-full"
                                         aria-invalid={
-                                            !!errors.work_incident || undefined
+                                            !!errors[typeField] || undefined
                                         }
                                     >
                                         <SelectValue placeholder="Selecciona el tipo" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {workIncidentTypes.map((type) => (
+                                        {types.map((type) => (
                                             <SelectItem
                                                 key={type.value}
                                                 value={type.value}
@@ -105,60 +115,67 @@ export default function IncidentStoreDialog({
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <InputError message={errors.work_incident} />
+                                <InputError message={errors[typeField]} />
                             </Field>
 
-                            <Field>
-                                <FieldLabel htmlFor="incident-employee">
-                                    Trabajador
-                                </FieldLabel>
-                                <Select
-                                    name="employee[id]"
-                                    required
-                                    disabled={isLoadingEmployees}
-                                >
-                                    <SelectTrigger
-                                        id="incident-employee"
-                                        className="w-full"
-                                        aria-invalid={
-                                            !!errors['employee.id'] || undefined
-                                        }
+                            {hasEmployee && (
+                                <Field>
+                                    <FieldLabel htmlFor="case-employee">
+                                        Trabajador
+                                    </FieldLabel>
+                                    <Select
+                                        name="employee[id]"
+                                        required
+                                        disabled={isLoadingEmployees}
                                     >
-                                        <SelectValue
-                                            placeholder={
-                                                isLoadingEmployees
-                                                    ? 'Cargando trabajadores...'
-                                                    : 'Selecciona el trabajador'
+                                        <SelectTrigger
+                                            id="case-employee"
+                                            className="w-full"
+                                            aria-invalid={
+                                                !!errors['employee.id'] ||
+                                                undefined
                                             }
-                                        />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {employees?.length === 0 ? (
-                                            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-                                                La empresa no tiene
-                                                trabajadores.
-                                            </p>
-                                        ) : (
-                                            employees?.map((employee) => (
-                                                <SelectItem
-                                                    key={employee.id}
-                                                    value={String(employee.id)}
-                                                >
-                                                    {employee.full_name}
-                                                </SelectItem>
-                                            ))
-                                        )}
-                                    </SelectContent>
-                                </Select>
-                                <InputError message={errors['employee.id']} />
-                            </Field>
+                                        >
+                                            <SelectValue
+                                                placeholder={
+                                                    isLoadingEmployees
+                                                        ? 'Cargando trabajadores...'
+                                                        : 'Selecciona el trabajador'
+                                                }
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {employees?.length === 0 ? (
+                                                <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                                                    La empresa no tiene
+                                                    trabajadores.
+                                                </p>
+                                            ) : (
+                                                employees?.map((employee) => (
+                                                    <SelectItem
+                                                        key={employee.id}
+                                                        value={String(
+                                                            employee.id,
+                                                        )}
+                                                    >
+                                                        {employee.full_name}
+                                                    </SelectItem>
+                                                ))
+                                            )}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError
+                                        message={errors['employee.id']}
+                                    />
+                                </Field>
+                            )}
 
                             <Field>
-                                <FieldLabel htmlFor="incident-date">
-                                    Fecha del suceso
+                                <FieldLabel htmlFor="case-date">
+                                    {dateLabel}
                                 </FieldLabel>
                                 <Input
-                                    id="incident-date"
+                                    id="case-date"
                                     name="date"
                                     type="date"
                                     required
@@ -169,14 +186,14 @@ export default function IncidentStoreDialog({
                             </Field>
 
                             <Field>
-                                <FieldLabel htmlFor="incident-description">
+                                <FieldLabel htmlFor="case-description">
                                     Descripción
                                 </FieldLabel>
                                 <Textarea
-                                    id="incident-description"
+                                    id="case-description"
                                     name="description"
                                     rows={3}
-                                    placeholder="Descripción del suceso"
+                                    maxLength={5000}
                                     aria-invalid={
                                         !!errors.description || undefined
                                     }

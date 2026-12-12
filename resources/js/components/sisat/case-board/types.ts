@@ -37,3 +37,28 @@ export type BoardCase = {
 
 /** Cases that reached each stage, cumulatively, by stage value. */
 export type StageTotals = Record<string, number>;
+
+/** A type of case, as the select shows it. */
+export type CaseTypeOption = {
+    value: string;
+    label: string;
+};
+
+/** An employee of the company that a case can be registered for. */
+export type CaseEmployee = {
+    id: number;
+    full_name: string;
+};
+
+/** A case with what its card shows besides the stages. */
+export type CaseWithEmployee = BoardCase & {
+    description: string | null;
+    /** Null when the employee no longer exists or the case has none. */
+    employee: CaseEmployee | null;
+};
+
+/** A case of a board set in config/sisat_boards.php. */
+export type ConfiguredCase = CaseWithEmployee & {
+    type: string | null;
+    type_label: string;
+};

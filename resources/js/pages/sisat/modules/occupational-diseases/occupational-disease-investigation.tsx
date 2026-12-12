@@ -1,12 +1,18 @@
-import ActivityPlaceholder, {
-    type ActivityPlaceholderProps,
-} from '@/components/sisat/placeholders/activity-placeholder';
+import CaseBoard from '@/components/sisat/case-board/case-board';
+import type { CaseBoardPageProps } from '@/components/sisat/case-board/case-board';
 
 /**
- * Page of the "occupational-disease-investigation" activity of the "occupational-diseases" SISAT module.
- *
- * Not implemented yet: shows the shared placeholder.
+ * Page of the "occupational disease investigation" activity of the
+ * "occupational diseases" SISAT module (literal 7.d): suspected →
+ * investigated → reported → qualified.
  */
-export default function OccupationalDiseaseInvestigation(props: ActivityPlaceholderProps) {
-    return <ActivityPlaceholder {...props} />;
+export default function OccupationalDiseaseInvestigation(
+    props: CaseBoardPageProps,
+) {
+    return (
+        <CaseBoard
+            {...props}
+            description="Investigación, reporte y datos de las posibles enfermedades profesionales."
+        />
+    );
 }

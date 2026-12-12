@@ -56,6 +56,15 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] `first-response-training`: por trabajador. `drills-execution`: programa anual.
     - [x] Página del módulo con `module-summary`.
     - [ ] Faltan los indicadores 6.c.2 (brigadistas que conocen el plan), 6.e.2 por brigadista (hoy es por brigada) y 6.g.2 (hallazgos del simulacro cerrados), el tiempo de primera atención y el vencimiento anual (documentos de más de 12 meses y entrenamientos de años anteriores siguen contando).
+  - **Enfermedades profesionales** (`occupational-diseases`):
+    - [x] `clinical-findings-analysis`, `non-occupational-factors-exclusion`, `occupational-disease-investigation`: tablero genérico de casos configurado en `config/sisat_boards.php` (`components/sisat/case-board/case-board.tsx`, clases base `CaseBoardData`, `CaseBoardRules`, `CaseBoardResult`, `CaseResource`). `IncidentBoard*` ahora extiende estas clases, con enums en lugar de configuración. Sirve también para `work-reintegration-program`, `primary-health-care-program`, `occupational-diseases-records`, `work-accidents-records`, `control-entities-records`, `new-health-services-needs`.
+    - [x] `similar-exposure-groups-diseases`: pasos por GES (los registrados en `exposure-groups-identification`).
+    - [x] Página del módulo con `module-summary`.
+    - [ ] Faltan el plazo de reporte de las presuntas EP (7.d.1: hoy solo se ve cuántas se reportaron), los requisitos del procedimiento (7.d.2), la prevalencia de manifestaciones tempranas por GES y la tasa de incidencia de EP.
+  - **Decisiones pendientes** (recomendaciones):
+    - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
+    - [ ] `documents.sha256` es único: subir dos veces el mismo PDF falla con error 500 (p. ej. una lista de inspección para varios equipos). Recomendación: quitar la restricción con una migración.
+    - [ ] Actividades de casos sin ningún caso (accidentes, enfermedades) muestran 0 %. Recomendación: contarlas como 100 %, porque no tener accidentes no es un incumplimiento.
   - [ ] `SisatResultResource` y los calculadores de `ManagementPlanning` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
