@@ -44,9 +44,6 @@ export default function EmployeesTable({
                                 <TableHead className="px-4">Área</TableHead>
                                 <TableHead className="px-4">Cargo</TableHead>
                                 <TableHead className="px-4">
-                                    Diagnóstico
-                                </TableHead>
-                                <TableHead className="px-4">
                                     <span className="sr-only">Acciones</span>
                                 </TableHead>
                             </TableRow>
@@ -85,14 +82,6 @@ export default function EmployeesTable({
                                             </TableCell>
                                             <TableCell className="px-4">
                                                 {employee.position?.name}
-                                            </TableCell>
-                                            <TableCell className="px-4">
-                                                {/* <Badge
-                                                    variant="outline"
-                                                    className={badge.className}
-                                                >
-                                                    {badge.label}
-                                                </Badge> */}
                                             </TableCell>
                                             <TableCell className="px-4">
                                                 <div className="flex justify-end gap-1">
