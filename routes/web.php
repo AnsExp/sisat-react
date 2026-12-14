@@ -18,7 +18,8 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
 
-    Route::get('/info', [InfoController::class, 'info'])->name('info');
+    Route::get('/info', [InfoController::class, 'show'])->name('info.show');
+    Route::put('/info', [InfoController::class, 'update'])->name('info.update');
     Route::post('/company-logo', [InfoController::class, 'updateLogo'])->name('info.logo');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

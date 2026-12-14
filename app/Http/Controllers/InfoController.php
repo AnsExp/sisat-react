@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyLogoRequest;
+use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CIIUResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Http\Services\CompanyService;
 use App\Models\Ciiu;
 use App\Models\Company;
 use App\Models\Workspace;
@@ -21,7 +23,7 @@ class InfoController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function info(Request $request): Response
+    public function show(Request $request): Response
     {
         $company = CurrentCompany::get();
         $code = trim((string) $request->input('code', ''));
@@ -46,6 +48,14 @@ class InfoController extends Controller
         ]);
     }
 
+    public function update(CompanyRequest $request, CompanyService $service)
+    {
+        $company = CurrentCompany::get($request);
+        $service->update($request, $company);
+
+        return to_route('info.show');
+    }
+
     public function updateLogo(CompanyLogoRequest $request)
     {
         $company = CurrentCompany::get($request);
@@ -56,7 +66,7 @@ class InfoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Logo de la empresa actualizado.']);
 
-        return to_route('info');
+        return to_route('info.show');
     }
 
     /**

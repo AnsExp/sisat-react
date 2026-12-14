@@ -16,36 +16,36 @@ class PositionController extends Controller
     /**
      * Store a new position in the workspace.
      */
-    public function store(PositionRequest $request, Company $company, Workspace $workspace)
+    public function store(PositionRequest $request, Workspace $workspace)
     {
         $position = $this->service->store($request, $workspace);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Cargo {$position->name} creado en {$workspace->name}."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 
     /**
      * Rename the position.
      */
-    public function update(PositionRequest $request, Company $company, Workspace $workspace, Position $position)
+    public function update(PositionRequest $request, Workspace $workspace, Position $position)
     {
         $position = $this->service->update($request, $position);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Cargo {$position->name} actualizado."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 
     /**
      * Remove the position from the workspace.
      */
-    public function destroy(Company $company, Workspace $workspace, Position $position)
+    public function destroy(Workspace $workspace, Position $position)
     {
         $this->service->destroy($position);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Cargo {$position->name} eliminado."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 }

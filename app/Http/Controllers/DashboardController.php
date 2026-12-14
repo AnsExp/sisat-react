@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RiskLevel;
-use App\Http\Resources\CompanyResource;
-use App\Models\Company;
 use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

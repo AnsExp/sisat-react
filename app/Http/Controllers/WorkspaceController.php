@@ -6,8 +6,8 @@ use App\Http\Requests\WorkspaceRequest;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Http\Services\WorkspaceService;
-use App\Models\Company;
 use App\Models\Workspace;
+use App\Support\CurrentCompany;
 use Inertia\Inertia;
 
 class WorkspaceController extends Controller
@@ -17,8 +17,9 @@ class WorkspaceController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Company $company)
+    public function index()
     {
+        $company = CurrentCompany::get();
         $workspaces = $company->workspaces()
             ->withCount(['employees', 'positions'])
             ->with(['positions' => fn ($query) => $query->withCount('employees')->orderBy('name')])
@@ -36,36 +37,39 @@ class WorkspaceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(WorkspaceRequest $request, Company $company)
+    public function store(WorkspaceRequest $request)
     {
+        $company = CurrentCompany::get($request);
         $workspace = $this->service->store($request, $company);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Área {$workspace->name} creada."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(WorkspaceRequest $request, Company $company, Workspace $workspace)
+    public function update(WorkspaceRequest $request, Workspace $workspace)
     {
+        $company = CurrentCompany::get($request);
         $workspace = $this->service->update($request, $workspace);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Área {$workspace->name} actualizada."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Company $company, Workspace $workspace)
+    public function destroy(Workspace $workspace)
     {
+        $company = CurrentCompany::get();
         $this->service->destroy($workspace);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Área {$workspace->name} eliminada."]);
 
-        return to_route('workspaces.index', $company);
+        return to_route('workspaces.index');
     }
 }

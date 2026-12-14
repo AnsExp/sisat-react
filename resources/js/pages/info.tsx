@@ -31,7 +31,7 @@ import type { Company, RiskLevel } from '@/types';
 import employees from '@/routes/employees';
 import sisat from '@/routes/sisat';
 import workspaces from '@/routes/workspaces';
-import { info } from '@/routes';
+import info from '@/routes/info';
 
 type ShowProps = {
     company: Company;
@@ -143,7 +143,7 @@ export default function Info({ company, logo_url }: ShowProps) {
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info() },
+            { title: company.name, href: info.show() },
         ],
     });
 

@@ -31,12 +31,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { dashboard, info } from '@/routes';
+import { dashboard } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
 import sisat from '@/routes/sisat';
 import vulnerabilityGroups from '@/routes/vulnerability-groups';
 import femo from '@/routes/femo';
+import info from '@/routes/info';
 
 const mainNavItems: NavItem[] = [
     {
@@ -99,7 +100,7 @@ const footerNavItems: NavItem[] = [
     },
     {
         title: 'Información de Empresa',
-        href: info(),
+        href: info.show(),
         icon: Info,
     },
 ];

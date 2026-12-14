@@ -20,6 +20,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Card } from '../ui/card';
 import { X } from 'lucide-react';
+import InfoController from '@/actions/App/Http/Controllers/InfoController';
 
 type CompanyFormDialogProps = {
     company?: Company;
@@ -71,7 +72,7 @@ export default function CompanyFormDialog({
                 </DialogHeader>
 
                 <Form
-                    // {...CompanyController.update.form(company)}
+                    {...InfoController.update.form()}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
                     className="grid gap-4"

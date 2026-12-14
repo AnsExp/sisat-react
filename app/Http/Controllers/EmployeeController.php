@@ -15,6 +15,7 @@ use App\Http\Services\EmployeeService;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -25,8 +26,9 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Company $company, EmployeeListRequest $request)
+    public function index(EmployeeListRequest $request)
     {
+        $company = CurrentCompany::get($request);
         $filters = $request->filters();
 
         return Inertia::render('employees/index', [
@@ -62,8 +64,9 @@ class EmployeeController extends Controller
      * Summary of the employees of the company, segmented by workspace,
      * position, gender, age group and vulnerability group.
      */
-    public function dashboard(Company $company, EmployeeListRequest $request, EmployeeDashboardService $dashboard)
+    public function dashboard(EmployeeListRequest $request, EmployeeDashboardService $dashboard)
     {
+        $company = CurrentCompany::get();
         $listFilters = $request->filters();
         $vulnerabilityGroupId = filter_var($request->query('vulnerability_group_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
@@ -93,25 +96,27 @@ class EmployeeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(EmployeeRequest $request, Company $company)
+    public function store(EmployeeRequest $request)
     {
+        $company = CurrentCompany::get();
         $employee = $this->service->store($request, $company);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} creado."]);
 
-        return to_route('employees.index', $company);
+        return to_route('employees.index');
     }
 
     /**
      * Import the employees of the company from a CSV file.
      */
-    public function import(EmployeeImportRequest $request, Company $company, EmployeeImportService $importer)
+    public function import(EmployeeImportRequest $request, EmployeeImportService $importer)
     {
+        $company = CurrentCompany::get();
         $importedCount = $importer->import($company, $request->file('file'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$importedCount} empleados importados."]);
 
-        return to_route('employees.index', $company);
+        return to_route('employees.index');
     }
 
     /**
@@ -168,6 +173,6 @@ class EmployeeController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$employee->display_name()} fue eliminado."]);
 
-        return to_route('employees.index', $company);
+        return to_route('employees.index');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,12 +24,18 @@ class CompanyRequest extends FormRequest
      */
     public function rules(): array
     {
+        $company = $this->route('company');
+
+        if ($this->isMethod('put') && $company === null) {
+            $company = CurrentCompany::get($this);
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'ciiu.code' => ['required', 'exists:ciius,code'],
             'ruc' => ['required', 'string', 'max:13'],
             'address' => ['nullable', 'string', 'max:500'],
-            'email' => ['required', 'string', 'email', Rule::unique('companies', 'email')->ignore($this->route('company'))],
+            'email' => ['required', 'string', 'email', Rule::unique('companies', 'email')->ignore($company)],
         ];
     }
 

@@ -69,6 +69,7 @@ export default function Index({
     workspaces,
     data,
 }: IndexProps) {
+    console.log(data);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
     const [filters, setFilters] = useState<EmployeeFilters>(appliedFilters);
