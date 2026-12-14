@@ -82,11 +82,6 @@ const mainNavItems: NavItem[] = [
         href: sisat.show(),
         icon: Landmark,
     },
-    {
-        title: 'Indicadores',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
 ];
 
 const footerUsersItem: NavItem = {
@@ -110,7 +105,6 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-
     const { auth, currentCompany, allowedCompanies } = usePage().props;
     /** Only super admins manage users. */
     const visibleFooterNavItems = auth.user.is_super_admin
@@ -119,11 +113,15 @@ export function AppSidebar() {
     const [switching, setSwitching] = useState(false);
 
     const switchCompany = (slug: string) => {
-        router.put(currentCompanyRoutes.update(slug), {}, {
-            preserveScroll: true,
-            onStart: () => setSwitching(true),
-            onFinish: () => setSwitching(false),
-        });
+        router.put(
+            currentCompanyRoutes.update(slug),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setSwitching(true),
+                onFinish: () => setSwitching(false),
+            },
+        );
     };
 
     return (
@@ -153,7 +151,10 @@ export function AppSidebar() {
                         </SelectTrigger>
                         <SelectContent>
                             {allowedCompanies.map((company) => (
-                                <SelectItem key={company.id} value={company.slug}>
+                                <SelectItem
+                                    key={company.id}
+                                    value={company.slug}
+                                >
                                     {company.name}
                                 </SelectItem>
                             ))}
