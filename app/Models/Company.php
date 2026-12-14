@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -19,12 +20,16 @@ use Illuminate\Support\Carbon;
  * @property Workspace[] $workspace
  * @property Employee[] $employees
  * @property SisatResult[] $sisatResults
+ * @property-read array{filename: string, filepath: string, sha256: string}|null $logo
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'slug', 'ciiu_id', 'ruc', 'address', 'email'])]
 class Company extends Model
 {
+    /** Metadata key where the logo is stored. */
+    public const LOGO_KEY = 'logo';
+
     /**
      * Summary of workspaces
      *
@@ -52,6 +57,20 @@ class Company extends Model
     public function sisatResults()
     {
         return $this->hasMany(SisatResult::class);
+    }
+
+    public function metadata(){
+        return $this->hasMany(CompanyMetadata::class);
+    }
+
+    /**
+     * Stored file of the logo used in the official documents, if any.
+     *
+     * @return Attribute<array{filename: string, filepath: string, sha256: string}|null, never>
+     */
+    protected function logo(): Attribute
+    {
+        return Attribute::get(fn () => $this->metadata()->where('key', self::LOGO_KEY)->first()?->value);
     }
 
     public static function findBySlug(string $slug)

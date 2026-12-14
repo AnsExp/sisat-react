@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CompanyLogoRequest;
 use App\Http\Resources\CIIUResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Models\Ciiu;
+use App\Models\Company;
 use App\Models\Workspace;
 use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
@@ -19,7 +21,7 @@ class InfoController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request): Response
+    public function info(Request $request): Response
     {
         $company = CurrentCompany::get();
         $code = trim((string) $request->input('code', ''));
@@ -28,6 +30,7 @@ class InfoController extends Controller
             'company' => CompanyResource::make(
                 $company->load('ciiu')->loadCount(['workspaces', 'employees', 'sisatResults'])
             )->resolve(),
+            'logo_url' => $this->logoUrl($company),
             'ciius' => Inertia::optional(function () use ($code) {
                 return $this->ciiusResults($code);
             }),
@@ -41,6 +44,29 @@ class InfoController extends Controller
                 return EmployeeResource::collection($company->employees()->orderBy('first_name')->get())->resolve();
             }),
         ]);
+    }
+
+    public function updateLogo(CompanyLogoRequest $request)
+    {
+        $company = CurrentCompany::get($request);
+        $company->metadata()->updateOrCreate(
+            ['key' => Company::LOGO_KEY],
+            ['value' => store_document($request->file('logo'))],
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Logo de la empresa actualizado.']);
+
+        return to_route('info');
+    }
+
+    /**
+     * The logo is stored in the private disk, so it is served with a signed URL.
+     */
+    private function logoUrl(Company $company): ?string
+    {
+        $logo = $company->logo;
+
+        return $logo ? storage()->temporaryUrl($logo['filepath'], now()->addHour()) : null;
     }
 
     private function ciiusResults(string $code)

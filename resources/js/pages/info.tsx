@@ -15,6 +15,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import CompanyFormDialog from '@/components/companies/company-form-dialog';
+import CompanyLogo from '@/components/companies/company-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +35,7 @@ import { info } from '@/routes';
 
 type ShowProps = {
     company: Company;
+    logo_url: string | null;
 };
 
 const riskLevelColors: Record<RiskLevel, string> = {
@@ -46,16 +48,6 @@ const dateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
 
 function formatDate(value: string | null | undefined): string | null {
     return value ? dateFormatter.format(new Date(value)) : null;
-}
-
-function initialsOf(name: string): string {
-    return name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word[0])
-        .join('')
-        .toUpperCase();
 }
 
 function RiskBadge({
@@ -146,7 +138,7 @@ function EmptyValue() {
     );
 }
 
-export default function Info({ company }: ShowProps) {
+export default function Info({ company, logo_url }: ShowProps) {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     setLayoutProps({
@@ -165,11 +157,11 @@ export default function Info({ company }: ShowProps) {
                     <div className="h-20 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent" />
                     <div className="-mt-10 flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl border-4 border-card bg-primary text-2xl font-semibold text-primary-foreground shadow-sm">
-                                {initialsOf(company.name) || (
-                                    <Building2 className="size-8" />
-                                )}
-                            </div>
+                            <CompanyLogo
+                                key={company.id}
+                                name={company.name}
+                                url={logo_url}
+                            />
                             <div className="flex flex-col gap-1.5">
                                 <h1 className="text-2xl font-semibold tracking-tight">
                                     {company.name}
@@ -336,7 +328,7 @@ export default function Info({ company }: ShowProps) {
                                                     style={{
                                                         backgroundColor:
                                                             riskLevelColors[
-                                                                ciiu.level
+                                                            ciiu.level
                                                             ],
                                                     }}
                                                 />
