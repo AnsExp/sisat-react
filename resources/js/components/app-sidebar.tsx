@@ -8,6 +8,8 @@ import {
     HeartHandshake,
     User2,
     CalendarX,
+    HardHat,
+    GraduationCap,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -41,6 +43,8 @@ import info from '@/routes/info';
 import companies from '@/routes/companies';
 import users from '@/routes/users';
 import absences from '@/routes/absences';
+import epp from '@/routes/epp';
+import training from '@/routes/training';
 
 const mainNavItems: NavItem[] = [
     {
@@ -65,13 +69,13 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'EPP',
-        href: dashboard(),
-        icon: LayoutGrid,
+        href: epp.activity(),
+        icon: HardHat,
     },
     {
         title: 'Capacitaciones',
-        href: dashboard(),
-        icon: LayoutGrid,
+        href: training.activity(),
+        icon: GraduationCap,
     },
     {
         title: 'SISAT y Plan Anual',

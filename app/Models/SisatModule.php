@@ -25,4 +25,9 @@ class SisatModule extends Model
     {
         return $this->hasMany(SisatActivity::class);
     }
+
+    public static function findBySlug(string $slug)
+    {
+        return static::where('slug', $slug)->first();
+    }
 }

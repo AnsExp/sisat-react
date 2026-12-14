@@ -7,10 +7,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeVitalSignController;
+use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
+use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VulnerabilityGroupController;
 use App\Http\Controllers\WorkspaceController;
@@ -27,6 +29,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
+    Route::get('/epp', EPPController::class)->name('epp.activity');
+    Route::get('/training', TrainingController::class)->name('training.activity');
 
     Route::prefix('/employees')->group(function () {
 
