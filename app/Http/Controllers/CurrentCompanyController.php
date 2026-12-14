@@ -14,7 +14,8 @@ class CurrentCompanyController extends Controller
      */
     public function __invoke(Request $request, Company $company): RedirectResponse
     {
-        abort_unless(CurrentCompany::allowed($request)->contains($company), 403);
+        // 404, not 403: the user must not learn that the company exists.
+        abort_unless(CurrentCompany::isAllowed($company, $request), 404);
 
         CurrentCompany::set($company, $request);
 

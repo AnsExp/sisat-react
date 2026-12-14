@@ -73,7 +73,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('the sisat page shows the compliance of the company by module and activity', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
 
     $this->get(route('sisat.show', $company))
@@ -111,7 +111,7 @@ test('the sisat page shows the compliance of the company by module and activity'
 });
 
 test('the guidance planning module page renders its data', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
 
@@ -129,7 +129,7 @@ test('the guidance planning module page renders its data', function () {
 });
 
 test('a module without its own page is not found', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
 
     $this->get(route('sisat.module', [$company, 'prueba-vigilancia']))
@@ -138,7 +138,7 @@ test('a module without its own page is not found', function () {
 });
 
 test('an activity is not found under a module it does not belong to', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
 
     $this->get(route('sisat.activity', [$company, 'prueba-vigilancia', 'prueba-diagnostico']))
@@ -175,7 +175,7 @@ test('guests can not store the result of an activity', function () {
 });
 
 test('the result of an activity stores only its validated data', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     [$company, $module] = createSisatResultScenario();
     $activity = SisatActivity::findBySlug('prueba-con-servicio');
 
@@ -188,7 +188,7 @@ test('the result of an activity stores only its validated data', function () {
 });
 
 test('the result of an activity is not stored when it fails the activity rules', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     [$company, $module] = createSisatResultScenario();
 
     $this->post(route('sisat.result', [$company, $module, 'prueba-con-servicio']), ['score' => 150])
@@ -198,7 +198,7 @@ test('the result of an activity is not stored when it fails the activity rules',
 });
 
 test('the result of an activity is not found when the activity can not take it', function (string $moduleSlug, string $activitySlug) {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     [$company] = createSisatResultScenario();
 
     $this->post(route('sisat.result', [$company, $moduleSlug, $activitySlug]), ['score' => 80])
@@ -212,7 +212,7 @@ test('the result of an activity is not found when the activity can not take it',
 ]);
 
 test('the process mapping page lists the processes of the company with their map', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $otherCompany = Company::forceCreate(['name' => 'Otra', 'slug' => 'otra', 'ruc' => '0000000000002', 'ciiu_id' => $company->ciiu_id]);
     $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
@@ -270,7 +270,7 @@ function createMappedProcess(Company $company, SisatActivity $activity, string $
 }
 
 test('a process of the company is deleted from the process mapping activity', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $activity = createProcessMappingActivity();
     $process = createMappedProcess($company, $activity, 'Mover producto');
@@ -286,7 +286,7 @@ test('a process of the company is deleted from the process mapping activity', fu
 });
 
 test('a process of another company can not be changed from the process mapping activity', function (array $payload) {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $otherCompany = Company::forceCreate(['name' => 'Otra', 'slug' => 'otra', 'ruc' => '0000000000002', 'ciiu_id' => $company->ciiu_id]);
     $activity = createProcessMappingActivity();
@@ -306,7 +306,7 @@ test('a process of another company can not be changed from the process mapping a
 ]);
 
 test('every seeded sisat module and activity has its page', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $this->seed(SisatSeeder::class);
     $modules = SisatModule::query()->with('activities')->whereNotLike('slug', 'prueba-%')->get();
@@ -324,7 +324,7 @@ test('every seeded sisat module and activity has its page', function () {
 });
 
 test('the pages without their own data class get the company, the module and the activity', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $module = SisatModule::forceCreate(['name' => 'Análisis de información', 'slug' => 'information-analysis']);
     $activity = createSisatActivity($module, 'Línea base de peligros');

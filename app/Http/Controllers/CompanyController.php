@@ -57,9 +57,11 @@ class CompanyController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Company $company): RedirectResponse
+    public function show(Request $request, Company $company): RedirectResponse
     {
-        CurrentCompany::set($company);
+        abort_unless(CurrentCompany::isAllowed($company, $request), 404);
+
+        CurrentCompany::set($company, $request);
 
         return to_route('info.show');
     }

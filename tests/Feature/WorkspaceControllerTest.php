@@ -47,7 +47,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('workspaces are listed with their positions and employee counts', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
 
     $production = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
@@ -87,7 +87,7 @@ test('workspaces are listed with their positions and employee counts', function 
 });
 
 test('a workspace can be created', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
 
     $this->post(route('workspaces.store', $company), ['name' => 'Producción'])
@@ -98,7 +98,7 @@ test('a workspace can be created', function () {
 });
 
 test('a workspace name is unique within the company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $otherCompany = createStructureCompany('otra');
@@ -116,7 +116,7 @@ test('a workspace name is unique within the company', function () {
 });
 
 test('a workspace without employees is deleted with its positions', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
@@ -130,7 +130,7 @@ test('a workspace without employees is deleted with its positions', function () 
 });
 
 test('a workspace with employees can not be deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     createStructureEmployee($company, $workspace);
@@ -142,7 +142,7 @@ test('a workspace with employees can not be deleted', function () {
 });
 
 test('a workspace of another company can not be deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $otherWorkspace = Workspace::forceCreate(['name' => 'Bodega', 'company_id' => createStructureCompany('otra')->id]);
 
@@ -152,7 +152,7 @@ test('a workspace of another company can not be deleted', function () {
 });
 
 test('a position can be created in a workspace', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
@@ -168,7 +168,7 @@ test('a position can be created in a workspace', function () {
 });
 
 test('a position without employees can be deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
@@ -181,7 +181,7 @@ test('a position without employees can be deleted', function () {
 });
 
 test('a position with employees can not be deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
@@ -194,7 +194,7 @@ test('a position with employees can not be deleted', function () {
 });
 
 test('a position is only reachable through its own workspace', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $production = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $administration = Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);
@@ -206,7 +206,7 @@ test('a position is only reachable through its own workspace', function () {
 });
 
 test('a workspace can be renamed', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);
@@ -225,7 +225,7 @@ test('a workspace can be renamed', function () {
 });
 
 test('a position can be renamed', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
@@ -242,7 +242,7 @@ test('a position can be renamed', function () {
 });
 
 test('a workspace of another company can not be renamed', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $otherWorkspace = Workspace::forceCreate(['name' => 'Bodega', 'company_id' => createStructureCompany('otra')->id]);
 
@@ -252,7 +252,7 @@ test('a workspace of another company can not be renamed', function () {
 });
 
 test('a position name can be repeated in another workspace', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
     $production = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $administration = Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);

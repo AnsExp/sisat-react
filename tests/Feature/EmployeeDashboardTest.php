@@ -106,7 +106,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('the dashboard summarizes all the employees of the company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     ['company' => $company] = createDashboardScenario();
 
     $stats = dashboardStats($company);
@@ -128,7 +128,7 @@ test('the dashboard summarizes all the employees of the company', function () {
 });
 
 test('the filters define the group of people and each chart ignores its own filter', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     ['company' => $company, 'production' => $production] = createDashboardScenario();
 
     $stats = dashboardStats($company, ['workspace_id' => $production->id, 'gender' => 'female']);
@@ -141,7 +141,7 @@ test('the filters define the group of people and each chart ignores its own filt
 });
 
 test('employees can be segmented by age range and vulnerability group', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     ['company' => $company, 'disability' => $disability] = createDashboardScenario();
 
     expect(dashboardStats($company, ['min_age' => 25, 'max_age' => 34])['summary']['employees'])->toBe(2);
@@ -153,7 +153,7 @@ test('employees can be segmented by age range and vulnerability group', function
 });
 
 test('the filter options and the applied filters are sent with the page', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     ['company' => $company, 'operator' => $operator] = createDashboardScenario();
 
     $this->get(route('employees.dashboard', [$company, 'position_id' => $operator->id, 'vulnerability_group_id' => 'abc']))

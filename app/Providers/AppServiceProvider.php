@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Date;
@@ -26,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // $this->configureDefaults();
-        Gate::before(fn ($user, $ability) => $user->hasRole('super_admin'));
+        // Null (not false) lets the other users go on to their roles and policies.
+        Gate::before(fn (User $user, string $ability) => $user->isSuperAdmin() ? true : null);
     }
 
     /**

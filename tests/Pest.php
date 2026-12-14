@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Company;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -44,7 +47,18 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Gives the user the role (created when missing, common to every company)
+ * in the given company, and lets the current company resolve the
+ * permissions again.
+ */
+function assignCompanyRole(User $user, Company $company, string $role): void
 {
-    // ..
+    Role::findOrCreate($role, 'web');
+
+    setPermissionsTeamId($company->id);
+    $user->assignRole($role);
+    setPermissionsTeamId(null);
+
+    $user->unsetRelation('roles');
 }

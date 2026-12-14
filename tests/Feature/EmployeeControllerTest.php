@@ -47,7 +47,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('employees of the company are listed in order and paginated', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     config(['app.page_limit' => 2]);
     $company = createCompanyWithEmployees('acme', ['Carlos', 'Ana', 'Beatriz']);
     createCompanyWithEmployees('otra', ['Andrés']);
@@ -92,7 +92,7 @@ function createWorkspace(Company $company, string $name, array $positionNames = 
 }
 
 test('workspaces come with their positions and positions are loaded only on partial reloads', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     $production = createWorkspace($company, 'Producción', ['Operario', 'Supervisor']);
     createWorkspace($company, 'Administración', ['Contador']);
@@ -127,7 +127,7 @@ test('workspaces come with their positions and positions are loaded only on part
 });
 
 test('an employee is shown with the workspace and position', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Ana']);
     $workspace = createWorkspace($company, 'Producción', ['Operario']);
     $employee = Employee::sole();
@@ -147,7 +147,7 @@ test('an employee is shown with the workspace and position', function () {
 });
 
 test('an employee is not shown through another company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanyWithEmployees('acme', ['Ana']);
     $otherCompany = createCompanyWithEmployees('otra', []);
 
@@ -155,7 +155,7 @@ test('an employee is not shown through another company', function () {
 });
 
 test('positions are empty when no workspace is given', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     createWorkspace($company, 'Producción', ['Operario']);
 
@@ -169,7 +169,7 @@ test('positions are empty when no workspace is given', function () {
 });
 
 test('an employee can be created for a company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     $workspace = createWorkspace($company, 'Producción', ['Operario']);
     $position = $workspace->positions()->sole();
@@ -201,7 +201,7 @@ test('an employee can be created for a company', function () {
 });
 
 test('an employee requires valid data', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Carlos']);
     $existingIdCard = Employee::sole()->id_card;
 
@@ -218,7 +218,7 @@ test('an employee requires valid data', function () {
 });
 
 test('the position must belong to the selected workspace of the company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     $production = createWorkspace($company, 'Producción', ['Operario']);
     $administration = createWorkspace($company, 'Administración', ['Contador']);
@@ -247,7 +247,7 @@ test('the position must belong to the selected workspace of the company', functi
 });
 
 test('an id card cannot be repeated even in another company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanyWithEmployees('acme', ['Carlos']);
     $otherCompany = createCompanyWithEmployees('otra', []);
     $workspace = createWorkspace($otherCompany, 'Producción', ['Operario']);
@@ -265,7 +265,7 @@ test('an id card cannot be repeated even in another company', function () {
 });
 
 test('employees can be imported from a csv file', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
 
     $csv = "\u{FEFF}primer_nombre;segundo_nombre;primer_apellido;segundo_apellido;cedula;fecha_nacimiento;telefono;email;genero\n"
@@ -290,7 +290,7 @@ test('employees can be imported from a csv file', function () {
 });
 
 test('no employee is imported when a row is invalid', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Carlos']);
     $existingIdCard = Employee::sole()->id_card;
 
@@ -308,7 +308,7 @@ test('no employee is imported when a row is invalid', function () {
 });
 
 test('the csv file must have the required columns', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
 
     $this->post(route('employees.import', $company), [
@@ -356,7 +356,7 @@ function listedEmployeeNames(Company $company, array $query = []): array
 }
 
 test('employees can be searched by any name or the id card', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     createFilterableEmployee($company, ['first_name' => 'Ana', 'second_first_name' => 'Lucía', 'last_name' => 'Torres', 'id_card' => '1711111111']);
     createFilterableEmployee($company, ['first_name' => 'Carlos', 'last_name' => 'Mora', 'id_card' => '0922222222']);
@@ -368,7 +368,7 @@ test('employees can be searched by any name or the id card', function () {
 });
 
 test('employees can be filtered by workspace, position and gender', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     $production = createWorkspace($company, 'Producción', ['Operario', 'Supervisor']);
     $operator = $production->positions()->where('name', 'Operario')->sole();
@@ -385,7 +385,7 @@ test('employees can be filtered by workspace, position and gender', function () 
 
 test('employees can be filtered by an age range', function () {
     $this->travelTo('2026-06-15');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     createFilterableEmployee($company, ['first_name' => 'Joven', 'birthday' => '2006-06-16']);
     createFilterableEmployee($company, ['first_name' => 'Veinte', 'birthday' => '2006-06-15']);
@@ -398,7 +398,7 @@ test('employees can be filtered by an age range', function () {
 });
 
 test('employees can be sorted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     createFilterableEmployee($company, ['first_name' => 'Bruno', 'id_card' => '0300000000', 'birthday' => '1980-01-01']);
     createFilterableEmployee($company, ['first_name' => 'Ana', 'id_card' => '0200000000', 'birthday' => '2000-01-01']);
@@ -412,7 +412,7 @@ test('employees can be sorted', function () {
 });
 
 test('invalid filters are ignored and the applied filters are returned', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Ana', 'Bruno']);
 
     $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3']))

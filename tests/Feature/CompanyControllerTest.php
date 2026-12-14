@@ -29,7 +29,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('companies are deferred and paginated', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     config(['app.page_limit' => 15]);
     createCompanies(20);
 
@@ -50,7 +50,7 @@ test('companies are deferred and paginated', function () {
 });
 
 test('companies use their own page parameter', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     config(['app.page_limit' => 15]);
     createCompanies(20);
 
@@ -65,7 +65,7 @@ test('companies use their own page parameter', function () {
 });
 
 test('showing a company makes it the current company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(2);
     $company = Company::where('slug', 'empresa-2')->sole();
 
@@ -75,7 +75,7 @@ test('showing a company makes it the current company', function () {
 });
 
 test('a company can be created', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(1);
     $ciiu = CIIU::sole();
 
@@ -98,7 +98,7 @@ test('a company can be created', function () {
 });
 
 test('a company slug is unique even when names produce the same slug', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(1);
     $ciiu = CIIU::sole();
     Company::forceCreate(['name' => 'Acme', 'slug' => 'acme', 'ruc' => '1790012345001', 'ciiu_id' => $ciiu->id]);
@@ -114,7 +114,7 @@ test('a company slug is unique even when names produce the same slug', function 
 });
 
 test('a company requires valid data', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(1);
     $existing = Company::sole();
 
@@ -129,7 +129,7 @@ test('a company requires valid data', function () {
 });
 
 test('a company can be updated and keeps its slug when the name does not change', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(1);
     $company = Company::sole();
     $company->update(['slug' => 'empresa-01']);
@@ -155,7 +155,7 @@ test('a company can be updated and keeps its slug when the name does not change'
 });
 
 test('a company can not take the email of another company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(2);
     Company::where('slug', 'empresa-1')->update(['email' => 'contacto@uno.com']);
     $company = Company::where('slug', 'empresa-2')->sole();
@@ -169,7 +169,7 @@ test('a company can not take the email of another company', function () {
 });
 
 test('a company without workers is deleted and stops being the current company', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(2);
     $company = Company::where('slug', 'empresa-2')->sole();
 
@@ -183,7 +183,7 @@ test('a company without workers is deleted and stops being the current company',
 });
 
 test('a company with workers is not deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(2);
     $company = Company::where('slug', 'empresa-2')->sole();
     Employee::forceCreate([
@@ -201,7 +201,7 @@ test('a company with workers is not deleted', function () {
 });
 
 test('the only company of the system is not deleted', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createCompanies(1);
     $company = Company::sole();
 
@@ -209,4 +209,14 @@ test('the only company of the system is not deleted', function () {
         ->assertSessionHasErrors(['company' => 'No se puede eliminar la única empresa del sistema.']);
 
     $this->assertModelExists($company);
+});
+
+test('a company where the user has no role can not be made current', function () {
+    $user = User::factory()->create();
+    createCompanies(2);
+    assignCompanyRole($user, Company::where('slug', 'empresa-1')->sole(), 'medico');
+
+    $this->actingAs($user)
+        ->get(route('companies.show', Company::where('slug', 'empresa-2')->sole()))
+        ->assertNotFound();
 });

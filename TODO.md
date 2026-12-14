@@ -121,5 +121,10 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
 - [ ] **Edición de empleados**: `EmployeeRequest` usa `$this->route('company')`, que ya no existe; `EmployeeService::update()` no guarda campos; `EmployeeController::update()` redirige a `employees.show` sin el empleado y el mensaje dice "creado". El modal no permite asignar la CIUO.
 - [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya no existe (errores de `tsc` en `employees/index`, `employees/dashboard`, `companies/show`, `employee-import-dialog`) y fallan los tests que esperan `company.slug` (empleados y FEMO).
-- [ ] **Asignación usuario ↔ empresa**: `EnsureUserHasCompany` ya bloquea sin empresa, pero `CurrentCompany::get()` cae en la primera empresa y `allowed()` devuelve todas. Falta la relación y decidir cómo se crea la primera empresa.
+- [ ] **Asignación usuario ↔ empresa**
+  - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
+  - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
+  - [ ] Definir qué puede hacer cada rol (permisos, policies).
+  - [ ] Pantalla para asignar usuarios y roles a una empresa.
+  - [ ] Quién puede crear, editar y eliminar empresas (`CompanyController`): hoy cualquier usuario con acceso; el listado muestra todas las empresas.
 - [ ] `FemoRequest` y `femo/form.tsx` repiten las listas de grupo sanguíneo y lateralidad; podrían usar los enums `BloodType` y `Laterality`.

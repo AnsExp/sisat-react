@@ -27,19 +27,33 @@ test('guests cannot switch the current company', function () {
         ->assertRedirect(route('login'));
 });
 
-test('users can switch the current company', function () {
-    $this->actingAs(User::factory()->create());
-    createCurrentCompany('Alfa');
+test('users can switch to a company where they have a role', function () {
+    $user = User::factory()->create();
+    assignCompanyRole($user, createCurrentCompany('Alfa'), 'medico');
     $beta = createCurrentCompany('Beta');
+    assignCompanyRole($user, $beta, 'tecnico');
 
-    $this->from(route('dashboard'))
+    $this->actingAs($user)
+        ->from(route('dashboard'))
         ->put(route('current-company.update', $beta))
         ->assertRedirect(route('dashboard'))
         ->assertSessionHas('current_company_id', $beta->id);
 });
 
+test('switching to a company without a role returns 404', function () {
+    $user = User::factory()->create();
+    assignCompanyRole($user, createCurrentCompany('Alfa'), 'medico');
+    $beta = createCurrentCompany('Beta');
+
+    $this->actingAs($user)
+        ->put(route('current-company.update', $beta))
+        ->assertNotFound();
+
+    $this->assertFalse(session()->has('current_company_id'));
+});
+
 test('switching to an unknown company returns 404', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 
     $this->put(route('current-company.update', 'no-existe'))
         ->assertNotFound();

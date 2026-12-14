@@ -44,7 +44,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('the employees of the first company by name are listed by default', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createFemoCompany('zeta', 'Zeta', ['Zoila']);
     createFemoCompany('alfa', 'Alfa', ['Carlos', 'Ana']);
 
@@ -62,7 +62,7 @@ test('the employees of the first company by name are listed by default', functio
 });
 
 test('the employees of the selected company are listed with the filters applied', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     createFemoCompany('alfa', 'Alfa', ['Ana']);
     createFemoCompany('zeta', 'Zeta', ['Zoila', 'Bruno']);
 
@@ -98,7 +98,7 @@ function femoEmployee(): Employee
 }
 
 test('a complete femo evaluation passes the validation', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $employee = femoEmployee();
 
     $this->post(route('femo.store', $employee), validFemoPayload([
@@ -113,7 +113,7 @@ test('a complete femo evaluation passes the validation', function () {
 });
 
 test('the reason, the attention date and the aptitude are required', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 
     $this->post(route('femo.store', femoEmployee()), [])
         ->assertSessionHasErrors([
@@ -124,7 +124,7 @@ test('the reason, the attention date and the aptitude are required', function ()
 });
 
 test('the date of the evaluation type is required', function (string $type, string $field, string $message) {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 
     $this->post(route('femo.store', femoEmployee()), validFemoPayload(['evaluation_type' => $type]))
         ->assertSessionHasErrors([$field => $message]);
@@ -134,7 +134,7 @@ test('the date of the evaluation type is required', function (string $type, stri
 ]);
 
 test('invalid femo values are rejected', function (array $input, string $field, string $message) {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 
     $this->post(route('femo.store', femoEmployee()), validFemoPayload($input))
         ->assertSessionHasErrors([$field => $message]);
@@ -148,7 +148,7 @@ test('invalid femo values are rejected', function (array $input, string $field, 
 ]);
 
 test('the femo form receives the ciuo and the vital signs of the employee', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $employee = femoEmployee();
     $employee->vitalSigns()->createMany([
         ['key' => 'height', 'value' => '165'],

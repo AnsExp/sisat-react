@@ -31,7 +31,7 @@ function createEmployeeForVitalSigns(): Employee
 }
 
 test('the vital signs of an employee are saved and shown', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createEmployeeForVitalSigns();
 
     $this->put(route('employees.vital-signs', $employee), [
@@ -54,7 +54,7 @@ test('the vital signs of an employee are saved and shown', function () {
 });
 
 test('updating the vital signs replaces the stored values and removes the empty ones', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createEmployeeForVitalSigns();
     $employee->vitalSigns()->createMany([
         ['key' => 'height', 'value' => '170'],
@@ -70,7 +70,7 @@ test('updating the vital signs replaces the stored values and removes the empty 
 });
 
 test('invalid vital signs are rejected', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createEmployeeForVitalSigns();
 
     $this->put(route('employees.vital-signs', $employee), [

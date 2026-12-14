@@ -13,7 +13,7 @@ test('an unknown url renders the not found page', function () {
 });
 
 test('a missing record renders the not found page with the signed in user', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->superAdmin()->create();
 
     $this->actingAs($user)
         ->get(route('companies.show', 'empresa-inexistente'))

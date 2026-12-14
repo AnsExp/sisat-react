@@ -24,8 +24,9 @@ function createAssignableCompany(string $name): Company
     ]);
 }
 
-test('users without a company see the forbidden page', function () {
+test('users without a role in any company see the forbidden page', function () {
     $this->actingAs(User::factory()->create());
+    createAssignableCompany('Alfa');
 
     $this->get(route('dashboard'))
         ->assertForbidden()
@@ -43,8 +44,15 @@ test('users without a company get a json 403 on json requests', function () {
         ->assertJsonPath('message', 'No tienes una empresa asignada. Pide a un administrador que te asigne una para acceder al sistema.');
 });
 
-test('users with a company can open the system pages', function () {
-    $this->actingAs(User::factory()->create());
+test('users with a role in a company can open the system pages', function () {
+    $user = User::factory()->create();
+    assignCompanyRole($user, createAssignableCompany('Alfa'), 'medico');
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+});
+
+test('super admins can open the system pages without a role', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
     createAssignableCompany('Alfa');
 
     $this->get(route('dashboard'))->assertOk();
@@ -57,11 +65,12 @@ test('users without a company can still open their account settings', function (
 });
 
 test('the company is resolved again on every request', function () {
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+    $company = createAssignableCompany('Alfa');
 
-    $this->get(route('dashboard'))->assertForbidden();
+    $this->actingAs($user)->get(route('dashboard'))->assertForbidden();
 
-    createAssignableCompany('Alfa');
+    assignCompanyRole($user, $company, 'medico');
 
     $this->get(route('dashboard'))->assertOk();
 });

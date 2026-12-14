@@ -23,7 +23,7 @@ beforeEach(function () {
         'ciiu_id' => $ciiu->id,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 });
 
 test('the info page has no logo url until one is uploaded', function () {

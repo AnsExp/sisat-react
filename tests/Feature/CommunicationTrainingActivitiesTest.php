@@ -21,7 +21,7 @@ beforeEach(function () {
     ModuleChecker::flush();
     Storage::fake('local');
     Carbon::setTestNow('2026-06-15 10:00:00');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superAdmin()->create());
 
     $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
     $this->company = Company::forceCreate(['name' => 'Acme', 'slug' => 'acme', 'ruc' => '0000000000001', 'ciiu_id' => $ciiu->id]);

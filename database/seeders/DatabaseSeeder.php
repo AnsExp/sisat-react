@@ -16,11 +16,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            UsersSeeder::class,
             CiiuSeeder::class,
             CiuoSeeder::class,
             VulnerabilityGroupSeeder::class,
             CompanySeeder::class,
+            // After the roles and the companies: it gives roles in the companies.
+            UsersSeeder::class,
             SisatSeeder::class,
         ]);
     }
