@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
         Route::put('/{employee:id_card}', [EmployeeController::class, 'update'])->name('employees.update');
         Route::put('/{employee:id_card}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs');
+        Route::put('/{employee:id_card}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
         Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();

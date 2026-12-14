@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Gender;
+use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,12 +39,13 @@ class EmployeeRequest extends FormRequest
             'gender' => ['nullable', Rule::enum(Gender::class)],
             'workspace.id' => [
                 'required',
-                Rule::exists('workspaces', 'id')->where('company_id', $this->route('company')->id),
+                Rule::exists('workspaces', 'id')->where('company_id', CurrentCompany::get($this)?->id),
             ],
             'position.id' => [
                 'required',
                 Rule::exists('positions', 'id')->where('workspace_id', $this->input('workspace.id')),
             ],
+            'ciuo.code' => ['nullable', 'string', 'exists:ciuos,code'],
         ];
     }
 
@@ -83,6 +85,8 @@ class EmployeeRequest extends FormRequest
 
             'position.id.required' => 'Selecciona el cargo.',
             'position.id.exists' => 'El cargo no pertenece al área de trabajo seleccionada.',
+
+            'ciuo.code.exists' => 'El código CIUO seleccionado no es válido.',
         ];
     }
 }

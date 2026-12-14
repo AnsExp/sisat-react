@@ -5,19 +5,24 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EmployeeImportRequest;
 use App\Http\Requests\EmployeeListRequest;
 use App\Http\Requests\EmployeeRequest;
+use App\Http\Requests\EmployeeVulnerabilityRequest;
+use App\Http\Resources\CiuoResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
+use App\Http\Resources\VulnerabilityGroupResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Http\Services\EmployeeDashboardService;
 use App\Http\Services\EmployeeImportService;
 use App\Http\Services\EmployeeService;
+use App\Models\Ciuo;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\OptionalProp;
 
 class EmployeeController extends Controller
 {
@@ -40,6 +45,8 @@ class EmployeeController extends Controller
                     ->orderBy('name')
                     ->get()
             )->resolve(),
+            'ciuos' => $this->ciuoSearchResults($request),
+            'vulnerabilityGroups' => $this->vulnerabilityGroups(),
             'positions' => Inertia::optional(fn () => $request->filled('workspace')
                 ? PositionResource::collection(
                     $company->workspaces()
@@ -122,13 +129,11 @@ class EmployeeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Employee $employee)
+    public function show(Employee $employee, Request $request)
     {
-        $employee->load('vitalSigns');
-
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
-                $employee->load(['workspace', 'position', 'vitalSigns', 'documents' => fn ($query) => $query->latest()])
+                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'vitalSigns', 'documents' => fn ($query) => $query->latest()])
             )->resolve(),
             'workspaces' => WorkspaceResource::collection(
                 $employee->company->workspaces()
@@ -136,6 +141,8 @@ class EmployeeController extends Controller
                     ->orderBy('name')
                     ->get()
             )->resolve(),
+            'ciuos' => $this->ciuoSearchResults($request),
+            'vulnerabilityGroups' => $this->vulnerabilityGroups(),
         ]);
     }
 
@@ -158,9 +165,45 @@ class EmployeeController extends Controller
     {
         $employee = $this->service->update($request, $employee);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} creado."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} actualizado."]);
 
-        return to_route('employees.show');
+        return to_route('employees.show', $employee->id_card);
+    }
+
+    /**
+     * Updates the vulnerability group of the employee, apart from the
+     * personal data.
+     */
+    public function vulnerability(EmployeeVulnerabilityRequest $request, Employee $employee)
+    {
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
+
+        $this->service->updateVulnerability($employee, $request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Grupo vulnerable de {$employee->first_name} {$employee->last_name} actualizado."]);
+
+        return to_route('employees.show', $employee->id_card);
+    }
+
+    /**
+     * Occupations (CIUO) that match the `ciuo` query by code or title, loaded
+     * only when the employee form asks for them.
+     */
+    private function ciuoSearchResults(Request $request): OptionalProp
+    {
+        return Inertia::optional(fn () => CiuoResource::collection(
+            Ciuo::search($request->string('ciuo')->trim()->value())
+        )->resolve());
+    }
+
+    /**
+     * The vulnerability groups of the catalog, by name, for the employee form.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function vulnerabilityGroups(): array
+    {
+        return VulnerabilityGroupResource::collection(VulnerabilityGroup::query()->orderBy('name')->get())->resolve();
     }
 
     /**

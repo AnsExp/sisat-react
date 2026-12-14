@@ -3,10 +3,13 @@
 use App\Enums\RiskLevel;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\CIIU;
+use App\Models\Ciuo;
 use App\Models\Company;
 use App\Models\Employee;
+use App\Models\EmployeeVulnerability;
 use App\Models\Position;
 use App\Models\User;
+use App\Models\VulnerabilityGroup;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -174,7 +177,7 @@ test('an employee can be created for a company', function () {
     $workspace = createWorkspace($company, 'Producción', ['Operario']);
     $position = $workspace->positions()->sole();
 
-    $this->post(route('employees.store', $company), [
+    $this->post(route('employees.store'), [
         'first_name' => 'Ana',
         'second_first_name' => 'María',
         'last_name' => 'Pérez',
@@ -186,7 +189,7 @@ test('an employee can be created for a company', function () {
         'workspace' => ['id' => $workspace->id],
         'position' => ['id' => $position->id],
     ])
-        ->assertRedirect(route('employees.index', $company))
+        ->assertRedirect(route('employees.index'))
         ->assertSessionHasNoErrors();
 
     $employee = Employee::sole();
@@ -205,7 +208,7 @@ test('an employee requires valid data', function () {
     $company = createCompanyWithEmployees('acme', ['Carlos']);
     $existingIdCard = Employee::sole()->id_card;
 
-    $this->post(route('employees.store', $company), [
+    $this->post(route('employees.store'), [
         'first_name' => '',
         'last_name' => '',
         'id_card' => $existingIdCard,
@@ -231,13 +234,13 @@ test('the position must belong to the selected workspace of the company', functi
         'birthday' => '1990-05-20',
     ];
 
-    $this->post(route('employees.store', $company), [
+    $this->post(route('employees.store'), [
         ...$employee,
         'workspace' => ['id' => $production->id],
         'position' => ['id' => $administration->positions()->sole()->id],
     ])->assertSessionHasErrors('position.id');
 
-    $this->post(route('employees.store', $company), [
+    $this->post(route('employees.store'), [
         ...$employee,
         'workspace' => ['id' => $otherWorkspace->id],
         'position' => ['id' => $otherWorkspace->positions()->sole()->id],
@@ -252,7 +255,7 @@ test('an id card cannot be repeated even in another company', function () {
     $otherCompany = createCompanyWithEmployees('otra', []);
     $workspace = createWorkspace($otherCompany, 'Producción', ['Operario']);
 
-    $this->post(route('employees.store', $otherCompany), [
+    $this->withSession(['current_company_id' => $otherCompany->id])->post(route('employees.store'), [
         'first_name' => 'Carlos',
         'last_name' => 'Pérez',
         'id_card' => Employee::sole()->id_card,
@@ -276,7 +279,7 @@ test('employees can be imported from a csv file', function () {
     $this->post(route('employees.import', $company), [
         'file' => UploadedFile::fake()->createWithContent('empleados.csv', $csv),
     ])
-        ->assertRedirect(route('employees.index', $company))
+        ->assertRedirect(route('employees.index'))
         ->assertSessionHasNoErrors();
 
     $employees = $company->employees()->orderBy('first_name')->get();
@@ -430,4 +433,256 @@ test('invalid filters are ignored and the applied filters are returned', functio
             ])
             ->loadDeferredProps(fn (Assert $reload) => $reload->has('data.data', 2))
         );
+});
+
+/**
+ * Creates a CIUO occupation with the given code and title.
+ */
+function createCiuo(string $code, string $title): Ciuo
+{
+    return Ciuo::forceCreate(['code' => $code, 'title' => $title, 'definition' => $title, 'level' => strlen($code)]);
+}
+
+/**
+ * Form data of a valid employee placed in the given workspace.
+ *
+ * @return array<string, mixed>
+ */
+function employeeFormData(Workspace $workspace, array $overrides = []): array
+{
+    return [
+        'first_name' => 'Ana',
+        'last_name' => 'Pérez',
+        'id_card' => '1712345678',
+        'birthday' => '1990-05-20',
+        'workspace' => ['id' => $workspace->id],
+        'position' => ['id' => $workspace->positions()->first()->id],
+        ...$overrides,
+    ];
+}
+
+test('ciuo occupations are searched by code or title only on partial reloads', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    createCiuo('2211', 'Médicos generales');
+    createCiuo('2212', 'Médicos especialistas');
+    createCiuo('3221', 'Profesionales de enfermería de nivel medio');
+    $employee = Employee::sole();
+
+    $this->get(route('employees.show', $employee->id_card))
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('ciuos')
+            ->reloadOnly('ciuos', fn (Assert $reload) => $reload->where('ciuos', []))
+        );
+
+    $this->get(route('employees.show', [$employee->id_card, 'ciuo' => 'médicos']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly('ciuos', fn (Assert $reload) => $reload
+                ->has('ciuos', 2)
+                ->where('ciuos.0.code', '2211')
+                ->where('ciuos.1.code', '2212')
+            )
+        );
+
+    $this->get(route('employees.index', ['ciuo' => '322']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly('ciuos', fn (Assert $reload) => $reload
+                ->has('ciuos', 1)
+                ->where('ciuos.0.title', 'Profesionales de enfermería de nivel medio')
+            )
+        );
+});
+
+test('an employee is created with the ciuo occupation of the given code', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+    $ciuo = createCiuo('8121', 'Operadores de instalaciones de procesamiento de metales');
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['ciuo' => ['code' => '8121']]))
+        ->assertSessionHasNoErrors();
+
+    expect(Employee::sole()->ciuo_id)->toBe($ciuo->id);
+});
+
+test('the ciuo code must exist', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['ciuo' => ['code' => '9999']]))
+        ->assertSessionHasErrors('ciuo.code');
+
+    expect(Employee::count())->toBe(0);
+});
+
+test('an employee is updated and the ciuo occupation can be changed or removed', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Carlos']);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+    $doctor = createCiuo('2211', 'Médicos generales');
+    $employee = Employee::sole();
+    $employee->update(['ciuo_id' => createCiuo('8121', 'Operadores')->id]);
+
+    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, [
+        'first_name' => 'Ana',
+        'id_card' => $employee->id_card,
+        'ciuo' => ['code' => '2211'],
+    ]))
+        ->assertRedirect(route('employees.show', $employee->id_card))
+        ->assertSessionHasNoErrors();
+
+    expect($employee->refresh())
+        ->first_name->toBe('Ana')
+        ->workspace_id->toBe($workspace->id)
+        ->ciuo_id->toBe($doctor->id);
+
+    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, ['id_card' => $employee->id_card]))
+        ->assertSessionHasNoErrors();
+
+    expect($employee->refresh()->ciuo_id)->toBeNull();
+});
+
+test('the ciuo search returns every match', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
+
+    foreach (range(0, 24) as $index) {
+        createCiuo(sprintf('11%02d', $index), "Ocupación {$index}");
+    }
+    createCiuo('2211', 'Médicos generales');
+    createCiuo('3221', 'Enfermería');
+
+    $this->get(route('employees.show', [$employee->id_card, 'ciuo' => '11']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly('ciuos', fn (Assert $reload) => $reload->has('ciuos', 26))
+        );
+});
+
+test('the employee pages offer the vulnerability groups and the one in force', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', ['Ana']);
+    $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
+    $employee = Employee::sole();
+    EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2025-01-01', 'valid_to' => '2025-12-31']);
+    EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2026-03-01', 'notes' => 'Visual']);
+
+    $this->get(route('employees.show', $employee->id_card))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('vulnerabilityGroups.0.name', 'Adulto mayor')
+            ->where('vulnerabilityGroups.1.name', 'Discapacidad')
+            ->where('employee.current_vulnerability.valid_from', '2026-03-01')
+            ->where('employee.current_vulnerability.notes', 'Visual')
+        );
+
+    $this->get(route('employees.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('vulnerabilityGroups', 2));
+});
+
+test('an employee joins the vulnerability group from today', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+
+    $this->put(route('employees.vulnerability', $employee->id_card), [
+        'vulnerability_group_id' => $group->id,
+        'valid_to' => '2026-12-31',
+        'notes' => 'Auditiva',
+    ])
+        ->assertRedirect(route('employees.show', $employee->id_card))
+        ->assertSessionHasNoErrors();
+
+    expect(EmployeeVulnerability::sole())
+        ->employee_id->toBe($employee->id)
+        ->vulnerability_group_id->toBe($group->id)
+        ->valid_from->toDateString()->toBe('2026-06-15')
+        ->valid_to->toDateString()->toBe('2026-12-31')
+        ->notes->toBe('Auditiva');
+});
+
+test('the employee data form does not touch the vulnerability group', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    $employee = Employee::sole();
+    EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-01-10']);
+
+    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, [
+        'id_card' => $employee->id_card,
+        'vulnerability_group_id' => '',
+    ]))->assertSessionHasNoErrors();
+
+    expect($employee->currentVulnerability()->sole()->vulnerability_group_id)->toBe($group->id);
+});
+
+test('the vulnerability group must exist and its end date cannot be past', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
+
+    $this->put(route('employees.vulnerability', $employee->id_card), [
+        'vulnerability_group_id' => 999,
+        'valid_to' => '2026-06-14',
+    ])->assertSessionHasErrors(['vulnerability_group_id', 'valid_to']);
+
+    expect(EmployeeVulnerability::count())->toBe(0);
+});
+
+test('the vulnerability group of an employee of another company cannot be changed', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', []);
+    $employee = Employee::find(createCompanyWithEmployees('otra', ['Ana'])->employees()->value('id'));
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+
+    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => $group->id])
+        ->assertNotFound();
+
+    expect(EmployeeVulnerability::count())->toBe(0);
+});
+
+test('keeping the vulnerability group keeps its start date', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    $vulnerability = EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-01-10']);
+
+    $this->put(route('employees.vulnerability', $employee->id_card), [
+        'vulnerability_group_id' => $group->id,
+        'valid_to' => '2026-09-30',
+        'notes' => 'Revisar',
+    ])->assertSessionHasNoErrors();
+
+    expect(EmployeeVulnerability::sole())
+        ->id->toBe($vulnerability->id)
+        ->valid_from->toDateString()->toBe('2026-01-10')
+        ->valid_to->toDateString()->toBe('2026-09-30')
+        ->notes->toBe('Revisar');
+});
+
+test('changing or removing the vulnerability group ends the one in force', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
+    $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    $elderly = VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
+    $previous = EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2026-01-10']);
+
+    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => $elderly->id])
+        ->assertSessionHasNoErrors();
+
+    expect($previous->refresh()->valid_to->toDateString())->toBe('2026-06-14')
+        ->and($employee->currentVulnerability()->sole())
+        ->vulnerability_group_id->toBe($elderly->id)
+        ->valid_from->toDateString()->toBe('2026-06-15');
+
+    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($employee->currentVulnerability()->exists())->toBeFalse()
+        ->and(EmployeeVulnerability::pluck('vulnerability_group_id')->all())->toBe([$disability->id]);
 });

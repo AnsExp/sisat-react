@@ -124,6 +124,18 @@ class Employee extends Model
         return $this->hasMany(EmployeeVulnerability::class);
     }
 
+    /**
+     * The vulnerability in force today, the most recent one when several
+     * overlap.
+     */
+    public function currentVulnerability()
+    {
+        return $this->hasOne(EmployeeVulnerability::class)->ofMany(
+            ['valid_from' => 'max', 'id' => 'max'],
+            fn ($query) => $query->active(),
+        );
+    }
+
     public function ciuo()
     {
         return $this->belongsTo(Ciuo::class);

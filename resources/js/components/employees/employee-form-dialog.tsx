@@ -2,6 +2,8 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import EmployeeController from '@/actions/App/Http/Controllers/EmployeeController';
+import CiuoSearchField from '@/components/employees/ciuo-search-field';
+import EmployeeVulnerabilityForm from '@/components/employees/employee-vulnerability-form';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,14 +25,24 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
-import type { Employee, Gender, Position, Workspace } from '@/types';
+import type {
+    Ciuo,
+    Employee,
+    Gender,
+    Position,
+    VulnerabilityGroup,
+    Workspace,
+} from '@/types';
 
 type EmployeeFormDialogProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** Workspaces of the company, each with its positions loaded. */
     workspaces: Workspace[];
+    /** Vulnerability groups of the catalog, by name. */
+    vulnerabilityGroups: VulnerabilityGroup[];
     /** Employee to edit. Without it the dialog creates a new one. */
     employee?: Employee;
     /** Optional element that opens the dialog (e.g. a button). */
@@ -53,6 +65,7 @@ export default function EmployeeFormDialog({
     open,
     onOpenChange,
     workspaces,
+    vulnerabilityGroups,
     employee,
     trigger,
     title = 'Nuevo empleado',
@@ -62,6 +75,9 @@ export default function EmployeeFormDialog({
     const initialPositionId = employee ? String(employee.position_id) : '';
     const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId);
     const [positionId, setPositionId] = useState(initialPositionId);
+    const [ciuo, setCiuo] = useState<Ciuo | undefined>(
+        employee?.ciuo ?? undefined,
+    );
 
     const positions: Position[] =
         workspaces.find((workspace) => String(workspace.id) === workspaceId)
@@ -72,14 +88,15 @@ export default function EmployeeFormDialog({
         setPositionId('');
     };
 
-    const resetWorkspaceAndPosition = () => {
+    const resetSelections = () => {
         setWorkspaceId(initialWorkspaceId);
         setPositionId(initialPositionId);
+        setCiuo(employee?.ciuo ?? undefined);
     };
 
     const handleOpenChange = (isOpen: boolean) => {
         if (isOpen) {
-            resetWorkspaceAndPosition();
+            resetSelections();
         }
 
         onOpenChange(isOpen);
@@ -89,18 +106,20 @@ export default function EmployeeFormDialog({
         <Dialog open={open} onOpenChange={handleOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
 
                 <Form
-                    {...(employee ? EmployeeController.update.form(employee) : EmployeeController.store.form())}
+                    {...(employee
+                        ? EmployeeController.update.form(employee)
+                        : EmployeeController.store.form())}
                     options={{ preserveScroll: true }}
                     resetOnSuccess
                     onSuccess={() => {
-                        resetWorkspaceAndPosition();
+                        resetSelections();
                         handleOpenChange(false);
                     }}
                     className="grid gap-4"
@@ -132,7 +151,9 @@ export default function EmployeeFormDialog({
                                     <Input
                                         id="employee-second-first-name"
                                         name="second_first_name"
-                                        defaultValue={employee?.second_first_name ?? ''}
+                                        defaultValue={
+                                            employee?.second_first_name ?? ''
+                                        }
                                         aria-invalid={
                                             !!errors.second_first_name ||
                                             undefined
@@ -165,7 +186,9 @@ export default function EmployeeFormDialog({
                                     </FieldLabel>
                                     <Input
                                         id="employee-second-last-name"
-                                        defaultValue={employee?.second_last_name ?? ''}
+                                        defaultValue={
+                                            employee?.second_last_name ?? ''
+                                        }
                                         name="second_last_name"
                                         aria-invalid={
                                             !!errors.second_last_name ||
@@ -374,6 +397,12 @@ export default function EmployeeFormDialog({
                                 </Field>
                             </div>
 
+                            <CiuoSearchField
+                                selected={ciuo}
+                                onSelectedChange={setCiuo}
+                                error={errors['ciuo.code']}
+                            />
+
                             <DialogFooter>
                                 <DialogClose asChild>
                                     <Button type="button" variant="outline">
@@ -382,12 +411,44 @@ export default function EmployeeFormDialog({
                                 </DialogClose>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    Guardar
+                                    Guardar datos
                                 </Button>
                             </DialogFooter>
                         </>
                     )}
                 </Form>
+
+                <Separator />
+
+                <section
+                    aria-labelledby="employee-vulnerability-heading"
+                    className="grid gap-4"
+                >
+                    <div className="grid gap-1">
+                        <h3
+                            id="employee-vulnerability-heading"
+                            className="text-sm font-semibold"
+                        >
+                            Grupo vulnerable
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                            Se guarda aparte de los datos del empleado.
+                        </p>
+                    </div>
+
+                    {employee ? (
+                        <EmployeeVulnerabilityForm
+                            employee={employee}
+                            vulnerabilityGroups={vulnerabilityGroups}
+                            onSuccess={() => handleOpenChange(false)}
+                        />
+                    ) : (
+                        <p className="text-sm text-muted-foreground">
+                            Guarda primero al empleado para registrar su grupo
+                            vulnerable.
+                        </p>
+                    )}
+                </section>
             </DialogContent>
         </Dialog>
     );

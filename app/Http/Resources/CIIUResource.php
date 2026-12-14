@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin Ciiu
  */
-class CIIUResource extends JsonResource
+class CiiuResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

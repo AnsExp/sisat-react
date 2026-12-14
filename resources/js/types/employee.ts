@@ -78,6 +78,8 @@ export type Employee = {
     documents?: Document[];
     vital_signs?: EmployeeVitalSigns;
     vulnerabilities?: EmployeeVulnerability[];
+    /** Vulnerability in force today; null when the employee has none. */
+    current_vulnerability?: EmployeeVulnerability | null;
     created_at: string | null;
     updated_at: string | null;
 };

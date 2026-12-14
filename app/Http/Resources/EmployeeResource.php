@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\Laterality;
 use App\Models\Employee;
 use App\Models\EmployeeVitalSign;
+use App\Models\EmployeeVulnerability;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -41,6 +42,7 @@ class EmployeeResource extends JsonResource
      *     ciuo: mixed,
      *     documents: mixed,
      *     vulnerabilities: mixed,
+     *     current_vulnerability: mixed,
      *     vital_signs: mixed,
      *     created_at: string|null,
      *     updated_at: string|null,
@@ -71,6 +73,9 @@ class EmployeeResource extends JsonResource
             'ciuo' => $this->whenLoaded('ciuo', fn ($ciuo) => CiuoResource::make($ciuo)->resolve()),
             'documents' => $this->whenLoaded('documents', fn ($documents) => DocumentResource::collection($documents)->resolve()),
             'vulnerabilities' => $this->whenLoaded('employeeVulnerability', fn ($vulnerabilities) => EmployeeVulnerabilityResource::collection($vulnerabilities)->resolve()),
+            'current_vulnerability' => $this->whenLoaded('currentVulnerability', fn (?EmployeeVulnerability $vulnerability) => $vulnerability
+                ? EmployeeVulnerabilityResource::make($vulnerability)->resolve()
+                : null),
             'vital_signs' => $this->whenLoaded('vitalSigns', fn (Collection $vitalSigns) => $this->vitalSignsOf($vitalSigns)),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

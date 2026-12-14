@@ -15,6 +15,7 @@ import type {
     EmployeeFilters,
     EmployeeSort,
     Paginated,
+    VulnerabilityGroup,
     Workspace,
 } from '@/types';
 import info from '@/routes/info';
@@ -23,6 +24,7 @@ type IndexProps = {
     company: Company;
     filters: EmployeeFilters;
     workspaces: Workspace[];
+    vulnerabilityGroups: VulnerabilityGroup[];
     data?: Paginated<Employee>;
 };
 
@@ -67,6 +69,7 @@ export default function Index({
     company,
     filters: appliedFilters,
     workspaces,
+    vulnerabilityGroups,
     data,
 }: IndexProps) {
     console.log(data);
@@ -87,18 +90,14 @@ export default function Index({
             setFilters(nextFilters);
 
             // The page is not sent, so every filter change starts on page 1.
-            router.get(
-                employeesIndex().url,
-                filtersQuery(nextFilters),
-                {
-                    only: ['data', 'filters'],
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                    onStart: () => setIsRefreshing(true),
-                    onFinish: () => setIsRefreshing(false),
-                },
-            );
+            router.get(employeesIndex().url, filtersQuery(nextFilters), {
+                only: ['data', 'filters'],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onStart: () => setIsRefreshing(true),
+                onFinish: () => setIsRefreshing(false),
+            });
         },
         [company.slug],
     );
@@ -143,6 +142,7 @@ export default function Index({
                         </Button>
                         <EmployeeFormDialog
                             workspaces={workspaces}
+                            vulnerabilityGroups={vulnerabilityGroups}
                             open={isCreateDialogOpen}
                             onOpenChange={setIsCreateDialogOpen}
                             trigger={

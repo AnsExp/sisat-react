@@ -34,7 +34,7 @@ import {
     index as employeesIndex,
     show as employeesShow,
 } from '@/routes/employees';
-import type { Company, Employee, Workspace } from '@/types';
+import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import EmployeeVitalSignsDialog from '@/components/employees/employee-vital-signs-dialog';
@@ -44,6 +44,7 @@ type ShowProps = {
     currentCompany: Company;
     employee: Employee;
     workspaces: Workspace[];
+    vulnerabilityGroups: VulnerabilityGroup[];
 };
 
 const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
@@ -111,6 +112,7 @@ export default function Show({
     currentCompany: company,
     employee,
     workspaces,
+    vulnerabilityGroups,
 }: ShowProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [isVitalSignsDialogOpen, setIsVitalSignsDialogOpen] = useState(false);
@@ -149,6 +151,7 @@ export default function Show({
                                 <EmployeeFormDialog
                                     employee={employee}
                                     workspaces={workspaces}
+                                    vulnerabilityGroups={vulnerabilityGroups}
                                     open={dialogOpen}
                                     onOpenChange={setDialogOpen}
                                     title={employee.full_name}
