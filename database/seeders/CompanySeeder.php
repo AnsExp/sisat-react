@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AbsenceCause;
 use App\Enums\Gender;
 use App\Enums\RiskLevel;
+use App\Models\Absence;
 use App\Models\Ciiu;
 use App\Models\Ciuo;
 use App\Models\Company;
@@ -125,6 +127,7 @@ class CompanySeeder extends Seeder
                     ]);
 
                     $this->assignVulnerability($employee, $vulnerabilityGroups);
+                    $this->assignAbsences($employee);
                 }
             }
         }
@@ -169,6 +172,110 @@ class CompanySeeder extends Seeder
             'valid_to' => $validTo?->toDateString(),
             'notes' => fake()->optional(0.3)->sentence(),
         ]);
+    }
+
+    /**
+     * CIE-10 codes of the medical absences, by cause.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $absenceDiagnoses = [
+        'common_illness' => ['J06.9', 'J11.1', 'A09', 'K52.9', 'M54.5', 'R51', 'N39.0', 'J02.9', 'K29.7', 'B34.9'],
+        'work_accident' => ['S93.4', 'S61.0', 'S60.2', 'T14.0', 'S83.6', 'S13.4'],
+        'occupational_disease' => ['M75.1', 'G56.0', 'M65.4', 'H83.3', 'J68.0'],
+    ];
+
+    /**
+     * About a third of the employees have absences in the last year and a
+     * half, one to four each, without sharing a day. Most are short
+     * illnesses; accidents and occupational diseases last longer. Medical
+     * absences usually come with a CIE-10 code. No documents are attached.
+     */
+    private function assignAbsences(Employee $employee): void
+    {
+        if (fake()->boolean(65)) {
+            return;
+        }
+
+        $absences = collect(range(1, fake()->numberBetween(1, 4)))
+            ->map(function () use ($employee) {
+                $cause = $this->absenceCause($employee);
+                $startsOn = Carbon::instance(fake()->dateTimeBetween('-18 months', '+2 weeks'))->startOfDay();
+
+                return [
+                    'cause' => $cause,
+                    'starts_on' => $startsOn,
+                    'ends_on' => $startsOn->copy()->addDays($this->absenceDays($cause, $employee) - 1),
+                ];
+            })
+            ->sortBy('starts_on');
+
+        $lastDay = null;
+
+        foreach ($absences as $absence) {
+            if ($lastDay !== null && $absence['starts_on']->lte($lastDay)) {
+                continue;
+            }
+
+            $codes = $this->absenceDiagnoses[$absence['cause']->value] ?? [];
+
+            Absence::create([
+                'employee_id' => $employee->id,
+                'starts_on' => $absence['starts_on']->toDateString(),
+                'ends_on' => $absence['ends_on']->toDateString(),
+                'cause' => $absence['cause'],
+                'diagnosis_code' => $codes !== [] && fake()->boolean(80) ? fake()->randomElement($codes) : null,
+                'notes' => fake()->optional(0.25)->sentence(),
+            ]);
+
+            $lastDay = $absence['ends_on'];
+        }
+    }
+
+    /**
+     * A cause weighted to look like a real company: mostly common illness.
+     * Maternity or paternity only for employees under 50.
+     */
+    private function absenceCause(Employee $employee): AbsenceCause
+    {
+        $weights = [
+            AbsenceCause::COMMON_ILLNESS->value => 50,
+            AbsenceCause::UNJUSTIFIED->value => 10,
+            AbsenceCause::PERSONAL_LEAVE->value => 14,
+            AbsenceCause::DOMESTIC_CALAMITY->value => 8,
+            AbsenceCause::WORK_ACCIDENT->value => 9,
+            AbsenceCause::OCCUPATIONAL_DISEASE->value => 4,
+            AbsenceCause::MATERNITY_PATERNITY->value => ($employee->birthday?->age ?? 99) < 50 ? 5 : 0,
+        ];
+
+        $pick = fake()->numberBetween(1, array_sum($weights));
+
+        foreach ($weights as $cause => $weight) {
+            $pick -= $weight;
+
+            if ($pick <= 0) {
+                return AbsenceCause::from($cause);
+            }
+        }
+
+        return AbsenceCause::COMMON_ILLNESS;
+    }
+
+    /**
+     * Calendar days of an absence of the cause. Maternity leave is 12 weeks
+     * and paternity leave 10 days, as the Ecuadorian labour code says.
+     */
+    private function absenceDays(AbsenceCause $cause, Employee $employee): int
+    {
+        return match ($cause) {
+            AbsenceCause::COMMON_ILLNESS => fake()->boolean(85) ? fake()->numberBetween(1, 3) : fake()->numberBetween(4, 15),
+            AbsenceCause::WORK_ACCIDENT => fake()->numberBetween(1, 30),
+            AbsenceCause::OCCUPATIONAL_DISEASE => fake()->numberBetween(3, 45),
+            AbsenceCause::MATERNITY_PATERNITY => $employee->gender === Gender::FEMALE ? 84 : 10,
+            AbsenceCause::PERSONAL_LEAVE => fake()->numberBetween(1, 2),
+            AbsenceCause::DOMESTIC_CALAMITY => fake()->numberBetween(1, 3),
+            AbsenceCause::UNJUSTIFIED => 1,
+        };
     }
 
     /**

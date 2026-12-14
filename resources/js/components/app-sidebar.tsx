@@ -7,6 +7,7 @@ import {
     Info,
     HeartHandshake,
     User2,
+    CalendarX,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -39,6 +40,7 @@ import femo from '@/routes/femo';
 import info from '@/routes/info';
 import companies from '@/routes/companies';
 import users from '@/routes/users';
+import absences from '@/routes/absences';
 
 const mainNavItems: NavItem[] = [
     {
@@ -53,8 +55,8 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Ausentismo',
-        href: dashboard(),
-        icon: LayoutGrid,
+        href: absences.index(),
+        icon: CalendarX,
     },
     {
         title: 'Grupos Vulnerables',

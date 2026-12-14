@@ -49,6 +49,23 @@ class Employee extends Model
     public const SORTABLE = ['name', 'id_card', 'age', 'created_at'];
 
     /**
+     * Employees whose names or id card contain every word of the term.
+     */
+    #[Scope]
+    protected function search(Builder $query, ?string $term): void
+    {
+        $words = preg_split('/\s+/', trim((string) $term), flags: PREG_SPLIT_NO_EMPTY);
+
+        foreach ($words as $word) {
+            $query->where(function (Builder $query) use ($word) {
+                foreach (['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card'] as $column) {
+                    $query->orWhereLike($column, "%{$word}%");
+                }
+            });
+        }
+    }
+
+    /**
      * Filters and sorts the employees with the values of the list filters.
      *
      * @param  array{
@@ -65,15 +82,7 @@ class Employee extends Model
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {
-        $searchTerms = preg_split('/\s+/', trim((string) $filters['search']), flags: PREG_SPLIT_NO_EMPTY);
-
-        foreach ($searchTerms as $term) {
-            $query->where(function (Builder $query) use ($term) {
-                foreach (['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card'] as $column) {
-                    $query->orWhereLike($column, "%{$term}%");
-                }
-            });
-        }
+        $query->search($filters['search']);
 
         $query
             ->when($filters['workspace_id'], fn (Builder $query, int $workspaceId) => $query->where('workspace_id', $workspaceId))
@@ -144,6 +153,11 @@ class Employee extends Model
     public function vitalSigns()
     {
         return $this->hasMany(EmployeeVitalSign::class);
+    }
+
+    public function absence()
+    {
+        return $this->hasMany(Absence::class);
     }
 
     public function display_name(bool $lastnamesFirst = false)

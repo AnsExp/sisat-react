@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
@@ -109,6 +110,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('/', [UserController::class, 'store'])->name('users.store');
+
+    });
+
+    Route::prefix('/absences')->group(function () {
+
+        Route::get('/', [AbsenceController::class, 'index'])->name('absences.index');
+        Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard');
+        Route::get('/{employee:id_card}', [AbsenceController::class, 'employee'])->name('absences.employee');
+        Route::post('/{employee:id_card}', [AbsenceController::class, 'store'])->name('absences.store');
 
     });
 

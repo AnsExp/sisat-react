@@ -6,7 +6,15 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 
 - [ ] **Dashboard principal con datos reales**
   - `DashboardController` hoy genera datos aleatorios (`random_int`) para los KPI, cumplimiento por módulo, incidentes, niveles de riesgo y exámenes. Reemplazarlos por consultas de la empresa actual (`CurrentCompany`).
-- [ ] **Ausentismo de trabajadores**
+- [ ] **Ausentismo de trabajadores** (módulo `/absences`)
+  - [x] Tabla `absences`: primer y último día (`starts_on`, `ends_on`), causa (`AbsenceCause`), CIE-10 opcional y notas. Documentos en `documents` con la clave `absence_document` (`Absence::DOCUMENT_KEY`).
+  - [x] Registro desde la lista (busca al empleado) o desde la página del empleado. No se permiten dos ausencias del mismo empleado con un día en común; tampoco un archivo ya registrado (el `sha256` es único).
+  - [x] Lista con filtros (empleado, causa, fechas), página por empleado (`/absences/{cédula}`, con los días de este año) y dashboard por periodo (días por causa, evolución, áreas, empleados y diagnósticos con más días, tasa de ausentismo médico).
+  - Decisiones tomadas sin confirmar: días calendario (no laborables), solo días completos, fecha de fin obligatoria, certificado opcional. Causas médicas para la tasa: enfermedad común, accidente de trabajo y enfermedad profesional (maternidad/paternidad no cuenta).
+  - [ ] La tasa usa el personal actual y días calendario: el indicador 79 pide "días programados de trabajo". Revisar cuando existan las horas trabajadas.
+  - [ ] Editar y eliminar ausencias (hoy solo se registran).
+  - [ ] Enlazar con el FEMO de reintegro (2.2.e) y con los accidentes de trabajo de SISAT (índice de gravedad).
+  - [ ] Falta un acceso a las ausencias desde la página del empleado.
 - [ ] **Capacitaciones**
 - [ ] **Grupos vulnerables**
   - [x] Catálogo común a todas las empresas, definido solo en `VulnerabilityGroupSeeder` (sin CRUD en pantalla).
