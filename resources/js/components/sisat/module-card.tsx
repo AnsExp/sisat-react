@@ -17,7 +17,6 @@ import { Link } from '@inertiajs/react';
 import sisat from '@/routes/sisat';
 
 type ModuleCardProps = {
-    company: Company;
     module: ModuleCompliance;
     /** Activities shown, after the status filter of the page. */
     activities: ActivityCompliance[];
@@ -30,7 +29,6 @@ type ModuleCardProps = {
  */
 export default function ModuleCard({
     module,
-    company,
     activities,
     isOpen,
     onOpenChange,
@@ -46,7 +44,7 @@ export default function ModuleCard({
                             <span className="font-semibold">
                                 {module.name}
                                 <Button asChild className='ms-2 text-xs' variant={'outline'} size={'sm'}>
-                                    <Link href={sisat.module({ module, company })}>
+                                    <Link href={sisat.module({ module })}>
                                         Ver detalles
                                     </Link>
                                 </Button>
@@ -91,7 +89,7 @@ export default function ModuleCard({
                         <ul className="divide-y border-t">
                             {activities.map((activity) => (
                                 <li key={activity.id}>
-                                    <Link className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6" href={sisat.activity({ module, company, activity })}>
+                                    <Link className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6" href={sisat.activity({ module, activity })}>
                                         <div className="flex min-w-0 flex-col gap-1">
                                             <span className="text-sm font-medium">
                                                 {activity.name}

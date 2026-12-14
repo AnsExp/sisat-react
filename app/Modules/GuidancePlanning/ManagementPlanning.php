@@ -17,11 +17,11 @@ class ManagementPlanning implements ActivityItem
             return 0;
         }
 
-        $totalanAlized = $activity->results()
+        $authorized = $activity->results()
             ->where('company_id', $company->id)
-            ->where('results->status', ManagementPlanningStatus::AUTHORIZED->value)
+            ->where('data->status', ManagementPlanningStatus::AUTHORIZED->value)
             ->count();
 
-        return $totalanAlized / $total;
+        return $authorized / $total;
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\CaseFlow;
 use App\Enums\Concerns\StageFlow;
-use App\Enums\Concerns\StepFlow;
 
 /**
  * Etapas de un cambio en la planificación de la gestión preventiva (literal 1.f).
@@ -12,7 +12,7 @@ use App\Enums\Concerns\StepFlow;
  * Un cambio (nueva máquina, método, servicio o personal) solo debe iniciar cuando
  * está autorizado, es decir, después de evaluar sus riesgos para la salud.
  */
-enum ManagementPlanningStatus: string implements StepFlow
+enum ManagementPlanningStatus: string implements CaseFlow
 {
     use StageFlow;
 

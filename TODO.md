@@ -22,7 +22,8 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - Se traduce desde la versión Livewire (`resources/views/pages/sisat`), por grupos de actividades que se comportan igual. Las carpetas `companies/` (stand-by) se ignoran: fue un experimento suspendido.
   - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
   - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
-  - [ ] Grupo A: `management-planning` (reutiliza `case-board`).
+  - [x] Grupo A: `management-planning` (reutiliza `case-board`), con los 6 tipos de cambio del documento y el trabajador como solicitante.
+    - [ ] Datos que pide SISAT-FOR-01F y la actividad todavía no guarda: fecha prevista de ejecución, población impactada, puestos o GES, peligros por factor de riesgo y plan preventivo por ámbito (ver `references/fallas de documento.md`, sección 3).
   - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
     - [x] Avance de las tres: trabajadores con un diagnóstico de hace un año o menos ÷ total de trabajadores (`DiagnosisCalculate`). `GeneralDiagnosisQuery` solo lo usa Livewire.
   - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, ...).
