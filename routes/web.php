@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
@@ -88,6 +89,16 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::get('/', [FemoController::class, 'index'])->name('femo.index');
         Route::get('/{employee:id_card}', [FemoController::class, 'form'])->name('femo.form');
         Route::post('/{employee:id_card}', [FemoController::class, 'store'])->name('femo.store');
+
+    });
+
+    Route::prefix('/companies')->group(function () {
+
+        Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
+        Route::get('/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
+        Route::put('/{company:slug}', [CompanyController::class, 'update'])->name('companies.update');
+        Route::delete('/{company:slug}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+        Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
 
     });
 

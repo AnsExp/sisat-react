@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import InfoController from '@/actions/App/Http/Controllers/InfoController';
 import CompanyFormDialog from '@/components/companies/company-form-dialog';
 import CompanyLogo from '@/components/companies/company-logo';
 import { Badge } from '@/components/ui/badge';
@@ -142,9 +143,7 @@ export default function Info({ company, logo_url }: ShowProps) {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     setLayoutProps({
-        breadcrumbs: [
-            { title: company.name, href: info.show() },
-        ],
+        breadcrumbs: [{ title: company.name, href: info.show() }],
     });
 
     const ciiu = company.ciiu;
@@ -189,6 +188,7 @@ export default function Info({ company, logo_url }: ShowProps) {
                             open={isEditDialogOpen}
                             onOpenChange={setIsEditDialogOpen}
                             company={company}
+                            form={InfoController.update.form()}
                             title={company.name}
                             trigger={
                                 <Button
@@ -328,7 +328,7 @@ export default function Info({ company, logo_url }: ShowProps) {
                                                     style={{
                                                         backgroundColor:
                                                             riskLevelColors[
-                                                            ciiu.level
+                                                                ciiu.level
                                                             ],
                                                     }}
                                                 />

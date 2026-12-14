@@ -10,9 +10,10 @@ import {
 } from '@/components/ui/table';
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
+import { show } from '@/routes/companies';
 import type { Company, Paginated } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Eye } from 'lucide-react';
+import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type CompaniesTableProps = {
@@ -57,7 +58,7 @@ export default function CompaniesTable({
                         {companies.data.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
+                                    colSpan={6}
                                     className="h-24 text-center text-muted-foreground"
                                 >
                                     No hay empresas registradas.
@@ -96,9 +97,12 @@ export default function CompaniesTable({
                                         {company.employees_count ?? 0}
                                     </TableCell>
                                     <TableCell className="px-4 tabular-nums">
-                                        <div className='flex gap-2 justify-end'>
-                                            <Link>
-                                                <Eye size={16} />
+                                        <div className="flex justify-end gap-2">
+                                            <Link
+                                                href={show(company.slug)}
+                                                aria-label={`Ver ${company.name}`}
+                                            >
+                                                <Info size={16} />
                                             </Link>
                                             {renderAction?.(company)}
                                         </div>

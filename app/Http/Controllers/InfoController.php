@@ -81,15 +81,6 @@ class InfoController extends Controller
 
     private function ciiusResults(string $code)
     {
-        if ($code === '') {
-            return [];
-        }
-
-        return CIIUResource::collection(
-            Ciiu::query()
-                ->whereLike('code', "%{$code}%")
-                ->limit(20)
-                ->get()
-        )->resolve();
+        return CIIUResource::collection(Ciiu::searchByCode($code))->resolve();
     }
 }

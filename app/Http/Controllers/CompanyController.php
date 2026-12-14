@@ -3,63 +3,89 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyRequest;
+use App\Http\Resources\CIIUResource;
+use App\Http\Resources\CompanyResource;
+use App\Http\Services\CompanyService;
+use App\Models\Ciiu;
 use App\Models\Company;
+use App\Support\CurrentCompany;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CompanyController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
+    public function __construct(private CompanyService $service) {}
 
     /**
-     * Show the form for creating a new resource.
+     * Display a listing of the resource.
+     *
+     * The companies are deferred: the page renders first and the table is
+     * loaded (and later paginated) through partial reloads of this prop only.
+     * The CIIU codes are only sent when the company form searches them.
      */
-    public function create()
+    public function index(Request $request): Response
     {
-        //
+        $code = trim((string) $request->input('code', ''));
+
+        return Inertia::render('companies/index', [
+            'companies' => Inertia::defer(fn () => CompanyResource::collection(
+                Company::query()
+                    ->with('ciiu')
+                    ->withCount('employees')
+                    ->orderBy('name')
+                    ->paginate(perPage: config('app.page_limit'), pageName: 'companies_page')
+                    ->withQueryString()
+            )),
+            'ciius' => Inertia::optional(fn () => CIIUResource::collection(Ciiu::searchByCode($code))->resolve()),
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(CompanyRequest $request)
+    public function store(CompanyRequest $request): RedirectResponse
     {
-        //
+        $company = $this->service->store($request);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empresa {$company->name} creada."]);
+
+        return to_route('companies.index');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Company $company)
+    public function show(Company $company): RedirectResponse
     {
-        //
-    }
+        CurrentCompany::set($company);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Company $company)
-    {
-        //
+        return to_route('info.show');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(CompanyRequest $request, Company $company)
+    public function update(CompanyRequest $request, Company $company): RedirectResponse
     {
-        //
+        $company = $this->service->update($request, $company);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empresa {$company->name} actualizada."]);
+
+        return back(fallback: route('companies.index'));
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Company $company)
+    public function destroy(Request $request, Company $company): RedirectResponse
     {
-        //
+        $this->service->destroy($company);
+        CurrentCompany::forget($company, $request);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Empresa {$company->name} eliminada."]);
+
+        return to_route('companies.index');
     }
 }

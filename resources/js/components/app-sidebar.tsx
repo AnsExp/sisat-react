@@ -1,13 +1,11 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import {
-    BookOpen,
-    FolderGit2,
     LayoutGrid,
     Landmark,
     FileText,
     Info,
-    HeartHandshake
+    HeartHandshake,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -38,6 +36,7 @@ import sisat from '@/routes/sisat';
 import vulnerabilityGroups from '@/routes/vulnerability-groups';
 import femo from '@/routes/femo';
 import info from '@/routes/info';
+import companies from '@/routes/companies';
 
 const mainNavItems: NavItem[] = [
     {
@@ -89,14 +88,9 @@ const mainNavItems: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Empresas',
+        href: companies.index(),
+        icon: Landmark,
     },
     {
         title: 'Información de Empresa',

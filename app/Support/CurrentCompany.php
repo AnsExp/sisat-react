@@ -40,6 +40,21 @@ final class CurrentCompany
         self::cache($request, $company);
     }
 
+    /**
+     * Stops using the given company as the current one (e.g. it was
+     * deleted), so the next request falls back to the first company.
+     */
+    public static function forget(Company $company, ?Request $request = null): void
+    {
+        $request ??= request();
+
+        if ($request->session()->get('current_company_id') === $company->id) {
+            $request->session()->forget('current_company_id');
+        }
+
+        $request->attributes->remove(self::ATTRIBUTE);
+    }
+
     public static function allowed(?Request $request = null)
     {
         $request ??= request();

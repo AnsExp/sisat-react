@@ -3,6 +3,7 @@
 use App\Enums\RiskLevel;
 use App\Models\CIIU;
 use App\Models\Company;
+use App\Models\Employee;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -63,22 +64,14 @@ test('companies use their own page parameter', function () {
         );
 });
 
-test('a company is shown with its ciiu', function () {
+test('showing a company makes it the current company', function () {
     $this->actingAs(User::factory()->create());
-    createCompanies(1);
-    $company = Company::sole();
+    createCompanies(2);
+    $company = Company::where('slug', 'empresa-2')->sole();
 
     $this->get(route('companies.show', $company))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('companies/show')
-            ->where('company.id', $company->id)
-            ->where('company.name', 'Empresa 01')
-            ->where('company.ciiu.code', 'A0111')
-            ->where('company.workspaces_count', 0)
-            ->where('company.employees_count', 0)
-            ->where('company.sisat_results_count', 0)
-        );
+        ->assertRedirect(route('info.show'))
+        ->assertSessionHas('current_company_id', $company->id);
 });
 
 test('a company can be created', function () {
@@ -133,4 +126,87 @@ test('a company requires valid data', function () {
     ])->assertSessionHasErrors(['name', 'ruc', 'ciiu.code', 'email']);
 
     expect(Company::count())->toBe(1);
+});
+
+test('a company can be updated and keeps its slug when the name does not change', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(1);
+    $company = Company::sole();
+    $company->update(['slug' => 'empresa-01']);
+    $ciiu = CIIU::sole();
+
+    $this->from(route('companies.index'))
+        ->put(route('companies.update', $company), [
+            'name' => 'Empresa 01',
+            'ruc' => '1790012345001',
+            'ciiu' => ['code' => $ciiu->code],
+            'email' => 'nuevo@empresa.com',
+            'address' => 'Av. Amazonas',
+        ])
+        ->assertRedirect(route('companies.index'))
+        ->assertSessionHasNoErrors();
+
+    $company->refresh();
+
+    expect($company->slug)->toBe('empresa-01')
+        ->and($company->ruc)->toBe('1790012345001')
+        ->and($company->email)->toBe('nuevo@empresa.com')
+        ->and($company->address)->toBe('Av. Amazonas');
+});
+
+test('a company can not take the email of another company', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(2);
+    Company::where('slug', 'empresa-1')->update(['email' => 'contacto@uno.com']);
+    $company = Company::where('slug', 'empresa-2')->sole();
+
+    $this->put(route('companies.update', $company), [
+        'name' => 'Empresa 02',
+        'ruc' => $company->ruc,
+        'ciiu' => ['code' => 'A0111'],
+        'email' => 'contacto@uno.com',
+    ])->assertSessionHasErrors(['email' => 'Este correo electrónico ya está registrado en otra empresa.']);
+});
+
+test('a company without workers is deleted and stops being the current company', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(2);
+    $company = Company::where('slug', 'empresa-2')->sole();
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->delete(route('companies.destroy', $company))
+        ->assertRedirect(route('companies.index'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionMissing('current_company_id');
+
+    $this->assertModelMissing($company);
+});
+
+test('a company with workers is not deleted', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(2);
+    $company = Company::where('slug', 'empresa-2')->sole();
+    Employee::forceCreate([
+        'first_name' => 'Ana',
+        'last_name' => 'Pérez',
+        'id_card' => '0102030405',
+        'birthday' => '1990-01-01',
+        'company_id' => $company->id,
+    ]);
+
+    $this->delete(route('companies.destroy', $company))
+        ->assertSessionHasErrors(['company' => 'La empresa Empresa 02 tiene trabajadores o resultados SISAT registrados y no se puede eliminar.']);
+
+    $this->assertModelExists($company);
+});
+
+test('the only company of the system is not deleted', function () {
+    $this->actingAs(User::factory()->create());
+    createCompanies(1);
+    $company = Company::sole();
+
+    $this->delete(route('companies.destroy', $company))
+        ->assertSessionHasErrors(['company' => 'No se puede eliminar la única empresa del sistema.']);
+
+    $this->assertModelExists($company);
 });
