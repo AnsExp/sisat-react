@@ -15,3 +15,4 @@ export type * from './user-resource';
 export type * from './workspace';
 export type * from './employee-dashboard';
 export type * from './sisat-compliance';
+export type * from './vulnerability-dashboard';

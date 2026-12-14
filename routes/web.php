@@ -56,9 +56,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::prefix('/vulnerability-groups')->group(function () {
 
         Route::get('/', [VulnerabilityGroupController::class, 'index'])->name('vulnerability-groups.index');
-        Route::post('/', [VulnerabilityGroupController::class, 'store'])->name('vulnerability-groups.store');
-        Route::put('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'update'])->name('vulnerability-groups.update');
-        Route::delete('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'destroy'])->name('vulnerability-groups.destroy');
+        Route::get('/dashboard', [VulnerabilityGroupController::class, 'dashboard'])->name('vulnerability-groups.dashboard');
+        Route::get('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'show'])->name('vulnerability-groups.show');
 
     });
 

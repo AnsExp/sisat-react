@@ -45,11 +45,6 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
-        title: 'Guía de Inicio',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
         title: 'Evaluaciones FEMO',
         href: femo.index(),
         icon: FileText,
