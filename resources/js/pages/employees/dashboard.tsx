@@ -31,7 +31,7 @@ import type {
     VulnerabilityGroupOption,
     Workspace,
 } from '@/types';
-import { info } from '@/routes';
+import info from '@/routes/info';
 
 type DashboardProps = {
     company: Company;
@@ -126,7 +126,7 @@ export default function Dashboard({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info() },
+            { title: company.name, href: info.show() },
             { title: 'Empleados', href: employeesIndex() },
             { title: 'Dashboard', href: employeesDashboard() },
         ],

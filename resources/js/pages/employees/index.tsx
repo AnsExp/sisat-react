@@ -17,7 +17,7 @@ import type {
     Paginated,
     Workspace,
 } from '@/types';
-import { info } from '@/routes';
+import info from '@/routes/info';
 
 type IndexProps = {
     company: Company;
@@ -77,7 +77,7 @@ export default function Index({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info() },
+            { title: company.name, href: info.show() },
             { title: 'Empleados', href: employeesIndex() },
         ],
     });

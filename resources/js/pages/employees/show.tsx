@@ -35,10 +35,10 @@ import {
     show as employeesShow,
 } from '@/routes/employees';
 import type { Company, Employee, Workspace } from '@/types';
-import { info } from '@/routes';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import EmployeeVitalSignsDialog from '@/components/employees/employee-vital-signs-dialog';
+import info from '@/routes/info';
 
 type ShowProps = {
     currentCompany: Company;
@@ -117,7 +117,7 @@ export default function Show({
     setLayoutProps({
         breadcrumbs: [
             { title: 'Empleados', href: employeesIndex() },
-            { title: company.name, href: info() },
+            { title: company.name, href: info.show() },
             {
                 title: employee.full_name,
                 href: employeesShow({

@@ -17,7 +17,7 @@ import NameFormDialog from '@/components/workspaces/name-form-dialog';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { Company, Workspace } from '@/types';
 import employees from '@/routes/employees';
-import { info } from '@/routes';
+import info from '@/routes/info';
 
 type IndexProps = {
     company: Company;
@@ -63,7 +63,7 @@ export default function Index({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info() },
+            { title: company.name, href: info.show() },
             { title: 'Áreas de trabajo', href: workspacesIndex() },
         ],
     });
