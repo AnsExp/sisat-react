@@ -5,7 +5,10 @@ use App\Models\CIIU;
 use App\Models\Ciuo;
 use App\Models\Company;
 use App\Models\Employee;
+use App\Models\EmployeeVulnerability;
 use App\Models\User;
+use App\Models\VulnerabilityGroup;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -102,7 +105,6 @@ test('a complete femo evaluation passes the validation', function () {
     $employee = femoEmployee();
 
     $this->post(route('femo.store', $employee), validFemoPayload([
-        'priority_care' => ['pregnant' => 'on'],
         'blood_pressure' => '120/80',
         'temperature' => '36.5',
         'physical_exam' => ['2c' => 'on'],
@@ -168,4 +170,107 @@ test('the femo form receives the ciuo and the vital signs of the employee', func
             ->where('employee.vital_signs.laterality', 'right')
             ->where('employee.vital_signs.blood_type', 'A+')
         );
+});
+
+test('the priority care of the femo form are the vulnerability groups in force today', function () {
+    $this->travelTo('2026-06-15');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+    $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    $elderly = VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
+    EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2026-01-01']);
+    EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $elderly->id, 'valid_from' => '2025-01-01', 'valid_to' => '2025-12-31']);
+
+    $this->get(route('femo.form', $employee))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('vulnerabilityGroups.0.name', 'Adulto mayor')
+            ->where('vulnerabilityGroups.1.name', 'Discapacidad')
+            ->has('employee.vulnerabilities', 1)
+            ->where('employee.vulnerabilities.0.vulnerability_group_id', $disability->id)
+        );
+});
+
+test('the femo evaluation is saved as a document of the employee and downloaded', function () {
+    Storage::fake('local');
+    $this->travelTo('2026-12-14 10:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+
+    $response = $this->post(route('femo.store', $employee), validFemoPayload([
+        'blood_pressure' => '120/80',
+        'physical_exam' => ['2c' => 'on'],
+        'risks' => ['fisico__ruido' => ['3' => 'on']],
+        'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
+    ]));
+
+    $fileName = "evaluacion-ocupacional-{$employee->id_card}-2026-12-01.pdf";
+    $response->assertOk()
+        ->assertDownload($fileName)
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    $document = $employee->documents()->sole();
+    expect($document->key)->toBe('femo_document')
+        ->and($document->filename)->toBe($fileName);
+    Storage::disk('local')->assertExists($document->filepath);
+    expect(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
+        ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);
+});
+
+test('an invalid femo evaluation saves no document', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+
+    $this->post(route('femo.store', $employee), validFemoPayload(['attended_at' => '']))
+        ->assertSessionHasErrors('attended_at');
+
+    expect($employee->documents()->count())->toBe(0);
+    expect(Storage::disk('local')->allFiles())->toBeEmpty();
+});
+
+test('the femo evaluation of an employee of another company cannot be downloaded', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createFemoCompany('alfa', 'Alfa', []);
+    $employee = createFemoCompany('zeta', 'Zeta', ['Zoila'])->employees()->first();
+
+    $this->post(route('femo.store', $employee), validFemoPayload())->assertNotFound();
+
+    expect($employee->documents()->count())->toBe(0);
+});
+
+test('the femo pdf is filled with the evaluation and the priority care of the attention day', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+    $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
+    $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo', 'vitalSigns']);
+
+    $this->view('documents.occupational-certificate', [
+        'employee' => $employee,
+        'evaluation' => validFemoPayload([
+            'evaluation_type' => 'withdrawal',
+            'aptitude' => 'fit_with_restrictions',
+            'blood_pressure' => '120/80',
+            'weight' => '70',
+            'height' => '175',
+            'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
+            'recommendations' => 'Pausas activas cada hora.',
+            'professional_name' => 'Dra. Ruiz',
+        ]),
+        'vulnerabilityGroups' => VulnerabilityGroup::orderBy('name')->get(),
+        'priorityCareGroupIds' => [$disability->id],
+        'issuedAt' => now(),
+    ])
+        ->assertSee('Pérez')
+        ->assertSee('4110 · Empleado de oficina')
+        ->assertSee('2026/12/01')
+        ->assertSee('120/80')
+        ->assertSee('22.9')
+        ->assertSee('Z10.0')
+        ->assertSee('Pausas activas cada hora.')
+        ->assertSee('Dra. Ruiz')
+        ->assertSeeInOrder(['>&nbsp;</span>Adulto mayor', '>X</span>Discapacidad'], false)
+        ->assertSeeInOrder(['>X</span>RETIRO'], false)
+        ->assertSeeInOrder(['>X</span>APTO CON LIMITACIONES'], false);
 });

@@ -17,7 +17,8 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - Un grupo nuevo empieza hoy (`valid_from`); conservar el grupo conserva su fecha de inicio y solo cambia la fecha límite (opcional, no pasada) y las notas.
     - Cambiar o quitar el grupo cierra el vigente con `valid_to` = ayer, para no perder el historial que lee el dashboard; si había empezado hoy se borra (corrección del mismo día).
     - Solo se puede registrar en un empleado ya guardado. Cualquiera de los dos formularios cierra el modal al guardar: lo no guardado del otro se pierde.
-  - [ ] Unificar las listas sueltas con el catálogo: la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php` y las de atención prioritaria del FEMO.
+  - [x] Atención prioritaria del FEMO: muestra el catálogo y marca los grupos del empleado vigentes hoy, de solo lectura y sin enviarse (`FemoRequest` ya no valida `priority_care`). Si la fecha de atención no es hoy, igual se usan los grupos de hoy.
+  - [ ] Unificar con el catálogo la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php`.
   - Ya existen los modelos `VulnerabilityGroup` y `EmployeeVulnerability`, el filtro en `employees/dashboard` y la página SISAT `information-analysis/vulnerable-groups-followup`. Revisar qué se reutiliza.
 - [ ] **Indicadores generales de la empresa**
   - [ ] **Horas trabajadas** (acumuladas y por empleado): el indicador está vacío porque el sistema no tiene de dónde tomar las horas. **Sin decidir cómo obtenerlas.**
@@ -111,11 +112,17 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
   - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: CIUO, grupo sanguíneo y lateralidad se toman del empleado.
-  - [ ] Guardar la evaluación: modelo, migración, `FemoController::store` (hoy vacío) y tests. Propuesta: tabla `femo_evaluations` con columnas principales y secciones grandes en JSON.
+  - [x] PDF de la evaluación: `FemoController::store` valida, rellena `documents/occupational-certificate.blade.php` (transcripción del Excel `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: formulario A–P en 3 páginas + certificado) y lo descarga; la página lo envía con `fetch`, guarda el PDF y vuelve al índice FEMO. Comprueba que el empleado sea de la empresa actual (404). Ya no escribe la petición en el log (eran datos de salud). Sin logo: `public/img/sisag-logo.jpeg` no existe.
+  - [ ] `App\Support\FemoCatalog` repite las listas de `femo-risk-factors.tsx` y `femo-physical-exam.tsx` (claves de riesgo y regiones). Si cambian en un lado hay que cambiarlas en el otro; mejor enviarlas desde el backend.
+  - [ ] En el PDF la atención prioritaria usa los grupos vigentes en la fecha de atención; en pantalla, los de hoy.
+  - [x] El PDF generado se guarda en el disco `local` y queda como documento del empleado (`documents`, clave `femo_document`, `FemoService::DOCUMENT_KEY`); la descarga sale de ese archivo.
+  - [ ] Los datos de la evaluación solo quedan dentro del PDF: no hay tabla para consultarlos ni para alimentar los exámenes de SISAT. Propuesta: `femo_evaluations` con columnas principales y secciones en JSON, enlazada al documento. Guardar también una copia de los grupos vulnerables (atención prioritaria) del día de la atención.
+  - [ ] Aún no hay dónde ver o volver a descargar los documentos `femo_document` de un empleado.
   - [ ] Decidir si al guardar se actualizan los signos vitales del empleado (peso, talla).
   - [ ] Decidir si `FemoRequest` rechaza datos gineco-obstétricos, embarazo y lactancia para hombres (hoy solo se ocultan en pantalla).
   - [ ] Reemplazar los datos `demo` restantes de `form.tsx` (institución, establecimiento, historia clínica, archivo, fecha de ingreso, profesional).
-  - [ ] Al recibir errores del servidor, llevar al usuario al paso donde está el error.
+  - [x] El formulario se envía a `femo.store` desde el último paso (antes el `<Form>` de la página era la propia página y no enviaba nada). Con errores del servidor muestra la lista arriba y lleva al primer paso con error.
+  - [ ] Los errores se muestran en una lista, no junto a cada campo.
   - [ ] Confirmación al cancelar o guardar borrador.
   - [ ] Certificado generado a partir de la evaluación.
   - [ ] La ruta `femo.form` no comprueba que el empleado sea de la empresa actual.

@@ -63,20 +63,26 @@ export function FormSection({
     );
 }
 
-/** A titled group of fields inside a section. */
+/**
+ * A titled group of fields inside a section. With `fromSystem` the whole
+ * group comes from the database.
+ */
 export function SubSection({
     title,
     children,
     className,
+    fromSystem = false,
 }: {
     title: string;
     children: ReactNode;
     className?: string;
+    fromSystem?: boolean;
 }) {
     return (
         <div className={cn('grid gap-3', className)}>
-            <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <h4 className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {title}
+                {fromSystem && <SystemFieldMark />}
             </h4>
             {children}
         </div>
@@ -304,18 +310,33 @@ export function ChoiceCards({
     );
 }
 
+/**
+ * A checkbox with its label. Without a name it is not sent: use it so, and
+ * disabled, for values that come from the database.
+ */
 export function CheckboxField({
     label,
     name,
     defaultChecked,
+    disabled,
 }: {
     label: string;
-    name: string;
+    name?: string;
     defaultChecked?: boolean;
+    disabled?: boolean;
 }) {
     return (
-        <label className="flex items-center gap-2 text-sm">
-            <Checkbox name={name} defaultChecked={defaultChecked} />
+        <label
+            className={cn(
+                'flex items-center gap-2 text-sm',
+                disabled && 'cursor-not-allowed',
+            )}
+        >
+            <Checkbox
+                name={name}
+                defaultChecked={defaultChecked}
+                disabled={disabled}
+            />
             {label}
         </label>
     );

@@ -49,8 +49,6 @@ class FemoRequest extends FormRequest
             'establishment' => $shortText,
             'clinical_history_number' => ['nullable', 'string', 'max:50'],
             'file_number' => ['nullable', 'string', 'max:50'],
-            'priority_care' => ['nullable', 'array:pregnant,disability,catastrophic_illness,breastfeeding,older_adult'],
-            'priority_care.*' => $checkbox,
 
             // B. Motivo de consulta
             'evaluation_type' => ['required', Rule::enum(EvaluationType::class)],
@@ -202,8 +200,6 @@ class FemoRequest extends FormRequest
             'establishment' => 'establecimiento / centro de trabajo',
             'clinical_history_number' => 'número de historia clínica',
             'file_number' => 'número de archivo',
-            'priority_care' => 'atención prioritaria',
-            'priority_care.*' => 'atención prioritaria',
 
             'evaluation_type' => 'motivo de consulta',
             'attended_at' => 'fecha de atención',

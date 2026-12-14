@@ -1,7 +1,8 @@
-import { Head, Link, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import { Check, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import FemoController from '@/actions/App/Http/Controllers/FemoController';
 import {
     CheckboxField,
     ChoiceCards,
@@ -21,14 +22,18 @@ import FemoRiskFactors from '@/components/femo/femo-risk-factors';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { ageFrom } from '@/lib/age';
 import { cn } from '@/lib/utils';
 import femo, { index as femoIndex } from '@/routes/femo';
-import type { Company, Employee } from '@/types';
+import type { Company, Employee, VulnerabilityGroup } from '@/types';
 
 type FormProps = {
+    /** With the vulnerabilities in force today. */
     employee: Employee;
     currentCompany: Company;
+    /** Catalog of vulnerability groups: the priority care options. */
+    vulnerabilityGroups: VulnerabilityGroup[];
 };
 
 type EvaluationType = 'income' | 'newspaper' | 'refound' | 'withdrawal';
@@ -103,15 +108,6 @@ const aptitudeOptions = [
     { value: 'unfit', label: 'No apto' },
 ];
 
-/** Priority care groups. The female only ones are hidden for men. */
-const priorityCareOptions: (Option & { isFemaleOnly?: boolean })[] = [
-    { value: 'pregnant', label: 'Embarazada', isFemaleOnly: true },
-    { value: 'disability', label: 'Persona con discapacidad' },
-    { value: 'catastrophic_illness', label: 'Enfermedad catastrófica' },
-    { value: 'breastfeeding', label: 'Lactancia', isFemaleOnly: true },
-    { value: 'older_adult', label: 'Adulto mayor' },
-];
-
 const bloodTypeOptions: Option[] = [
     'O+',
     'O-',
@@ -154,7 +150,11 @@ const demo = {
     professionalCode: 'MSP-1234567',
 };
 
-export default function Form({ currentCompany: company, employee }: FormProps) {
+export default function FemoFormPage({
+    currentCompany: company,
+    employee,
+    vulnerabilityGroups,
+}: FormProps) {
     const backToList = femoIndex({ query: { company: company.slug } });
 
     setLayoutProps({
@@ -180,7 +180,8 @@ export default function Form({ currentCompany: company, employee }: FormProps) {
                 <FemoForm
                     employee={employee}
                     company={company}
-                    cancelHref={backToList.url}
+                    vulnerabilityGroups={vulnerabilityGroups}
+                    listHref={backToList.url}
                 />
             </div>
         </>
@@ -225,24 +226,59 @@ function PatientSummary({ employee }: { employee: Employee }) {
     );
 }
 
+/** The CSRF token Laravel leaves in the XSRF-TOKEN cookie. */
+function xsrfToken(): string {
+    const cookie = document.cookie
+        .split('; ')
+        .find((part) => part.startsWith('XSRF-TOKEN='));
+
+    return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+}
+
+/** File name the server gives in Content-Disposition, if any. */
+function fileNameFrom(response: Response): string | null {
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+function downloadBlob(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
 function FemoForm({
     company,
     employee,
-    cancelHref,
+    vulnerabilityGroups,
+    listHref,
 }: {
     employee: Employee;
     company: Company;
-    cancelHref: string;
+    vulnerabilityGroups: VulnerabilityGroup[];
+    listHref: string;
 }) {
     const [currentStep, setCurrentStep] = useState(0);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [processing, setProcessing] = useState(false);
     const [evaluationType, setEvaluationType] = useState<EvaluationType>();
-    const formRef = useRef<HTMLFormElement>(null);
+    const stepsTopRef = useRef<HTMLDivElement>(null);
     const stepRefs = useRef<(HTMLElement | null)[]>([]);
     const isLastStep = currentStep === steps.length - 1;
 
     const goToStep = (step: number) => {
         setCurrentStep(step);
-        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        stepsTopRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
     };
 
     /**
@@ -266,11 +302,108 @@ function FemoForm({
         }
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    /**
+     * Step that holds the field of a server error, e.g. `diagnoses.0.code`
+     * is the field `diagnoses[0][code]` (or a group of fields under it).
+     */
+    const stepOfError = (errorKey: string): number => {
+        const [first, ...rest] = errorKey.split('.');
+        const name = CSS.escape(
+            first + rest.map((part) => `[${part}]`).join(''),
+        );
+
+        return stepRefs.current.findIndex(
+            (step) =>
+                step?.querySelector(`[name="${name}"], [name^="${name}["]`) !=
+                null,
+        );
+    };
+
+    /** Takes the user to the first step with an error. */
+    const handleError = (errors: Record<string, string>) => {
+        const errorSteps = Object.keys(errors)
+            .map(stepOfError)
+            .filter((step) => step >= 0);
+
+        if (errorSteps.length > 0) {
+            goToStep(Math.min(...errorSteps));
+        }
+    };
+
+    /**
+     * Enter in a field before the last step only moves on; the evaluation is
+     * sent from the last step, once its own fields are valid (the previous
+     * steps were checked when leaving them). The answer is the PDF of the
+     * evaluation, so it is sent with fetch (an Inertia visit cannot download
+     * a file): the PDF is saved and the user goes back to the FEMO list.
+     */
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!isLastStep) {
             goToNextStep();
+
+            return;
+        }
+
+        if (processing || !isCurrentStepValid()) {
+            return;
+        }
+
+        setProcessing(true);
+
+        try {
+            const response = await fetch(
+                FemoController.store.url(employee.id_card),
+                {
+                    method: 'POST',
+                    body: new FormData(event.currentTarget),
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-XSRF-TOKEN': xsrfToken(),
+                    },
+                },
+            );
+
+            if (response.status === 422) {
+                const body: { errors: Record<string, string[]> } =
+                    await response.json();
+                const firstMessages = Object.fromEntries(
+                    Object.entries(body.errors).map(([key, messages]) => [
+                        key,
+                        messages[0],
+                    ]),
+                );
+
+                setErrors(firstMessages);
+                handleError(firstMessages);
+
+                return;
+            }
+
+            if (!response.ok) {
+                setErrors({
+                    form: 'No se pudo generar el PDF de la evaluación. Inténtalo de nuevo.',
+                });
+                stepsTopRef.current?.scrollIntoView({ block: 'start' });
+
+                return;
+            }
+
+            downloadBlob(
+                await response.blob(),
+                fileNameFrom(response) ??
+                    `evaluacion-ocupacional-${employee.id_card}.pdf`,
+            );
+            router.visit(listHref);
+        } catch {
+            setErrors({
+                form: 'No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.',
+            });
+        } finally {
+            setProcessing(false);
         }
     };
 
@@ -289,14 +422,33 @@ function FemoForm({
 
     return (
         <form
-            ref={formRef}
             onSubmit={handleSubmit}
             noValidate
-            className="grid scroll-mt-28 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
+            className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
         >
             <Stepper currentStep={currentStep} onStepClick={goToStep} />
 
-            <div className="grid min-w-0 content-start gap-4">
+            <div
+                ref={stepsTopRef}
+                className="grid min-w-0 scroll-mt-28 content-start gap-4"
+            >
+                {Object.keys(errors).length > 0 && (
+                    <div
+                        role="alert"
+                        className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm"
+                    >
+                        <p className="font-medium text-destructive">
+                            No se generó el PDF de la evaluación. Revisa estos
+                            datos:
+                        </p>
+                        <ul className="mt-2 list-disc ps-5 text-destructive">
+                            {Object.entries(errors).map(([key, message]) => (
+                                <li key={key}>{message}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
                 <div>
                     <p className="text-xs font-medium text-muted-foreground">
                         Paso {currentStep + 1} de {steps.length}
@@ -321,6 +473,7 @@ function FemoForm({
                     <EstablishmentStep
                         company={company}
                         employee={employee}
+                        vulnerabilityGroups={vulnerabilityGroups}
                         evaluationType={evaluationType}
                         onEvaluationTypeChange={setEvaluationType}
                     />,
@@ -337,7 +490,7 @@ function FemoForm({
 
                 <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-between">
                     <Button variant="ghost" asChild>
-                        <Link href={cancelHref}>Cancelar</Link>
+                        <Link href={listHref}>Cancelar</Link>
                     </Button>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row">
                         {currentStep > 0 && (
@@ -351,9 +504,9 @@ function FemoForm({
                             </Button>
                         )}
                         {isLastStep ? (
-                            <Button type="submit">
-                                <Check />
-                                Guardar evaluación
+                            <Button type="submit" disabled={processing}>
+                                {processing ? <Spinner /> : <Check />}
+                                Generar PDF
                             </Button>
                         ) : (
                             <Button type="button" onClick={goToNextStep}>
@@ -434,15 +587,23 @@ function Stepper({
 function EstablishmentStep({
     company,
     employee,
+    vulnerabilityGroups,
     evaluationType,
     onEvaluationTypeChange,
 }: {
     company: Company;
     employee: Employee;
+    vulnerabilityGroups: VulnerabilityGroup[];
     evaluationType?: EvaluationType;
     onEvaluationTypeChange: (type: EvaluationType) => void;
 }) {
     const age = ageFrom(employee.birthday);
+    /** Groups of the vulnerabilities in force today, loaded by the server. */
+    const priorityCareGroupIds = new Set(
+        (employee.vulnerabilities ?? []).map(
+            (vulnerability) => vulnerability.vulnerability_group_id,
+        ),
+    );
     const today = new Date().toISOString().slice(0, 10);
 
     return (
@@ -543,22 +704,25 @@ function EstablishmentStep({
                     </div>
                 </SubSection>
 
-                <SubSection title="Atención prioritaria">
+                <SubSection title="Atención prioritaria" fromSystem>
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
-                        {priorityCareOptions
-                            .filter(
-                                (option) =>
-                                    !option.isFemaleOnly ||
-                                    employee.gender !== 'male',
-                            )
-                            .map((option) => (
-                                <CheckboxField
-                                    key={option.value}
-                                    label={option.label}
-                                    name={`priority_care[${option.value}]`}
-                                />
-                            ))}
+                        {vulnerabilityGroups.map((group) => (
+                            <CheckboxField
+                                key={group.id}
+                                label={group.name}
+                                defaultChecked={priorityCareGroupIds.has(
+                                    group.id,
+                                )}
+                                disabled
+                            />
+                        ))}
                     </div>
+                    <p className="text-xs text-muted-foreground">
+                        {priorityCareGroupIds.size === 0
+                            ? 'El empleado no pertenece a ningún grupo vulnerable. '
+                            : 'Grupos vulnerables vigentes hoy. '}
+                        Se registran en la ficha del empleado.
+                    </p>
                 </SubSection>
             </FormSection>
 
