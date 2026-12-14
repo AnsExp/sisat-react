@@ -24,6 +24,32 @@
 */
 
 return [
+    // 2.1.c · Evaluación y seguimiento de los sistemas de control
+    'risk_control_systems_followup' => [
+        'pattern' => 'schedule',
+        'item' => 'Sistema de control',
+        'suggestions' => [
+            'Extracción de humos de soldadura',
+            'Cabina de pintura',
+            'Aislamiento acústico del compresor',
+            'Guardas de prensas',
+            'Ventilación general de bodega',
+        ],
+    ],
+
+    // 2.1.e · Inspección y seguimiento de los servicios de alimentación, hospedaje e instalaciones sanitarias
+    'basic_services_inspection' => [
+        'pattern' => 'schedule',
+        'item' => 'Servicio',
+        'suggestions' => [
+            'Comedor',
+            'Cocina',
+            'Baterías sanitarias',
+            'Vestidores y duchas',
+            'Campamento / hospedaje',
+        ],
+    ],
+
     // 2.2.b · Evaluación médica y psicológica (aptitud laboral, condiciones de salud)
     'medical_psychological_evaluation' => [
         'pattern' => 'workers',

@@ -26,16 +26,18 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [ ] Datos que pide SISAT-FOR-01F y la actividad todavía no guarda: fecha prevista de ejecución, población impactada, puestos o GES, peligros por factor de riesgo y plan preventivo por ámbito (ver `references/fallas de documento.md`, sección 3).
   - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
     - [x] Avance de las tres: trabajadores con un diagnóstico de hace un año o menos ÷ total de trabajadores (`DiagnosisCalculate`). `GeneralDiagnosisQuery` solo lo usa Livewire.
-  - [ ] Grupo C — actividades propias (`risk-control-systems-followup`, `basic-services-inspection`, ...).
+  - [x] Grupo C — `risk-control-systems-followup` y `basic-services-inspection`, con el tablero genérico de cronograma.
   - [ ] Grupo D — módulo por defecto (tabla de documentos).
   - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
   - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
     - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
-    - [ ] Por trabajador (`workers`, ya hay tablero genérico): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
-    - [ ] Programa (`program`): `health-promotion-evaluation`, `specialized-epidemiological-monitoring`.
-    - [ ] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis` (ya hay tablero genérico `report-board`).
-    - [ ] Casos (`cases`): `work-reintegration-program` (reutilizar `case-board`).
-    - [ ] Propias: `basic-services-inspection`, `risk-control-systems-followup`.
+    - [x] Por trabajador (`workers`): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
+    - [x] Programa (`program`): `health-promotion-evaluation`, `specialized-epidemiological-monitoring`.
+    - [x] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis` (ya hay tablero genérico `report-board`).
+    - [x] Casos (`cases`): `work-reintegration-program`.
+    - [x] Cronograma (`schedule`): `basic-services-inspection` (como en la maqueta; en Livewire solo se marcaba el mes) y `risk-control-systems-followup`.
+      - [ ] Falta el indicador 2.1.e.2 (no conformidades cerradas en plazo): exige registrar el cierre.
+    - [ ] Página del módulo con `module-summary`.
   - **Comunicación y capacitación** (`communication-training`):
     - [x] `risk-communication-worker`: tablero genérico por trabajador (`components/sisat/workers-board/`, clases base `WorkersBoardData`, `WorkersBoardRules`, `WorkersBoardResult`). Un registro por trabajador; al actualizarlo, el anterior pasa a `data.history`.
     - [x] `health-safety-training`: tablero genérico de programa anual (`components/sisat/program-board/`, clases base `ProgramBoardData`, `ProgramBoardRules`, `ProgramBoardResult`). Sirve también para `health-promotion-evaluation`, `specialized-epidemiological-monitoring`, `drills-execution`, `public-health-programs`, `workplace-mental-health-program`.
