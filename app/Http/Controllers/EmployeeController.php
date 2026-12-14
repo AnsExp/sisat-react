@@ -167,7 +167,7 @@ class EmployeeController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} actualizado."]);
 
-        return to_route('employees.show', $employee->id_card);
+        return to_route('employees.show', $employee->key);
     }
 
     /**
@@ -182,7 +182,7 @@ class EmployeeController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Grupo vulnerable de {$employee->first_name} {$employee->last_name} actualizado."]);
 
-        return to_route('employees.show', $employee->id_card);
+        return to_route('employees.show', $employee->key);
     }
 
     /**

@@ -265,8 +265,8 @@ export default function AbsenceFormDialog({
 
                     {target ? (
                         <Form
-                            key={target.id_card}
-                            {...AbsenceController.store.form(target.id_card)}
+                            key={target.key}
+                            {...AbsenceController.store.form(target.key)}
                             options={{ preserveScroll: true }}
                             onSuccess={() => handleOpenChange(false)}
                             className="grid gap-4"

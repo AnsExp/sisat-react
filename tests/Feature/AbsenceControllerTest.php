@@ -34,6 +34,7 @@ function createAbsenceEmployee(Company $company, string $firstName, ?Workspace $
     $sequence++;
 
     return Employee::forceCreate([
+        'key' => Employee::generateKey(),
         'first_name' => $firstName,
         'last_name' => 'Pérez',
         'id_card' => sprintf('%010d', $sequence),
@@ -186,7 +187,7 @@ test('an absence is registered with its documents', function () {
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
 
     $this->from(route('absences.index'))
-        ->post(route('absences.store', $employee->id_card), absencePayload([
+        ->post(route('absences.store', $employee->key), absencePayload([
             'diagnosis_code' => ' j06.9 ',
             'notes' => 'Reposo médico.',
             'documents' => [
@@ -215,10 +216,10 @@ test('an absence needs valid dates, cause and diagnosis code', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
 
-    $this->post(route('absences.store', $employee->id_card), [])
+    $this->post(route('absences.store', $employee->key), [])
         ->assertSessionHasErrors(['starts_on', 'ends_on', 'cause']);
 
-    $this->post(route('absences.store', $employee->id_card), absencePayload([
+    $this->post(route('absences.store', $employee->key), absencePayload([
         'ends_on' => '2026-11-30',
         'cause' => 'vacaciones',
         'diagnosis_code' => 'gripe',
@@ -240,10 +241,10 @@ test('an absence cannot share a day with another absence of the employee', funct
     createAbsence($employee, '2026-12-01', '2026-12-03');
     createAbsence(createAbsenceEmployee($company, 'Luis'), '2026-12-05', '2026-12-06');
 
-    $this->post(route('absences.store', $employee->id_card), absencePayload(['starts_on' => '2026-12-03', 'ends_on' => '2026-12-04']))
+    $this->post(route('absences.store', $employee->key), absencePayload(['starts_on' => '2026-12-03', 'ends_on' => '2026-12-04']))
         ->assertSessionHasErrors(['starts_on' => 'El empleado ya tiene una ausencia del 01/12/2026 al 03/12/2026 que coincide con estas fechas.']);
 
-    $this->post(route('absences.store', $employee->id_card), absencePayload(['starts_on' => '2026-12-04', 'ends_on' => '2026-12-06']))
+    $this->post(route('absences.store', $employee->key), absencePayload(['starts_on' => '2026-12-04', 'ends_on' => '2026-12-06']))
         ->assertSessionHasNoErrors();
 
     expect($employee->absence()->count())->toBe(2);
@@ -255,7 +256,7 @@ test('a document already in the system or attached twice is rejected', function 
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
     $employee->documents()->create(['key' => 'other', 'filename' => 'old.pdf', 'filepath' => 'old.pdf', 'sha256' => hash('sha256', '%PDF old')]);
 
-    $this->post(route('absences.store', $employee->id_card), absencePayload([
+    $this->post(route('absences.store', $employee->key), absencePayload([
         'documents' => [
             UploadedFile::fake()->createWithContent('copia.pdf', '%PDF old'),
             UploadedFile::fake()->createWithContent('a.pdf', '%PDF new'),
@@ -275,8 +276,8 @@ test('the absences of an employee of another company cannot be registered nor se
     createAbsenceCompany('alfa', 'Alfa');
     $employee = createAbsenceEmployee(createAbsenceCompany('zeta', 'Zeta'), 'Zoila');
 
-    $this->post(route('absences.store', $employee->id_card), absencePayload())->assertNotFound();
-    $this->get(route('absences.employee', $employee->id_card))->assertNotFound();
+    $this->post(route('absences.store', $employee->key), absencePayload())->assertNotFound();
+    $this->get(route('absences.employee', $employee->key))->assertNotFound();
 
     expect(Absence::count())->toBe(0);
 });
@@ -290,7 +291,7 @@ test('the page of an employee shows their absences and the days lost this year',
     $latest = createAbsence($employee, '2026-12-31', '2027-01-03');
     createAbsence(createAbsenceEmployee($company, 'Luis'), '2026-06-01', '2026-06-01');
 
-    $this->get(route('absences.employee', $employee->id_card))
+    $this->get(route('absences.employee', $employee->key))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('absence/employee')

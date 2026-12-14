@@ -273,11 +273,11 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                     }
                                 >
                                     {stats.employees.map((employee) => (
-                                        <TableRow key={employee.id_card}>
+                                        <TableRow key={employee.key}>
                                             <TableCell className="whitespace-normal">
                                                 <Link
                                                     href={absencesOfEmployee(
-                                                        employee.id_card,
+                                                        employee.key,
                                                     )}
                                                     className="font-medium hover:underline"
                                                 >

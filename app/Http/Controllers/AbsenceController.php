@@ -90,7 +90,7 @@ class AbsenceController extends Controller
             'message' => sprintf('Ausencia de %d %s registrada.', $days, $days === 1 ? 'día' : 'días'),
         ]);
 
-        return back(fallback: route('absences.employee', $employee->id_card));
+        return back(fallback: route('absences.employee', $employee->key));
     }
 
     /**

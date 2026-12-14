@@ -85,7 +85,7 @@ export default function AbsencesTable({
                                         <TableCell className="px-4">
                                             <Link
                                                 href={absencesOfEmployee(
-                                                    absence.employee.id_card,
+                                                    absence.employee.key,
                                                 )}
                                                 className="font-medium hover:underline"
                                             >

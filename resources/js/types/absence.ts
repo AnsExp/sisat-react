@@ -75,6 +75,7 @@ export type AbsenceDashboardStats = {
         days: number;
     }[];
     employees: {
+        key: string;
         id_card: string;
         full_name: string;
         workspace: string | null;

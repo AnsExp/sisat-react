@@ -61,7 +61,7 @@ export default function Employee({
             { title: 'Ausentismo', href: absencesIndex() },
             {
                 title: employee.full_name,
-                href: absencesOfEmployee(employee.id_card),
+                href: absencesOfEmployee(employee.key),
             },
         ],
     });

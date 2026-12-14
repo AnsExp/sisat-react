@@ -48,7 +48,7 @@ class AbsenceDashboardService
      *         buckets: list<array{from: string, to: string, medical_days: int, other_days: int}>,
      *     },
      *     workspaces: list<array{name: string, absences: int, employees: int, days: int}>,
-     *     employees: list<array{id_card: string, full_name: string, workspace: string|null, absences: int, days: int, medical_days: int}>,
+     *     employees: list<array{key: string, id_card: string, full_name: string, workspace: string|null, absences: int, days: int, medical_days: int}>,
      *     diagnoses: list<array{code: string, absences: int, days: int}>,
      * }
      */
@@ -106,6 +106,7 @@ class AbsenceDashboardService
             'employees' => $absences
                 ->groupBy('employee_id')
                 ->map(fn (Collection $absences) => [
+                    'key' => $absences->first()->employee->key,
                     'id_card' => $absences->first()->employee->id_card,
                     'full_name' => Str::squish($absences->first()->employee->display_name()),
                     'workspace' => $absences->first()->employee->workspace?->name,

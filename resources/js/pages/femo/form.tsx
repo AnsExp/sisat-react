@@ -354,7 +354,7 @@ function FemoForm({
 
         try {
             const response = await fetch(
-                FemoController.store.url(employee.id_card),
+                FemoController.store.url(employee.key),
                 {
                     method: 'POST',
                     body: new FormData(event.currentTarget),
