@@ -14,6 +14,18 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [ ] Unificar las listas sueltas con el catálogo: la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php` y las de atención prioritaria del FEMO.
   - Ya existen los modelos `VulnerabilityGroup` y `EmployeeVulnerability`, el filtro en `employees/dashboard` y la página SISAT `information-analysis/vulnerable-groups-followup`. Revisar qué se reutiliza.
 - [ ] **Indicadores generales de la empresa**
+  - [ ] **Horas trabajadas** (acumuladas y por empleado): el indicador está vacío porque el sistema no tiene de dónde tomar las horas. **Sin decidir cómo obtenerlas.**
+    - Lo más probable: una API conectada al marcado biométrico de la empresa.
+    - Alternativa considerada: que cada empleado inicie sesión y marque el inicio de su jornada.
+    - De este dato dependen también los índices de frecuencia y gravedad (ver `workplace-accidents`) y la tasa de ausentismo.
+- [ ] **Profesionales que firman los documentos** (propuesta, pendiente de aprobación)
+  - Normativa (Acuerdo 00004-2026, Art. 19): con 1 a 99 trabajadores (categorías I a III) el médico hace visitas periódicas documentadas, mínimo 40 minutos al mes por trabajador; desde 100 (IV y V) es personal permanente, 8 horas diarias. Con 1 a 24 trabajadores y riesgo bajo, la empresa está exceptuada del SISAT (Art. 25).
+  - [ ] Tabla `professionals`: nombre, cédula, tipo (médico, psicólogo, enfermería, técnico SST), registro ACESS/SENESCYT o MDT y `user_id` opcional. Sin `company_id`: un médico externo puede atender a varias empresas.
+  - [ ] Tabla `company_professional`: modalidad (visitas o permanente), fechas de inicio y fin, y si es el predeterminado.
+  - [ ] Representante legal como columnas de `companies` (nombre, cédula y cargo), en lugar de una tabla de metadatos.
+  - [ ] Al emitir un documento, elegir al firmante y guardar una copia de sus datos y de los del representante legal, para que los documentos antiguos no cambien si cambia la persona.
+  - Por decidir: si cada empresa ve solo a sus médicos (recomendado) o hay un catálogo compartido, y si la firma es a mano o electrónica.
+  - Más adelante: registrar las visitas y comprobar los 40 minutos mensuales por trabajador.
 
 ## Módulos iniciados
 
@@ -104,6 +116,9 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 
 ## Errores y deuda conocida
 
+- [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
+- [ ] **45 pruebas fallan en la suite completa** (al 2026-12-13): empresas, empleados, espacios de trabajo, dashboard, FEMO, `SisatController` y página 404. Pueden ocultar errores nuevos.
+- [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
 - [ ] **Edición de empleados**: `EmployeeRequest` usa `$this->route('company')`, que ya no existe; `EmployeeService::update()` no guarda campos; `EmployeeController::update()` redirige a `employees.show` sin el empleado y el mensaje dice "creado". El modal no permite asignar la CIUO.
 - [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya no existe (errores de `tsc` en `employees/index`, `employees/dashboard`, `companies/show`, `employee-import-dialog`) y fallan los tests que esperan `company.slug` (empleados y FEMO).
 - [ ] **Asignación usuario ↔ empresa**: `EnsureUserHasCompany` ya bloquea sin empresa, pero `CurrentCompany::get()` cae en la primera empresa y `allowed()` devuelve todas. Falta la relación y decidir cómo se crea la primera empresa.
