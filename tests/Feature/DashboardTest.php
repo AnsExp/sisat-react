@@ -1,9 +1,19 @@
 <?php
 
 use App\Enums\RiskLevel;
+use App\Enums\WorkStaff;
 use App\Models\CIIU;
 use App\Models\Company;
+use App\Models\Employee;
+use App\Models\EmployeeVulnerability;
+use App\Models\SisatActivity;
+use App\Models\SisatModule;
+use App\Models\SisatResult;
 use App\Models\User;
+use App\Models\VulnerabilityGroup;
+use App\Models\Workspace;
+use App\Modules\ActivityCalculator;
+use App\Modules\ModuleChecker;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to the login page', function () {
@@ -19,21 +29,90 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('the dashboard sends the chart data', function () {
+test('the dashboard sends the overview of the current company', function () {
+    ActivityCalculator::flush();
+    ModuleChecker::flush();
+    $this->travelTo('2026-12-14 10:00');
     $this->actingAs(User::factory()->superAdmin()->create());
-    createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
+    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = createDashboardCompany('Alfa', $ciiu);
+    $other = createDashboardCompany('Zeta', $ciiu);
+    $production = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
+    Workspace::forceCreate(['name' => 'Bodega', 'company_id' => $company->id]);
+
+    $this->travelTo('2026-11-20 10:00');
+    $ana = createDashboardEmployee($company, 'Ana', $production);
+    $this->travelTo('2026-12-02 10:00');
+    $luis = createDashboardEmployee($company, 'Luis', $production);
+    $this->travelTo('2026-12-14 10:00');
+    $zoila = createDashboardEmployee($other, 'Zoila');
+
+    $ana->absence()->create(['starts_on' => '2026-12-13', 'ends_on' => '2026-12-15', 'cause' => 'common_illness']);
+    $luis->absence()->create(['starts_on' => '2026-03-02', 'ends_on' => '2026-03-03', 'cause' => 'personal_leave']);
+    $zoila->absence()->create(['starts_on' => '2026-12-14', 'ends_on' => '2026-12-14', 'cause' => 'common_illness']);
+
+    $pregnancy = VulnerabilityGroup::forceCreate(['slug' => 'embarazo', 'name' => 'Embarazo']);
+    $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
+    EmployeeVulnerability::forceCreate(['employee_id' => $ana->id, 'vulnerability_group_id' => $pregnancy->id, 'valid_from' => '2026-04-01', 'valid_to' => '2026-12-31']);
+    EmployeeVulnerability::forceCreate(['employee_id' => $luis->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2025-01-01', 'valid_to' => null]);
+    EmployeeVulnerability::forceCreate(['employee_id' => $luis->id, 'vulnerability_group_id' => $pregnancy->id, 'valid_from' => '2025-01-01', 'valid_to' => '2025-06-30']);
+
+    $module = SisatModule::forceCreate(['name' => 'Accidentes de trabajo', 'slug' => 'workplace-accidents']);
+    $accidents = SisatActivity::forceCreate([
+        'name' => 'Investigación de accidentes',
+        'slug' => 'accident-investigation-procedure',
+        'sisat_module_id' => $module->id,
+        'responsable' => WorkStaff::SECURITY_MONITOR,
+        'rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['low']]],
+    ]);
+    foreach ([['accident_with_leave', '2026-12-01', $company], ['incident', '2026-12-05', $company], ['incident', '2026-02-10', $company], ['incident', '2025-11-30', $company], ['accident_with_leave', '2026-12-01', $other]] as [$type, $date, $owner]) {
+        SisatResult::forceCreate(['company_id' => $owner->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => $type, 'date' => $date, 'status' => 'registered']]);
+    }
 
     $this->get(route('dashboard'))
+        ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard')
-            ->has('companies')
-            ->has('kpis', 4)
-            ->has('moduleCompliance', 6)
-            ->has('incidents', 6)
-            ->has('riskLevels', 3)
-            ->has('exams', 4)
+            ->where('selectedCompanyId', $company->id)
+            ->missing('stats')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('stats.employees', ['total' => 2, 'new_this_month' => 1])
+                ->where('stats.modules.0.slug', 'workplace-accidents')
+                ->where('stats.sisat.activities', 1)
+                ->where('stats.absences.year', 2026)
+                ->where('stats.absences.lost_days', 4)
+                ->where('stats.accidents.year', ['accident_with_leave' => 1, 'accident_without_leave' => 0, 'incident' => 2])
+                ->has('stats.accidents.months', 12)
+                ->where('stats.accidents.months.0', ['from' => '2026-01-01', 'to' => '2026-01-31', 'counts' => ['accident_with_leave' => 0, 'accident_without_leave' => 0, 'incident' => 0]])
+                ->where('stats.accidents.months.11', ['from' => '2026-12-01', 'to' => '2026-12-14', 'counts' => ['accident_with_leave' => 1, 'accident_without_leave' => 0, 'incident' => 1]])
+                ->where('stats.vulnerability_groups', [
+                    ['slug' => 'discapacidad', 'name' => 'Discapacidad', 'employees' => 1],
+                    ['slug' => 'embarazo', 'name' => 'Embarazo', 'employees' => 1],
+                ])
+                ->where('stats.workspaces', [['name' => 'Producción', 'employees' => 2], ['name' => 'Bodega', 'employees' => 0]])
+                ->where('stats.attention.absent_today_total', 1)
+                ->where('stats.attention.absent_today.0', ['key' => $ana->key, 'full_name' => 'Ana Pérez', 'cause' => 'Enfermedad común', 'ends_on' => '2026-12-15'])
+                ->where('stats.attention.expiring_vulnerabilities_total', 1)
+                ->where('stats.attention.expiring_vulnerabilities.0', ['key' => $ana->key, 'full_name' => 'Ana Pérez', 'group' => 'Embarazo', 'valid_to' => '2026-12-31'])
+            )
         );
 });
+
+/**
+ * Creates an employee of the company.
+ */
+function createDashboardEmployee(Company $company, string $firstName, ?Workspace $workspace = null): Employee
+{
+    return Employee::forceCreate([
+        'key' => Employee::generateKey(),
+        'first_name' => $firstName,
+        'last_name' => 'Pérez',
+        'id_card' => fake()->unique()->numerify('##########'),
+        'birthday' => '1990-01-01',
+        'company_id' => $company->id,
+        'workspace_id' => $workspace?->id,
+    ]);
+}
 
 /**
  * Creates a company with the minimum required data.

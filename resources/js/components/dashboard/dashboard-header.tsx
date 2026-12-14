@@ -4,9 +4,7 @@ type DashboardHeaderProps = {
     company: Company;
 };
 
-export default function DashboardHeader({
-    company,
-}: DashboardHeaderProps) {
+export default function DashboardHeader({ company }: DashboardHeaderProps) {
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

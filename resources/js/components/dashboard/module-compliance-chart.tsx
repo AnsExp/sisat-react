@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Link } from '@inertiajs/react';
 import {
     Card,
     CardContent,
@@ -6,26 +6,21 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-} from '@/components/ui/chart';
-import type { ChartConfig } from '@/components/ui/chart';
 import { cn } from '@/lib/utils';
-import type { ModuleComplianceItem } from '@/types';
-
-const chartConfig = {
-    completed: { label: 'Cumplimiento (%)', color: 'var(--chart-2)' },
-} satisfies ChartConfig;
+import { module as sisatModule } from '@/routes/sisat';
+import type { DashboardStats } from '@/types';
 
 type ModuleComplianceChartProps = {
-    data: ModuleComplianceItem[];
+    modules: DashboardStats['modules'];
     className?: string;
 };
 
+/**
+ * Progress of each SISAT module as a labelled bar: the names are too long
+ * for a chart axis. Each row leads to its module.
+ */
 export default function ModuleComplianceChart({
-    data,
+    modules,
     className,
 }: ModuleComplianceChartProps) {
     return (
@@ -33,46 +28,55 @@ export default function ModuleComplianceChart({
             <CardHeader>
                 <CardTitle>Cumplimiento por módulo</CardTitle>
                 <CardDescription>
-                    Porcentaje de actividades SISAT completadas
+                    Avance promedio de las actividades SISAT que aplican a la
+                    empresa
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer
-                    config={chartConfig}
-                    className="aspect-auto h-72 w-full"
-                >
-                    <BarChart
-                        accessibilityLayer
-                        data={data}
-                        layout="vertical"
-                        margin={{ left: 16 }}
-                    >
-                        <CartesianGrid horizontal={false} />
-                        <XAxis
-                            type="number"
-                            domain={[0, 100]}
-                            tickLine={false}
-                            axisLine={false}
-                            tickFormatter={(value) => `${value}%`}
-                        />
-                        <YAxis
-                            dataKey="module"
-                            type="category"
-                            tickLine={false}
-                            axisLine={false}
-                            width={110}
-                        />
-                        <ChartTooltip
-                            cursor={false}
-                            content={<ChartTooltipContent />}
-                        />
-                        <Bar
-                            dataKey="completed"
-                            fill="var(--color-completed)"
-                            radius={4}
-                        />
-                    </BarChart>
-                </ChartContainer>
+                {modules.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                        Ninguna actividad SISAT aplica a la empresa.
+                    </p>
+                ) : (
+                    <ul className="flex flex-col gap-1">
+                        {modules.map((module) => {
+                            const progress = Math.round(module.progress);
+
+                            return (
+                                <li key={module.slug}>
+                                    <Link
+                                        href={sisatModule(module.slug)}
+                                        className="grid gap-1.5 rounded-md px-2 py-1.5 hover:bg-muted/50"
+                                    >
+                                        <span className="flex items-baseline justify-between gap-3 text-sm">
+                                            <span className="line-clamp-1">
+                                                {module.name}
+                                            </span>
+                                            <span className="font-medium tabular-nums">
+                                                {progress} %
+                                            </span>
+                                        </span>
+                                        <span
+                                            className="h-2 overflow-hidden rounded-full bg-muted"
+                                            role="meter"
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            aria-valuenow={progress}
+                                            aria-label={module.name}
+                                        >
+                                            <span
+                                                className="block h-full rounded-full bg-[#338ced] dark:bg-[#519ced]"
+                                                style={{
+                                                    width: `${progress}%`,
+                                                }}
+                                            />
+                                        </span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
             </CardContent>
         </Card>
     );

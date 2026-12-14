@@ -1,35 +1,46 @@
-import { Head } from '@inertiajs/react';
+import { Deferred, Head, Link } from '@inertiajs/react';
+import TrendChart from '@/components/absences/dashboard/trend-chart';
+import AccidentsChart from '@/components/dashboard/accidents-chart';
+import AttentionCard from '@/components/dashboard/attention-card';
+import CountList from '@/components/dashboard/count-list';
 import DashboardHeader from '@/components/dashboard/dashboard-header';
-import ExamsChart from '@/components/dashboard/exams-chart';
-import IncidentsChart from '@/components/dashboard/incidents-chart';
 import KpiCards from '@/components/dashboard/kpi-cards';
 import ModuleComplianceChart from '@/components/dashboard/module-compliance-chart';
-import RiskLevelChart from '@/components/dashboard/risk-level-chart';
+import { Skeleton } from '@/components/ui/skeleton';
 import { dashboard } from '@/routes';
-import type {
-    Company,
-    DashboardKpi,
-    ExamsItem,
-    IncidentsItem,
-    ModuleComplianceItem,
-    RiskLevelItem,
-} from '@/types';
+import { dashboard as absencesDashboard } from '@/routes/absences';
+import { dashboard as employeesDashboard } from '@/routes/employees';
+import { dashboard as vulnerabilityGroupsDashboard } from '@/routes/vulnerability-groups';
+import type { Company, DashboardStats } from '@/types';
 
 type DashboardProps = {
     currentCompany: Company;
-    kpis: DashboardKpi[];
-    moduleCompliance: ModuleComplianceItem[];
-    incidents: IncidentsItem[];
-    riskLevels: RiskLevelItem[];
-    exams: ExamsItem[];
+    stats?: DashboardStats;
 };
 
+function DashboardSkeleton() {
+    return (
+        <div className="flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                {Array.from({ length: 5 }, (_, index) => (
+                    <Skeleton key={index} className="h-28 rounded-xl" />
+                ))}
+            </div>
+            <Skeleton className="h-56 rounded-xl" />
+            <div className="grid gap-4 lg:grid-cols-2">
+                <Skeleton className="h-96 rounded-xl" />
+                <Skeleton className="h-96 rounded-xl" />
+            </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+                <Skeleton className="h-72 rounded-xl" />
+                <Skeleton className="h-72 rounded-xl" />
+            </div>
+        </div>
+    );
+}
+
 export default function Dashboard({
-    kpis,
-    moduleCompliance,
-    incidents,
-    riskLevels,
-    exams,
+    stats,
     currentCompany: company,
 }: DashboardProps) {
     return (
@@ -38,25 +49,70 @@ export default function Dashboard({
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4">
                 <DashboardHeader company={company} />
 
-                <div>
-                    <KpiCards kpis={kpis} />
+                <Deferred data="stats" fallback={<DashboardSkeleton />}>
+                    {stats && (
+                        <div className="flex flex-col gap-4">
+                            <KpiCards stats={stats} />
 
-                    <div className="grid gap-4 lg:grid-cols-7">
-                        <ModuleComplianceChart
-                            data={moduleCompliance}
-                            className="lg:col-span-4"
-                        />
-                        <RiskLevelChart
-                            data={riskLevels}
-                            className="lg:col-span-3"
-                        />
-                    </div>
+                            <AttentionCard attention={stats.attention} />
 
-                    <div className="grid gap-4 lg:grid-cols-2">
-                        <IncidentsChart data={incidents} />
-                        <ExamsChart data={exams} />
-                    </div>
-                </div>
+                            <div className="grid gap-4 lg:grid-cols-2">
+                                <ModuleComplianceChart
+                                    modules={stats.modules}
+                                />
+                                <AccidentsChart accidents={stats.accidents} />
+                            </div>
+
+                            <div className="grid gap-4 lg:grid-cols-2">
+                                <div className="flex flex-col gap-2">
+                                    <TrendChart trend={stats.absences.trend} />
+                                    <Link
+                                        href={absencesDashboard()}
+                                        className="self-end text-xs text-muted-foreground underline-offset-4 hover:underline"
+                                    >
+                                        Ver el dashboard de ausentismo
+                                    </Link>
+                                </div>
+                                <div className="grid gap-4">
+                                    <CountList
+                                        title="Empleados por área"
+                                        description="Áreas de trabajo de la empresa"
+                                        rows={stats.workspaces.map(
+                                            (workspace) => ({
+                                                key: workspace.name,
+                                                label: workspace.name,
+                                                count: workspace.employees,
+                                            }),
+                                        )}
+                                        unit={['empleado', 'empleados']}
+                                        emptyMessage="La empresa no tiene áreas de trabajo."
+                                        link={{
+                                            label: 'Ver empleados',
+                                            href: employeesDashboard(),
+                                        }}
+                                    />
+                                    <CountList
+                                        title="Grupos vulnerables"
+                                        description="Empleados con una condición vigente hoy"
+                                        rows={stats.vulnerability_groups.map(
+                                            (group) => ({
+                                                key: group.slug,
+                                                label: group.name,
+                                                count: group.employees,
+                                            }),
+                                        )}
+                                        unit={['empleado', 'empleados']}
+                                        emptyMessage="Ningún empleado tiene una condición de vulnerabilidad vigente."
+                                        link={{
+                                            label: 'Ver grupos',
+                                            href: vulnerabilityGroupsDashboard(),
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </Deferred>
             </div>
         </>
     );
