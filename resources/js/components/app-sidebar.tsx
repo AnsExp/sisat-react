@@ -6,6 +6,7 @@ import {
     FileText,
     Info,
     HeartHandshake,
+    User2,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -37,6 +38,7 @@ import vulnerabilityGroups from '@/routes/vulnerability-groups';
 import femo from '@/routes/femo';
 import info from '@/routes/info';
 import companies from '@/routes/companies';
+import users from '@/routes/users';
 
 const mainNavItems: NavItem[] = [
     {
@@ -81,6 +83,12 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const footerUsersItem: NavItem = {
+    title: 'Usuarios',
+    href: users.index(),
+    icon: User2,
+};
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Empresas',
@@ -92,11 +100,16 @@ const footerNavItems: NavItem[] = [
         href: info.show(),
         icon: Info,
     },
+    footerUsersItem,
 ];
 
 export function AppSidebar() {
 
-    const { currentCompany, allowedCompanies } = usePage().props;
+    const { auth, currentCompany, allowedCompanies } = usePage().props;
+    /** Only super admins manage users. */
+    const visibleFooterNavItems = auth.user.is_super_admin
+        ? footerNavItems
+        : footerNavItems.filter((item) => item !== footerUsersItem);
     const [switching, setSwitching] = useState(false);
 
     const switchCompany = (slug: string) => {
@@ -148,7 +161,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter items={visibleFooterNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

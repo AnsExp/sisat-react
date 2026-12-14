@@ -12,8 +12,11 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [x] Catálogo común a todas las empresas, definido solo en `VulnerabilityGroupSeeder` (sin CRUD en pantalla).
   - [x] Dashboard `/vulnerability-groups/dashboard`: hasta 4 periodos para comparar, barras por grupo y periodo, evolución mensual (trimestral o anual en rangos largos) y tabla. Un empleado cuenta si su condición está vigente en algún momento del periodo.
   - [x] Empleados de cada grupo en un rango de fechas: `/vulnerability-groups/{slug}`.
-  - [ ] Quitar el CRUD que queda en el backend (rutas `store`, `update` y `destroy`, `VulnerabilityGroupService`, `VulnerabilityGroupRequest`, `vulnerability-group-form-dialog.tsx` y sus pruebas): pendiente de aprobación.
-  - [ ] Asignar grupos a cada empleado (`employee_vulnerabilities`, con vigencia) desde su ficha.
+  - [ ] Quitar el CRUD que queda (`VulnerabilityGroupService`, `VulnerabilityGroupRequest`, `vulnerability-group-form-dialog.tsx` y sus pruebas): pendiente de aprobación. Las rutas `store`/`update` ya no existen, así que `vulnerability-group-form-dialog.tsx` da errores de `tsc`.
+  - [x] Asignar el grupo a cada empleado desde el modal del empleado, en un formulario aparte de los datos personales (`EmployeeController::vulnerability`, `EmployeeVulnerabilityRequest`, `EmployeeService::updateVulnerability`, ruta `employees.vulnerability`).
+    - Un grupo nuevo empieza hoy (`valid_from`); conservar el grupo conserva su fecha de inicio y solo cambia la fecha límite (opcional, no pasada) y las notas.
+    - Cambiar o quitar el grupo cierra el vigente con `valid_to` = ayer, para no perder el historial que lee el dashboard; si había empezado hoy se borra (corrección del mismo día).
+    - Solo se puede registrar en un empleado ya guardado. Cualquiera de los dos formularios cierra el modal al guardar: lo no guardado del otro se pierde.
   - [ ] Unificar las listas sueltas con el catálogo: la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php` y las de atención prioritaria del FEMO.
   - Ya existen los modelos `VulnerabilityGroup` y `EmployeeVulnerability`, el filtro en `employees/dashboard` y la página SISAT `information-analysis/vulnerable-groups-followup`. Revisar qué se reutiliza.
 - [ ] **Indicadores generales de la empresa**
@@ -122,12 +125,23 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 - [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
 - [ ] **45 pruebas fallan en la suite completa** (al 2026-12-13): empresas, empleados, espacios de trabajo, dashboard, FEMO, `SisatController` y página 404. Pueden ocultar errores nuevos.
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
-- [ ] **Edición de empleados**: `EmployeeRequest` usa `$this->route('company')`, que ya no existe; `EmployeeService::update()` no guarda campos; `EmployeeController::update()` redirige a `employees.show` sin el empleado y el mensaje dice "creado". El modal no permite asignar la CIUO.
+- [x] **Edición de empleados**: `EmployeeRequest` usa `CurrentCompany`, `EmployeeService::update()` guarda los campos y `update()` vuelve a la ficha del empleado.
+  - [x] CIUO en el modal del empleado: se busca por código o título (`Ciuo::search`, sin límite de resultados) con el botón "Buscar" y se elige una coincidencia (`components/employees/ciuo-search-field.tsx`).
+  - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
+  - [ ] La ficha del empleado (`employees.show`) no comprueba que sea de la empresa actual (fallan 2 pruebas de `EmployeeControllerTest`). `employees.vulnerability` sí lo comprueba.
+- [ ] **`CiiuResource`**: la clase se renombró, pero 5 archivos siguen importando `CIIUResource`. En Windows funciona (no distingue mayúsculas); en un servidor Linux dará "class not found".
 - [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya no existe (errores de `tsc` en `employees/index`, `employees/dashboard`, `companies/show`, `employee-import-dialog`) y fallan los tests que esperan `company.slug` (empleados y FEMO).
 - [ ] **Asignación usuario ↔ empresa**
   - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
   - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
   - [ ] Definir qué puede hacer cada rol (permisos, policies).
-  - [ ] Pantalla para asignar usuarios y roles a una empresa.
+  - [x] CRUD de usuarios en `/users` (`UserController`, `UserRequest`, `UserService`), con empresas y roles en el mismo formulario: con "super administrador" marcado no se eligen roles; sin marcar, hay que elegir al menos una empresa y al menos un rol en cada una. `User::companyRoles()` lee los roles de todas las empresas (`roles()` de Spatie solo ve la actual).
+    - Solo los super administradores gestionan usuarios (gate `manage-users`; el menú "Usuarios" se oculta a los demás). **Confirmar esta decisión.**
+    - Los usuarios creados, o a los que se les cambia el correo, quedan con el correo verificado. **Confirmar**, o que verifiquen ellos mismos.
+    - Al marcar "super administrador" se borran sus roles por empresa.
+    - Un super administrador no puede quitarse su propio rol ni eliminarse a sí mismo desde esta pantalla.
+    - [ ] Los usuarios existentes sin roles deberán recibir al menos una empresa la próxima vez que se editen.
+    - [ ] Por decidir: no se puede dejar a un usuario sin empresas para quitarle el acceso; hoy la única forma es eliminarlo. ¿Permitir usuarios sin empresas?
+    - [ ] `pages/users/show.tsx` es una copia de la ficha del empleado y no tiene ruta: borrarla o convertirla en la ficha del usuario.
   - [ ] Quién puede crear, editar y eliminar empresas (`CompanyController`): hoy cualquier usuario con acceso; el listado muestra todas las empresas.
 - [ ] `FemoRequest` y `femo/form.tsx` repiten las listas de grupo sanguíneo y lateralidad; podrían usar los enums `BloodType` y `Laterality`.

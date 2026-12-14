@@ -10,6 +10,7 @@ use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\SisatController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VulnerabilityGroupController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\EnsureUserHasCompany;
@@ -99,6 +100,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::put('/{company:slug}', [CompanyController::class, 'update'])->name('companies.update');
         Route::delete('/{company:slug}', [CompanyController::class, 'destroy'])->name('companies.destroy');
         Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
+
+    });
+
+    Route::prefix('/users')->middleware('can:manage-users')->group(function () {
+
+        Route::get('/', [UserController::class, 'index'])->name('users.index');
+        Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/', [UserController::class, 'store'])->name('users.store');
 
     });
 

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('sisat_module_id')->nullable(false)->constrained('sisat_modules')->cascadeOnDelete();
             $table->string('name')->nullable(false);
-            $table->string('slug')->nullable(false);
+            $table->string('slug')->nullable(false)->unique(true);
             $table->string('responsable')->nullable(false);
             $table->string('support')->nullable(true);
             $table->jsonb('rules')->nullable(false);
