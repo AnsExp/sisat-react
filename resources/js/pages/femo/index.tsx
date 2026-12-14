@@ -25,7 +25,7 @@ type IndexProps = {
 /**
  * Query string of the filters, without the empty ones nor the default sort,
  * so the URL stays short.
-*/
+ */
 function filtersQuery(
     filters: EmployeeFilters,
 ): Record<string, string | number> {

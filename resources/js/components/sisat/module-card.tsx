@@ -43,7 +43,12 @@ export default function ModuleCard({
                         <div className="flex min-w-0 flex-col gap-1">
                             <span className="font-semibold">
                                 {module.name}
-                                <Button asChild className='ms-2 text-xs' variant={'outline'} size={'sm'}>
+                                <Button
+                                    asChild
+                                    className="ms-2 text-xs"
+                                    variant={'outline'}
+                                    size={'sm'}
+                                >
                                     <Link href={sisat.module({ module })}>
                                         Ver detalles
                                     </Link>
@@ -89,7 +94,13 @@ export default function ModuleCard({
                         <ul className="divide-y border-t">
                             {activities.map((activity) => (
                                 <li key={activity.id}>
-                                    <Link className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6" href={sisat.activity({ module, activity })}>
+                                    <Link
+                                        className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
+                                        href={sisat.activity({
+                                            module,
+                                            activity,
+                                        })}
+                                    >
                                         <div className="flex min-w-0 flex-col gap-1">
                                             <span className="text-sm font-medium">
                                                 {activity.name}
@@ -98,13 +109,12 @@ export default function ModuleCard({
                                                 <span className="flex items-start gap-1 text-xs text-muted-foreground">
                                                     <UserRound className="mt-px size-3.5 shrink-0" />
                                                     {activity.responsable}
-                                                    {
-                                                        activity.support &&
+                                                    {activity.support && (
                                                         <>
                                                             <UsersRound className="mt-px size-3.5 shrink-0" />
                                                             {activity.support}
                                                         </>
-                                                    }
+                                                    )}
                                                 </span>
                                             )}
                                         </div>

@@ -72,11 +72,14 @@ export default function ProcessesTable({
         pageName,
     );
 
-    console.log(processes)
+    console.log(processes);
 
     return (
         <Card
-            className={cn('gap-0 py-0 transition-opacity', isLoading && 'opacity-50')}
+            className={cn(
+                'gap-0 py-0 transition-opacity',
+                isLoading && 'opacity-50',
+            )}
             aria-busy={isLoading}
         >
             <CardHeader className="flex flex-row items-center justify-between gap-4 border-b px-5 py-4">
@@ -147,11 +150,18 @@ export default function ProcessesTable({
                                     <TableCell className="px-5">
                                         <div className="flex justify-end gap-1">
                                             {process.process_map ? (
-                                                <Button asChild
+                                                <Button
+                                                    asChild
                                                     variant="ghost"
                                                     size="sm"
                                                 >
-                                                    <a href={document(process.process_map).url}>
+                                                    <a
+                                                        href={
+                                                            document(
+                                                                process.process_map,
+                                                            ).url
+                                                        }
+                                                    >
                                                         <Download />
                                                         Descargar
                                                     </a>

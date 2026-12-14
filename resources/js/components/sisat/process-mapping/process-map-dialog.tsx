@@ -49,17 +49,23 @@ export default function ProcessMapDialog({
                     <DialogDescription>{process?.name}</DialogDescription>
                 </DialogHeader>
 
-                <Form action={
-                    sisat.result({
+                <Form
+                    action={sisat.result({
                         company,
                         module,
                         activity,
-                    })
-                } onSuccess={onClose} className="grid gap-4">
+                    })}
+                    onSuccess={onClose}
+                    className="grid gap-4"
+                >
                     {({ processing, errors }) => (
                         <>
-                            <input type='hidden' name='result[id]' value={process?.id} />
-                            <input type='hidden' name='step' value='map' />
+                            <input
+                                type="hidden"
+                                name="result[id]"
+                                value={process?.id}
+                            />
+                            <input type="hidden" name="step" value="map" />
                             <Field>
                                 <FieldLabel htmlFor="process-map-document">
                                     <FileUp className="size-4" />
@@ -83,7 +89,9 @@ export default function ProcessMapDialog({
                                         Cancelar
                                     </Button>
                                 </DialogClose>
-                                <Button type="submit" disabled={processing}>Guardar</Button>
+                                <Button type="submit" disabled={processing}>
+                                    Guardar
+                                </Button>
                             </DialogFooter>
                         </>
                     )}

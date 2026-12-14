@@ -1,8 +1,5 @@
-interface ModuleProps { }
+interface ModuleProps {}
 
-export default function Index({ }: ModuleProps) {
-    return (
-        <>
-        </>
-    );
+export default function Index({}: ModuleProps) {
+    return <></>;
 }

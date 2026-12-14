@@ -72,8 +72,8 @@ function GlobalProgressCard({ compliance }: { compliance: SisatCompliance }) {
         compliance.progress >= 100
             ? 'completed'
             : compliance.progress > 0
-                ? 'in_progress'
-                : 'pending';
+              ? 'in_progress'
+              : 'pending';
 
     return (
         <Card className="py-5">
@@ -120,14 +120,15 @@ function SisatSkeleton() {
     );
 }
 
-export default function Index({ currentCompany: company, compliance }: IndexProps) {
+export default function Index({
+    currentCompany: company,
+    compliance,
+}: IndexProps) {
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [openModuleIds, setOpenModuleIds] = useState<number[]>([]);
 
     setLayoutProps({
-        breadcrumbs: [
-            { title: 'SISAT', href: sisat.show() },
-        ],
+        breadcrumbs: [{ title: 'SISAT', href: sisat.show() }],
     });
 
     const setModuleOpen = (moduleId: number, isOpen: boolean) =>
@@ -152,8 +153,8 @@ export default function Index({ currentCompany: company, compliance }: IndexProp
                 statusFilter === 'all'
                     ? module.activities
                     : module.activities.filter(
-                        (activity) => activity.status === statusFilter,
-                    ),
+                          (activity) => activity.status === statusFilter,
+                      ),
         }))
         .filter(
             ({ activities }) => statusFilter === 'all' || activities.length > 0,
@@ -268,9 +269,9 @@ export default function Index({ currentCompany: company, compliance }: IndexProp
                                                     allOpen
                                                         ? []
                                                         : visibleModules.map(
-                                                            ({ module }) =>
-                                                                module.id,
-                                                        ),
+                                                              ({ module }) =>
+                                                                  module.id,
+                                                          ),
                                                 )
                                             }
                                         >

@@ -48,9 +48,7 @@ function AnimatedProgressBar({ percentage }: { percentage: number }) {
     useEffect(() => {
         // Two frames, so the empty bar is painted before it starts to fill.
         let frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() =>
-                setShownPercentage(percentage),
-            );
+            frame = requestAnimationFrame(() => setShownPercentage(percentage));
         });
 
         return () => cancelAnimationFrame(frame);

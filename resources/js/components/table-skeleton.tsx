@@ -1,10 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function TableSkeleton({
-    rows = 8,
-}: {
-    rows?: number;
-}) {
+export default function TableSkeleton({ rows = 8 }: { rows?: number }) {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 rounded-xl border p-4">

@@ -136,18 +136,14 @@ export default function Dashboard({
         (nextFilters: EmployeeDashboardFilters) => {
             setFilters(nextFilters);
 
-            router.get(
-                employeesDashboard().url,
-                filtersQuery(nextFilters),
-                {
-                    only: ['stats', 'filters'],
-                    preserveState: true,
-                    preserveScroll: true,
-                    replace: true,
-                    onStart: () => setIsRefreshing(true),
-                    onFinish: () => setIsRefreshing(false),
-                },
-            );
+            router.get(employeesDashboard().url, filtersQuery(nextFilters), {
+                only: ['stats', 'filters'],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onStart: () => setIsRefreshing(true),
+                onFinish: () => setIsRefreshing(false),
+            });
         },
         [company.slug],
     );

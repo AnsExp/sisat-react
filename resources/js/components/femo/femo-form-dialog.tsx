@@ -10,7 +10,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Field, FieldContent, FieldLabel, FieldTitle } from '@/components/ui/field';
+import {
+    Field,
+    FieldContent,
+    FieldLabel,
+    FieldTitle,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -118,14 +123,13 @@ export default function FemoFormDialog({
                 </DialogHeader>
 
                 {/* Mounted only while open, so every opening starts on the first step. */}
-                {
-                    employee &&
+                {employee && (
                     <FemoForm
                         employee={employee}
                         company={company}
                         onClose={() => onOpenChange(false)}
                     />
-                }
+                )}
             </DialogContent>
         </Dialog>
     );
@@ -278,41 +282,50 @@ function FemoForm({
                             />
                             <FormField
                                 label="Fecha de atención"
-                                type='date'
+                                type="date"
                                 required
                             />
                             <FormField
                                 label="Fecha de ingreso"
-                                type='date'
+                                type="date"
                                 required
                             />
                             <FormField
                                 label="Fecha de retiro"
-                                type='date'
+                                type="date"
                                 required
                             />
                         </div>
 
                         <RadioGroup className="grid-cols-4" required>
-                            {evaluationTypeOptions.map(option => (
-                                <FieldLabel htmlFor={'femo-form-' + option.value}>
+                            {evaluationTypeOptions.map((option) => (
+                                <FieldLabel
+                                    htmlFor={'femo-form-' + option.value}
+                                >
                                     <Field orientation="horizontal">
                                         <FieldContent>
-                                            <FieldTitle>{option.label}</FieldTitle>
+                                            <FieldTitle>
+                                                {option.label}
+                                            </FieldTitle>
                                         </FieldContent>
-                                        <RadioGroupItem value={option.value} id={'femo-form-' + option.value} required />
+                                        <RadioGroupItem
+                                            value={option.value}
+                                            id={'femo-form-' + option.value}
+                                            required
+                                        />
                                     </Field>
                                 </FieldLabel>
                             ))}
                         </RadioGroup>
 
                         <Field>
-                            <FieldLabel htmlFor='femo-step-2-observations'>Observación</FieldLabel>
-                            <Textarea id='femo-step-2-observations' />
+                            <FieldLabel htmlFor="femo-step-2-observations">
+                                Observación
+                            </FieldLabel>
+                            <Textarea id="femo-step-2-observations" />
                         </Field>
-                    </>
+                    </>,
                 )}
-
             </div>
 
             <DialogFooter className="border-t px-6 py-4 sm:justify-between">
@@ -378,7 +391,7 @@ function Stepper({
                                 className={cn(
                                     'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
                                     isCurrent &&
-                                    'border-primary bg-primary text-primary-foreground',
+                                        'border-primary bg-primary text-primary-foreground',
                                     isDone && 'border-primary text-primary',
                                 )}
                             >

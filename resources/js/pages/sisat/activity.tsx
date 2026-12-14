@@ -1,8 +1,5 @@
-interface ActivityProps { }
+interface ActivityProps {}
 
-export default function Activity({ }: ActivityProps) {
-    return (
-        <>
-        </>
-    );
+export default function Activity({}: ActivityProps) {
+    return <></>;
 }

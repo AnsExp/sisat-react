@@ -52,16 +52,18 @@ export default function ProcessFormDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <Form action={
-                    sisat.result({
+                <Form
+                    action={sisat.result({
                         company,
                         module,
                         activity,
-                    })
-                } onSuccess={e => {
-                    onOpenChange(false);
-                }} className="grid gap-4">
-                    <input name='step' type="hidden" value='store' />
+                    })}
+                    onSuccess={(e) => {
+                        onOpenChange(false);
+                    }}
+                    className="grid gap-4"
+                >
+                    <input name="step" type="hidden" value="store" />
                     <Field>
                         <FieldLabel htmlFor="process-name">
                             Nombre del proceso

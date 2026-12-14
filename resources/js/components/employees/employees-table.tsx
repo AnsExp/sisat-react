@@ -56,8 +56,8 @@ function SortableHead({
     const Icon = !isActive
         ? ArrowUpDown
         : direction === 'asc'
-            ? ArrowUp
-            : ArrowDown;
+          ? ArrowUp
+          : ArrowDown;
 
     return (
         <TableHead
@@ -190,7 +190,7 @@ export default function EmployeesTable({
                                         </TableCell>
                                         <TableCell className="px-4">
                                             {employee.email ||
-                                                employee.phone ? (
+                                            employee.phone ? (
                                                 <div className="flex flex-col">
                                                     {employee.email && (
                                                         <span>
@@ -210,17 +210,19 @@ export default function EmployeesTable({
                                         <TableCell className="px-4 whitespace-nowrap text-muted-foreground">
                                             {employee.created_at
                                                 ? registeredAtFormatter.format(
-                                                    new Date(
-                                                        employee.created_at,
-                                                    ),
-                                                )
+                                                      new Date(
+                                                          employee.created_at,
+                                                      ),
+                                                  )
                                                 : '—'}
                                         </TableCell>
                                         <TableCell className="px-4 text-right">
                                             <div className="inline-flex items-center gap-2">
                                                 {actions?.(employee)}
                                                 <Link
-                                                    href={employeesShow(employee)}
+                                                    href={employeesShow(
+                                                        employee,
+                                                    )}
                                                     className="inline-flex text-muted-foreground hover:text-foreground"
                                                     aria-label={`Ver ${employee.full_name}`}
                                                     prefetch

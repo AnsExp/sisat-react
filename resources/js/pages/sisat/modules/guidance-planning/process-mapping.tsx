@@ -18,7 +18,7 @@ type ProcessMappingProps = {
     activity: SisatActivity;
     can_export: boolean;
     progress?: number;
-    pagination?: Paginated<MappedProcess>
+    pagination?: Paginated<MappedProcess>;
 };
 
 /**
@@ -74,18 +74,14 @@ export default function ProcessMapping({
 
             <ActivityProgress progress={progress} />
 
-            <Deferred
-                data='pagination'
-                fallback={<TableSkeleton />}
-            >
-                {
-                    pagination &&
+            <Deferred data="pagination" fallback={<TableSkeleton />}>
+                {pagination && (
                     <ProcessesTable
                         processes={pagination}
                         onUploadMap={setProcessToMap}
                         onDelete={setProcessToDelete}
                     />
-                }
+                )}
             </Deferred>
 
             <ProcessMapDialog
