@@ -21,6 +21,7 @@ class EmployeeResource extends JsonResource
      *
      * @return array{
      *     id: int,
+     *     key: string,
      *     first_name: string,
      *     second_first_name: string|null,
      *     last_name: string,
@@ -52,6 +53,7 @@ class EmployeeResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'key' => $this->key,
             'first_name' => $this->first_name,
             'second_first_name' => $this->second_first_name,
             'last_name' => $this->last_name,

@@ -13,11 +13,12 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
+            $table->string('key')->nullable(false)->unique(true);
             $table->string('first_name')->nullable(false);
             $table->string('second_first_name')->nullable(true);
             $table->string('last_name')->nullable(false);
             $table->string('second_last_name')->nullable(true);
-            $table->string('id_card')->nullable(false);
+            $table->string('id_card')->nullable(false)->unique(true);
             $table->date('birthday')->nullable(false);
             $table->string('phone')->nullable(true);
             $table->string('email')->nullable(true);

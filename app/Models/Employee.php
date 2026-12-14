@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
+ * @property string $key
  * @property string $first_name
  * @property string|null $second_first_name
  * @property string $last_name
@@ -30,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
+#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
 class Employee extends Model
 {
     public function casts()
@@ -167,5 +169,10 @@ class Employee extends Model
         }
 
         return "$this->first_name $this->second_first_name $this->last_name $this->second_last_name";
+    }
+
+    public static function generateKey()
+    {
+        return Str::of((string) Str::uuid())->replace(['-', '.'], '')->substr(0, 16)->lower()->toString();
     }
 }

@@ -32,12 +32,12 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
         Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
         Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
-        Route::put('/{employee:id_card}', [EmployeeController::class, 'update'])->name('employees.update');
-        Route::put('/{employee:id_card}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs');
-        Route::put('/{employee:id_card}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability');
+        Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::put('/{employee:key}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs');
+        Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
-        Route::get('/{employee:id_card}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
+        Route::get('/{employee:key}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
 
     });
 
@@ -89,8 +89,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::prefix('/femo')->group(function () {
 
         Route::get('/', [FemoController::class, 'index'])->name('femo.index');
-        Route::get('/{employee:id_card}', [FemoController::class, 'form'])->name('femo.form');
-        Route::post('/{employee:id_card}', [FemoController::class, 'store'])->name('femo.store');
+        Route::get('/{employee:key}', [FemoController::class, 'form'])->name('femo.form');
+        Route::post('/{employee:key}', [FemoController::class, 'store'])->name('femo.store');
 
     });
 
@@ -117,11 +117,16 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
         Route::get('/', [AbsenceController::class, 'index'])->name('absences.index');
         Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard');
-        Route::get('/{employee:id_card}', [AbsenceController::class, 'employee'])->name('absences.employee');
-        Route::post('/{employee:id_card}', [AbsenceController::class, 'store'])->name('absences.store');
+        Route::get('/{employee:key}', [AbsenceController::class, 'employee'])->name('absences.employee');
+        Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store');
 
     });
 
 });
+
+// use Illuminate\Support\Facades\Log;
+// use Illuminate\Support\Str;
+
+// Log::info(Str::of((string) Str::uuid())->replace(['-', '.'], '')->substr(0, 16)->lower()->toString());
 
 require __DIR__.'/settings.php';

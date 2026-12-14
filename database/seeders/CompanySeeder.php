@@ -111,6 +111,7 @@ class CompanySeeder extends Seeder
                     $gender = fake()->randomElement($genders);
                     $currentPosition = fake()->randomElement($positionsIndex);
                     $employee = Employee::create([
+                        'key' => Employee::generateKey(),
                         'first_name' => fake()->firstName($gender),
                         'second_first_name' => fake()->optional()->firstName($gender),
                         'last_name' => fake()->lastName($gender),

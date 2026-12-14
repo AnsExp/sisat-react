@@ -56,6 +56,7 @@ export type EmployeeVitalSigns = {
 
 export type Employee = {
     id: number;
+    key: string;
     first_name: string;
     second_first_name: string | null;
     last_name: string;
