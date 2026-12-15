@@ -28,6 +28,13 @@ class RoleSeeder extends Seeder
             Permission::findOrCreate($permission, 'web');
         }
 
+        /*
+         * Spatie forgets its cached permissions on the "saved" event of the
+         * model, but DatabaseSeeder runs without model events: the cache still
+         * holds the permissions from before they were created.
+         */
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach (CompanyRole::cases() as $role) {
             Role::findOrCreate($role->value, 'web')->syncPermissions($role->permissions());
         }
