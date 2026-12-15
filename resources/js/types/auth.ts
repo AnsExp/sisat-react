@@ -28,6 +28,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Permissions of the user in the current company (config/segsa_permission.php). */
+    permissions: string[];
 };
 
 export type TwoFactorSetupData = {

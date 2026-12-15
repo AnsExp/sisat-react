@@ -12,8 +12,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 /**
- * Users of the system. Only super admins manage them (see the
- * `manage-users` gate on the routes).
+ * Users of the system. Each route needs its permission (read.users,
+ * store.users…); today no role has them, so only super admins manage users.
  */
 class UserController extends Controller
 {

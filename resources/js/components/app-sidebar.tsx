@@ -34,6 +34,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
@@ -53,26 +54,31 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+        permission: 'read.dasboard',
     },
     {
         title: 'Trabajadores',
         href: employees.index(),
         icon: Users,
+        permission: 'read.employees',
     },
     {
         title: 'Evaluaciones FEMO',
         href: femo.index(),
         icon: FileText,
+        permission: 'read.femo',
     },
     {
         title: 'Ausentismo',
         href: absences.index(),
         icon: CalendarX,
+        permission: 'read.absences',
     },
     {
         title: 'Grupos Vulnerables',
         href: vulnerabilityGroups.index(),
         icon: HeartHandshake,
+        permission: 'read.vulnerability-groups',
     },
     {
         title: 'EPP',
@@ -91,32 +97,36 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const footerUsersItem: NavItem = {
-    title: 'Usuarios',
-    href: users.index(),
-    icon: User2,
-};
-
 const footerNavItems: NavItem[] = [
     {
         title: 'Empresas',
         href: companies.index(),
         icon: Landmark,
+        permission: 'read.companies',
     },
     {
         title: 'Información',
         href: info.show(),
         icon: Info,
+        permission: 'read.company-info',
     },
-    footerUsersItem,
+    {
+        title: 'Usuarios',
+        href: users.index(),
+        icon: User2,
+        permission: 'read.users',
+    },
 ];
 
 export function AppSidebar() {
-    const { auth, currentCompany, allowedCompanies } = usePage().props;
-    /** Only super admins manage users. */
-    const visibleFooterNavItems = auth.user.is_super_admin
-        ? footerNavItems
-        : footerNavItems.filter((item) => item !== footerUsersItem);
+    const { currentCompany, allowedCompanies } = usePage().props;
+    const can = useCan();
+    const visibleFooterNavItems = footerNavItems.filter(
+        (item) => !item.permission || can(item.permission),
+    );
+    const visibleMainNavItems = mainNavItems.filter(
+        (item) => !item.permission || can(item.permission),
+    );
     const [switching, setSwitching] = useState(false);
 
     const switchCompany = (slug: string) => {
@@ -171,7 +181,7 @@ export function AppSidebar() {
             )}
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={visibleMainNavItems} />
             </SidebarContent>
 
             <SidebarFooter>

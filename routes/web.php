@@ -108,12 +108,12 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
-    Route::prefix('/users')->middleware('can:manage-users')->group(function () {
+    Route::prefix('/users')->group(function () {
 
-        Route::get('/', [UserController::class, 'index'])->name('users.index');
-        Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy');
-        Route::post('/', [UserController::class, 'store'])->name('users.store');
+        Route::get('/', [UserController::class, 'index'])->name('users.index')->can('read.users');
+        Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update')->can('update.users');
+        Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy')->can('destroy.users');
+        Route::post('/', [UserController::class, 'store'])->name('users.store')->can('store.users');
 
     });
 

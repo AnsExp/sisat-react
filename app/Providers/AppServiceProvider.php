@@ -29,9 +29,6 @@ class AppServiceProvider extends ServiceProvider
         // $this->configureDefaults();
         // Null (not false) lets the other users go on to their roles and policies.
         Gate::before(fn (User $user, string $ability) => $user->isSuperAdmin() ? true : null);
-
-        // Users are global, so only super admins (allowed above) manage them.
-        Gate::define('manage-users', fn (User $user): bool => false);
     }
 
     /**
