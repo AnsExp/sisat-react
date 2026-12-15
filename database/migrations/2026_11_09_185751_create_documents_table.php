@@ -18,7 +18,7 @@ return new class extends Migration
             $table->jsonb('snapshot')->nullable(true);
             $table->string('filename')->nullable(false);
             $table->string('filepath')->nullable(false);
-            $table->string('sha256')->nullable(false)->unique(true);
+            $table->string('sha256')->nullable(false);
             $table->timestamps();
         });
     }

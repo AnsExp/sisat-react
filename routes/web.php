@@ -86,7 +86,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
-    Route::get('/documents/{document:sha256}', DocumentController::class)->name('document')->middleware('permission:read.documents');
+    Route::get('/documents/{sha256}', DocumentController::class)->name('document')->middleware('permission:read.documents');
 
     Route::prefix('/femo')->group(function () {
 
