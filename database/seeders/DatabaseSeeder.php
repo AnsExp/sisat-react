@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             // After the roles and the companies: it gives roles in the companies.
             UsersSeeder::class,
             SisatSeeder::class,
+            // After the companies, their staff and the activities.
+            SisatResultSeeder::class,
         ]);
     }
 }

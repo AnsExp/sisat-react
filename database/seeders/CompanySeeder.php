@@ -149,8 +149,8 @@ class CompanySeeder extends Seeder
         }
 
         $age = $employee->birthday?->age;
-        $eligible = collect(['discapacidad', 'enfermedad-catastrofica', 'especialmente-sensible'])
-            ->when($employee->gender === Gender::FEMALE && $age !== null && $age < 45, fn (Collection $slugs) => $slugs->push('embarazo', 'lactancia'))
+        $eligible = collect(['discapacidad', 'enfermedad-catastrofica'])
+            ->when($employee->gender === Gender::FEMALE && $age !== null && $age < 45, fn (Collection $slugs) => $slugs->push('embarazo-lactancia'))
             ->when($age !== null && $age >= 65, fn (Collection $slugs) => $slugs->push('adulto-mayor'))
             ->when($age !== null && $age < 18, fn (Collection $slugs) => $slugs->push('adolescente'))
             ->filter(fn (string $slug) => $groups->has($slug));
@@ -161,8 +161,8 @@ class CompanySeeder extends Seeder
 
         $slug = $eligible->random();
         [$validFrom, $validTo] = match ($slug) {
-            'embarazo' => $this->temporaryPeriod(months: 9),
-            'lactancia' => $this->temporaryPeriod(months: 12),
+            // Nine months of pregnancy or twelve of breastfeeding.
+            'embarazo-lactancia' => $this->temporaryPeriod(months: fake()->randomElement([9, 12])),
             default => [Carbon::instance(fake()->dateTimeBetween('-5 years', '-1 month')), null],
         };
 

@@ -60,6 +60,13 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "expose": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -r \"file_exists('public/hot') && unlink('public/hot');\"",
+            "npm run build",
+            "@php -r \"echo PHP_EOL.'  Sistema disponible en la red local: http://'.gethostbyname(gethostname()).':8000'.PHP_EOL.PHP_EOL;\"",
+            "@php artisan serve --host=0.0.0.0 --port=8000"
+        ],
         "lint": [
             "pint --parallel"
         ],

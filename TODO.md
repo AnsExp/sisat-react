@@ -137,6 +137,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 
 ## Errores y deuda conocida
 
+- [ ] **Roles y permisos**: la dependencia de Spatie es muy sofisticada para nuestro proposito. Requerimos de algo mas directo y simple. Contruir nuestro propio sistema de roles que permita asociar roles y empresas a usuarios y luego limitar sus actividades en los controladores y las vistas. No hará falta permisos, los roles ya tienen el alcance suficiente para el proyecto... en el futuro pueda que sea necesario, pero ahora solo complica el desarrollo.
 - [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
 - [ ] **45 pruebas fallan en la suite completa** (al 2026-12-13): empresas, empleados, espacios de trabajo, dashboard, FEMO, `SisatController` y página 404. Pueden ocultar errores nuevos.
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
