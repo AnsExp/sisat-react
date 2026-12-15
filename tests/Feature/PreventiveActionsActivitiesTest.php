@@ -155,16 +155,17 @@ test('a significant risk is added to the safety plans and completes its steps', 
         );
 });
 
-test('the module page shows the progress of its activities', function () {
+test('the sisat page shows the progress of the module activities', function () {
     createControlMeasure($this->company, $this->controls, 'ppe', '2026-05-31', '2026-05-30T10:00:00+00:00');
 
-    $this->get(route('sisat.module', $this->module))
+    $this->get(route('sisat.show'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/modules/preventive-actions')
+            ->component('sisat/show')
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('compliance.progress', fn ($progress) => (float) $progress === 50.0)
-                ->has('compliance.activities', 2)
+                ->where('compliance.modules.0.slug', 'preventive-actions')
+                ->where('compliance.modules.0.progress', fn ($progress) => (float) $progress === 50.0)
+                ->has('compliance.modules.0.activities', 2)
             )
         );
 });

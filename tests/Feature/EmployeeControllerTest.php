@@ -136,11 +136,11 @@ test('an employee is shown with the workspace and position', function () {
     $employee = Employee::sole();
     $employee->update(['workspace_id' => $workspace->id, 'position_id' => $workspace->positions()->sole()->id]);
 
-    $this->get(route('employees.show', [$company, $employee]))
+    $this->get(route('employees.show', $employee))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('employees/show')
-            ->where('company.slug', 'acme')
+            ->where('currentCompany.slug', 'acme')
             ->where('employee.id', $employee->id)
             ->where('employee.full_name', 'Ana Pérez')
             ->where('employee.workspace.name', 'Producción')
@@ -154,7 +154,9 @@ test('an employee is not shown through another company', function () {
     createCompanyWithEmployees('acme', ['Ana']);
     $otherCompany = createCompanyWithEmployees('otra', []);
 
-    $this->get(route('employees.show', [$otherCompany, Employee::sole()]))->assertNotFound();
+    $this->withSession(['current_company_id' => $otherCompany->id])
+        ->get(route('employees.show', Employee::sole()))
+        ->assertNotFound();
 });
 
 test('positions are empty when no workspace is given', function () {
@@ -469,13 +471,13 @@ test('ciuo occupations are searched by code or title only on partial reloads', f
     createCiuo('3221', 'Profesionales de enfermería de nivel medio');
     $employee = Employee::sole();
 
-    $this->get(route('employees.show', $employee->id_card))
+    $this->get(route('employees.show', $employee))
         ->assertInertia(fn (Assert $page) => $page
             ->missing('ciuos')
             ->reloadOnly('ciuos', fn (Assert $reload) => $reload->where('ciuos', []))
         );
 
-    $this->get(route('employees.show', [$employee->id_card, 'ciuo' => 'médicos']))
+    $this->get(route('employees.show', [$employee, 'ciuo' => 'médicos']))
         ->assertInertia(fn (Assert $page) => $page
             ->reloadOnly('ciuos', fn (Assert $reload) => $reload
                 ->has('ciuos', 2)
@@ -524,12 +526,12 @@ test('an employee is updated and the ciuo occupation can be changed or removed',
     $employee = Employee::sole();
     $employee->update(['ciuo_id' => createCiuo('8121', 'Operadores')->id]);
 
-    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, [
+    $this->put(route('employees.update', $employee), employeeFormData($workspace, [
         'first_name' => 'Ana',
         'id_card' => $employee->id_card,
         'ciuo' => ['code' => '2211'],
     ]))
-        ->assertRedirect(route('employees.show', $employee->id_card))
+        ->assertRedirect(route('employees.show', $employee))
         ->assertSessionHasNoErrors();
 
     expect($employee->refresh())
@@ -537,7 +539,7 @@ test('an employee is updated and the ciuo occupation can be changed or removed',
         ->workspace_id->toBe($workspace->id)
         ->ciuo_id->toBe($doctor->id);
 
-    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, ['id_card' => $employee->id_card]))
+    $this->put(route('employees.update', $employee), employeeFormData($workspace, ['id_card' => $employee->id_card]))
         ->assertSessionHasNoErrors();
 
     expect($employee->refresh()->ciuo_id)->toBeNull();
@@ -553,7 +555,7 @@ test('the ciuo search returns every match', function () {
     createCiuo('2211', 'Médicos generales');
     createCiuo('3221', 'Enfermería');
 
-    $this->get(route('employees.show', [$employee->id_card, 'ciuo' => '11']))
+    $this->get(route('employees.show', [$employee, 'ciuo' => '11']))
         ->assertInertia(fn (Assert $page) => $page
             ->reloadOnly('ciuos', fn (Assert $reload) => $reload->has('ciuos', 26))
         );
@@ -569,7 +571,7 @@ test('the employee pages offer the vulnerability groups and the one in force', f
     EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2025-01-01', 'valid_to' => '2025-12-31']);
     EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2026-03-01', 'notes' => 'Visual']);
 
-    $this->get(route('employees.show', $employee->id_card))
+    $this->get(route('employees.show', $employee))
         ->assertInertia(fn (Assert $page) => $page
             ->where('vulnerabilityGroups.0.name', 'Adulto mayor')
             ->where('vulnerabilityGroups.1.name', 'Discapacidad')
@@ -587,12 +589,12 @@ test('an employee joins the vulnerability group from today', function () {
     $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
     $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
 
-    $this->put(route('employees.vulnerability', $employee->id_card), [
+    $this->put(route('employees.vulnerability', $employee), [
         'vulnerability_group_id' => $group->id,
         'valid_to' => '2026-12-31',
         'notes' => 'Auditiva',
     ])
-        ->assertRedirect(route('employees.show', $employee->id_card))
+        ->assertRedirect(route('employees.show', $employee))
         ->assertSessionHasNoErrors();
 
     expect(EmployeeVulnerability::sole())
@@ -611,7 +613,7 @@ test('the employee data form does not touch the vulnerability group', function (
     $employee = Employee::sole();
     EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-01-10']);
 
-    $this->put(route('employees.update', $employee->id_card), employeeFormData($workspace, [
+    $this->put(route('employees.update', $employee), employeeFormData($workspace, [
         'id_card' => $employee->id_card,
         'vulnerability_group_id' => '',
     ]))->assertSessionHasNoErrors();
@@ -624,7 +626,7 @@ test('the vulnerability group must exist and its end date cannot be past', funct
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));
 
-    $this->put(route('employees.vulnerability', $employee->id_card), [
+    $this->put(route('employees.vulnerability', $employee), [
         'vulnerability_group_id' => 999,
         'valid_to' => '2026-06-14',
     ])->assertSessionHasErrors(['vulnerability_group_id', 'valid_to']);
@@ -638,7 +640,7 @@ test('the vulnerability group of an employee of another company cannot be change
     $employee = Employee::find(createCompanyWithEmployees('otra', ['Ana'])->employees()->value('id'));
     $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
 
-    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => $group->id])
+    $this->put(route('employees.vulnerability', $employee), ['vulnerability_group_id' => $group->id])
         ->assertNotFound();
 
     expect(EmployeeVulnerability::count())->toBe(0);
@@ -651,7 +653,7 @@ test('keeping the vulnerability group keeps its start date', function () {
     $group = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
     $vulnerability = EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-01-10']);
 
-    $this->put(route('employees.vulnerability', $employee->id_card), [
+    $this->put(route('employees.vulnerability', $employee), [
         'vulnerability_group_id' => $group->id,
         'valid_to' => '2026-09-30',
         'notes' => 'Revisar',
@@ -672,7 +674,7 @@ test('changing or removing the vulnerability group ends the one in force', funct
     $elderly = VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
     $previous = EmployeeVulnerability::create(['employee_id' => $employee->id, 'vulnerability_group_id' => $disability->id, 'valid_from' => '2026-01-10']);
 
-    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => $elderly->id])
+    $this->put(route('employees.vulnerability', $employee), ['vulnerability_group_id' => $elderly->id])
         ->assertSessionHasNoErrors();
 
     expect($previous->refresh()->valid_to->toDateString())->toBe('2026-06-14')
@@ -680,7 +682,7 @@ test('changing or removing the vulnerability group ends the one in force', funct
         ->vulnerability_group_id->toBe($elderly->id)
         ->valid_from->toDateString()->toBe('2026-06-15');
 
-    $this->put(route('employees.vulnerability', $employee->id_card), ['vulnerability_group_id' => ''])
+    $this->put(route('employees.vulnerability', $employee), ['vulnerability_group_id' => ''])
         ->assertSessionHasNoErrors();
 
     expect($employee->currentVulnerability()->exists())->toBeFalse()

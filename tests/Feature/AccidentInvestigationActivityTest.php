@@ -127,16 +127,17 @@ test('a type of the data review board is not valid for an accident', function ()
     expect(SisatResult::count())->toBe(0);
 });
 
-test('the module page shows the progress of the accidents', function () {
+test('the sisat page shows the progress of the accidents module', function () {
     createAccidentCase($this->company, $this->activity, $this->employee, 'incident', '2026-06-01', 'closed_actions');
 
-    $this->get(route('sisat.module', $this->module))
+    $this->get(route('sisat.show'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/modules/workplace-accidents')
+            ->component('sisat/show')
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('compliance.status', 'completed')
-                ->has('compliance.activities', 1)
+                ->where('compliance.modules.0.slug', 'workplace-accidents')
+                ->where('compliance.modules.0.status', 'completed')
+                ->has('compliance.modules.0.activities', 1)
             )
         );
 });

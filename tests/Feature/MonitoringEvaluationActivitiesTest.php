@@ -185,9 +185,16 @@ test('the audit lists only the components that apply to the company', function (
         ->assertRedirect()->assertSessionHasNoErrors();
 });
 
-test('the module page is rendered', function () {
+test('the module and its activities are shown on the sisat page', function () {
     monitoringActivity('internal-audit-compliance');
 
-    $this->get(route('sisat.module', $this->module))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('sisat/modules/monitoring-evaluation'));
+    $this->get(route('sisat.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/show')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.modules.0.slug', 'monitoring-evaluation')
+                ->where('compliance.modules.0.activities.0.slug', 'internal-audit-compliance')
+            )
+        );
 });

@@ -54,7 +54,7 @@ test('the employees of the first company by name are listed by default', functio
     $this->get(route('femo.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('femo/index')
-            ->where('company.slug', 'alfa')
+            ->where('currentCompany.slug', 'alfa')
             ->missing('data')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->where('data.data.0.full_name', 'Ana Pérez')
@@ -64,14 +64,15 @@ test('the employees of the first company by name are listed by default', functio
         );
 });
 
-test('the employees of the selected company are listed with the filters applied', function () {
+test('the employees of the current company are listed with the filters applied', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     createFemoCompany('alfa', 'Alfa', ['Ana']);
-    createFemoCompany('zeta', 'Zeta', ['Zoila', 'Bruno']);
+    $zeta = createFemoCompany('zeta', 'Zeta', ['Zoila', 'Bruno']);
 
-    $this->get(route('femo.index', ['company' => 'zeta', 'search' => 'zoila']))
+    $this->withSession(['current_company_id' => $zeta->id])
+        ->get(route('femo.index', ['search' => 'zoila']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('company.slug', 'zeta')
+            ->where('currentCompany.slug', 'zeta')
             ->where('filters.search', 'zoila')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->has('data.data', 1)

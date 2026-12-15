@@ -35,6 +35,17 @@ use Illuminate\Support\Str;
 #[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
 class Employee extends Model
 {
+    /**
+     * Every employee gets its key when created, wherever it comes from
+     * (form, import, seeders), unless one is given.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Employee $employee): void {
+            $employee->key ??= static::generateKey();
+        });
+    }
+
     public function casts()
     {
         return [

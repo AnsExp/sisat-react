@@ -127,35 +127,40 @@ function createDashboardCompany(string $name, CIIU $ciiu): Company
     ]);
 }
 
-test('the dashboard selects the first company by default', function () {
+test('the dashboard shows the first company by name by default', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
-    $firstCompany = createDashboardCompany('Alfa', $ciiu);
     createDashboardCompany('Beta', $ciiu);
+    $firstCompany = createDashboardCompany('Alfa', $ciiu);
 
     $this->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('companies', 2)
+            ->has('allowedCompanies', 2)
             ->where('selectedCompanyId', $firstCompany->id)
         );
 });
 
-test('the dashboard selects the requested company', function () {
+test('the dashboard shows the company chosen in the session', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
     createDashboardCompany('Alfa', $ciiu);
     $secondCompany = createDashboardCompany('Beta', $ciiu);
 
-    $this->get(route('dashboard', ['company' => $secondCompany->id]))
+    $this->withSession(['current_company_id' => $secondCompany->id])
+        ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('selectedCompanyId', $secondCompany->id)
         );
 });
 
-test('the dashboard rejects an unknown company', function () {
+test('the dashboard falls back to the first company when the one in the session does not exist', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
-    createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
+    $company = createDashboardCompany('Alfa', CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]));
 
-    $this->get(route('dashboard', ['company' => 999]))
-        ->assertSessionHasErrors('company');
+    $this->withSession(['current_company_id' => 999])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('selectedCompanyId', $company->id)
+        );
 });

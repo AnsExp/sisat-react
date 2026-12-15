@@ -160,9 +160,16 @@ test('a health record is complete only with its evaluations and exams', function
             ->etc()));
 });
 
-test('the module page is rendered', function () {
+test('the module and its activities are shown on the sisat page', function () {
     recordsActivity('health-care-records');
 
-    $this->get(route('sisat.module', $this->module))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('sisat/modules/records-maintenance'));
+    $this->get(route('sisat.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/show')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.modules.0.slug', 'records-maintenance')
+                ->where('compliance.modules.0.activities.0.slug', 'health-care-records')
+            )
+        );
 });

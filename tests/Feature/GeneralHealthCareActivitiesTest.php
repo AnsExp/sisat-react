@@ -109,9 +109,16 @@ test('a referral advances and counts in the stages it reached', function () {
             ->etc()));
 });
 
-test('the module page is rendered', function () {
+test('the module and its activities are shown on the sisat page', function () {
     healthCareActivity('immunization-program');
 
-    $this->get(route('sisat.module', $this->module))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('sisat/modules/general-health-care'));
+    $this->get(route('sisat.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/show')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.modules.0.slug', 'general-health-care')
+                ->where('compliance.modules.0.activities.0.slug', 'immunization-program')
+            )
+        );
 });

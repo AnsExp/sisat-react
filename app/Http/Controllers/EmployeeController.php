@@ -131,6 +131,8 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee, Request $request)
     {
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
+
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
                 $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'vitalSigns', 'documents' => fn ($query) => $query->latest()])

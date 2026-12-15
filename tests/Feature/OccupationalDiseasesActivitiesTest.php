@@ -162,9 +162,16 @@ test('the diseases checklist follows the exposure groups of the company', functi
     expect(ActivityCalculator::calculate($this->company, $activity))->toEqual(1);
 });
 
-test('the module page is rendered', function () {
+test('the module and its activities are shown on the sisat page', function () {
     diseasesActivity('clinical-findings-analysis');
 
-    $this->get(route('sisat.module', $this->module))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('sisat/modules/occupational-diseases'));
+    $this->get(route('sisat.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/show')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.modules.0.slug', 'occupational-diseases')
+                ->where('compliance.modules.0.activities.0.slug', 'clinical-findings-analysis')
+            )
+        );
 });

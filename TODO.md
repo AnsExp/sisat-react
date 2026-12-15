@@ -6,14 +6,15 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 
 Puntos de la demo de **Segsa** (`Video Demo.mp4`, 19 min, revisada el 2026-12-14), un sistema de salud ocupacional para Ecuador muy parecido al que queremos. Entre paréntesis, el minuto del video. "Ya existe" o "Parcial" indica lo que el proyecto ya tiene; lo demás es nuevo. Es una guía de funciones y reglas, no un diseño que copiar.
 
+A diferencia de la demo, el sistema **no se vende ni se cobra por usarlo**: es de la empresa de salud ocupacional, que carga los datos de cada empresa cliente y les da seguimiento. A la empresa cliente se le pueden dar usuarios para ver el avance o administrar sus datos. Sin registro público, planes ni suscripciones; al terminar el contrato se exportan sus datos, se eliminan y sus usuarios pierden el acceso.
+
 ### Decisiones de fondo que plantea la demo
 - [ ] **Organización de los datos (tenant)**: en Segsa el cliente es un *centro* (prestador de salud ocupacional, empresa con servicio médico propio o médico independiente) que atiende a **varias empresas**; los usuarios pertenecen al centro y ven las empresas del centro (00:57, 03:00). Aquí hoy el usuario tiene roles por empresa (`CurrentCompany`, Spatie teams). Decidir si añadimos el nivel "centro" por encima de las empresas.
 - [ ] **Separación estricta de datos clínicos** (eje de toda la demo): cada rol ve solo lo que necesita y **la API se niega a entregar datos clínicos** a quien no le corresponde, no solo se ocultan en pantalla (15:54). Es el punto "Acceso a datos de salud" de SISAT, pero para todo el sistema.
 - [ ] **Horas trabajadas**: Segsa no las mide; usa **horas-hombre programadas = trabajadores × 8 h × días laborables** (08:00, 12:00: "104.400 horas-hombre programadas, 8 h por día laborable"). Es una salida para el punto pendiente "Horas trabajadas" y para los índices de frecuencia y gravedad, mientras no haya biométrico.
-- [ ] **Modelo comercial** (solo si el sistema se va a vender): planes por trabajadores activos con empresas ilimitadas, prueba de 30 días, registro público y un panel interno para gestionar los centros (00:48, 18:44). Si es solo para uso interno, se ignora.
 
 ### Roles (8 perfiles del sistema + roles personalizados) (13:40–18:41)
-Hoy existen `manager`, `monitor` y `medical`, sin permisos definidos.
+Hoy existen `manager`, `monitor` y `medical`, con sus permisos en `config/segsa_permission.php` y `CompanyRole::permissions()` (ver "Asignación usuario ↔ empresa").
 - [ ] **Médico ocupacional**: FEMO, firma de certificados, dispensario, vigilancia y SISAT.
 - [ ] **Director médico**: administra el centro y además tiene acceso clínico.
 - [ ] **Seguridad e higiene**: accidentes, matriz de riesgos, EPP, capacitaciones e indicadores. **Sin historias clínicas** (09:24).
@@ -29,14 +30,13 @@ Hoy existen `manager`, `monitor` y `medical`, sin permisos definidos.
 - [ ] **Auditoría de accesos (LOPDP)**: quién consultó, creó, editó, firmó o exportó cada registro, cuándo y desde qué IP. **Cada lectura de datos clínicos queda registrada.** Con filtros por usuario, acción y entidad, y exportación a CSV (14:08).
 - [ ] **Autorización de datos del trabajador**: el expediente marca "Sin autorización de datos" mientras no la haya (04:15).
 - [ ] **Portabilidad**: exportar todos los datos del centro, clínicos incluidos, en un ZIP con JSON (14:27, 17:33).
-- [ ] **Aceptación de la política de privacidad (LOPDP)** al registrarse (01:27).
+- [ ] **Aceptación de la política de privacidad (LOPDP)** en el primer acceso del usuario (01:27).
 - [ ] **Calendario de feriados de Ecuador** para todos los plazos en días hábiles (10:13). Parcial: `AccidentNotice` cuenta días laborables, pero sin feriados.
 
 ### Inicio y navegación
 - [ ] **Bandeja "Hoy"**: 4 indicadores (trabajadores activos, cobertura de evaluaciones, evaluaciones vencidas, accidentes abiertos) y **pendientes ordenados por plazo legal**: controles de grupos vulnerables, evaluaciones vencidas o por vencer, capacitaciones atrasadas, avisos al IESS, Plan Anual sin aprobar, reposiciones de EPP vencidas, actas sin firma, trabajadores sin evaluación. A la derecha, la distribución de aptitudes y las evaluaciones firmadas por mes (02:18–02:48). Parcial: el dashboard ya tiene datos reales, pero no la lista de pendientes.
 - [ ] **Búsqueda global con Ctrl+K**: encuentra trabajadores por nombre o cédula y salta a cualquier sección (02:48).
 - [x] Tema claro u oscuro con un clic (17:38). Ya existe.
-- [ ] Banner de "centro demo" con datos ficticios que se restablecen cada noche y acceso por rol desde el login (02:05). Solo si hace falta una demo pública.
 
 ### Empresas y trabajadores
 - [ ] **Ficha de empresa con catálogos oficiales**: CIIU 4 (ya existe), **provincias y cantones del INEC** y **código patronal del IESS** (03:08). El listado muestra RUC, actividad, trabajadores (activos / declarados) y riesgo.
@@ -135,7 +135,7 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
 - [ ] **Facturación electrónica del SRI**: servicios con su IVA, facturas firmadas con XAdES-BES (esquema offline) y el RIDE en PDF. Solo si el sistema va a facturar sus servicios.
 
 ### Acceso y cuenta (00:57–02:05)
-- [ ] Registro con verificación de correo, recuperación de contraseña con un enlace válido por 2 horas y mensajes de validación en español. La recuperación probablemente ya viene con Laravel Fortify; falta revisar los textos.
+- [ ] Recuperación de contraseña con un enlace válido por 2 horas y mensajes de validación en español. La recuperación probablemente ya viene con Laravel Fortify; falta revisar los textos.
 - [ ] **Diseño adaptable**: el mismo sistema se usa en escritorio, tablet y celular (el menú se recoge en un botón). La demo hace la mitad del recorrido en tablet y celular.
 
 ## Módulos nuevos
@@ -157,7 +157,8 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [x] Catálogo común a todas las empresas, definido solo en `VulnerabilityGroupSeeder` (sin CRUD en pantalla).
   - [x] Dashboard `/vulnerability-groups/dashboard`: hasta 4 periodos para comparar, barras por grupo y periodo, evolución mensual (trimestral o anual en rangos largos) y tabla. Un empleado cuenta si su condición está vigente en algún momento del periodo.
   - [x] Empleados de cada grupo en un rango de fechas: `/vulnerability-groups/{slug}`.
-  - [ ] Quitar el CRUD que queda (`VulnerabilityGroupService`, `VulnerabilityGroupRequest`, `vulnerability-group-form-dialog.tsx` y sus pruebas): pendiente de aprobación. Las rutas `store`/`update` ya no existen, así que `vulnerability-group-form-dialog.tsx` da errores de `tsc`.
+  - [x] Quitado el CRUD (`VulnerabilityGroupService`, acciones del controlador y sus pruebas).
+    - [ ] Quedan sin uso `app/Http/Requests/VulnerabilityGroupRequest.php` y `vulnerability-group-form-dialog.tsx` (este da 2 errores de `tsc`): borrarlos.
   - [x] Asignar el grupo a cada empleado desde el modal del empleado, en un formulario aparte de los datos personales (`EmployeeController::vulnerability`, `EmployeeVulnerabilityRequest`, `EmployeeService::updateVulnerability`, ruta `employees.vulnerability`).
     - Un grupo nuevo empieza hoy (`valid_from`); conservar el grupo conserva su fecha de inicio y solo cambia la fecha límite (opcional, no pasada) y las notas.
     - Cambiar o quitar el grupo cierra el vigente con `valid_to` = ayer, para no perder el historial que lee el dashboard; si había empezado hoy se borra (corrección del mismo día).
@@ -259,7 +260,7 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
     - [ ] Faltan el plazo de las acciones de mejora (10.a.1), los indicadores clave que cumplen su meta (10.d.2) y los requisitos de la auditoría anual (10.e.2).
   - **Decisiones pendientes** (recomendaciones):
     - [ ] Plazos: 7.d.1, 9.h.1 y 10.a.1 miden si el caso se cerró a tiempo, pero los casos no tienen fecha límite. Recomendación: agregar una fecha límite opcional al tablero de casos, que resuelve los tres.
-    - [ ] **Acceso a datos de salud** (se pospone mientras el proyecto esté en desarrollo; resolver antes de producción): no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entrega cualquier PDF sin comprobar la empresa. Recomendación: restringir por rol (ya está `spatie/permission`) y comprobar la empresa al descargar, antes de cargar datos reales. Falta definir los roles y qué ve cada uno.
+    - [ ] **Acceso a datos de salud** (se pospone mientras el proyecto esté en desarrollo; resolver antes de producción): no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entrega cualquier PDF sin comprobar la empresa. Recomendación: restringir por rol y comprobar la empresa al descargar, antes de cargar datos reales. Los permisos ya existen (`read.sisat-confidential`, `update.sisat-medical`, `read.medical-documents`…); falta aplicarlos en las rutas y en los datos de SISAT.
     - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
     - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
     - [ ] `documents.sha256` es único: subir dos veces el mismo PDF falla con error 500 (p. ej. una lista de inspección para varios equipos). Recomendación: quitar la restricción con una migración.
@@ -286,27 +287,30 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
 ## Errores y deuda conocida
 
 - [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
-- [ ] **197 de 355 pruebas fallan en la suite completa** (al 2026-12-14; antes eran 45).
-  - 170 son por la columna nueva `employees.key` (NOT NULL): las pruebas crean empleados sin `key` y no hay `EmployeeFactory`. Generar la clave en el modelo (evento `creating`) o en una factory arregla casi todas.
-  - Las otras 27: `DashboardTest` (espera `companies` y `selectedCompanyId`), `SisatControllerTest` (rutas con `company` y página de módulo, que ahora redirige), `WorkspaceControllerTest`, `EmployeeControllerTest` (crear e importar dan 500) y la página de módulo en `EmergencyPreparedness` y `PreventiveActions`.
+- [x] **La suite completa pasa: 355 de 355** (al 2026-12-15). Se actualizaron las pruebas a la empresa en sesión, a las páginas de módulo que redirigen y a las rutas por `key`. Las pruebas del logo ya no necesitan la extensión GD.
+  - Errores reales encontrados al actualizarlas, ya corregidos: `Employee` no generaba su `key` (crear o importar empleados daba 500; ahora la genera el modelo al crearse); `WorkspaceRequest` leía la empresa de la URL (crear o renombrar áreas daba 500); áreas, cargos y `employees.show` no comprobaban la empresa actual (ahora 404).
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
 - [x] **Edición de empleados**: `EmployeeRequest` usa `CurrentCompany`, `EmployeeService::update()` guarda los campos y `update()` vuelve a la ficha del empleado.
   - [x] CIUO en el modal del empleado: se busca por código o título (`Ciuo::search`, sin límite de resultados) con el botón "Buscar" y se elige una coincidencia (`components/employees/ciuo-search-field.tsx`).
   - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
-  - [ ] La ficha del empleado (`employees.show`) no comprueba que sea de la empresa actual (fallan 2 pruebas de `EmployeeControllerTest`). `employees.vulnerability` sí lo comprueba.
+  - [x] La ficha del empleado (`employees.show`) comprueba que sea de la empresa actual, como `employees.vulnerability`.
+  - [ ] `employees.update` todavía no comprueba la empresa del empleado.
+  - [ ] `EmployeeController::vitalSigns` redirige a `employees.show` sin el empleado (fallaría) y su mensaje dice "creado".
 - [ ] **`CiiuResource`** (riesgo bajo): la clase se llama `CiiuResource`, pero el archivo es `CIIUResource.php` y 5 archivos importan `CIIUResource`. Funciona también en Linux, porque PHP no distingue mayúsculas en los nombres de clase y la ruta coincide con el nombre del archivo; solo fallaría con `composer dump-autoload --classmap-authoritative`. Unificar el nombre (archivo e imports) cuando se toque.
-- [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya existe otra vez, pero `tsc` sigue con 15 errores (al 2026-12-14):
+- [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya existe otra vez, pero `tsc` sigue con 15 errores (al 2026-12-15):
   - Rutas que todavía reciben `company`: `workspace-card.tsx` (5), `process-mapping/*` (3), `module-card` desde `sisat/show.tsx`.
   - `sisat/index.tsx` usa `companies.index` con un `Company` como parámetro.
   - `employee-import-dialog.tsx` pasa un string a una ruta sin parámetros.
   - `ciiu-combobox.tsx` importa `@/routes/ciius`, que no existe.
-  - `vulnerability-group-form-dialog.tsx` (ver Grupos vulnerables).
+  - `vulnerability-group-form-dialog.tsx`: ya no se usa, basta con borrarlo (ver Grupos vulnerables).
 - [ ] **Asignación usuario ↔ empresa**
   - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
   - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
-  - [ ] Definir qué puede hacer cada rol (permisos, policies).
+  - [x] Permisos por rol: diccionario `config/segsa_permission.php` (`acción.recurso`), asignados en `CompanyRole::permissions()` y creados por `RoleSeeder`. El super administrador los tiene todos (`Gate::before`). La vista recibe `auth.permissions` de la empresa actual (`useCan`, `ProtectedComponent`, `NavItem.permission`).
+  - [ ] Aplicar los permisos en el servidor (`->can(...)`) a todas las rutas: hoy solo las de usuarios los comprueban; las demás solo se ocultan en el menú.
+  - [ ] Confirmar las asignaciones que no se pidieron: `read.sisat` y `read.documents` para los tres roles, `read.vulnerability-groups` para el médico.
   - [x] CRUD de usuarios en `/users` (`UserController`, `UserRequest`, `UserService`), con empresas y roles en el mismo formulario: con "super administrador" marcado no se eligen roles; sin marcar, hay que elegir al menos una empresa y al menos un rol en cada una. `User::companyRoles()` lee los roles de todas las empresas (`roles()` de Spatie solo ve la actual).
-    - Solo los super administradores gestionan usuarios (gate `manage-users`; el menú "Usuarios" se oculta a los demás). **Confirmar esta decisión.**
+    - Las rutas de usuarios piden `read.users`, `store.users`, `update.users` y `destroy.users` (ya no existe el gate `manage-users`). Ningún rol los tiene, así que hoy solo los super administradores gestionan usuarios.
     - Los usuarios creados, o a los que se les cambia el correo, quedan con el correo verificado. **Confirmar**, o que verifiquen ellos mismos.
     - Al marcar "super administrador" se borran sus roles por empresa.
     - Un super administrador no puede quitarse su propio rol ni eliminarse a sí mismo desde esta pantalla.

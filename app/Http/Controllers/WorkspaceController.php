@@ -8,6 +8,7 @@ use App\Http\Resources\WorkspaceResource;
 use App\Http\Services\WorkspaceService;
 use App\Models\Workspace;
 use App\Support\CurrentCompany;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class WorkspaceController extends Controller
@@ -52,7 +53,8 @@ class WorkspaceController extends Controller
      */
     public function update(WorkspaceRequest $request, Workspace $workspace)
     {
-        $company = CurrentCompany::get($request);
+        abort_unless($workspace->company_id === CurrentCompany::get($request)?->id, 404);
+
         $workspace = $this->service->update($request, $workspace);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Área {$workspace->name} actualizada."]);
@@ -63,9 +65,10 @@ class WorkspaceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Workspace $workspace)
+    public function destroy(Request $request, Workspace $workspace)
     {
-        $company = CurrentCompany::get();
+        abort_unless($workspace->company_id === CurrentCompany::get($request)?->id, 404);
+
         $this->service->destroy($workspace);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Área {$workspace->name} eliminada."]);

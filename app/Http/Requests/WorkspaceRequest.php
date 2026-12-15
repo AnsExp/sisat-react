@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Company;
+use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,16 +24,13 @@ class WorkspaceRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var Company $company */
-        $company = $this->route('company');
-
         return [
             'name' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('workspaces', 'name')
-                    ->where('company_id', $company->id)
+                    ->where('company_id', CurrentCompany::get($this)?->id)
                     ->ignore($this->route('workspace')),
             ],
         ];

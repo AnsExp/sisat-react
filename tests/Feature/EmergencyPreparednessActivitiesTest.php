@@ -282,10 +282,17 @@ test('the drills use the yearly program', function () {
         ->loadDeferredProps(fn (Assert $reload) => $reload->where('progress', 1)->where('program.totals.participants', 38)->etc()));
 });
 
-test('the module page shows the progress of its activities', function () {
+test('the sisat page shows the progress of the module activities', function () {
     $activity = emergencyActivity('emergency-equipment-maintenance');
     createScheduleItem($this->company, $activity, 'DEA', 1, '2026-05', ['2026-05' => 'conforming']);
 
-    $this->get(route('sisat.module', $this->module))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('sisat/modules/emergency-preparedness'));
+    $this->get(route('sisat.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('sisat/show')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('compliance.modules.0.slug', 'emergency-preparedness')
+                ->where('compliance.modules.0.activities.0.slug', 'emergency-equipment-maintenance')
+            )
+        );
 });

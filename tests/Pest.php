@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\RiskLevel;
+use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,4 +63,22 @@ function assignCompanyRole(User $user, Company $company, string $role): void
     setPermissionsTeamId(null);
 
     $user->unsetRelation('roles');
+}
+
+/**
+ * A company with a low-risk CIIU, named as given and with its slug.
+ */
+function createRoleCompany(string $name): Company
+{
+    $ciiu = CIIU::firstOrCreate(
+        ['code' => 'A0111'],
+        ['description' => 'Cultivo', 'level' => RiskLevel::LOW],
+    );
+
+    return Company::forceCreate([
+        'name' => $name,
+        'slug' => str($name)->slug()->toString(),
+        'ruc' => fake()->unique()->numerify('#############'),
+        'ciiu_id' => $ciiu->id,
+    ]);
 }

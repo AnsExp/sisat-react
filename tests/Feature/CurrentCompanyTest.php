@@ -1,26 +1,8 @@
 <?php
 
-use App\Enums\RiskLevel;
-use App\Models\CIIU;
-use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
-
-function createRoleCompany(string $name): Company
-{
-    $ciiu = CIIU::firstOrCreate(
-        ['code' => 'A0111'],
-        ['description' => 'Cultivo', 'level' => RiskLevel::LOW],
-    );
-
-    return Company::forceCreate([
-        'name' => $name,
-        'slug' => str($name)->slug()->toString(),
-        'ruc' => fake()->unique()->numerify('#############'),
-        'ciiu_id' => $ciiu->id,
-    ]);
-}
 
 test('a user works only on the companies where they have a role, the first by name by default', function () {
     $user = User::factory()->create();

@@ -69,18 +69,18 @@ function createSisatScenario(): Company
 test('guests are redirected to the login page', function () {
     $company = createSisatScenario();
 
-    $this->get(route('sisat.show', $company))->assertRedirect(route('login'));
+    $this->get(route('sisat.show'))->assertRedirect(route('login'));
 });
 
 test('the sisat page shows the compliance of the company by module and activity', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
 
-    $this->get(route('sisat.show', $company))
+    $this->get(route('sisat.show'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('sisat/show')
-            ->where('company.slug', 'acme')
+            ->where('currentCompany.slug', 'acme')
             ->missing('compliance')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->where('compliance.progress', 66.7)
@@ -110,38 +110,19 @@ test('the sisat page shows the compliance of the company by module and activity'
         );
 });
 
-test('the guidance planning module page renders its data', function () {
+test('the module pages send the user to the sisat page', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
-    $company = createSisatScenario();
-    $module = SisatModule::forceCreate(['name' => 'Orientación y planificación', 'slug' => 'guidance-planning']);
+    createSisatScenario();
 
-    $this->get(route('sisat.module', [$company, $module]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/modules/guidance-planning')
-            ->where('company.slug', 'acme')
-            ->where('module.slug', 'guidance-planning')
-            ->where('summary.total', 6)
-            ->has('indicators', 4)
-            ->has('activities', 6)
-            ->has('milestones', 4)
-        );
-});
-
-test('a module without its own page is not found', function () {
-    $this->actingAs(User::factory()->superAdmin()->create());
-    $company = createSisatScenario();
-
-    $this->get(route('sisat.module', [$company, 'prueba-vigilancia']))
-        ->assertNotFound()
-        ->assertInertia(fn (Assert $page) => $page->component('errors/not-found'));
+    $this->get(route('sisat.module', 'prueba-vigilancia'))
+        ->assertRedirect(route('sisat.show'));
 });
 
 test('an activity is not found under a module it does not belong to', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
 
-    $this->get(route('sisat.activity', [$company, 'prueba-vigilancia', 'prueba-diagnostico']))
+    $this->get(route('sisat.activity', ['prueba-vigilancia', 'prueba-diagnostico']))
         ->assertNotFound();
 });
 
@@ -168,7 +149,7 @@ function createSisatResultScenario(): array
 test('guests can not store the result of an activity', function () {
     [$company, $module] = createSisatResultScenario();
 
-    $this->post(route('sisat.result', [$company, $module, 'prueba-con-servicio']), ['score' => 80])
+    $this->post(route('sisat.result', [$module, 'prueba-con-servicio']), ['score' => 80])
         ->assertRedirect(route('login'));
 
     $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug('prueba-con-servicio')->id]);
@@ -179,8 +160,8 @@ test('the result of an activity stores only its validated data', function () {
     [$company, $module] = createSisatResultScenario();
     $activity = SisatActivity::findBySlug('prueba-con-servicio');
 
-    $this->post(route('sisat.result', [$company, $module, $activity]), ['score' => 80, 'unvalidated' => 'x'])
-        ->assertRedirect(route('sisat.activity', [$company, $module, $activity]));
+    $this->post(route('sisat.result', [$module, $activity]), ['score' => 80, 'unvalidated' => 'x'])
+        ->assertRedirect(route('sisat.activity', [$module, $activity]));
 
     $result = SisatResult::query()->where('sisat_activity_id', $activity->id)->sole();
     expect($result->company_id)->toBe($company->id)
@@ -191,7 +172,7 @@ test('the result of an activity is not stored when it fails the activity rules',
     $this->actingAs(User::factory()->superAdmin()->create());
     [$company, $module] = createSisatResultScenario();
 
-    $this->post(route('sisat.result', [$company, $module, 'prueba-con-servicio']), ['score' => 150])
+    $this->post(route('sisat.result', [$module, 'prueba-con-servicio']), ['score' => 150])
         ->assertInvalid(['score']);
 
     $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug('prueba-con-servicio')->id]);
@@ -201,7 +182,7 @@ test('the result of an activity is not found when the activity can not take it',
     $this->actingAs(User::factory()->superAdmin()->create());
     [$company] = createSisatResultScenario();
 
-    $this->post(route('sisat.result', [$company, $moduleSlug, $activitySlug]), ['score' => 80])
+    $this->post(route('sisat.result', [$moduleSlug, $activitySlug]), ['score' => 80])
         ->assertNotFound();
 
     $this->assertDatabaseMissing('sisat_results', ['sisat_activity_id' => SisatActivity::findBySlug($activitySlug)->id]);
@@ -231,7 +212,7 @@ test('the process mapping page lists the processes of the company with their map
         'process_map' => null,
     ]]);
 
-    $response = $this->get(route('sisat.activity', [$company, $module, $activity]));
+    $response = $this->get(route('sisat.activity', [$module, $activity]));
 
     $response->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -241,7 +222,7 @@ test('the process mapping page lists the processes of the company with their map
                 ->where('pagination.meta.total', 2)
                 ->has('pagination.links')
                 ->where('pagination.data', [
-                    ['id' => $mapped->id, 'name' => 'Mover producto', 'process_map' => ['filename' => 'mapa.pdf']],
+                    ['id' => $mapped->id, 'name' => 'Mover producto', 'process_map' => ['filename' => 'mapa.pdf', 'sha256' => 'abc']],
                     ['id' => $pending->id, 'name' => 'Despachar pedidos', 'process_map' => null],
                 ])
             )
@@ -276,10 +257,10 @@ test('a process of the company is deleted from the process mapping activity', fu
     $process = createMappedProcess($company, $activity, 'Mover producto');
     $kept = createMappedProcess($company, $activity, 'Despachar pedidos');
 
-    $this->post(route('sisat.result', [$company, 'guidance-planning', $activity]), [
+    $this->post(route('sisat.result', ['guidance-planning', $activity]), [
         'step' => 'delete',
         'result' => ['id' => $process->id],
-    ])->assertRedirect(route('sisat.activity', [$company, 'guidance-planning', $activity]));
+    ])->assertRedirect(route('sisat.activity', ['guidance-planning', $activity]));
 
     $this->assertModelMissing($process);
     $this->assertModelExists($kept);
@@ -292,7 +273,7 @@ test('a process of another company can not be changed from the process mapping a
     $activity = createProcessMappingActivity();
     $foreignProcess = createMappedProcess($otherCompany, $activity, 'Proceso de otra empresa');
 
-    $this->post(route('sisat.result', [$company, 'guidance-planning', $activity]), [
+    $this->post(route('sisat.result', ['guidance-planning', $activity]), [
         ...$payload,
         'result' => ['id' => $foreignProcess->id],
     ])->assertInvalid(['result.id']);
@@ -305,7 +286,7 @@ test('a process of another company can not be changed from the process mapping a
     'uploading its map' => fn () => ['step' => 'map', 'document' => UploadedFile::fake()->create('mapa.pdf', 10)],
 ]);
 
-test('every seeded sisat module and activity has its page', function () {
+test('every seeded sisat activity has its page', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $this->seed(SisatSeeder::class);
@@ -315,31 +296,22 @@ test('every seeded sisat module and activity has its page', function () {
         ->and($modules->flatMap->activities)->toHaveCount(59);
 
     foreach ($modules as $module) {
-        $this->get(route('sisat.module', [$company, $module]))->assertOk();
+        $this->get(route('sisat.module', [$module]))->assertRedirect(route('sisat.show'));
 
         foreach ($module->activities as $activity) {
-            $this->get(route('sisat.activity', [$company, $module, $activity]))->assertOk();
+            $this->get(route('sisat.activity', [$module, $activity]))->assertOk();
         }
     }
 });
 
-test('the pages without their own data class get the company, the module and the activity', function () {
+test('the activity pages without their own data class get the company, the module and the activity', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createSisatScenario();
     $module = SisatModule::forceCreate(['name' => 'Análisis de información', 'slug' => 'information-analysis']);
     $activity = createSisatActivity($module, 'Línea base de peligros');
     $activity->forceFill(['slug' => 'work-hazard-baseline'])->save();
 
-    $this->get(route('sisat.module', [$company, $module]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/modules/information-analysis')
-            ->where('company.slug', 'acme')
-            ->where('module.slug', 'information-analysis')
-            ->where('module.activities.0.slug', 'work-hazard-baseline')
-        );
-
-    $this->get(route('sisat.activity', [$company, $module, $activity]))
+    $this->get(route('sisat.activity', [$module, $activity]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('sisat/modules/information-analysis/work-hazard-baseline')

@@ -192,7 +192,7 @@ test('the execution of a training needs a consistent evaluation', function (arra
     'more approved than evaluated' => [['evaluated' => 5, 'approved' => 6], 'approved'],
 ]);
 
-test('the module page shows the real progress of the activities that apply to the company', function () {
+test('the sisat page shows the real progress of the activities of the module that apply to the company', function () {
     $communication = createCommunicationActivity($this->module, 'risk-communication-worker');
     $training = createCommunicationActivity($this->module, 'health-safety-training');
     $training->forceFill(['rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['high']]]])->save();
@@ -200,18 +200,17 @@ test('the module page shows the real progress of the activities that apply to th
         'employee' => ['id' => $this->ana->id], 'state' => 'informado',
     ]]);
 
-    $this->get(route('sisat.module', $this->module))
+    $this->get(route('sisat.show'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('sisat/modules/communication-training')
-            ->has('module.activities', 2)
-            ->missing('compliance')
+            ->component('sisat/show')
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('compliance.progress', fn ($progress) => (float) $progress === 50.0)
-                ->where('compliance.status', 'in_progress')
-                ->where('compliance.notApplicable', 1)
-                ->has('compliance.activities', 1)
-                ->where('compliance.activities.0.slug', 'risk-communication-worker')
+                ->where('compliance.modules.0.slug', 'communication-training')
+                ->where('compliance.modules.0.progress', fn ($progress) => (float) $progress === 50.0)
+                ->where('compliance.modules.0.status', 'in_progress')
+                ->where('compliance.modules.0.notApplicable', 1)
+                ->has('compliance.modules.0.activities', 1)
+                ->where('compliance.modules.0.activities.0.slug', 'risk-communication-worker')
             )
         );
 });

@@ -1,8 +1,6 @@
 <?php
 
 use App\Enums\CompanyRole;
-use App\Enums\RiskLevel;
-use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -20,13 +18,6 @@ function canInCompany(User $user, string $permission, Company $company): bool
     setPermissionsTeamId(null);
 
     return $can;
-}
-
-function createRoleCompany(string $slug): Company
-{
-    $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
-
-    return Company::forceCreate(['name' => ucfirst($slug), 'slug' => $slug, 'ruc' => str_pad((string) crc32($slug), 13, '0'), 'ciiu_id' => $ciiu->id]);
 }
 
 test('the company roles are created once and without company', function () {

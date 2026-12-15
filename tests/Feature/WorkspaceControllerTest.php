@@ -43,7 +43,7 @@ function createStructureEmployee(Company $company, ?Workspace $workspace = null,
 test('guests are redirected to the login page', function () {
     $company = createStructureCompany('acme');
 
-    $this->get(route('workspaces.index', $company))->assertRedirect(route('login'));
+    $this->get(route('workspaces.index'))->assertRedirect(route('login'));
 });
 
 test('workspaces are listed with their positions and employee counts', function () {
@@ -65,7 +65,7 @@ test('workspaces are listed with their positions and employee counts', function 
     Workspace::forceCreate(['name' => 'Bodega', 'company_id' => $otherCompany->id]);
     createStructureEmployee($otherCompany);
 
-    $this->get(route('workspaces.index', $company))
+    $this->get(route('workspaces.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('workspaces/index')
@@ -90,8 +90,8 @@ test('a workspace can be created', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createStructureCompany('acme');
 
-    $this->post(route('workspaces.store', $company), ['name' => 'Producción'])
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->post(route('workspaces.store'), ['name' => 'Producción'])
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
     expect($company->workspaces()->sole()->name)->toBe('Producción');
@@ -103,13 +103,15 @@ test('a workspace name is unique within the company', function () {
     Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $otherCompany = createStructureCompany('otra');
 
-    $this->post(route('workspaces.store', $company), ['name' => 'Producción'])
+    $this->post(route('workspaces.store'), ['name' => 'Producción'])
         ->assertSessionHasErrors('name');
 
-    $this->post(route('workspaces.store', $otherCompany), ['name' => 'Producción'])
+    $this->withSession(['current_company_id' => $otherCompany->id])
+        ->post(route('workspaces.store'), ['name' => 'Producción'])
         ->assertSessionHasNoErrors();
 
-    $this->post(route('workspaces.store', $company), ['name' => ''])
+    $this->withSession(['current_company_id' => $company->id])
+        ->post(route('workspaces.store'), ['name' => ''])
         ->assertSessionHasErrors('name');
 
     expect(Workspace::count())->toBe(2);
@@ -121,8 +123,8 @@ test('a workspace without employees is deleted with its positions', function () 
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
 
-    $this->delete(route('workspaces.destroy', [$company, $workspace]))
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->delete(route('workspaces.destroy', [$workspace]))
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
     expect(Workspace::count())->toBe(0)
@@ -135,7 +137,7 @@ test('a workspace with employees can not be deleted', function () {
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     createStructureEmployee($company, $workspace);
 
-    $this->delete(route('workspaces.destroy', [$company, $workspace]))
+    $this->delete(route('workspaces.destroy', [$workspace]))
         ->assertSessionHasErrors('workspace');
 
     expect(Workspace::count())->toBe(1);
@@ -146,7 +148,7 @@ test('a workspace of another company can not be deleted', function () {
     $company = createStructureCompany('acme');
     $otherWorkspace = Workspace::forceCreate(['name' => 'Bodega', 'company_id' => createStructureCompany('otra')->id]);
 
-    $this->delete(route('workspaces.destroy', [$company, $otherWorkspace]))->assertNotFound();
+    $this->delete(route('workspaces.destroy', [$otherWorkspace]))->assertNotFound();
 
     expect(Workspace::count())->toBe(1);
 });
@@ -157,11 +159,11 @@ test('a position can be created in a workspace', function () {
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
 
-    $this->post(route('positions.store', [$company, $workspace]), ['name' => 'Supervisor'])
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->post(route('positions.store', [$workspace]), ['name' => 'Supervisor'])
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
-    $this->post(route('positions.store', [$company, $workspace]), ['name' => 'Operario'])
+    $this->post(route('positions.store', [$workspace]), ['name' => 'Operario'])
         ->assertSessionHasErrors('name');
 
     expect($workspace->positions()->pluck('name')->sort()->values()->all())->toBe(['Operario', 'Supervisor']);
@@ -173,8 +175,8 @@ test('a position without employees can be deleted', function () {
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
 
-    $this->delete(route('positions.destroy', [$company, $workspace, $position]))
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->delete(route('positions.destroy', [$workspace, $position]))
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
     expect(Position::count())->toBe(0);
@@ -187,7 +189,7 @@ test('a position with employees can not be deleted', function () {
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
     createStructureEmployee($company, $workspace, $position);
 
-    $this->delete(route('positions.destroy', [$company, $workspace, $position]))
+    $this->delete(route('positions.destroy', [$workspace, $position]))
         ->assertSessionHasErrors('position');
 
     expect(Position::count())->toBe(1);
@@ -200,7 +202,7 @@ test('a position is only reachable through its own workspace', function () {
     $administration = Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $production->id]);
 
-    $this->delete(route('positions.destroy', [$company, $administration, $position]))->assertNotFound();
+    $this->delete(route('positions.destroy', [$administration, $position]))->assertNotFound();
 
     expect(Position::count())->toBe(1);
 });
@@ -211,14 +213,14 @@ test('a workspace can be renamed', function () {
     $workspace = Workspace::forceCreate(['name' => 'Producción', 'company_id' => $company->id]);
     Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);
 
-    $this->put(route('workspaces.update', [$company, $workspace]), ['name' => 'Administración'])
+    $this->put(route('workspaces.update', [$workspace]), ['name' => 'Administración'])
         ->assertSessionHasErrors('name');
 
-    $this->put(route('workspaces.update', [$company, $workspace]), ['name' => 'Producción'])
+    $this->put(route('workspaces.update', [$workspace]), ['name' => 'Producción'])
         ->assertSessionHasNoErrors();
 
-    $this->put(route('workspaces.update', [$company, $workspace]), ['name' => 'Planta'])
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->put(route('workspaces.update', [$workspace]), ['name' => 'Planta'])
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
     expect($workspace->refresh()->name)->toBe('Planta');
@@ -231,11 +233,11 @@ test('a position can be renamed', function () {
     $position = Position::forceCreate(['name' => 'Operario', 'workspace_id' => $workspace->id]);
     Position::forceCreate(['name' => 'Supervisor', 'workspace_id' => $workspace->id]);
 
-    $this->put(route('positions.update', [$company, $workspace, $position]), ['name' => 'Supervisor'])
+    $this->put(route('positions.update', [$workspace, $position]), ['name' => 'Supervisor'])
         ->assertSessionHasErrors('name');
 
-    $this->put(route('positions.update', [$company, $workspace, $position]), ['name' => 'Operario de línea'])
-        ->assertRedirect(route('workspaces.index', $company))
+    $this->put(route('positions.update', [$workspace, $position]), ['name' => 'Operario de línea'])
+        ->assertRedirect(route('workspaces.index'))
         ->assertSessionHasNoErrors();
 
     expect($position->refresh()->name)->toBe('Operario de línea');
@@ -246,7 +248,7 @@ test('a workspace of another company can not be renamed', function () {
     $company = createStructureCompany('acme');
     $otherWorkspace = Workspace::forceCreate(['name' => 'Bodega', 'company_id' => createStructureCompany('otra')->id]);
 
-    $this->put(route('workspaces.update', [$company, $otherWorkspace]), ['name' => 'Planta'])->assertNotFound();
+    $this->put(route('workspaces.update', [$otherWorkspace]), ['name' => 'Planta'])->assertNotFound();
 
     expect($otherWorkspace->refresh()->name)->toBe('Bodega');
 });
@@ -258,7 +260,7 @@ test('a position name can be repeated in another workspace', function () {
     $administration = Workspace::forceCreate(['name' => 'Administración', 'company_id' => $company->id]);
     Position::forceCreate(['name' => 'Supervisor', 'workspace_id' => $production->id]);
 
-    $this->post(route('positions.store', [$company, $administration]), ['name' => 'Supervisor'])
+    $this->post(route('positions.store', [$administration]), ['name' => 'Supervisor'])
         ->assertSessionHasNoErrors();
 
     expect($administration->positions()->sole()->name)->toBe('Supervisor');
