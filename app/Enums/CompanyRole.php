@@ -21,4 +21,59 @@ enum CompanyRole: string
             CompanyRole::MEDICAL => 'Médico',
         };
     }
+
+    /**
+     * Permissions of the role, from the dictionary in
+     * config/segsa_permission.php. A user with several roles in a company
+     * has all their permissions there. The permissions no role has
+     * (companies, users) are only for the super admin.
+     *
+     * @return list<string>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            CompanyRole::MANAGER => [
+                'read.dashboard',
+                'read.company-info',
+                'update.company-info',
+                'read.workspaces',
+                'store.workspaces',
+                'update.workspaces',
+                'destroy.workspaces',
+                'store.positions',
+                'update.positions',
+                'destroy.positions',
+                'read.employees',
+                'store.employees',
+                'update.employees',
+                'destroy.employees',
+                'import.employees',
+                'read.absences',
+                'store.absences',
+                'update.absences',
+                'destroy.absences',
+                'read.sisat',
+                'read.documents',
+            ],
+            CompanyRole::MONITOR => [
+                'read.sisat',
+                'update.sisat-security',
+                'read.documents',
+            ],
+            CompanyRole::MEDICAL => [
+                'update.vital-signs',
+                'read.employee-vulnerabilities',
+                'update.employee-vulnerabilities',
+                'read.vulnerability-groups',
+                'read.femo',
+                'store.femo',
+                'read.sisat',
+                'update.sisat-medical',
+                'read.sisat-confidential',
+                'read.documents',
+                'read.medical-documents',
+            ],
+        };
+    }
 }

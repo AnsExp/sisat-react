@@ -1,0 +1,84 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Diccionario de permisos del sistema
+|--------------------------------------------------------------------------
+|
+| Todo lo que un usuario puede hacer en una empresa, con el formato
+| "acción.recurso". Los permisos son comunes a todas las empresas; los
+| roles que los reciben se asignan al usuario en cada empresa. El
+| superadministrador no necesita permisos: puede hacerlo todo.
+|
+| No se incluyen las acciones que tiene cualquier usuario: su propio perfil
+| y seguridad (settings) y cambiar de empresa entre las que tiene asignadas.
+|
+*/
+
+return [
+    // Panel principal de la empresa actual.
+    'read.dashboard',
+
+    // Datos y logo de la empresa actual (/info).
+    'read.company-info',
+    'update.company-info',
+
+    // Administración de empresas (/companies).
+    'read.companies',
+    'store.companies',
+    'update.companies',
+    'destroy.companies',
+
+    // Áreas de trabajo y sus puestos.
+    'read.workspaces',
+    'store.workspaces',
+    'update.workspaces',
+    'destroy.workspaces',
+    'store.positions',
+    'update.positions',
+    'destroy.positions',
+
+    // Empleados: lista, ficha, dashboard e importación.
+    'read.employees',
+    'store.employees',
+    'update.employees',
+    'destroy.employees',
+    'import.employees',
+
+    // Datos de salud del empleado.
+    'update.vital-signs',
+    'read.employee-vulnerabilities',
+    'update.employee-vulnerabilities',
+
+    // Grupos vulnerables: catálogo, dashboard y empleados por grupo.
+    'read.vulnerability-groups',
+
+    // Ausentismo.
+    'read.absences',
+    'store.absences',
+    'update.absences',
+    'destroy.absences',
+
+    // FEMO: evaluación médica ocupacional y su certificado.
+    'read.femo',
+    'store.femo',
+
+    // SISAT: cumplimiento, módulos y actividades (incluye EPP y capacitaciones).
+    // Registrar resultados depende del responsable de la actividad (WorkStaff).
+    'read.sisat',
+    'update.sisat-security',
+    'update.sisat-medical',
+    // Tableros con datos de salud ('confidential' en config/sisat_boards.php).
+    'read.sisat-confidential',
+
+    // Documentos: evidencias y PDF generados. Los médicos son los de
+    // diagnósticos, FEMO, certificados de ausencia y tableros confidenciales.
+    'read.documents',
+    'read.medical-documents',
+
+    // Usuarios del sistema y sus roles por empresa.
+    'read.users',
+    'store.users',
+    'update.users',
+    'destroy.users',
+];
