@@ -132,14 +132,14 @@ export default function WorkspaceCard({
         })),
         ...(employeesWithoutPosition > 0
             ? [
-                  {
-                      key: 'without-position',
-                      position: null,
-                      name: 'Sin cargo asignado',
-                      employees: employeesWithoutPosition,
-                      isUnassigned: true,
-                  },
-              ]
+                {
+                    key: 'without-position',
+                    position: null,
+                    name: 'Sin cargo asignado',
+                    employees: employeesWithoutPosition,
+                    isUnassigned: true,
+                },
+            ]
             : []),
     ];
 
@@ -264,10 +264,7 @@ export default function WorkspaceCard({
                 )}
 
                 <NameFormDialog
-                    form={PositionController.store.form({
-                        company: company.slug,
-                        workspace: workspace.id,
-                    })}
+                    form={PositionController.store.form({ workspace })}
                     open={isPositionDialogOpen}
                     onOpenChange={setIsPositionDialogOpen}
                     title="Nuevo cargo"
@@ -289,10 +286,7 @@ export default function WorkspaceCard({
             </CardContent>
 
             <NameFormDialog
-                form={WorkspaceController.update.form({
-                    company: company.slug,
-                    workspace: workspace.id,
-                })}
+                form={WorkspaceController.update.form({ workspace })}
                 open={isEditWorkspaceOpen}
                 onOpenChange={setIsEditWorkspaceOpen}
                 title="Editar área de trabajo"
@@ -303,11 +297,7 @@ export default function WorkspaceCard({
 
             {positionToEdit && (
                 <NameFormDialog
-                    form={PositionController.update.form({
-                        company: company.slug,
-                        workspace: workspace.id,
-                        position: positionToEdit.id,
-                    })}
+                    form={PositionController.update.form({ workspace, position: positionToEdit.id, })}
                     open
                     onOpenChange={(open) => {
                         if (!open) {
@@ -322,10 +312,7 @@ export default function WorkspaceCard({
             )}
 
             <ConfirmDeleteDialog
-                form={WorkspaceController.destroy.form({
-                    company: company.slug,
-                    workspace: workspace.id,
-                })}
+                form={WorkspaceController.destroy.form({ workspace })}
                 open={isDeleteWorkspaceOpen}
                 onOpenChange={setIsDeleteWorkspaceOpen}
                 title="Eliminar área de trabajo"
@@ -334,11 +321,7 @@ export default function WorkspaceCard({
 
             {positionToDelete && (
                 <ConfirmDeleteDialog
-                    form={PositionController.destroy.form({
-                        company: company.slug,
-                        workspace: workspace.id,
-                        position: positionToDelete.id,
-                    })}
+                    form={PositionController.destroy.form({ workspace, position: positionToDelete.id, })}
                     open
                     onOpenChange={(open) => {
                         if (!open) {

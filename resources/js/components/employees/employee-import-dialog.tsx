@@ -216,7 +216,7 @@ export default function EmployeeImportDialog({
                 </div>
 
                 <Form
-                    {...EmployeeController.import.form(company.slug)}
+                    {...EmployeeController.import.form()}
                     options={{ preserveScroll: true }}
                     resetOnSuccess
                     onSuccess={() => onOpenChange(false)}

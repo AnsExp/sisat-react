@@ -294,7 +294,6 @@ export default function Index({
                                                 <ModuleCard
                                                     key={module.id}
                                                     module={module}
-                                                    company={company}
                                                     activities={activities}
                                                     isOpen={openModuleIds.includes(
                                                         module.id,

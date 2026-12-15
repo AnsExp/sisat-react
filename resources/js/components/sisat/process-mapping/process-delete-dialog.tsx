@@ -26,7 +26,7 @@ export default function ProcessDeleteDialog({
 }: ProcessDeleteDialogProps) {
     return (
         <ConfirmDeleteDialog
-            form={sisat.result.form({ company, module, activity })}
+            form={sisat.result.form({ module, activity })}
             open={process !== null}
             onOpenChange={(open) => !open && onClose()}
             title="Eliminar proceso"

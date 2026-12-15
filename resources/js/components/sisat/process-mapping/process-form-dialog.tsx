@@ -54,7 +54,6 @@ export default function ProcessFormDialog({
 
                 <Form
                     action={sisat.result({
-                        company,
                         module,
                         activity,
                     })}
