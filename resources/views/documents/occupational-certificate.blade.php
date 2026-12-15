@@ -10,7 +10,7 @@
      * OCUPACIONALES 2025"): sections A to P in three pages and the
      * certificate in the fourth one, filled with the FEMO form.
      *
-     * @var App\Models\Employee $employee With company.ciiu, workspace, position, ciuo and vitalSigns.
+     * @var App\Models\Employee $employee With company.ciiu, workspace, position and ciuo.
      * @var array<string, mixed> $evaluation Validated data of App\Http\Requests\FemoRequest.
      * @var Illuminate\Support\Collection<int, App\Models\VulnerabilityGroup> $vulnerabilityGroups
      * @var list<int> $priorityCareGroupIds Groups of the employee in force on the attention day.
@@ -38,8 +38,7 @@
     $attendedAt = Carbon::parse($value('attended_at'));
     $evaluationType = EvaluationType::from($value('evaluation_type'));
     $aptitude = WorkAptitude::from($value('aptitude'));
-    $vitalSign = fn (string $key) => $employee->vitalSigns->firstWhere('key', $key)?->value;
-    $laterality = Laterality::tryFrom((string) $vitalSign('laterality'));
+    $laterality = Laterality::tryFrom((string) $value('laterality'));
     $weight = $value('weight', null);
     $height = $value('height', null);
     $bodyMassIndex = $weight && $height ? number_format($weight / (($height / 100) ** 2), 1) : '';
@@ -235,7 +234,7 @@
             </td>
             <td>{{ $employee->birthday?->format('Y/m/d') }}</td>
             <td>{{ $age !== null ? $age.' años' : '' }}</td>
-            <td>{{ $vitalSign('blood_type') }}</td>
+            <td>{{ $value('blood_type') }}</td>
             <td>{{ $laterality?->label() }}</td>
         </tr>
     </table>

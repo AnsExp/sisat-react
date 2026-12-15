@@ -31,7 +31,7 @@ const features: Feature[] = [
         icon: Stethoscope,
         title: 'Evaluaciones médicas',
         description:
-            'Formulario FEMO con los datos del trabajador y sus signos vitales precargados.',
+            'Formulario FEMO con los datos del trabajador precargados y sus constantes vitales del día.',
     },
     {
         icon: Users,

@@ -92,6 +92,8 @@ function validFemoPayload(array $overrides = []): array
         'evaluation_type' => 'newspaper',
         'attended_at' => '2026-12-01',
         'aptitude' => 'fit_with_restrictions',
+        'weight' => '70',
+        'height' => '175',
         ...$overrides,
     ];
 }
@@ -115,7 +117,7 @@ test('a complete femo evaluation passes the validation', function () {
     ]))->assertSessionHasNoErrors();
 });
 
-test('the reason, the attention date and the aptitude are required', function () {
+test('the reason, the attention date, the aptitude, the weight and the height are required', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
 
     $this->post(route('femo.store', femoEmployee()), [])
@@ -123,6 +125,8 @@ test('the reason, the attention date and the aptitude are required', function ()
             'evaluation_type' => 'Selecciona el motivo de consulta.',
             'attended_at' => 'El campo fecha de atención es obligatorio.',
             'aptitude' => 'Selecciona la aptitud médica.',
+            'weight' => 'Ingresa el peso del empleado.',
+            'height' => 'Ingresa la talla del empleado.',
         ]);
 });
 
@@ -146,19 +150,17 @@ test('invalid femo values are rejected', function (array $input, string $field, 
     'unknown aptitude' => [['aptitude' => 'fit_with_limitations'], 'aptitude', 'La aptitud médica seleccionada no es válida.'],
     'blood pressure without slash' => [['blood_pressure' => '120'], 'blood_pressure', 'La presión arterial debe tener el formato 120/80.'],
     'temperature out of range' => [['temperature' => '370'], 'temperature', 'El campo temperatura debe estar entre 30 y 45.'],
+    'weight out of range' => [['weight' => '0'], 'weight', 'El campo peso debe estar entre 1 y 400.'],
+    'height out of range' => [['height' => '400'], 'height', 'El campo talla debe estar entre 30 y 250.'],
+    'unknown blood type' => [['blood_type' => 'C+'], 'blood_type', 'El grupo sanguíneo seleccionado no es válido.'],
+    'unknown laterality' => [['laterality' => 'up'], 'laterality', 'La lateralidad seleccionada no es válida.'],
     'malformed cie-10 code' => [['diagnoses' => [['code' => '10Z']]], 'diagnoses.0.code', 'El código CIE-10 debe tener el formato Z10 o Z10.0.'],
     'more than six diagnoses' => [['diagnoses' => array_fill(0, 7, ['type' => 'pre'])], 'diagnoses', 'No se pueden registrar más de 6 elementos en diagnósticos.'],
 ]);
 
-test('the femo form receives the ciuo and the vital signs of the employee', function () {
+test('the femo form receives the ciuo of the employee and no stored vital signs', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = femoEmployee();
-    $employee->vitalSigns()->createMany([
-        ['key' => 'height', 'value' => '165'],
-        ['key' => 'weight', 'value' => '60.5'],
-        ['key' => 'laterality', 'value' => 'right'],
-        ['key' => 'blood_type', 'value' => 'A+'],
-    ]);
 
     $this->get(route('femo.form', $employee))
         ->assertOk()
@@ -166,10 +168,7 @@ test('the femo form receives the ciuo and the vital signs of the employee', func
             ->component('femo/form')
             ->where('employee.ciuo.code', '4110')
             ->where('employee.ciuo.title', 'Empleado de oficina')
-            ->where('employee.vital_signs.height', '165')
-            ->where('employee.vital_signs.weight', '60.5')
-            ->where('employee.vital_signs.laterality', 'right')
-            ->where('employee.vital_signs.blood_type', 'A+')
+            ->missing('employee.vital_signs')
         );
 });
 
@@ -245,7 +244,7 @@ test('the femo pdf is filled with the evaluation and the priority care of the at
     $employee = femoEmployee();
     $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
     VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
-    $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo', 'vitalSigns']);
+    $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
     $this->view('documents.occupational-certificate', [
         'employee' => $employee,
@@ -255,6 +254,8 @@ test('the femo pdf is filled with the evaluation and the priority care of the at
             'blood_pressure' => '120/80',
             'weight' => '70',
             'height' => '175',
+            'blood_type' => 'AB-',
+            'laterality' => 'left',
             'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
             'recommendations' => 'Pausas activas cada hora.',
             'professional_name' => 'Dra. Ruiz',
@@ -268,6 +269,8 @@ test('the femo pdf is filled with the evaluation and the priority care of the at
         ->assertSee('2026/12/01')
         ->assertSee('120/80')
         ->assertSee('22.9')
+        ->assertSee('AB-')
+        ->assertSee('Zurdo')
         ->assertSee('Z10.0')
         ->assertSee('Pausas activas cada hora.')
         ->assertSee('Dra. Ruiz')

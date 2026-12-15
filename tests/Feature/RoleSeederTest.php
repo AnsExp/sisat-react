@@ -51,7 +51,7 @@ test('every role gets exactly its permissions, all of them from the dictionary',
 })->with(CompanyRole::cases());
 
 test('the confidential sisat and the medical data are only for the medical role', function () {
-    $medicalOnly = ['read.sisat-confidential', 'update.vital-signs', 'read.femo', 'store.femo', 'read.medical-documents', 'read.employee-vulnerabilities', 'update.employee-vulnerabilities'];
+    $medicalOnly = ['read.sisat-confidential', 'read.femo', 'store.femo', 'read.medical-documents', 'read.employee-vulnerabilities', 'update.employee-vulnerabilities'];
 
     foreach ($medicalOnly as $permission) {
         expect(CompanyRole::MEDICAL->permissions())->toContain($permission)
@@ -72,11 +72,11 @@ test('a user has the permissions of their roles in the company they work on', fu
     assignCompanyRole($user, $factory, 'medical');
 
     expect(canInCompany($user, 'update.sisat-security', $mining))->toBeTrue()
-        ->and(canInCompany($user, 'update.vital-signs', $mining))->toBeFalse()
-        ->and(canInCompany($user, 'update.vital-signs', $clinic))->toBeTrue()
+        ->and(canInCompany($user, 'store.femo', $mining))->toBeFalse()
+        ->and(canInCompany($user, 'store.femo', $clinic))->toBeTrue()
         ->and(canInCompany($user, 'update.sisat-security', $clinic))->toBeFalse()
         ->and(canInCompany($user, 'update.sisat-security', $factory))->toBeTrue()
-        ->and(canInCompany($user, 'update.vital-signs', $factory))->toBeTrue()
+        ->and(canInCompany($user, 'store.femo', $factory))->toBeTrue()
         ->and(canInCompany($user, 'update.employees', $factory))->toBeFalse();
 });
 

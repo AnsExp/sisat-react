@@ -479,7 +479,7 @@ function FemoForm({
                     />,
                 )}
                 {stepSection(1, <BackgroundStep employee={employee} />)}
-                {stepSection(2, <PhysicalExamStep employee={employee} />)}
+                {stepSection(2, <PhysicalExamStep />)}
                 {stepSection(3, <RiskFactorsStep employee={employee} />)}
                 {stepSection(4, <WorkHistoryStep company={company} />)}
                 {stepSection(5, <ExamsAndDiagnosisStep />)}
@@ -687,19 +687,13 @@ function EstablishmentStep({
                         />
                         <SelectField
                             label="Grupo sanguíneo"
+                            name="blood_type"
                             options={bloodTypeOptions}
-                            defaultValue={
-                                employee.vital_signs?.blood_type ?? undefined
-                            }
-                            fromSystem
                         />
                         <SelectField
                             label="Lateralidad"
+                            name="laterality"
                             options={lateralityOptions}
-                            defaultValue={
-                                employee.vital_signs?.laterality ?? undefined
-                            }
-                            fromSystem
                         />
                     </div>
                 </SubSection>
@@ -1067,12 +1061,12 @@ function SubstanceUseTable() {
 }
 
 /**
- * Weight and height start with the last values registered for the employee,
- * so the body mass index is already calculated.
+ * The doctor measures weight and height in every evaluation: they change too
+ * often to take them from the employee. The body mass index follows them.
  */
-function PhysicalExamStep({ employee }: { employee: Employee }) {
-    const [weight, setWeight] = useState(employee.vital_signs?.weight ?? '');
-    const [height, setHeight] = useState(employee.vital_signs?.height ?? '');
+function PhysicalExamStep() {
+    const [weight, setWeight] = useState('');
+    const [height, setHeight] = useState('');
     const heightInMeters = Number(height) / 100;
     const bodyMassIndex =
         Number(weight) > 0 && heightInMeters > 0
@@ -1123,6 +1117,7 @@ function PhysicalExamStep({ employee }: { employee: Employee }) {
                         name="weight"
                         type="number"
                         step="0.1"
+                        required
                         value={weight}
                         onChange={(event) => setWeight(event.target.value)}
                     />
@@ -1130,6 +1125,7 @@ function PhysicalExamStep({ employee }: { employee: Employee }) {
                         label="Talla (cm)"
                         name="height"
                         type="number"
+                        required
                         value={height}
                         onChange={(event) => setHeight(event.target.value)}
                     />

@@ -59,7 +59,6 @@ class FemoController extends Controller
                 'workspace',
                 'position',
                 'ciuo',
-                'vitalSigns',
                 'employeeVulnerability' => fn ($query) => $query->active(),
             ]))->resolve(),
             'vulnerabilityGroups' => VulnerabilityGroupResource::collection(

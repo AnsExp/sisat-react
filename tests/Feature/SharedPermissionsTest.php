@@ -37,7 +37,7 @@ test('the permissions change when the user switches company', function () {
 
     $this->get(route('sisat.show'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('auth.permissions', fn ($permissions) => collect($permissions)->contains('update.vital-signs')
+            ->where('auth.permissions', fn ($permissions) => collect($permissions)->contains('store.femo')
                 && ! collect($permissions)->contains('update.sisat-security'))
         );
 });

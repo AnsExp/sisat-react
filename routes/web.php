@@ -6,7 +6,6 @@ use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
-use App\Http\Controllers\EmployeeVitalSignController;
 use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
@@ -37,7 +36,6 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::get('/', [EmployeeController::class, 'index'])->name('employees.index')->middleware('permission:read.employees');
         Route::post('/', [EmployeeController::class, 'store'])->name('employees.store')->middleware('permission:store.employees');
         Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update')->middleware('permission:update.employees');
-        Route::put('/{employee:key}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs')->middleware('permission:update.vital-signs');
         Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability')->middleware('permission:update.employee-vulnerabilities');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import')->middleware('permission:import.employees');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard')->middleware('permission:dashboard.employees');

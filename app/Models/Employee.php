@@ -163,11 +163,6 @@ class Employee extends Model
         return $this->belongsTo(Ciuo::class);
     }
 
-    public function vitalSigns()
-    {
-        return $this->hasMany(EmployeeVitalSign::class);
-    }
-
     public function absence()
     {
         return $this->hasMany(Absence::class);

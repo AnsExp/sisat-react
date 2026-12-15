@@ -63,7 +63,6 @@ enum CompanyRole: string
                 'read.documents',
             ],
             CompanyRole::MEDICAL => [
-                'update.vital-signs',
                 'read.employee-vulnerabilities',
                 'update.employee-vulnerabilities',
                 'read.vulnerability-groups',

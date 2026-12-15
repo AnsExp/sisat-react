@@ -2,13 +2,10 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\Laterality;
 use App\Models\Employee;
-use App\Models\EmployeeVitalSign;
 use App\Models\EmployeeVulnerability;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -44,7 +41,6 @@ class EmployeeResource extends JsonResource
      *     documents: mixed,
      *     vulnerabilities: mixed,
      *     current_vulnerability: mixed,
-     *     vital_signs: mixed,
      *     created_at: string|null,
      *     updated_at: string|null,
      * }
@@ -78,34 +74,8 @@ class EmployeeResource extends JsonResource
             'current_vulnerability' => $this->whenLoaded('currentVulnerability', fn (?EmployeeVulnerability $vulnerability) => $vulnerability
                 ? EmployeeVulnerabilityResource::make($vulnerability)->resolve()
                 : null),
-            'vital_signs' => $this->whenLoaded('vitalSigns', fn (Collection $vitalSigns) => $this->vitalSignsOf($vitalSigns)),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
-        ];
-    }
-
-    /**
-     * The vital signs of the employee, with every known key present.
-     *
-     * @param  Collection<int, EmployeeVitalSign>  $vitalSigns
-     * @return array{
-     *     height: string|null,
-     *     weight: string|null,
-     *     laterality: string|null,
-     *     laterality_label: string|null,
-     *     blood_type: string|null,
-     * }
-     */
-    private function vitalSignsOf(Collection $vitalSigns): array
-    {
-        $values = $vitalSigns->pluck('value', 'key');
-
-        return [
-            'height' => $values->get('height'),
-            'weight' => $values->get('weight'),
-            'laterality' => $values->get('laterality'),
-            'laterality_label' => Laterality::tryFrom((string) $values->get('laterality'))?->label(),
-            'blood_type' => $values->get('blood_type'),
         ];
     }
 }

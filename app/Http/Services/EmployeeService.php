@@ -100,27 +100,6 @@ class EmployeeService
         });
     }
 
-    /**
-     * Saves the vital signs of the employee, one row per key. A key sent
-     * empty removes the stored value.
-     *
-     * @param  array<string, string|int|float|null>  $vitalSigns
-     */
-    public function updateVitalSigns(Employee $employee, array $vitalSigns): void
-    {
-        DB::transaction(function () use ($employee, $vitalSigns) {
-            foreach ($vitalSigns as $key => $value) {
-                if ($value === null || $value === '') {
-                    $employee->vitalSigns()->where('key', $key)->delete();
-
-                    continue;
-                }
-
-                $employee->vitalSigns()->updateOrCreate(['key' => $key], ['value' => (string) $value]);
-            }
-        });
-    }
-
     public function destroy(Employee $employee): void
     {
         DB::transaction(function () use ($employee) {

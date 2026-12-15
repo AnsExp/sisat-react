@@ -16,7 +16,6 @@ use App\Http\Services\EmployeeDashboardService;
 use App\Http\Services\EmployeeImportService;
 use App\Http\Services\EmployeeService;
 use App\Models\Ciuo;
-use App\Models\Company;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
@@ -135,7 +134,7 @@ class EmployeeController extends Controller
 
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
-                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'vitalSigns', 'documents' => fn ($query) => $query->latest()])
+                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'documents' => fn ($query) => $query->latest()])
             )->resolve(),
             'workspaces' => WorkspaceResource::collection(
                 $employee->company->workspaces()
@@ -146,18 +145,6 @@ class EmployeeController extends Controller
             'ciuos' => $this->ciuoSearchResults($request),
             'vulnerabilityGroups' => $this->vulnerabilityGroups(),
         ]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function vitalSigns(Request $request, Employee $employee)
-    {
-        $employee = $this->service->update($request, $employee);
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} creado."]);
-
-        return to_route('employees.show');
     }
 
     /**

@@ -1,22 +1,17 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     Briefcase,
-    BriefcaseMedical,
     Building2,
     Cake,
     CalendarClock,
     CalendarPlus,
-    Droplet,
     FileText,
-    Hand,
     Hash,
     Mail,
     MapPinned,
     Pencil,
     Phone,
-    Ruler,
     UserRound,
-    Weight,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -37,7 +32,6 @@ import {
 import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
-import EmployeeVitalSignsDialog from '@/components/employees/employee-vital-signs-dialog';
 import info from '@/routes/info';
 
 type ShowProps = {
@@ -115,7 +109,6 @@ export default function Show({
     vulnerabilityGroups,
 }: ShowProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [isVitalSignsDialogOpen, setIsVitalSignsDialogOpen] = useState(false);
     setLayoutProps({
         breadcrumbs: [
             { title: 'Empleados', href: employeesIndex() },
@@ -131,7 +124,6 @@ export default function Show({
 
     const age = ageFrom(employee.birthday);
     const documents = employee.documents ?? [];
-    const vitalSigns = employee.vital_signs;
 
     return (
         <>
@@ -163,21 +155,6 @@ export default function Show({
                                             size="sm"
                                         >
                                             <Pencil />
-                                        </Button>
-                                    }
-                                />
-                                <EmployeeVitalSignsDialog
-                                    employee={employee}
-                                    open={isVitalSignsDialogOpen}
-                                    onOpenChange={setIsVitalSignsDialogOpen}
-                                    trigger={
-                                        <Button
-                                            type="button"
-                                            className="ms-1"
-                                            variant="ghost"
-                                            size="sm"
-                                        >
-                                            <BriefcaseMedical />
                                         </Button>
                                     }
                                 />
@@ -353,63 +330,6 @@ export default function Show({
                                     </DetailItem>
                                     <DetailItem icon={Briefcase} label="Cargo">
                                         {employee.position?.name ?? (
-                                            <EmptyValue />
-                                        )}
-                                    </DetailItem>
-                                </dl>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="h-fit">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2">
-                                <div className="flex flex-col gap-1.5">
-                                    <CardTitle>Información médica</CardTitle>
-                                    <CardDescription>
-                                        Medidas y datos médicos del empleado
-                                    </CardDescription>
-                                </div>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label="Editar información médica"
-                                    onClick={() =>
-                                        setIsVitalSignsDialogOpen(true)
-                                    }
-                                >
-                                    <Pencil />
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                <dl className="flex flex-col gap-6">
-                                    <DetailItem icon={Ruler} label="Altura">
-                                        {vitalSigns?.height ? (
-                                            <span className="tabular-nums">
-                                                {vitalSigns.height} cm
-                                            </span>
-                                        ) : (
-                                            <EmptyValue />
-                                        )}
-                                    </DetailItem>
-                                    <DetailItem icon={Weight} label="Peso">
-                                        {vitalSigns?.weight ? (
-                                            <span className="tabular-nums">
-                                                {vitalSigns.weight} kg
-                                            </span>
-                                        ) : (
-                                            <EmptyValue />
-                                        )}
-                                    </DetailItem>
-                                    <DetailItem icon={Hand} label="Lateralidad">
-                                        {vitalSigns?.laterality_label ?? (
-                                            <EmptyValue />
-                                        )}
-                                    </DetailItem>
-                                    <DetailItem
-                                        icon={Droplet}
-                                        label="Tipo de sangre"
-                                    >
-                                        {vitalSigns?.blood_type ?? (
                                             <EmptyValue />
                                         )}
                                     </DetailItem>

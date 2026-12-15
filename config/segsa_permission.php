@@ -46,8 +46,8 @@ return [
     'import.employees',
     'dashboard.employees',
 
-    // Datos de salud del empleado.
-    'update.vital-signs',
+    // Datos de salud del empleado. Las constantes vitales (peso, talla, etc.)
+    // se registran en cada FEMO, no en la ficha.
     'read.employee-vulnerabilities',
     'update.employee-vulnerabilities',
 

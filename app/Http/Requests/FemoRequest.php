@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\BloodType;
 use App\Enums\EvaluationType;
+use App\Enums\Laterality;
 use App\Enums\WorkAptitude;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -49,6 +51,8 @@ class FemoRequest extends FormRequest
             'establishment' => $shortText,
             'clinical_history_number' => ['nullable', 'string', 'max:50'],
             'file_number' => ['nullable', 'string', 'max:50'],
+            'blood_type' => ['nullable', Rule::enum(BloodType::class)],
+            'laterality' => ['nullable', Rule::enum(Laterality::class)],
 
             // B. Motivo de consulta
             'evaluation_type' => ['required', Rule::enum(EvaluationType::class)],
@@ -92,8 +96,8 @@ class FemoRequest extends FormRequest
             'heart_rate' => ['nullable', 'integer', 'between:20,250'],
             'respiratory_rate' => ['nullable', 'integer', 'between:5,80'],
             'oxygen_saturation' => ['nullable', 'integer', 'between:50,100'],
-            'weight' => ['nullable', 'numeric', 'between:1,400'],
-            'height' => ['nullable', 'numeric', 'between:30,250'],
+            'weight' => ['required', 'numeric', 'between:1,400'],
+            'height' => ['required', 'numeric', 'between:30,250'],
             'abdominal_perimeter' => ['nullable', 'numeric', 'between:20,250'],
             'physical_exam' => ['nullable', 'array'],
             'physical_exam.*' => $checkbox,
@@ -180,11 +184,15 @@ class FemoRequest extends FormRequest
             'exists' => 'El valor seleccionado en :attribute no existe.',
             'evaluation_type.enum' => 'El motivo de consulta seleccionado no es válido.',
             'aptitude.enum' => 'La aptitud médica seleccionada no es válida.',
+            'blood_type.enum' => 'El grupo sanguíneo seleccionado no es válido.',
+            'laterality.enum' => 'La lateralidad seleccionada no es válida.',
 
             'blood_pressure.regex' => 'La presión arterial debe tener el formato 120/80.',
             'diagnoses.*.code.regex' => 'El código CIE-10 debe tener el formato Z10 o Z10.0.',
             'evaluation_type.required' => 'Selecciona el motivo de consulta.',
             'aptitude.required' => 'Selecciona la aptitud médica.',
+            'weight.required' => 'Ingresa el peso del empleado.',
+            'height.required' => 'Ingresa la talla del empleado.',
         ];
     }
 
@@ -200,6 +208,8 @@ class FemoRequest extends FormRequest
             'establishment' => 'establecimiento / centro de trabajo',
             'clinical_history_number' => 'número de historia clínica',
             'file_number' => 'número de archivo',
+            'blood_type' => 'grupo sanguíneo',
+            'laterality' => 'lateralidad',
 
             'evaluation_type' => 'motivo de consulta',
             'attended_at' => 'fecha de atención',

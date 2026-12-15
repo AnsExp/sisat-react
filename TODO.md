@@ -268,14 +268,14 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [ ] `SisatResultResource` y los calculadores de `ManagementPlanning` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
-  - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: CIUO, grupo sanguíneo y lateralidad se toman del empleado.
+  - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: la CIUO se toma del empleado.
+  - [x] Constantes vitales en cada evaluación (2026-12-15): el empleado ya no guarda signos vitales (se quitaron el modelo, la ficha "Información médica", su diálogo, su ruta y el permiso `update.vital-signs`; una migración borra la tabla `employee_vital_signs`). El médico ingresa peso y talla (obligatorios), grupo sanguíneo y lateralidad en el FEMO; `FemoRequest` los valida y quedan en el PDF guardado. Se guardarán también en la base cuando exista `femo_evaluations`.
   - [x] PDF de la evaluación: `FemoController::store` valida, rellena `documents/occupational-certificate.blade.php` (transcripción del Excel `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: formulario A–P en 3 páginas + certificado) y lo descarga; la página lo envía con `fetch`, guarda el PDF y vuelve al índice FEMO. Comprueba que el empleado sea de la empresa actual (404). Ya no escribe la petición en el log (eran datos de salud). Sin logo: `public/img/sisag-logo.jpeg` no existe.
   - [ ] `App\Support\FemoCatalog` repite las listas de `femo-risk-factors.tsx` y `femo-physical-exam.tsx` (claves de riesgo y regiones). Si cambian en un lado hay que cambiarlas en el otro; mejor enviarlas desde el backend.
   - [ ] En el PDF la atención prioritaria usa los grupos vigentes en la fecha de atención; en pantalla, los de hoy.
   - [x] El PDF generado se guarda en el disco `local` y queda como documento del empleado (`documents`, clave `femo_document`, `FemoService::DOCUMENT_KEY`); la descarga sale de ese archivo.
   - [ ] Los datos de la evaluación solo quedan dentro del PDF: no hay tabla para consultarlos ni para alimentar los exámenes de SISAT. Propuesta: `femo_evaluations` con columnas principales y secciones en JSON, enlazada al documento. Guardar también una copia de los grupos vulnerables (atención prioritaria) del día de la atención.
   - [ ] Los documentos del empleado (incluidos los `femo_document`) ya se listan en `employees/show`, pero sin enlace para descargarlos.
-  - [ ] Decidir si al guardar se actualizan los signos vitales del empleado (peso, talla).
   - [ ] Decidir si `FemoRequest` rechaza datos gineco-obstétricos, embarazo y lactancia para hombres (hoy solo se ocultan en pantalla).
   - [ ] Reemplazar los datos `demo` restantes de `form.tsx` (institución, establecimiento, historia clínica, archivo, fecha de ingreso, profesional).
   - [x] El formulario se envía a `femo.store` desde el último paso (antes el `<Form>` de la página era la propia página y no enviaba nada). Con errores del servidor muestra la lista arriba y lleva al primer paso con error.
@@ -301,7 +301,6 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
   - [x] La ficha del empleado (`employees.show`) comprueba que sea de la empresa actual, como `employees.vulnerability`.
   - [ ] `employees.update` todavía no comprueba la empresa del empleado.
-  - [ ] `EmployeeController::vitalSigns` redirige a `employees.show` sin el empleado (fallaría) y su mensaje dice "creado".
 - [ ] **`CiiuResource`** (riesgo bajo): la clase se llama `CiiuResource`, pero el archivo es `CIIUResource.php` y 5 archivos importan `CIIUResource`. Funciona también en Linux, porque PHP no distingue mayúsculas en los nombres de clase y la ruta coincide con el nombre del archivo; solo fallaría con `composer dump-autoload --classmap-authoritative`. Unificar el nombre (archivo e imports) cuando se toque.
 - [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya existe otra vez, pero `tsc` sigue con 15 errores (al 2026-12-15):
   - Rutas que todavía reciben `company`: `workspace-card.tsx` (5), `process-mapping/*` (3), `module-card` desde `sisat/show.tsx`.
@@ -324,4 +323,4 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
     - [ ] Por decidir: no se puede dejar a un usuario sin empresas para quitarle el acceso; hoy la única forma es eliminarlo. ¿Permitir usuarios sin empresas?
     - [ ] `pages/users/show.tsx` es una copia de la ficha del empleado y no tiene ruta: borrarla o convertirla en la ficha del usuario.
   - [ ] Quién puede crear, editar y eliminar empresas (`CompanyController`): hoy cualquier usuario con acceso; el listado muestra todas las empresas.
-- [ ] `FemoRequest` y `femo/form.tsx` repiten las listas de grupo sanguíneo y lateralidad; podrían usar los enums `BloodType` y `Laterality`.
+- [ ] `femo/form.tsx` repite las listas de grupo sanguíneo y lateralidad; `FemoRequest` ya valida con los enums `BloodType` y `Laterality`, pero las opciones del formulario podrían venir del backend.

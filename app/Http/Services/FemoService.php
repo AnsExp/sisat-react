@@ -27,7 +27,7 @@ class FemoService
     {
         $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
 
-        $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo', 'vitalSigns']);
+        $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
         $pdf = Pdf::loadView('documents.occupational-certificate', [
             'employee' => $employee,

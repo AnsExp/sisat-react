@@ -43,17 +43,6 @@ export type Laterality = 'right' | 'left' | 'both';
 
 export type BloodType = 'O+' | 'O-' | 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-';
 
-/**
- * Medical information of the employee. Height is in cm and weight in kg.
- */
-export type EmployeeVitalSigns = {
-    height: string | null;
-    weight: string | null;
-    laterality: Laterality | null;
-    laterality_label: string | null;
-    blood_type: BloodType | null;
-};
-
 export type Employee = {
     id: number;
     key: string;
@@ -77,7 +66,6 @@ export type Employee = {
     position?: Position;
     ciuo?: Ciuo | null;
     documents?: Document[];
-    vital_signs?: EmployeeVitalSigns;
     vulnerabilities?: EmployeeVulnerability[];
     /** Vulnerability in force today; null when the employee has none. */
     current_vulnerability?: EmployeeVulnerability | null;
