@@ -4,6 +4,7 @@ use App\Enums\RiskLevel;
 use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -45,8 +46,9 @@ test('users without a company get a json 403 on json requests', function () {
 });
 
 test('users with a role in a company can open the system pages', function () {
+    $this->seed(RoleSeeder::class);
     $user = User::factory()->create();
-    assignCompanyRole($user, createAssignableCompany('Alfa'), 'medico');
+    assignCompanyRole($user, createAssignableCompany('Alfa'), 'manager');
 
     $this->actingAs($user)->get(route('dashboard'))->assertOk();
 });
@@ -65,12 +67,13 @@ test('users without a company can still open their account settings', function (
 });
 
 test('the company is resolved again on every request', function () {
+    $this->seed(RoleSeeder::class);
     $user = User::factory()->create();
     $company = createAssignableCompany('Alfa');
 
     $this->actingAs($user)->get(route('dashboard'))->assertForbidden();
 
-    assignCompanyRole($user, $company, 'medico');
+    assignCompanyRole($user, $company, 'manager');
 
     $this->get(route('dashboard'))->assertOk();
 });

@@ -165,6 +165,8 @@ class EmployeeController extends Controller
      */
     public function update(EmployeeRequest $request, Employee $employee)
     {
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
+
         $employee = $this->service->update($request, $employee);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Empleado {$employee->first_name} {$employee->last_name} actualizado."]);

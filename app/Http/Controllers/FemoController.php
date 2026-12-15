@@ -11,7 +11,6 @@ use App\Http\Services\FemoService;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class FemoController extends Controller
@@ -53,6 +52,8 @@ class FemoController extends Controller
      */
     public function form(Employee $employee)
     {
+        abort_unless($employee->company_id === CurrentCompany::get()?->id, 404);
+
         return Inertia::render('femo/form', [
             'employee' => EmployeeResource::make($employee->load([
                 'workspace',
@@ -80,37 +81,5 @@ class FemoController extends Controller
         return storage()->download($document->filepath, $document->filename, [
             'Content-Type' => 'application/pdf',
         ]);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

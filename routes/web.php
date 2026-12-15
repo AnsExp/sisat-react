@@ -23,64 +23,64 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
 
-    Route::get('/info', [InfoController::class, 'show'])->name('info.show');
-    Route::put('/info', [InfoController::class, 'update'])->name('info.update');
-    Route::post('/company-logo', [InfoController::class, 'updateLogo'])->name('info.logo');
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/info', [InfoController::class, 'show'])->name('info.show')->middleware('permission:read.company-info');
+    Route::put('/info', [InfoController::class, 'update'])->name('info.update')->middleware('permission:update.company-info');
+    Route::post('/company-logo', [InfoController::class, 'updateLogo'])->name('info.logo')->middleware('permission:update.company-info');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard')->middleware('permission:read.dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
-    Route::get('/epp', EPPController::class)->name('epp.activity');
-    Route::get('/training', TrainingController::class)->name('training.activity');
+    Route::get('/epp', EPPController::class)->name('epp.activity')->middleware('permission:read.sisat');
+    Route::get('/training', TrainingController::class)->name('training.activity')->middleware('permission:read.sisat');
 
     Route::prefix('/employees')->group(function () {
 
-        Route::get('/', [EmployeeController::class, 'index'])->name('employees.index');
-        Route::post('/', [EmployeeController::class, 'store'])->name('employees.store');
-        Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update');
-        Route::put('/{employee:key}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs');
-        Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability');
-        Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import');
-        Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard');
-        Route::get('/{employee:key}', [EmployeeController::class, 'show'])->name('employees.show')->scopeBindings();
+        Route::get('/', [EmployeeController::class, 'index'])->name('employees.index')->middleware('permission:read.employees');
+        Route::post('/', [EmployeeController::class, 'store'])->name('employees.store')->middleware('permission:store.employees');
+        Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update')->middleware('permission:update.employees');
+        Route::put('/{employee:key}/vital-signs', EmployeeVitalSignController::class)->name('employees.vital-signs')->middleware('permission:update.vital-signs');
+        Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability')->middleware('permission:update.employee-vulnerabilities');
+        Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import')->middleware('permission:import.employees');
+        Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard')->middleware('permission:dashboard.employees');
+        Route::get('/{employee:key}', [EmployeeController::class, 'show'])->name('employees.show')->middleware('permission:read.employees');
 
     });
 
     Route::prefix('/workspaces')->group(function () {
 
-        Route::get('/', [WorkspaceController::class, 'index'])->name('workspaces.index');
-        Route::post('/', [WorkspaceController::class, 'store'])->name('workspaces.store');
+        Route::get('/', [WorkspaceController::class, 'index'])->name('workspaces.index')->middleware('permission:read.workspaces');
+        Route::post('/', [WorkspaceController::class, 'store'])->name('workspaces.store')->middleware('permission:store.workspaces');
 
         Route::scopeBindings()->prefix('/{workspace}')->group(function () {
-            Route::put('/', [WorkspaceController::class, 'update'])->name('workspaces.update');
-            Route::delete('/', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
-            Route::post('/positions', [PositionController::class, 'store'])->name('positions.store');
-            Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update');
-            Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
+            Route::put('/', [WorkspaceController::class, 'update'])->name('workspaces.update')->middleware('permission:update.workspaces');
+            Route::delete('/', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy')->middleware('permission:destroy.workspaces');
+            Route::post('/positions', [PositionController::class, 'store'])->name('positions.store')->middleware('permission:store.positions');
+            Route::put('/positions/{position}', [PositionController::class, 'update'])->name('positions.update')->middleware('permission:update.positions');
+            Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy')->middleware('permission:destroy.positions');
         });
 
     });
 
     Route::prefix('/vulnerability-groups')->group(function () {
 
-        Route::get('/', [VulnerabilityGroupController::class, 'index'])->name('vulnerability-groups.index');
-        Route::get('/dashboard', [VulnerabilityGroupController::class, 'dashboard'])->name('vulnerability-groups.dashboard');
-        Route::get('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'show'])->name('vulnerability-groups.show');
+        Route::get('/', [VulnerabilityGroupController::class, 'index'])->name('vulnerability-groups.index')->middleware('permission:read.vulnerability-groups');
+        Route::get('/dashboard', [VulnerabilityGroupController::class, 'dashboard'])->name('vulnerability-groups.dashboard')->middleware('permission:read.vulnerability-groups');
+        Route::get('/{vulnerabilityGroup:slug}', [VulnerabilityGroupController::class, 'show'])->name('vulnerability-groups.show')->middleware('permission:read.vulnerability-groups');
 
     });
 
     Route::prefix('/sisat')->group(function () {
 
-        Route::get('/', [SisatController::class, 'show'])->name('sisat.show');
+        Route::get('/', [SisatController::class, 'show'])->name('sisat.show')->middleware('permission:read.sisat');
 
         // SISAT modules are global, not children of the company: no scoped bindings.
         Route::prefix('/{module:slug}')->withoutScopedBindings()->group(function () {
 
-            Route::get('/', [SisatController::class, 'module'])->name('sisat.module');
+            Route::get('/', [SisatController::class, 'module'])->name('sisat.module')->middleware('permission:read.sisat');
 
             Route::prefix('/{activity:slug}')->group(function () {
 
-                Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity');
-                Route::post('/', [SisatController::class, 'result'])->name('sisat.result');
+                Route::get('/', [SisatController::class, 'activity'])->name('sisat.activity')->middleware('permission:read.sisat');
+                Route::post('/', [SisatController::class, 'result'])->name('sisat.result')->middleware('permission:update.sisat-security|update.sisat-medical');
 
             });
 
@@ -88,41 +88,41 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
-    Route::get('/documents/{document:sha256}', DocumentController::class)->name('document');
+    Route::get('/documents/{document:sha256}', DocumentController::class)->name('document')->middleware('permission:read.documents');
 
     Route::prefix('/femo')->group(function () {
 
-        Route::get('/', [FemoController::class, 'index'])->name('femo.index');
-        Route::get('/{employee:key}', [FemoController::class, 'form'])->name('femo.form');
-        Route::post('/{employee:key}', [FemoController::class, 'store'])->name('femo.store');
+        Route::get('/', [FemoController::class, 'index'])->name('femo.index')->middleware('permission:read.femo');
+        Route::get('/{employee:key}', [FemoController::class, 'form'])->name('femo.form')->middleware('permission:read.femo');
+        Route::post('/{employee:key}', [FemoController::class, 'store'])->name('femo.store')->middleware('permission:store.femo');
 
     });
 
     Route::prefix('/companies')->group(function () {
 
-        Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
-        Route::get('/{company:slug}', [CompanyController::class, 'show'])->name('companies.show');
-        Route::put('/{company:slug}', [CompanyController::class, 'update'])->name('companies.update');
-        Route::delete('/{company:slug}', [CompanyController::class, 'destroy'])->name('companies.destroy');
-        Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
+        Route::get('/', [CompanyController::class, 'index'])->name('companies.index')->middleware('permission:read.companies');
+        Route::get('/{company:slug}', [CompanyController::class, 'show'])->name('companies.show')->middleware('permission:read.companies');
+        Route::put('/{company:slug}', [CompanyController::class, 'update'])->name('companies.update')->middleware('permission:update.companies');
+        Route::delete('/{company:slug}', [CompanyController::class, 'destroy'])->name('companies.destroy')->middleware('permission:destroy.companies');
+        Route::post('/', [CompanyController::class, 'store'])->name('companies.store')->middleware('permission:store.companies');
 
     });
 
     Route::prefix('/users')->group(function () {
 
-        Route::get('/', [UserController::class, 'index'])->name('users.index')->can('read.users');
-        Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update')->can('update.users');
-        Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy')->can('destroy.users');
-        Route::post('/', [UserController::class, 'store'])->name('users.store')->can('store.users');
+        Route::get('/', [UserController::class, 'index'])->name('users.index')->middleware('permission:read.users');
+        Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update')->middleware('permission:update.users');
+        Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('permission:destroy.users');
+        Route::post('/', [UserController::class, 'store'])->name('users.store')->middleware('permission:store.users');
 
     });
 
     Route::prefix('/absences')->group(function () {
 
-        Route::get('/', [AbsenceController::class, 'index'])->name('absences.index');
-        Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard');
-        Route::get('/{employee:key}', [AbsenceController::class, 'employee'])->name('absences.employee');
-        Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store');
+        Route::get('/', [AbsenceController::class, 'index'])->name('absences.index')->middleware('permission:read.absences');
+        Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard')->middleware('permission:read.absences');
+        Route::get('/{employee:key}', [AbsenceController::class, 'employee'])->name('absences.employee')->middleware('permission:read.absences');
+        Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store')->middleware('permission:store.absences');
 
     });
 

@@ -49,6 +49,7 @@ enum CompanyRole: string
                 'update.employees',
                 'destroy.employees',
                 'import.employees',
+                'dashboard.employees',
                 'read.absences',
                 'store.absences',
                 'update.absences',

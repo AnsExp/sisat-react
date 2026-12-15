@@ -6,6 +6,8 @@ use App\Models\Company;
 use App\Models\Employee;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /**
  * Creates the given number of companies sharing one CIIU.
@@ -215,6 +217,7 @@ test('a company where the user has no role can not be made current', function ()
     $user = User::factory()->create();
     createCompanies(2);
     assignCompanyRole($user, Company::where('slug', 'empresa-1')->sole(), 'medico');
+    Role::findByName('medico', 'web')->givePermissionTo(Permission::findOrCreate('read.companies', 'web'));
 
     $this->actingAs($user)
         ->get(route('companies.show', Company::where('slug', 'empresa-2')->sole()))

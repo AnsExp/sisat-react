@@ -44,6 +44,7 @@ return [
     'update.employees',
     'destroy.employees',
     'import.employees',
+    'dashboard.employees',
 
     // Datos de salud del empleado.
     'update.vital-signs',

@@ -286,6 +286,12 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
 
 ## Errores y deuda conocida
 
+- [ ] **Logo de la empresa en SVG que siga el tema**: hoy es un cambio temporal para las capturas del catálogo; `AppLogoIcon` muestra `public/logo.jpeg` (una imagen fija que no cambia con el tema) y el favicon apunta a ese mismo archivo.
+  - [ ] Reemplazar la imagen por el SVG de la empresa dentro de `resources/js/components/app-logo-icon.tsx`, con los colores en `fill="currentColor"` o variables de CSS, para que alterne entre el tema claro y el oscuro como el resto de la interfaz (`dark:`). Si el logo tiene varios colores, usar dos versiones (clara y oscura) y mostrar una u otra según el tema.
+  - [ ] Revisar cómo se ve en sus lugares: sidebar (`app-logo.tsx`), encabezado móvil, pantallas de login, páginas de error 403 y 404 y bienvenida (`welcome.tsx`). En `app-logo.tsx` y `welcome.tsx` se quitó el cuadrado de color que rodeaba al logo: decidir si vuelve.
+  - [ ] Favicon: devolver `app.blade.php` a `favicon.ico`, `favicon.svg` y `apple-touch-icon.png`, generados a partir del logo nuevo. El `favicon.svg` puede seguir el tema del navegador con `@media (prefers-color-scheme: dark)` dentro del SVG.
+  - [ ] Después, borrar `public/logo.jpeg` si ya no se usa (también falta el logo del PDF del FEMO, ver FEMO).
+
 - [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
 - [x] **La suite completa pasa: 355 de 355** (al 2026-12-15). Se actualizaron las pruebas a la empresa en sesión, a las páginas de módulo que redirigen y a las rutas por `key`. Las pruebas del logo ya no necesitan la extensión GD.
   - Errores reales encontrados al actualizarlas, ya corregidos: `Employee` no generaba su `key` (crear o importar empleados daba 500; ahora la genera el modelo al crearse); `WorkspaceRequest` leía la empresa de la URL (crear o renombrar áreas daba 500); áreas, cargos y `employees.show` no comprobaban la empresa actual (ahora 404).
