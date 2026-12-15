@@ -2,10 +2,146 @@
 
 Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]` lo terminado y agrega notas debajo de cada punto cuando cambie algo.
 
+## Dirección del producto (demo de referencia)
+
+Puntos de la demo de **Segsa** (`Video Demo.mp4`, 19 min, revisada el 2026-12-14), un sistema de salud ocupacional para Ecuador muy parecido al que queremos. Entre paréntesis, el minuto del video. "Ya existe" o "Parcial" indica lo que el proyecto ya tiene; lo demás es nuevo. Es una guía de funciones y reglas, no un diseño que copiar.
+
+### Decisiones de fondo que plantea la demo
+- [ ] **Organización de los datos (tenant)**: en Segsa el cliente es un *centro* (prestador de salud ocupacional, empresa con servicio médico propio o médico independiente) que atiende a **varias empresas**; los usuarios pertenecen al centro y ven las empresas del centro (00:57, 03:00). Aquí hoy el usuario tiene roles por empresa (`CurrentCompany`, Spatie teams). Decidir si añadimos el nivel "centro" por encima de las empresas.
+- [ ] **Separación estricta de datos clínicos** (eje de toda la demo): cada rol ve solo lo que necesita y **la API se niega a entregar datos clínicos** a quien no le corresponde, no solo se ocultan en pantalla (15:54). Es el punto "Acceso a datos de salud" de SISAT, pero para todo el sistema.
+- [ ] **Horas trabajadas**: Segsa no las mide; usa **horas-hombre programadas = trabajadores × 8 h × días laborables** (08:00, 12:00: "104.400 horas-hombre programadas, 8 h por día laborable"). Es una salida para el punto pendiente "Horas trabajadas" y para los índices de frecuencia y gravedad, mientras no haya biométrico.
+- [ ] **Modelo comercial** (solo si el sistema se va a vender): planes por trabajadores activos con empresas ilimitadas, prueba de 30 días, registro público y un panel interno para gestionar los centros (00:48, 18:44). Si es solo para uso interno, se ignora.
+
+### Roles (8 perfiles del sistema + roles personalizados) (13:40–18:41)
+Hoy existen `manager`, `monitor` y `medical`, sin permisos definidos.
+- [ ] **Médico ocupacional**: FEMO, firma de certificados, dispensario, vigilancia y SISAT.
+- [ ] **Director médico**: administra el centro y además tiene acceso clínico.
+- [ ] **Seguridad e higiene**: accidentes, matriz de riesgos, EPP, capacitaciones e indicadores. **Sin historias clínicas** (09:24).
+- [ ] **Empresa cliente (talento humano)**: portal de su empresa con su nómina, la cobertura y las evaluaciones vencidas. Los certificados muestran aptitud, limitaciones y recomendaciones, **nunca diagnósticos** (15:19).
+- [ ] **Enfermería**: dispensario y vacunación; **no firma evaluaciones** (16:08).
+- [ ] **Recepción**: importa nóminas, entrega certificados y emite facturas, sin ver diagnósticos (16:34).
+- [ ] **Administrador**: gestiona el centro completo **sin acceso clínico**; ve la lista de evaluaciones y los certificados, no los diagnósticos (17:22).
+- [ ] **Psicología**: evaluación psicosocial y apoyo en el FEMO.
+- [ ] **Roles personalizados**, permiso por permiso, agrupados (empresas y nómina, evaluaciones, dispensario, vigilancia…). Los permisos clínicos van marcados como confidenciales (13:54).
+- [ ] **Acuerdo de confidencialidad** (Acuerdo Ministerial MSP 00025-2025): antes de su primer acceso a datos clínicos, el usuario lo lee, lo acepta y lo firma. Sin él, no ve nada clínico (18:10).
+
+### Cumplimiento legal transversal
+- [ ] **Auditoría de accesos (LOPDP)**: quién consultó, creó, editó, firmó o exportó cada registro, cuándo y desde qué IP. **Cada lectura de datos clínicos queda registrada.** Con filtros por usuario, acción y entidad, y exportación a CSV (14:08).
+- [ ] **Autorización de datos del trabajador**: el expediente marca "Sin autorización de datos" mientras no la haya (04:15).
+- [ ] **Portabilidad**: exportar todos los datos del centro, clínicos incluidos, en un ZIP con JSON (14:27, 17:33).
+- [ ] **Aceptación de la política de privacidad (LOPDP)** al registrarse (01:27).
+- [ ] **Calendario de feriados de Ecuador** para todos los plazos en días hábiles (10:13). Parcial: `AccidentNotice` cuenta días laborables, pero sin feriados.
+
+### Inicio y navegación
+- [ ] **Bandeja "Hoy"**: 4 indicadores (trabajadores activos, cobertura de evaluaciones, evaluaciones vencidas, accidentes abiertos) y **pendientes ordenados por plazo legal**: controles de grupos vulnerables, evaluaciones vencidas o por vencer, capacitaciones atrasadas, avisos al IESS, Plan Anual sin aprobar, reposiciones de EPP vencidas, actas sin firma, trabajadores sin evaluación. A la derecha, la distribución de aptitudes y las evaluaciones firmadas por mes (02:18–02:48). Parcial: el dashboard ya tiene datos reales, pero no la lista de pendientes.
+- [ ] **Búsqueda global con Ctrl+K**: encuentra trabajadores por nombre o cédula y salta a cualquier sección (02:48).
+- [x] Tema claro u oscuro con un clic (17:38). Ya existe.
+- [ ] Banner de "centro demo" con datos ficticios que se restablecen cada noche y acceso por rol desde el login (02:05). Solo si hace falta una demo pública.
+
+### Empresas y trabajadores
+- [ ] **Ficha de empresa con catálogos oficiales**: CIIU 4 (ya existe), **provincias y cantones del INEC** y **código patronal del IESS** (03:08). El listado muestra RUC, actividad, trabajadores (activos / declarados) y riesgo.
+- [ ] **Validación de la cédula con el algoritmo oficial** (dígito verificador) antes de guardar (03:59). Hoy solo se exige que sea única. Tipos de identificación: cédula, pasaporte u otro.
+- [ ] **Ficha del trabajador**: fecha de ingreso, horario, turno, tipo de contrato, nivel de riesgo del puesto, exposiciones de riesgo, y grupo sanguíneo "solo con carné verificable" (04:00). Parcial: CIUO-08 con búsqueda (ya existe).
+- [ ] **Trabajadores activos y de baja**, con un botón "Dar de baja" (03:27, 04:15).
+- [ ] **Lista de trabajadores** con su aptitud vigente, la fecha de la próxima evaluación y un filtro "solo vencidos" (03:20).
+- [ ] **Línea de tiempo del trabajador**: ingreso, evaluaciones, capacitaciones, accidentes… "Todo su historial en un solo lugar; lo clínico solo lo ven los profesionales de salud" (04:13).
+- [ ] **Importar nómina desde CSV** con una plantilla descargable y validación de cada fila (cédulas, fechas, empresa) antes de importar (16:34). Parcial: ya existe `employees.import`.
+
+### FEMO (04:27–06:52)
+Amplía el bloque **FEMO** de "Módulos iniciados".
+- [ ] **Nueva evaluación** desde el trabajador: tipo (ingreso, periódica, reintegro, retiro…) y fecha. **Precarga** antecedentes, estilo de vida, historia laboral y riesgos de la última evaluación firmada.
+- [ ] Formulario oficial del MSP en **7 pasos** (ya existe) **con autoguardado** mientras se escribe ("Guardado 03:39 p. m.").
+- [ ] **Tamizajes AUDIT (alcohol) y Fagerström (tabaco)** con puntaje y riesgo automáticos.
+- [ ] **IMC calculado solo** al escribir peso y talla.
+- [ ] Riesgos del puesto en una matriz por tipo: físicos, mecánicos, químicos, biológicos, ergonómicos y psicosociales.
+- [ ] **Diagnóstico CIE-10** con buscador sobre los ~14 000 códigos, por código o por palabra; cada diagnóstico se marca como presuntivo (PRE) o definitivo (DEF). Los diagnósticos no se imprimen en el certificado.
+- [ ] Aptitud (apto, apto en observación, apto con limitaciones, no apto) con observaciones y la **fecha de la próxima evaluación periódica** (p. ej. "en 12 meses").
+- [ ] **Autorización del trabajador firmada en pantalla**, con el dedo o el mouse, antes de firmar.
+- [ ] **Firma del profesional**: comprueba que estén la autorización, las constantes vitales, al menos un diagnóstico y la aptitud. Después la evaluación queda **inmutable**.
+- [ ] **Adenda**: corregir una evaluación firmada crea una adenda; la original queda anulada, pero **nunca se borra**. También se puede anular.
+- [ ] **Certificado de aptitud HCU081 numerado** (CERT-2026-0037), **sin diagnósticos**, en PDF.
+- [ ] **Enviar el certificado por correo** al contacto de talento humano de la empresa (o a otro correo).
+- [ ] **PDF del FEMO completo**, bloques A–P, para el expediente clínico. Parcial: ya se genera el PDF.
+- [ ] Estados de la evaluación: borrador, firmada, anulada. Cada una se marca como "Confidencial".
+- Esto confirma la propuesta pendiente de la tabla `femo_evaluations`: sin ella no hay precarga, adenda, cobertura ni pendientes.
+
+### Dispensario (07:05–07:59)
+- [ ] **Atención de morbilidad**: trabajador, tipo, motivo, enfermedad actual, signos vitales, diagnóstico CIE-10, si está relacionada con el trabajo (no / posible / sí) y tratamiento.
+- [ ] **Medicamentos entregados del botiquín**, que **descuentan el stock** solos (cantidad, dosis, frecuencia).
+- [ ] **Un reposo pasa automáticamente a ausentismo.**
+- [ ] **Botiquín**: inventario con lotes, caducidad y alertas de stock mínimo y de caducidad próxima.
+- [ ] **Vacunación**: cada dosis con su lote y la fecha de la próxima. Se relaciona con la decisión pendiente de `immunization-program` (un registro por trabajador y vacuna).
+
+### Ausentismo (07:59–08:22)
+Amplía el módulo **Ausentismo**.
+- [ ] Reúne los reposos del dispensario y los **certificados externos** del IESS o de médicos privados ("Registrar certificado").
+- [ ] Indicadores **sobre 200 000 horas**: tasa de ausentismo (días laborables perdidos ÷ programados), índice de frecuencia e índice de severidad, con días perdidos y episodios. Responde al punto pendiente de la tasa: usa **días laborables**, no calendario.
+
+### Grupos vulnerables (08:22–08:53)
+Amplía el módulo **Grupos vulnerables**.
+- [ ] Condiciones: embarazo, lactancia, discapacidad, **sustituto de persona con discapacidad**, enfermedad crónica y enfermedad catastrófica.
+- [ ] Datos de la condición: fecha probable de parto, detalle, **medidas en el puesto** y fecha de inicio.
+- [ ] **Controles con fecha de próximo control** y una alerta de controles vencidos.
+- [ ] **Cupo legal de inclusión**: con 25 trabajadores o más, al menos el 4 % con discapacidad (los sustitutos cuentan). Avance por empresa: "2 de 3 requeridas · faltan 1".
+- [ ] Dato sensible: solo lo ve el equipo de salud.
+
+### Enfermedades profesionales (08:53–09:12)
+- [ ] Casos con los **cinco criterios de calificación**, los plazos de aviso y documentos de la **Resolución IESS C.D. 513** (arts. 43 y 45) y el **listado OIT 2010**.
+- [ ] **Semáforo de días hábiles** para notificar al IESS y entregar los documentos ("Aviso al IESS: 4 días hábiles · 17 dic 2026").
+- [ ] Filtros por empresa y casos abiertos o todos. Marcados como confidenciales.
+
+### Accidentes de trabajo (09:34–10:30)
+Amplía `accident-investigation-procedure`.
+- [ ] **Registro**: trabajador, fecha y hora, tipo (en el trabajo, in itinere…), lugar, actividad que realizaba, descripción, mecanismo, agente, **lesiones** (parte del cuerpo, tipo, gravedad), días perdidos, primeros auxilios, e incapacidad temporal, permanente o mortal.
+- [ ] **Investigación**: causas inmediatas, básicas y raíz, y **acciones correctivas con responsable y plazo**. Resuelve el indicador pendiente 5.a.3.
+- [ ] **Plazo de 10 días término para avisar al IESS**, contados con los feriados de Ecuador.
+- [ ] Estados: abierto, en investigación, cerrado, no aplica (incidente sin lesión) y calificado por el IESS. Resumen: accidentes del año, días perdidos, avisos pendientes y casos abiertos.
+
+### Matriz de riesgos (10:30–11:13)
+Hoy hay partes en `work-hazard-baseline` y `hierarchy-risk-controls`.
+- [ ] **Método general del INSHT**: el nivel de riesgo (trivial, tolerable, moderado, importante, intolerable) se calcula al instante con la probabilidad y la consecuencia.
+- [ ] **Mapa de calor** probabilidad × consecuencia; al tocar una celda se filtran los peligros de ese nivel.
+- [ ] **Peligro**: área, proceso, tipo, factor de riesgo, descripción, puesto expuesto, trabajadores expuestos, **controles según la jerarquía** (eliminación, sustitución, ingeniería, administrativos, EPP), responsable, fecha objetivo y estado.
+- [ ] **Matriz por empresa con versiones** ("versión 2.0 · evaluada el 11 mar 2026 · revisión 11 mar 2027").
+
+### EPP (11:13–11:39)
+- [ ] **Entrega de EPP**: trabajador, fecha y equipos (casco, guantes, botas…) con talla y cantidad. El **trabajador firma el acta en la tablet**.
+- [ ] **Reposiciones programadas según la vida útil** de cada equipo, con una lista de reposiciones vencidas y próximas a 30 días.
+- [ ] Resumen: entregas del año, equipos entregados, reposiciones vencidas y actas sin firma.
+
+### Capacitaciones (11:39–11:59)
+Amplía el punto **Capacitaciones**.
+- [ ] **Catálogo de cursos** (o tema libre): empresa, título, tema, fecha, duración, facilitador, modalidad (presencial, virtual o híbrida) y estado (planificada, realizada o cancelada).
+- [ ] **Convocar a toda la nómina con un clic**, y registrar **asistencia y notas**.
+
+### Indicadores (11:59–12:23)
+- [ ] **Índices reactivos del IESS** (Res. C.D. 513, base 200 000 horas): índice de frecuencia, índice de gravedad y tasa de riesgo, **con la fórmula explicada** junto a cada uno. Datos de base: trabajadores, horas trabajadas, accidentes, días perdidos y enfermedades profesionales calificadas.
+- [ ] Indicadores de vigilancia de la salud del Sistema Único de Trabajo.
+- [ ] **Exportación a CSV y PDF** para el reporte anual de enero.
+
+### SISAT y Plan Anual (12:27–13:40)
+Amplía el bloque **SISAT** de "Módulos iniciados".
+- [ ] **Categoría SISAT por empresa** (I a V) según el número de trabajadores y el riesgo ("Categoría III · mediana tipo A (50 a 99)"), y el **personal mínimo exigido** (arts. 16–19, tablas 2–4). Parcial: hoy solo se usa para decidir qué actividades aplican.
+- [ ] **Componentes marcados solos cuando ya existe la evidencia** en el sistema: evaluaciones, capacitaciones, simulacros… Hoy cada actividad se llena aparte.
+- [ ] **Marcar un componente como cumplido sin evidencia, con una nota de respaldo obligatoria** (documento, fecha o responsable que lo acredita).
+- [ ] **Visitas del profesional** (art. 19): fecha y hora, minutos, trabajadores atendidos, actividades y componentes trabajados. Gráfico de minutos por mes contra el mínimo de **40 min por trabajador al mes** en las categorías I a III. Era el "más adelante" de la propuesta de profesionales.
+- [ ] **Plan Anual de Salud en el Trabajo**: se genera como borrador con el diagnóstico real de la empresa (trabajadores, evaluaciones, accidentes, riesgos priorizados), objetivos y un **cronograma mensual por componente**. Se ajusta, se descarga en PDF y **el empleador lo aprueba en el último trimestre del año anterior** (art. 28). Hay un aviso en "Hoy" mientras no esté aprobado.
+- [ ] **Informe de cumplimiento** descargable. Estados por componente: cumplido, parcial y pendiente.
+
+### Administración del centro (14:27–15:10)
+- [ ] **Configuración del centro**: nombre, razón social, RUC, **código del establecimiento ACESS**, dirección, ciudad, provincia, teléfono, correo y logo, que se imprimen en el FEMO, el certificado y los informes. También la **periodicidad de la evaluación periódica** (p. ej. cada 12 meses). Parcial: la empresa ya tiene logo.
+- [ ] **Mi perfil**: nombre, cédula, especialidad, **código profesional del MSP** (obligatorio para firmar; se imprime en el FEMO y el certificado), teléfono, estado del acuerdo de confidencialidad y cambio de contraseña. Coincide con la propuesta de "Profesionales que firman los documentos".
+- [ ] **Usuarios por invitación**: se envía un enlace por correo para que el usuario cree su contraseña. Con especialidad y código profesional. Parcial: ya existe el CRUD en `/users`.
+- [ ] **Facturación electrónica del SRI**: servicios con su IVA, facturas firmadas con XAdES-BES (esquema offline) y el RIDE en PDF. Solo si el sistema va a facturar sus servicios.
+
+### Acceso y cuenta (00:57–02:05)
+- [ ] Registro con verificación de correo, recuperación de contraseña con un enlace válido por 2 horas y mensajes de validación en español. La recuperación probablemente ya viene con Laravel Fortify; falta revisar los textos.
+- [ ] **Diseño adaptable**: el mismo sistema se usa en escritorio, tablet y celular (el menú se recoge en un botón). La demo hace la mitad del recorrido en tablet y celular.
+
 ## Módulos nuevos
 
-- [ ] **Dashboard principal con datos reales**
-  - `DashboardController` hoy genera datos aleatorios (`random_int`) para los KPI, cumplimiento por módulo, incidentes, niveles de riesgo y exámenes. Reemplazarlos por consultas de la empresa actual (`CurrentCompany`).
+- [x] **Dashboard principal con datos reales**
+  - `DashboardController` ya consulta la empresa actual (`CurrentCompany`); no queda ningún `random_int` en `app/`.
 - [ ] **Ausentismo de trabajadores** (módulo `/absences`)
   - [x] Tabla `absences`: primer y último día (`starts_on`, `ends_on`), causa (`AbsenceCause`), CIE-10 opcional y notas. Documentos en `documents` con la clave `absence_document` (`Absence::DOCUMENT_KEY`).
   - [x] Registro desde la lista (busca al empleado) o desde la página del empleado. No se permiten dos ausencias del mismo empleado con un día en común; tampoco un archivo ya registrado (el `sha256` es único).
@@ -16,6 +152,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [ ] Enlazar con el FEMO de reintegro (2.2.e) y con los accidentes de trabajo de SISAT (índice de gravedad).
   - [ ] Falta un acceso a las ausencias desde la página del empleado.
 - [ ] **Capacitaciones**
+  - Por ahora el menú lleva a la actividad SISAT `health-safety-training` (`TrainingController`); EPP hace lo mismo con su actividad. Falta decidir si habrá un módulo propio.
 - [ ] **Grupos vulnerables**
   - [x] Catálogo común a todas las empresas, definido solo en `VulnerabilityGroupSeeder` (sin CRUD en pantalla).
   - [x] Dashboard `/vulnerability-groups/dashboard`: hasta 4 periodos para comparar, barras por grupo y periodo, evolución mensual (trimestral o anual en rangos largos) y tabla. Un empleado cuenta si su condición está vigente en algún momento del periodo.
@@ -64,7 +201,8 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
     - [x] Avance de las tres: trabajadores con un diagnóstico de hace un año o menos ÷ total de trabajadores (`DiagnosisCalculate`). `GeneralDiagnosisQuery` solo lo usa Livewire.
   - [x] Grupo C — `risk-control-systems-followup` y `basic-services-inspection`, con el tablero genérico de cronograma.
-  - [ ] Grupo D — módulo por defecto (tabla de documentos).
+  - [x] Grupo D — módulo por defecto (tabla de documentos): ya no hace falta, las 59 actividades sembradas tienen su propia página.
+  - Las páginas de módulo (`sisat.module`) redirigen a `sisat.show`; los resúmenes por módulo quedan en pausa hasta que se decida su contenido.
   - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
   - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
     - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
@@ -74,7 +212,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
     - [x] Casos (`cases`): `work-reintegration-program`.
     - [x] Cronograma (`schedule`): `basic-services-inspection` (como en la maqueta; en Livewire solo se marcaba el mes) y `risk-control-systems-followup`.
       - [ ] Falta el indicador 2.1.e.2 (no conformidades cerradas en plazo): exige registrar el cierre.
-    - [ ] Página del módulo con `module-summary`.
+    - [ ] Página del módulo con `module-summary` (en pausa: las páginas de módulo redirigen a `sisat.show`).
   - **Comunicación y capacitación** (`communication-training`):
     - [x] `risk-communication-worker`: tablero genérico por trabajador (`components/sisat/workers-board/`, clases base `WorkersBoardData`, `WorkersBoardRules`, `WorkersBoardResult`). Un registro por trabajador; al actualizarlo, el anterior pasa a `data.history`.
     - [x] `health-safety-training`: tablero genérico de programa anual (`components/sisat/program-board/`, clases base `ProgramBoardData`, `ProgramBoardRules`, `ProgramBoardResult`). Sirve también para `health-promotion-evaluation`, `specialized-epidemiological-monitoring`, `drills-execution`, `public-health-programs`, `workplace-mental-health-program`.
@@ -135,7 +273,7 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [ ] En el PDF la atención prioritaria usa los grupos vigentes en la fecha de atención; en pantalla, los de hoy.
   - [x] El PDF generado se guarda en el disco `local` y queda como documento del empleado (`documents`, clave `femo_document`, `FemoService::DOCUMENT_KEY`); la descarga sale de ese archivo.
   - [ ] Los datos de la evaluación solo quedan dentro del PDF: no hay tabla para consultarlos ni para alimentar los exámenes de SISAT. Propuesta: `femo_evaluations` con columnas principales y secciones en JSON, enlazada al documento. Guardar también una copia de los grupos vulnerables (atención prioritaria) del día de la atención.
-  - [ ] Aún no hay dónde ver o volver a descargar los documentos `femo_document` de un empleado.
+  - [ ] Los documentos del empleado (incluidos los `femo_document`) ya se listan en `employees/show`, pero sin enlace para descargarlos.
   - [ ] Decidir si al guardar se actualizan los signos vitales del empleado (peso, talla).
   - [ ] Decidir si `FemoRequest` rechaza datos gineco-obstétricos, embarazo y lactancia para hombres (hoy solo se ocultan en pantalla).
   - [ ] Reemplazar los datos `demo` restantes de `form.tsx` (institución, establecimiento, historia clínica, archivo, fecha de ingreso, profesional).
@@ -148,14 +286,21 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
 ## Errores y deuda conocida
 
 - [ ] **Error 500 al subir dos veces el mismo PDF**: `documents.sha256` es único en toda la tabla, así que falla incluso entre empresas o trabajadores distintos. Afecta a todas las actividades con evidencias. Propuesta: quitar la restricción única con una migración y revisar la descarga de documentos, que usa el `sha256`.
-- [ ] **45 pruebas fallan en la suite completa** (al 2026-12-13): empresas, empleados, espacios de trabajo, dashboard, FEMO, `SisatController` y página 404. Pueden ocultar errores nuevos.
+- [ ] **197 de 355 pruebas fallan en la suite completa** (al 2026-12-14; antes eran 45).
+  - 170 son por la columna nueva `employees.key` (NOT NULL): las pruebas crean empleados sin `key` y no hay `EmployeeFactory`. Generar la clave en el modelo (evento `creating`) o en una factory arregla casi todas.
+  - Las otras 27: `DashboardTest` (espera `companies` y `selectedCompanyId`), `SisatControllerTest` (rutas con `company` y página de módulo, que ahora redirige), `WorkspaceControllerTest`, `EmployeeControllerTest` (crear e importar dan 500) y la página de módulo en `EmergencyPreparedness` y `PreventiveActions`.
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
 - [x] **Edición de empleados**: `EmployeeRequest` usa `CurrentCompany`, `EmployeeService::update()` guarda los campos y `update()` vuelve a la ficha del empleado.
   - [x] CIUO en el modal del empleado: se busca por código o título (`Ciuo::search`, sin límite de resultados) con el botón "Buscar" y se elige una coincidencia (`components/employees/ciuo-search-field.tsx`).
   - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
   - [ ] La ficha del empleado (`employees.show`) no comprueba que sea de la empresa actual (fallan 2 pruebas de `EmployeeControllerTest`). `employees.vulnerability` sí lo comprueba.
-- [ ] **`CiiuResource`**: la clase se renombró, pero 5 archivos siguen importando `CIIUResource`. En Windows funciona (no distingue mayúsculas); en un servidor Linux dará "class not found".
-- [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya no existe (errores de `tsc` en `employees/index`, `employees/dashboard`, `companies/show`, `employee-import-dialog`) y fallan los tests que esperan `company.slug` (empleados y FEMO).
+- [ ] **`CiiuResource`** (riesgo bajo): la clase se llama `CiiuResource`, pero el archivo es `CIIUResource.php` y 5 archivos importan `CIIUResource`. Funciona también en Linux, porque PHP no distingue mayúsculas en los nombres de clase y la ruta coincide con el nombre del archivo; solo fallaría con `composer dump-autoload --classmap-authoritative`. Unificar el nombre (archivo e imports) cuando se toque.
+- [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya existe otra vez, pero `tsc` sigue con 15 errores (al 2026-12-14):
+  - Rutas que todavía reciben `company`: `workspace-card.tsx` (5), `process-mapping/*` (3), `module-card` desde `sisat/show.tsx`.
+  - `sisat/index.tsx` usa `companies.index` con un `Company` como parámetro.
+  - `employee-import-dialog.tsx` pasa un string a una ruta sin parámetros.
+  - `ciiu-combobox.tsx` importa `@/routes/ciius`, que no existe.
+  - `vulnerability-group-form-dialog.tsx` (ver Grupos vulnerables).
 - [ ] **Asignación usuario ↔ empresa**
   - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
   - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
