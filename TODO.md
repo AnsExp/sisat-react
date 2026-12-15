@@ -41,6 +41,16 @@ Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]
   - [ ] Al emitir un documento, elegir al firmante y guardar una copia de sus datos y de los del representante legal, para que los documentos antiguos no cambien si cambia la persona.
   - Por decidir: si cada empresa ve solo a sus médicos (recomendado) o hay un catálogo compartido, y si la firma es a mano o electrónica.
   - Más adelante: registrar las visitas y comprobar los 40 minutos mensuales por trabajador.
+- [ ] **Firma dibujada al exportar documentos** (propuesta, pendiente de aprobación)
+  - Al exportar un PDF se abre un diálogo con un canvas donde el usuario firma con el mouse, el dedo o un lápiz. No es una firma con validez legal: en pantalla se llama "Autorización" o "Constancia de conformidad", no "firma electrónica" (la validez legal en Ecuador exige un certificado acreditado, como los de FirmaEC).
+  - Flujo: el canvas se exporta como PNG (`toDataURL`) y se envía con la solicitud; Laravel valida que sea un PNG real (`getimagesizefromstring`, máx. ~200 KB y dimensiones acotadas); la vista Blade lo inserta con `<img src="data:image/png;base64,…">` junto al nombre, la cédula y la fecha; el PDF se guarda con `store_document()`.
+  - [ ] Componente de firma en React: escalar con `devicePixelRatio`, `touch-action: none`, Pointer Events, botón "Limpiar", no permitir firmar en blanco y recortar el espacio vacío.
+  - [ ] Tabla `signatures`: `user_id` (si firma un usuario), `signer_name` y `signer_id_card` (si firma un trabajador), `signable` (polimórfica), `image_path`, `document_sha256`, `signed_at`, `ip` y `user_agent`. Este registro es lo que da valor a la autorización.
+  - [ ] Prototipo en la exportación del FEMO (certificado de aptitud).
+  - [ ] Después: consentimientos del trabajador en tablet (`references/`: acuerdo de confidencialidad y autorización del tratamiento de datos de salud), constancias de entrega de informes, capacitaciones y simulacros.
+  - Por decidir: librería `signature_pad` (trazo más natural, dependencia nueva) o componente propio; en el FEMO, si firma solo el médico o también el trabajador; si se permite una firma guardada por usuario (más cómodo, pero quita fuerza a la autorización).
+  - Más adelante, si hace falta validez legal: firmar el mismo PDF con el certificado `.p12` del médico.
+  - Ojo: `documents.sha256` es único (ver "Errores y deuda conocida").
 
 ## Módulos iniciados
 

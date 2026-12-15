@@ -10,6 +10,7 @@ import {
     CalendarX,
     HardHat,
     GraduationCap,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -45,12 +46,18 @@ import users from '@/routes/users';
 import absences from '@/routes/absences';
 import epp from '@/routes/epp';
 import training from '@/routes/training';
+import employees from '@/routes/employees';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Trabajadores',
+        href: employees.index(),
+        icon: Users,
     },
     {
         title: 'Evaluaciones FEMO',
@@ -97,7 +104,7 @@ const footerNavItems: NavItem[] = [
         icon: Landmark,
     },
     {
-        title: 'Información de Empresa',
+        title: 'Información',
         href: info.show(),
         icon: Info,
     },
