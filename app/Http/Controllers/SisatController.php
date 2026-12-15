@@ -73,13 +73,14 @@ class SisatController extends Controller
      * Page of a SISAT module of the company, when the module has one in
      * resources/js/pages/sisat/modules/{module}.tsx.
      */
-    public function module(SisatModule $module): Response
+    public function module(SisatModule $module)
     {
-        if (is_file(resource_path("js/pages/sisat/modules/{$module->slug}.tsx"))) {
-            return Inertia::render("sisat/modules/{$module->slug}", SisatModuleData::data(CurrentCompany::get(), $module));
-        }
+        // if (is_file(resource_path("js/pages/sisat/modules/{$module->slug}.tsx"))) {
+        //     return Inertia::render("sisat/modules/{$module->slug}", SisatModuleData::data(CurrentCompany::get(), $module));
+        // }
 
-        abort(404);
+        // abort(404);
+        return to_route('sisat.show');
     }
 
     /**
