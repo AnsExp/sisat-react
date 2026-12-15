@@ -202,6 +202,7 @@ test('the femo evaluation is saved as a document of the employee and downloaded'
         'physical_exam' => ['2c' => 'on'],
         'risks' => ['fisico__ruido' => ['3' => 'on']],
         'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
+        'unknown_field' => 'no se guarda',
     ]));
 
     $fileName = "evaluacion-ocupacional-{$employee->id_card}-2026-12-01.pdf";
@@ -211,7 +212,14 @@ test('the femo evaluation is saved as a document of the employee and downloaded'
 
     $document = $employee->documents()->sole();
     expect($document->key)->toBe('femo_document')
-        ->and($document->filename)->toBe($fileName);
+        ->and($document->filename)->toBe($fileName)
+        ->and($document->snapshot)->toMatchArray([
+            'weight' => '70',
+            'height' => '175',
+            'blood_pressure' => '120/80',
+            'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
+        ])
+        ->and($document->snapshot)->not->toHaveKey('unknown_field');
     Storage::disk('local')->assertExists($document->filepath);
     expect(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
         ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);

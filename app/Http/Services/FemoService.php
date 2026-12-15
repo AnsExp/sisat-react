@@ -53,6 +53,7 @@ class FemoService
          */
         return $employee->documents()->firstOrCreate(['sha256' => $sha256], [
             'key' => self::DOCUMENT_KEY,
+            'snapshot' => $evaluation,
             'filename' => "evaluacion-ocupacional-{$employee->id_card}-{$attendedAt}.pdf",
             'filepath' => $filepath,
         ]);

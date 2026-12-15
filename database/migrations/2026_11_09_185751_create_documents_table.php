@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      */
@@ -14,6 +15,7 @@ return new class extends Migration {
             $table->id();
             $table->morphs('documentable');
             $table->string('key')->nullable(true);
+            $table->jsonb('snapshot')->nullable(true);
             $table->string('filename')->nullable(false);
             $table->string('filepath')->nullable(false);
             $table->string('sha256')->nullable(false)->unique(true);

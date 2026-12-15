@@ -63,7 +63,7 @@ Amplía el bloque **FEMO** de "Módulos iniciados".
 - [ ] **Enviar el certificado por correo** al contacto de talento humano de la empresa (o a otro correo).
 - [ ] **PDF del FEMO completo**, bloques A–P, para el expediente clínico. Parcial: ya se genera el PDF.
 - [ ] Estados de la evaluación: borrador, firmada, anulada. Cada una se marca como "Confidencial".
-- Esto confirma la propuesta pendiente de la tabla `femo_evaluations`: sin ella no hay precarga, adenda, cobertura ni pendientes.
+- Decisión (2026-12-15): no habrá tabla `femo_evaluations`. La evaluación validada se guarda en `documents.snapshot` (JSON), reutilizable para otros documentos. La precarga, la adenda, la cobertura y los pendientes deben construirse sobre ese snapshot.
 
 ### Dispensario (07:05–07:59)
 - [ ] **Atención de morbilidad**: trabajador, tipo, motivo, enfermedad actual, signos vitales, diagnóstico CIE-10, si está relacionada con el trabajo (no / posible / sí) y tratamiento.
@@ -269,12 +269,13 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
   - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: la CIUO se toma del empleado.
-  - [x] Constantes vitales en cada evaluación (2026-12-15): el empleado ya no guarda signos vitales (se quitaron el modelo, la ficha "Información médica", su diálogo, su ruta y el permiso `update.vital-signs`; una migración borra la tabla `employee_vital_signs`). El médico ingresa peso y talla (obligatorios), grupo sanguíneo y lateralidad en el FEMO; `FemoRequest` los valida y quedan en el PDF guardado. Se guardarán también en la base cuando exista `femo_evaluations`.
+  - [x] Constantes vitales en cada evaluación (2026-12-15): el empleado ya no guarda signos vitales (se quitaron el modelo, la ficha "Información médica", su diálogo, su ruta y el permiso `update.vital-signs`; una migración borra la tabla `employee_vital_signs`). El médico ingresa peso y talla (obligatorios), grupo sanguíneo y lateralidad en el FEMO; `FemoRequest` los valida y quedan en el PDF y en `documents.snapshot`. Grupo sanguíneo y lateralidad se piden en cada consulta a propósito, por simplicidad. Los rangos de validación esperan la revisión de un médico.
   - [x] PDF de la evaluación: `FemoController::store` valida, rellena `documents/occupational-certificate.blade.php` (transcripción del Excel `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: formulario A–P en 3 páginas + certificado) y lo descarga; la página lo envía con `fetch`, guarda el PDF y vuelve al índice FEMO. Comprueba que el empleado sea de la empresa actual (404). Ya no escribe la petición en el log (eran datos de salud). Sin logo: `public/img/sisag-logo.jpeg` no existe.
   - [ ] `App\Support\FemoCatalog` repite las listas de `femo-risk-factors.tsx` y `femo-physical-exam.tsx` (claves de riesgo y regiones). Si cambian en un lado hay que cambiarlas en el otro; mejor enviarlas desde el backend.
   - [ ] En el PDF la atención prioritaria usa los grupos vigentes en la fecha de atención; en pantalla, los de hoy.
   - [x] El PDF generado se guarda en el disco `local` y queda como documento del empleado (`documents`, clave `femo_document`, `FemoService::DOCUMENT_KEY`); la descarga sale de ese archivo.
-  - [ ] Los datos de la evaluación solo quedan dentro del PDF: no hay tabla para consultarlos ni para alimentar los exámenes de SISAT. Propuesta: `femo_evaluations` con columnas principales y secciones en JSON, enlazada al documento. Guardar también una copia de los grupos vulnerables (atención prioritaria) del día de la atención.
+  - [x] Los datos de la evaluación se guardan en `documents.snapshot` (solo los campos validados).
+  - [ ] Guardar también en el snapshot los grupos vulnerables (atención prioritaria) del día de la atención: hoy solo quedan en el PDF.
   - [ ] Los documentos del empleado (incluidos los `femo_document`) ya se listan en `employees/show`, pero sin enlace para descargarlos.
   - [ ] Decidir si `FemoRequest` rechaza datos gineco-obstétricos, embarazo y lactancia para hombres (hoy solo se ocultan en pantalla).
   - [ ] Reemplazar los datos `demo` restantes de `form.tsx` (institución, establecimiento, historia clínica, archivo, fecha de ingreso, profesional).

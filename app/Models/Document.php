@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $documentable_type
  * @property int $documentable_id
+ * @property array<string, mixed>|null $snapshot
  * @property string|null $key
  * @property string $filename
  * @property string $filepath
@@ -19,9 +20,21 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['key', 'filename', 'filepath', 'sha256'])]
+#[Fillable(['key', 'snapshot', 'filename', 'filepath', 'sha256'])]
 class Document extends Model
 {
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'snapshot' => 'array',
+        ];
+    }
+
     /**
      * Documents of the diagnosis that are current: uploaded a year ago or less.
      */

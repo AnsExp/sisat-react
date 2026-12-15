@@ -59,6 +59,7 @@ test('each role opens only the pages its permissions allow', function (string $r
     'monitor on the employees' => ['monitor', 'employees.index', 403],
     'monitor on the absences' => ['monitor', 'absences.index', 403],
     'medical on the femo' => ['medical', 'femo.index', 200],
+    'medical on the employees' => ['medical', 'employees.index', 200],
     'medical on the vulnerability groups' => ['medical', 'vulnerability-groups.index', 200],
     'medical on the workspaces' => ['medical', 'workspaces.index', 403],
     'medical on the company info' => ['medical', 'info.show', 403],
