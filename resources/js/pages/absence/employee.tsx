@@ -108,6 +108,8 @@ export default function Employee({
                     {data && (
                         <AbsencesTable
                             absences={data}
+                            causes={causes}
+                            employee={employee}
                             emptyMessage="El empleado no tiene ausencias registradas."
                         />
                     )}

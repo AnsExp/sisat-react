@@ -234,6 +234,7 @@ export default function Index({
                             </p>
                             <AbsencesTable
                                 absences={data}
+                                causes={causes}
                                 showEmployee
                                 isRefreshing={isRefreshing}
                                 emptyMessage={

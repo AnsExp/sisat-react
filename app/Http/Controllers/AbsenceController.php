@@ -94,6 +94,34 @@ class AbsenceController extends Controller
     }
 
     /**
+     * Updates an absence of the employee; new documents are added.
+     */
+    public function update(AbsenceRequest $request, Employee $employee, Absence $absence): RedirectResponse
+    {
+        $this->ensureAbsenceOf($request, $employee, $absence);
+
+        $this->service->update($absence, $request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Ausencia actualizada.']);
+
+        return back(fallback: route('absences.employee', $employee->key));
+    }
+
+    /**
+     * Deletes an absence of the employee with its documents.
+     */
+    public function destroy(Request $request, Employee $employee, Absence $absence): RedirectResponse
+    {
+        $this->ensureAbsenceOf($request, $employee, $absence);
+
+        $this->service->destroy($absence);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Ausencia eliminada.']);
+
+        return back(fallback: route('absences.employee', $employee->key));
+    }
+
+    /**
      * Absences of one employee, the latest first, with the days lost this
      * year.
      */
@@ -102,23 +130,11 @@ class AbsenceController extends Controller
         $this->ensureCurrentCompany($request, $employee);
 
         $employee->load(['workspace', 'position']);
-        $yearStart = today()->startOfYear();
-        $yearEnd = today()->endOfYear()->startOfDay();
-        $thisYear = $employee->absence()
-            ->overlapping($yearStart->toDateString(), $yearEnd->toDateString())
-            ->get();
 
         return Inertia::render('absence/employee', [
             'employee' => EmployeeResource::make($employee)->resolve(),
             'causes' => AbsenceCause::options(),
-            'summary' => [
-                'year' => $yearStart->year,
-                'absences' => $thisYear->count(),
-                'days' => $thisYear->sum(fn (Absence $absence) => $absence->daysBetween($yearStart, $yearEnd)),
-                'medical_days' => $thisYear
-                    ->filter(fn (Absence $absence) => $absence->cause->isMedical())
-                    ->sum(fn (Absence $absence) => $absence->daysBetween($yearStart, $yearEnd)),
-            ],
+            'summary' => $this->service->yearSummary($employee),
             'data' => Inertia::defer(fn () => AbsenceResource::collection(
                 $employee->absence()
                     ->with('documents')
@@ -152,6 +168,17 @@ class AbsenceController extends Controller
                     ->get()
             )->resolve();
         });
+    }
+
+    /**
+     * Absences of other employees, or of employees of other companies, are
+     * not found.
+     */
+    private function ensureAbsenceOf(Request $request, Employee $employee, Absence $absence): void
+    {
+        $this->ensureCurrentCompany($request, $employee);
+
+        abort_unless($absence->employee_id === $employee->id, 404);
     }
 
     /**

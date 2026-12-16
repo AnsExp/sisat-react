@@ -11,6 +11,8 @@ use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /**
  * Creates a company; the first one by name is the current company of a
@@ -280,6 +282,123 @@ test('the absences of an employee of another company cannot be registered nor se
     $this->get(route('absences.employee', $employee->key))->assertNotFound();
 
     expect(Absence::count())->toBe(0);
+});
+
+test('an absence is updated and the documents sent are added to its own', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
+    $absence = createAbsence($employee, '2026-12-01', '2026-12-03', 'common_illness', 'J06.9');
+    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'certificado.pdf', 'sha256' => hash('sha256', 'certificado')]);
+
+    $this->from(route('absences.employee', $employee->key))
+        ->put(route('absences.update', [$employee->key, $absence]), absencePayload([
+            'starts_on' => '2026-12-02',
+            'ends_on' => '2026-12-05',
+            'cause' => 'personal_leave',
+            'notes' => 'Trámite personal.',
+            'documents' => [UploadedFile::fake()->createWithContent('permiso.pdf', '%PDF permiso')],
+        ]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('absences.employee', $employee->key));
+
+    $absence->refresh();
+    expect($absence->starts_on->toDateString())->toBe('2026-12-02')
+        ->and($absence->ends_on->toDateString())->toBe('2026-12-05')
+        ->and($absence->cause->value)->toBe('personal_leave')
+        ->and($absence->diagnosis_code)->toBeNull()
+        ->and($absence->notes)->toBe('Trámite personal.')
+        ->and($absence->documents()->pluck('filename')->sort()->values()->all())->toBe(['certificado.pdf', 'permiso.pdf']);
+});
+
+test('an updated absence may keep its days but not take those of another absence', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
+    $absence = createAbsence($employee, '2026-12-01', '2026-12-03');
+    createAbsence($employee, '2026-12-06', '2026-12-07');
+
+    $this->put(route('absences.update', [$employee->key, $absence]), absencePayload(['starts_on' => '2026-12-01', 'ends_on' => '2026-12-06']))
+        ->assertSessionHasErrors(['starts_on' => 'El empleado ya tiene una ausencia del 06/12/2026 al 07/12/2026 que coincide con estas fechas.']);
+
+    $this->put(route('absences.update', [$employee->key, $absence]), absencePayload(['starts_on' => '2026-12-02', 'ends_on' => '2026-12-05']))
+        ->assertSessionHasNoErrors();
+
+    expect($absence->refresh()->ends_on->toDateString())->toBe('2026-12-05');
+});
+
+test('an updated absence keeps at most five documents in all', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
+    $absence = createAbsence($employee, '2026-12-01', '2026-12-03');
+    foreach (range(1, 4) as $number) {
+        $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => "{$number}.pdf", 'filepath' => "{$number}.pdf", 'sha256' => hash('sha256', (string) $number)]);
+    }
+
+    $this->put(route('absences.update', [$employee->key, $absence]), absencePayload([
+        'documents' => [
+            UploadedFile::fake()->createWithContent('a.pdf', '%PDF a'),
+            UploadedFile::fake()->createWithContent('b.pdf', '%PDF b'),
+        ],
+    ]))->assertSessionHasErrors(['documents' => 'La ausencia ya tiene 4 documentos: se pueden adjuntar hasta 1 más.']);
+
+    expect($absence->documents()->count())->toBe(4);
+});
+
+test('an absence is deleted with the records of its documents but never their files', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
+    $absence = createAbsence($employee, '2026-12-01', '2026-12-03');
+    $kept = createAbsence($employee, '2026-12-06', '2026-12-07');
+    Storage::disk('local')->put('documents/certificado.pdf', 'certificado');
+    Storage::disk('local')->put('documents/compartido.pdf', 'compartido');
+    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'documents/certificado.pdf', 'sha256' => hash('sha256', 'certificado')]);
+    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'compartido.pdf', 'filepath' => 'documents/compartido.pdf', 'sha256' => hash('sha256', 'compartido')]);
+    $employee->documents()->create(['key' => 'other', 'filename' => 'compartido.pdf', 'filepath' => 'documents/compartido.pdf', 'sha256' => hash('sha256', 'compartido')]);
+
+    $this->from(route('absences.index'))
+        ->delete(route('absences.destroy', [$employee->key, $absence]))
+        ->assertRedirect(route('absences.index'));
+
+    $this->assertModelMissing($absence);
+    $this->assertModelExists($kept);
+    expect(Document::pluck('documentable_type')->all())->toBe([Employee::class]);
+    Storage::disk('local')->assertExists('documents/certificado.pdf');
+    Storage::disk('local')->assertExists('documents/compartido.pdf');
+});
+
+test('the absences of another employee or company cannot be updated nor deleted', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $alfa = createAbsenceCompany('alfa', 'Alfa');
+    $ana = createAbsenceEmployee($alfa, 'Ana');
+    $luisAbsence = createAbsence(createAbsenceEmployee($alfa, 'Luis'), '2026-12-01', '2026-12-03');
+    $zoila = createAbsenceEmployee(createAbsenceCompany('zeta', 'Zeta'), 'Zoila');
+    $zoilaAbsence = createAbsence($zoila, '2026-12-01', '2026-12-03');
+
+    $this->put(route('absences.update', [$ana->key, $luisAbsence]), absencePayload(['ends_on' => '2026-12-09']))->assertNotFound();
+    $this->delete(route('absences.destroy', [$ana->key, $luisAbsence]))->assertNotFound();
+    $this->put(route('absences.update', [$zoila->key, $zoilaAbsence]), absencePayload(['ends_on' => '2026-12-09']))->assertNotFound();
+    $this->delete(route('absences.destroy', [$zoila->key, $zoilaAbsence]))->assertNotFound();
+
+    expect($luisAbsence->refresh()->ends_on->toDateString())->toBe('2026-12-03')
+        ->and($zoilaAbsence->refresh()->ends_on->toDateString())->toBe('2026-12-03');
+});
+
+test('updating and deleting absences need their own permissions', function () {
+    $user = User::factory()->create();
+    $company = createAbsenceCompany('alfa', 'Alfa');
+    assignCompanyRole($user, $company, 'medico');
+    Role::findByName('medico', 'web')->givePermissionTo(Permission::findOrCreate('read.absences', 'web'));
+    $employee = createAbsenceEmployee($company, 'Ana');
+    $absence = createAbsence($employee, '2026-12-01', '2026-12-03');
+
+    $this->actingAs($user)->get(route('absences.employee', $employee->key))->assertOk();
+    $this->put(route('absences.update', [$employee->key, $absence]), absencePayload(['ends_on' => '2026-12-09']))
+        ->assertForbidden();
+    $this->delete(route('absences.destroy', [$employee->key, $absence]))->assertForbidden();
+
+    $this->assertModelExists($absence);
+    expect($absence->refresh()->ends_on->toDateString())->toBe('2026-12-03');
 });
 
 test('the page of an employee shows their absences and the days lost this year', function () {

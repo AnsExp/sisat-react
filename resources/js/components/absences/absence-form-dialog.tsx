@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import type { AbsenceCauseOption, Employee } from '@/types';
+import type { Absence, AbsenceCauseOption, Employee } from '@/types';
 import { daysBetween, formatDays } from './absence-format';
 import EmployeeSearchField from './employee-search-field';
 
@@ -36,26 +36,31 @@ type AbsenceFormDialogProps = {
     causes: AbsenceCauseOption[];
     /** Employee of the absence; without one, the form searches for it. */
     employee?: Employee;
+    /** Absence to edit (with its employee); without one, a new one is registered. */
+    absence?: Absence;
     trigger?: ReactNode;
 };
 
 /**
- * Dialog that registers an absence: the employee (unless given), the first
- * and last day, the cause, an optional CIE-10 code, notes and documents.
+ * Dialog that registers or edits an absence: the employee (unless given),
+ * the first and last day, the cause, an optional CIE-10 code, notes and
+ * documents. Editing adds the documents sent to the ones it already has.
  */
 export default function AbsenceFormDialog({
     open,
     onOpenChange,
     causes,
     employee,
+    absence,
     trigger,
 }: AbsenceFormDialogProps) {
     const [selectedEmployee, setSelectedEmployee] = useState<
         Employee | undefined
     >(employee);
-    const [startsOn, setStartsOn] = useState('');
-    const [endsOn, setEndsOn] = useState('');
-    const [cause, setCause] = useState('');
+    const [startsOn, setStartsOn] = useState(absence?.starts_on ?? '');
+    const [endsOn, setEndsOn] = useState(absence?.ends_on ?? '');
+    const [cause, setCause] = useState<string>(absence?.cause ?? '');
+    const attachedDocuments = absence?.documents?.length ?? 0;
     const target = employee ?? selectedEmployee;
     const days =
         startsOn && endsOn && startsOn <= endsOn
@@ -67,9 +72,9 @@ export default function AbsenceFormDialog({
 
     const reset = () => {
         setSelectedEmployee(employee);
-        setStartsOn('');
-        setEndsOn('');
-        setCause('');
+        setStartsOn(absence?.starts_on ?? '');
+        setEndsOn(absence?.ends_on ?? '');
+        setCause(absence?.cause ?? '');
     };
 
     const handleOpenChange = (isOpen: boolean) => {
@@ -177,6 +182,7 @@ export default function AbsenceFormDialog({
                         name="diagnosis_code"
                         maxLength={10}
                         placeholder="p. ej. J06.9"
+                        defaultValue={absence?.diagnosis_code ?? ''}
                         className="uppercase placeholder:normal-case"
                         aria-invalid={!!errors.diagnosis_code || undefined}
                     />
@@ -198,6 +204,7 @@ export default function AbsenceFormDialog({
                     name="notes"
                     rows={3}
                     maxLength={1000}
+                    defaultValue={absence?.notes ?? ''}
                     aria-invalid={!!errors.notes || undefined}
                 />
                 <InputError message={errors.notes} />
@@ -215,8 +222,9 @@ export default function AbsenceFormDialog({
                     accept=".pdf,.jpg,.jpeg,.png"
                 />
                 <FieldDescription>
-                    Certificado médico, permiso u otro respaldo. Hasta 5
-                    archivos PDF, JPG o PNG de 5 MB cada uno.
+                    {attachedDocuments > 0
+                        ? `Se agregan a los ${attachedDocuments} que ya tiene; en total, hasta 5 archivos PDF, JPG o PNG de 5 MB cada uno.`
+                        : 'Certificado médico, permiso u otro respaldo. Hasta 5 archivos PDF, JPG o PNG de 5 MB cada uno.'}
                 </FieldDescription>
                 {Object.entries(errors)
                     .filter(([key]) => key.startsWith('documents'))
@@ -235,7 +243,7 @@ export default function AbsenceFormDialog({
                 </Button>
                 <Button type="submit" disabled={processing}>
                     {processing && <Spinner />}
-                    Registrar ausencia
+                    {absence ? 'Guardar cambios' : 'Registrar ausencia'}
                 </Button>
             </DialogFooter>
         </>
@@ -247,7 +255,9 @@ export default function AbsenceFormDialog({
 
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>Registrar ausencia</DialogTitle>
+                    <DialogTitle>
+                        {absence ? 'Editar ausencia' : 'Registrar ausencia'}
+                    </DialogTitle>
                     <DialogDescription>
                         {employee
                             ? `Días que ${employee.full_name} no trabajó.`
@@ -266,7 +276,12 @@ export default function AbsenceFormDialog({
                     {target ? (
                         <Form
                             key={target.key}
-                            {...AbsenceController.store.form(target.key)}
+                            {...(absence
+                                ? AbsenceController.update.form({
+                                      employee: target.key,
+                                      absence: absence.id,
+                                  })
+                                : AbsenceController.store.form(target.key))}
                             options={{ preserveScroll: true }}
                             onSuccess={() => handleOpenChange(false)}
                             className="grid gap-4"

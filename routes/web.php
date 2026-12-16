@@ -122,6 +122,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard')->middleware('permission:read.absences');
         Route::get('/{employee:key}', [AbsenceController::class, 'employee'])->name('absences.employee')->middleware('permission:read.absences');
         Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store')->middleware('permission:store.absences');
+        Route::put('/{employee:key}/{absence}', [AbsenceController::class, 'update'])->name('absences.update')->middleware('permission:update.absences');
+        Route::delete('/{employee:key}/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy')->middleware('permission:destroy.absences');
 
     });
 

@@ -6,12 +6,14 @@ use App\Http\Requests\EmployeeImportRequest;
 use App\Http\Requests\EmployeeListRequest;
 use App\Http\Requests\EmployeeRequest;
 use App\Http\Requests\EmployeeVulnerabilityRequest;
+use App\Http\Resources\AbsenceResource;
 use App\Http\Resources\CiuoResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\VulnerabilityGroupResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Http\Services\AbsenceService;
 use App\Http\Services\EmployeeDashboardService;
 use App\Http\Services\EmployeeImportService;
 use App\Http\Services\EmployeeService;
@@ -127,9 +129,15 @@ class EmployeeController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Most recent absences shown on the employee page.
      */
-    public function show(Employee $employee, Request $request)
+    private const LATEST_ABSENCES = 5;
+
+    /**
+     * Display the specified resource, with its absences when the user can
+     * read them.
+     */
+    public function show(Employee $employee, Request $request, AbsenceService $absences)
     {
         abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
 
@@ -145,6 +153,16 @@ class EmployeeController extends Controller
             )->resolve(),
             'ciuos' => $this->ciuoSearchResults($request),
             'vulnerabilityGroups' => $this->vulnerabilityGroups(),
+            'absences' => $request->user()->can('read.absences') ? [
+                'summary' => $absences->yearSummary($employee),
+                'latest' => AbsenceResource::collection(
+                    $employee->absence()
+                        ->orderByDesc('starts_on')
+                        ->orderByDesc('id')
+                        ->limit(self::LATEST_ABSENCES)
+                        ->get()
+                )->resolve(),
+            ] : null,
         ]);
     }
 

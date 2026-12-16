@@ -1,5 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { FileText } from 'lucide-react';
+import { FileText, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import AbsenceController from '@/actions/App/Http/Controllers/AbsenceController';
+import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import DataPagination from '@/components/data-pagination';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -11,12 +14,14 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatRange } from '@/components/vulnerability-groups/date-range';
+import { useCan } from '@/hooks/use-can';
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { cn } from '@/lib/utils';
 import { document } from '@/routes';
 import { employee as absencesOfEmployee } from '@/routes/absences';
-import type { Absence, Paginated } from '@/types';
+import type { Absence, AbsenceCauseOption, Employee, Paginated } from '@/types';
 import { formatDays } from './absence-format';
+import AbsenceFormDialog from './absence-form-dialog';
 
 type AbsencesTableProps = {
     absences: Paginated<Absence>;
@@ -24,21 +29,37 @@ type AbsencesTableProps = {
     showEmployee?: boolean;
     isRefreshing?: boolean;
     emptyMessage: string;
+    /** Causes for the edit form; without them the absences are read only. */
+    causes?: AbsenceCauseOption[];
+    /** Employee of every absence, when they do not come with theirs. */
+    employee?: Employee;
 };
 
 /**
  * Absences with their days, cause, diagnosis and documents. The name of the
- * employee leads to all their absences.
+ * employee leads to all their absences. With the causes, each absence can
+ * be edited or deleted, as the permissions of the user allow.
  */
 export default function AbsencesTable({
     absences,
     showEmployee = false,
     isRefreshing = false,
     emptyMessage,
+    causes,
+    employee,
 }: AbsencesTableProps) {
     const { goToPage, pageUrl, isLoading } = usePaginatedProp('data', 'page');
+    const can = useCan();
+    const [editing, setEditing] = useState<Absence | null>(null);
+    const [deleting, setDeleting] = useState<Absence | null>(null);
+    const canUpdate = !!causes && can('update.absences');
+    const canDestroy = !!causes && can('destroy.absences');
+    const hasActions = canUpdate || canDestroy;
     const isBusy = isLoading || isRefreshing;
-    const columnCount = showEmployee ? 5 : 4;
+    const columnCount = (showEmployee ? 5 : 4) + (hasActions ? 1 : 0);
+    const ownerOf = (absence: Absence) => absence.employee ?? employee;
+    const editingOwner = editing ? ownerOf(editing) : undefined;
+    const deletingOwner = deleting ? ownerOf(deleting) : undefined;
 
     return (
         <div className="flex flex-col gap-4">
@@ -63,6 +84,11 @@ export default function AbsencesTable({
                                 Causa y diagnóstico
                             </TableHead>
                             <TableHead className="px-4">Documentos</TableHead>
+                            {hasActions && (
+                                <TableHead className="px-4">
+                                    <span className="sr-only">Acciones</span>
+                                </TableHead>
+                            )}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -161,12 +187,66 @@ export default function AbsencesTable({
                                             </span>
                                         )}
                                     </TableCell>
+                                    {hasActions && (
+                                        <TableCell className="px-4 text-right">
+                                            <div className="inline-flex items-center gap-3">
+                                                {canUpdate && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setEditing(absence)
+                                                        }
+                                                        aria-label="Editar ausencia"
+                                                        className="text-muted-foreground hover:text-foreground"
+                                                    >
+                                                        <Pencil className="size-4" />
+                                                    </button>
+                                                )}
+                                                {canDestroy && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setDeleting(absence)
+                                                        }
+                                                        aria-label="Eliminar ausencia"
+                                                        className="text-destructive"
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                    )}
                                 </TableRow>
                             ))
                         )}
                     </TableBody>
                 </Table>
             </div>
+
+            {causes && editing && editingOwner && (
+                <AbsenceFormDialog
+                    key={editing.id}
+                    open
+                    onOpenChange={(open) => !open && setEditing(null)}
+                    causes={causes}
+                    employee={editingOwner}
+                    absence={editing}
+                />
+            )}
+
+            {deleting && deletingOwner && (
+                <ConfirmDeleteDialog
+                    form={AbsenceController.destroy.form({
+                        employee: deletingOwner.key,
+                        absence: deleting.id,
+                    })}
+                    open
+                    onOpenChange={(open) => !open && setDeleting(null)}
+                    title="Eliminar ausencia"
+                    description={`¿Eliminar la ausencia del ${formatRange({ from: deleting.starts_on, to: deleting.ends_on })} de ${deletingOwner.full_name}? Sus documentos dejan de estar vinculados a la ausencia, pero los archivos se conservan como evidencia.`}
+                />
+            )}
 
             {absences.meta.last_page > 1 && (
                 <DataPagination

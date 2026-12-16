@@ -8,6 +8,8 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — User directive: document files are evidence and are never physically deleted, only their records (added to `CLAUDE.md`). Absence delete adjusted; `Document::deleteWithFile()` removed.
+- **2026-12-16** — Absences: edit and delete (routes `absences.update` / `absences.destroy` nested under the employee, 404 for another employee or company, overlap rule ignores the edited absence, document records deleted, files kept); `AbsenceService::yearSummary()` shared by the absences page and the new card on the employee page. Note: Wayfinder must be generated with `--with-form` (the Vite plugin uses `formVariants`). Next: remove single documents of an absence, if needed.
 - **2026-12-16** — `FemoSeeder` (after `CompanySeeder`): per employee, deterministic (Xoshiro seeded with a hash of the id), ~15 % without evaluation, ~15 % expired, ~15 % expiring in 2 months, ~55 % up to date; evaluation + certificate as small hand-made PDFs, employee takes the aptitude. Extracted `Database\Seeders\Concerns\WritesSimplePdf` from `SisatResultSeeder`. Lesson: `each()` over a query the loop changes skips rows; use `eachById()`. Local DB seeded (1643 employees). Suite 433/433.
 - **2026-12-16** — Dashboard FEMO card (`components/dashboard/femo-card.tsx`, `DashboardService::femo`): pending / expiring in 2 months / up to date, non-overlapping, link to `femo.index`. New scope `Employee::femoEvaluatedAfter`. Quick version "to get out of a hurry"; the fuller "Today" inbox (KPIs, expiring list in "Por atender", aptitude distribution) is still open. User restored `memory_limit=512M` in `phpunit.xml`. Suite 431/431.
 - **2026-12-16** — FEMO status in the employee list (user's design): `employees.work_aptitude` (user edited the create migration; local DB needs `migrate:fresh --seed`), saved by `FemoService::store` (Claude fixed: it was assigned but never saved). Pending rule: no `femo_evaluation` newer than a year (`Employee::femoPending`, `femoValidSince`, `withLastFemo`/`loadLastFemo`). List column and employee page use `components/employees/femo-status.tsx`; filter `femo=pending|up_to_date` (also on the FEMO index, same component). Suite 430/430 only with `memory_limit=512M`: at 128M it now fails every run.
@@ -173,9 +175,9 @@ Extends the **SISAT** block under "Started modules".
   - [x] List with filters, page per employee (`/absences/{cédula}`, this year's days), dashboard per period (days by cause, trend, areas, top employees and diagnoses, medical absenteeism rate).
   - Unconfirmed decisions: calendar days, whole days only, end date required, optional certificate. Medical causes for the rate: common illness, work accident, occupational disease (maternity/paternity excluded).
   - [ ] The rate uses current headcount and calendar days; indicator 79 asks for "scheduled working days". Revisit with hours worked.
-  - [ ] Edit and delete absences (today only create).
+  - [x] Edit and delete absences from the list and the employee's absences page (`update.absences` / `destroy.absences`; delete asks for confirmation and removes the document records, never the files: see `CLAUDE.md`). Editing adds documents (max 5 in all); removing a single document is not possible yet.
   - [ ] Link with return-to-work FEMO (2.2.e) and SISAT work accidents (severity index).
-  - [ ] Access to absences from the employee page.
+  - [x] Access to absences from the employee page: card with this year's summary and the 5 latest, link to `/absences/{cédula}`; only with `read.absences`.
 - [ ] **Training**: the menu points to SISAT activity `health-safety-training` (`TrainingController`); PPE does the same with its activity. Decide whether it gets its own module.
 - [ ] **Vulnerable groups**
   - [x] Shared catalog, only in `VulnerabilityGroupSeeder` (no CRUD; old CRUD, request and dialog removed).

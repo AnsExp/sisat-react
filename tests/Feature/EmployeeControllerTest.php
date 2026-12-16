@@ -15,6 +15,8 @@ use App\Models\VulnerabilityGroup;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 /**
  * Creates a company with the given employee first names.
@@ -149,6 +151,39 @@ test('an employee is shown with the workspace and position', function () {
             ->where('employee.position.name', 'Operario')
             ->has('employee.documents', 0)
         );
+});
+
+test('an employee is shown with their absences of this year and the latest ones', function () {
+    $this->travelTo('2026-12-16');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', ['Ana', 'Luis']);
+    [$ana, $luis] = Employee::orderBy('id')->get()->all();
+    $ana->absence()->create(['starts_on' => '2025-12-30', 'ends_on' => '2026-01-02', 'cause' => 'common_illness']);
+    foreach (range(1, 5) as $month) {
+        $ana->absence()->create(['starts_on' => "2026-0{$month}-10", 'ends_on' => "2026-0{$month}-11", 'cause' => 'personal_leave']);
+    }
+    $luis->absence()->create(['starts_on' => '2026-07-01', 'ends_on' => '2026-07-01', 'cause' => 'common_illness']);
+
+    $this->get(route('employees.show', $ana))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('absences.summary', ['year' => 2026, 'absences' => 6, 'days' => 12, 'medical_days' => 2])
+            ->has('absences.latest', 5)
+            ->where('absences.latest.0.starts_on', '2026-05-10')
+            ->where('absences.latest.4.starts_on', '2026-01-10')
+        );
+});
+
+test('an employee is shown without absences to a user who cannot read them', function () {
+    $user = User::factory()->create();
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    assignCompanyRole($user, $company, 'recepcion');
+    Role::findByName('recepcion', 'web')->givePermissionTo(Permission::findOrCreate('read.employees', 'web'));
+
+    $this->actingAs($user)
+        ->get(route('employees.show', Employee::sole()))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('absences', null));
 });
 
 test('an employee is not shown through another company', function () {

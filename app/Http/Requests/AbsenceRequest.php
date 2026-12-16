@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\AbsenceCause;
+use App\Models\Absence;
 use App\Models\Document;
 use App\Models\Employee;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -12,8 +13,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * An absence of the employee of the route. It cannot share a day with
- * another absence of the same employee.
+ * An absence of the employee of the route, new or the one of the route. It
+ * cannot share a day with another absence of the same employee.
  */
 class AbsenceRequest extends FormRequest
 {
@@ -43,7 +44,7 @@ class AbsenceRequest extends FormRequest
             'cause' => ['required', Rule::enum(AbsenceCause::class)],
             'diagnosis_code' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z]\d{2}(\.[0-9A-Za-z]{1,4})?$/'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
+            'documents' => ['nullable', 'array', 'max:'.(self::MAX_DOCUMENTS - $this->attachedDocuments())],
             'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
@@ -76,6 +77,7 @@ class AbsenceRequest extends FormRequest
                 /** @var Employee $employee */
                 $employee = $this->route('employee');
                 $overlapping = $employee->absence()
+                    ->when($this->route('absence'), fn ($query, Absence $absence) => $query->whereKeyNot($absence->id))
                     ->overlapping($this->input('starts_on'), $this->input('ends_on'))
                     ->orderBy('starts_on')
                     ->first();
@@ -111,6 +113,14 @@ class AbsenceRequest extends FormRequest
     }
 
     /**
+     * Documents the absence of the route already has (none for a new one).
+     */
+    private function attachedDocuments(): int
+    {
+        return $this->route('absence')?->documents()->count() ?? 0;
+    }
+
+    /**
      * Get the error messages for the defined validation rules.
      *
      * @return array<string, string>
@@ -129,7 +139,9 @@ class AbsenceRequest extends FormRequest
             'diagnosis_code.regex' => 'El código CIE-10 no es válido, p. ej. J06.9.',
             'notes.max' => 'Las notas no deben exceder los :max caracteres.',
             'documents.array' => 'Los documentos no son válidos.',
-            'documents.max' => 'Se pueden adjuntar hasta :max documentos.',
+            'documents.max' => $this->attachedDocuments() > 0
+                ? 'La ausencia ya tiene '.$this->attachedDocuments().' documentos: se pueden adjuntar hasta :max más.'
+                : 'Se pueden adjuntar hasta :max documentos.',
             'documents.*.file' => 'El documento no es un archivo válido.',
             'documents.*.mimes' => 'Los documentos deben ser PDF, JPG o PNG.',
             'documents.*.max' => 'Cada documento puede pesar hasta 5 MB.',

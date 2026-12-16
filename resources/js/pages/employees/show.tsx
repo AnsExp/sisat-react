@@ -33,6 +33,8 @@ import {
 import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
+import EmployeeAbsencesCard from '@/components/employees/employee-absences-card';
+import type { EmployeeAbsences } from '@/components/employees/employee-absences-card';
 import FemoStatus from '@/components/employees/femo-status';
 import info from '@/routes/info';
 import { document as documentStorage } from '@/routes';
@@ -42,6 +44,8 @@ type ShowProps = {
     employee: Employee;
     workspaces: Workspace[];
     vulnerabilityGroups: VulnerabilityGroup[];
+    /** Null when the user cannot read absences. */
+    absences: EmployeeAbsences | null;
 };
 
 const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
@@ -110,6 +114,7 @@ export default function Show({
     employee,
     workspaces,
     vulnerabilityGroups,
+    absences,
 }: ShowProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
     setLayoutProps({
@@ -358,6 +363,13 @@ export default function Show({
                                 </dl>
                             </CardContent>
                         </Card>
+
+                        {absences && (
+                            <EmployeeAbsencesCard
+                                employee={employee}
+                                absences={absences}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
