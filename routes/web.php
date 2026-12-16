@@ -20,7 +20,13 @@ use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\EnsureUserHasCompany;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::inertia('/', 'welcome_1')->name('home');
+Route::inertia('/welcome_1', 'welcome_1');
+Route::inertia('/welcome_2', 'welcome_2');
+Route::inertia('/welcome_3', 'welcome_3');
+Route::inertia('/welcome_4', 'welcome_4');
+Route::inertia('/welcome_5', 'welcome_5');
+Route::inertia('/welcome_6', 'welcome_6');
 
 Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(function () {
 
