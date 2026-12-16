@@ -3,8 +3,10 @@ import { List } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import CauseChart from '@/components/absences/dashboard/cause-chart';
+import PeriodComparison from '@/components/absences/dashboard/period-comparison';
 import TrendChart from '@/components/absences/dashboard/trend-chart';
 import Heading from '@/components/heading';
+import PeriodsForm from '@/components/periods-form';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -14,7 +16,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import {
     Table,
     TableBody,
@@ -24,18 +25,18 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatRange } from '@/components/vulnerability-groups/date-range';
-import DateRangeFields from '@/components/vulnerability-groups/date-range-fields';
 import { cn } from '@/lib/utils';
 import {
     dashboard as absencesDashboard,
     employee as absencesOfEmployee,
     index as absencesIndex,
 } from '@/routes/absences';
-import type { AbsenceDashboardStats, DateRange } from '@/types';
+import type { AbsenceComparisonStats, DateRange } from '@/types';
 
 type DashboardProps = {
-    filters: DateRange;
-    stats?: AbsenceDashboardStats;
+    filters: { periods: DateRange[] };
+    maxPeriods: number;
+    stats?: AbsenceComparisonStats;
 };
 
 const rateFormatter = new Intl.NumberFormat('es', {
@@ -120,11 +121,16 @@ function DashboardSkeleton() {
 }
 
 /**
- * Absenteeism of the company in a period: days lost, by cause and over
+ * Absenteeism of the company in one or more periods: with several, how
+ * they compare; then, for the most recent one, days lost by cause and over
  * time, and the areas, employees and diagnoses with more days lost.
  */
-export default function Dashboard({ filters, stats }: DashboardProps) {
-    const [period, setPeriod] = useState<DateRange>(filters);
+export default function Dashboard({
+    filters,
+    maxPeriods,
+    stats,
+}: DashboardProps) {
+    const [periods, setPeriods] = useState<DateRange[]>(filters.periods);
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     setLayoutProps({
@@ -134,7 +140,31 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
         ],
     });
 
-    const isDirty = period.from !== filters.from || period.to !== filters.to;
+    const isDirty = JSON.stringify(periods) !== JSON.stringify(filters.periods);
+
+    const apply = () => {
+        router.get(
+            absencesDashboard().url,
+            { periods },
+            {
+                only: ['stats', 'filters'],
+                queryStringArrayFormat: 'indices',
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onStart: () => setIsRefreshing(true),
+                onFinish: () => setIsRefreshing(false),
+                onSuccess: (page) =>
+                    setPeriods(
+                        (page.props.filters as DashboardProps['filters'])
+                            .periods,
+                    ),
+            },
+        );
+    };
+
+    const detail = stats?.detail;
+    const detailPeriod = stats?.periods[stats.periods.length - 1];
 
     return (
         <>
@@ -153,38 +183,17 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                     </Button>
                 </div>
 
-                <form
-                    className="flex flex-wrap items-center gap-2"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        router.get(absencesDashboard().url, period, {
-                            only: ['stats', 'filters'],
-                            preserveState: true,
-                            preserveScroll: true,
-                            replace: true,
-                            onStart: () => setIsRefreshing(true),
-                            onFinish: () => setIsRefreshing(false),
-                        });
-                    }}
-                >
-                    <DateRangeFields
-                        id="period"
-                        label="Periodo"
-                        value={period}
-                        onChange={setPeriod}
-                    />
-                    <Button
-                        type="submit"
-                        size="sm"
-                        disabled={!isDirty || isRefreshing}
-                    >
-                        {isRefreshing && <Spinner />}
-                        Aplicar
-                    </Button>
-                </form>
+                <PeriodsForm
+                    periods={periods}
+                    onChange={setPeriods}
+                    onSubmit={apply}
+                    maxPeriods={maxPeriods}
+                    isDirty={isDirty}
+                    isRefreshing={isRefreshing}
+                />
 
                 <Deferred data="stats" fallback={<DashboardSkeleton />}>
-                    {stats && (
+                    {stats && detail && detailPeriod && (
                         <div
                             className={cn(
                                 'flex flex-col gap-4 transition-opacity',
@@ -192,43 +201,53 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                             )}
                             aria-busy={isRefreshing}
                         >
+                            {stats.periods.length > 1 && (
+                                <>
+                                    <PeriodComparison periods={stats.periods} />
+                                    <h2 className="mt-2 text-lg font-semibold tracking-tight">
+                                        Detalle del periodo más reciente ·{' '}
+                                        {formatRange(detailPeriod)}
+                                    </h2>
+                                </>
+                            )}
+
                             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                                 <StatTile
                                     label="Ausencias"
-                                    value={String(stats.summary.absences)}
-                                    detail={`${stats.summary.employees_absent} de ${stats.summary.employees_total} empleados con alguna ausencia`}
+                                    value={String(detail.summary.absences)}
+                                    detail={`${detail.summary.employees_absent} de ${detail.summary.employees_total} empleados con alguna ausencia`}
                                 />
                                 <StatTile
                                     label="Días perdidos"
-                                    value={String(stats.summary.lost_days)}
-                                    detail={`En ${formatRange(filters)}`}
+                                    value={String(detail.summary.lost_days)}
+                                    detail={`En ${formatRange(detailPeriod)}`}
                                 />
                                 <StatTile
                                     label="Días por causa médica"
-                                    value={String(stats.summary.medical_days)}
+                                    value={String(detail.summary.medical_days)}
                                     detail="Enfermedad común, accidente de trabajo y enfermedad profesional"
                                 />
                                 <StatTile
                                     label="Tasa de ausentismo médico"
                                     value={
-                                        stats.summary.medical_rate === null
+                                        detail.summary.medical_rate === null
                                             ? '—'
-                                            : `${rateFormatter.format(stats.summary.medical_rate)} %`
+                                            : `${rateFormatter.format(detail.summary.medical_rate)} %`
                                     }
-                                    detail={`Días médicos ÷ (${stats.summary.employees_total} empleados × ${stats.summary.period_days} días) × 100`}
+                                    detail={`Días médicos ÷ (${detail.summary.employees_total} empleados × ${detail.summary.period_days} días) × 100`}
                                 />
                             </div>
 
                             <div className="grid gap-4 xl:grid-cols-2">
-                                <CauseChart causes={stats.causes} />
-                                <TrendChart trend={stats.trend} />
+                                <CauseChart causes={detail.causes} />
+                                <TrendChart trend={detail.trend} />
                             </div>
 
                             <div className="grid gap-4 xl:grid-cols-3">
                                 <RankingCard
                                     title="Por área"
                                     description="Días perdidos de los empleados de cada área"
-                                    isEmpty={stats.workspaces.length === 0}
+                                    isEmpty={detail.workspaces.length === 0}
                                     head={
                                         <>
                                             <TableHead>Área</TableHead>
@@ -241,7 +260,7 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                         </>
                                     }
                                 >
-                                    {stats.workspaces.map((workspace) => (
+                                    {detail.workspaces.map((workspace) => (
                                         <TableRow key={workspace.name}>
                                             <TableCell className="whitespace-normal">
                                                 {workspace.name}
@@ -259,7 +278,7 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                 <RankingCard
                                     title="Empleados con más días"
                                     description="Los 10 con más días perdidos"
-                                    isEmpty={stats.employees.length === 0}
+                                    isEmpty={detail.employees.length === 0}
                                     head={
                                         <>
                                             <TableHead>Empleado</TableHead>
@@ -272,7 +291,7 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                         </>
                                     }
                                 >
-                                    {stats.employees.map((employee) => (
+                                    {detail.employees.map((employee) => (
                                         <TableRow key={employee.key}>
                                             <TableCell className="whitespace-normal">
                                                 <Link
@@ -303,7 +322,7 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                 <RankingCard
                                     title="Diagnósticos (CIE-10)"
                                     description="Los 10 con más días perdidos, de las ausencias con diagnóstico"
-                                    isEmpty={stats.diagnoses.length === 0}
+                                    isEmpty={detail.diagnoses.length === 0}
                                     head={
                                         <>
                                             <TableHead>Código</TableHead>
@@ -316,7 +335,7 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                         </>
                                     }
                                 >
-                                    {stats.diagnoses.map((diagnosis) => (
+                                    {detail.diagnoses.map((diagnosis) => (
                                         <TableRow key={diagnosis.code}>
                                             <TableCell className="font-mono">
                                                 {diagnosis.code}

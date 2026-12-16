@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\AbsenceCause;
+use App\Http\Requests\Concerns\ParsesPeriods;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +15,13 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class AbsenceFiltersRequest extends FormRequest
 {
+    use ParsesPeriods;
+
+    /**
+     * Most periods the dashboard compares at once.
+     */
+    public const MAX_PERIODS = 4;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -58,31 +66,14 @@ class AbsenceFiltersRequest extends FormRequest
     }
 
     /**
-     * Period of the dashboard (?from=&to=). Without a valid one, the current
-     * year up to today.
+     * Periods of the dashboard to compare, by start date and at most
+     * MAX_PERIODS (?periods[0][from]=...&periods[0][to]=...). Without a
+     * valid one, the current year up to today.
      *
-     * @return array{from: CarbonImmutable, to: CarbonImmutable}
+     * @return list<array{from: CarbonImmutable, to: CarbonImmutable}>
      */
-    public function period(): array
+    public function periods(): array
     {
-        $from = $this->parseDate($this->query('from'));
-        $to = $this->parseDate($this->query('to'));
-
-        if ($from === null || $to === null || $from->gt($to)) {
-            return ['from' => today()->toImmutable()->startOfYear(), 'to' => today()->toImmutable()];
-        }
-
-        return ['from' => $from, 'to' => $to];
-    }
-
-    private function parseDate(mixed $value): ?CarbonImmutable
-    {
-        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return null;
-        }
-
-        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
-
-        return $date !== null && $date->toDateString() === $value ? $date : null;
+        return $this->periodsFromQuery(self::MAX_PERIODS);
     }
 }

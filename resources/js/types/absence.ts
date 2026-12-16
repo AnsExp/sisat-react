@@ -1,3 +1,4 @@
+import type { DateRange } from './vulnerability-dashboard';
 import type { Document } from './document';
 import type { Employee } from './employee';
 
@@ -86,4 +87,18 @@ export type AbsenceDashboardStats = {
         medical_days: number;
     }[];
     diagnoses: { code: string; absences: number; days: number }[];
+};
+
+/** Summary and causes of one compared period of the absences dashboard. */
+export type AbsenceDashboardPeriod = DateRange & {
+    /** p1, p2... in order of start date. */
+    key: string;
+    summary: AbsenceDashboardStats['summary'];
+    causes: AbsenceDashboardStats['causes'];
+};
+
+/** The compared periods and the full stats of the most recent one. */
+export type AbsenceComparisonStats = {
+    periods: AbsenceDashboardPeriod[];
+    detail: AbsenceDashboardStats;
 };

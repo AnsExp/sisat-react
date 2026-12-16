@@ -32,6 +32,35 @@ class AbsenceDashboardService
     private const RANKING_SIZE = 10;
 
     /**
+     * The summary and causes of each period, to compare them, and the full
+     * stats of the most recent one.
+     *
+     * @param  list<array{from: CarbonImmutable, to: CarbonImmutable}>  $periods
+     * @return array{
+     *     periods: list<array{key: string, from: string, to: string, summary: array<string, int|float|null>, causes: list<array<string, mixed>>}>,
+     *     detail: array<string, mixed>,
+     * }
+     */
+    public function compare(Company $company, array $periods): array
+    {
+        $rows = [];
+        $stats = null;
+
+        foreach (array_values($periods) as $index => $period) {
+            $stats = $this->build($company, $period['from'], $period['to']);
+            $rows[] = [
+                'key' => 'p'.($index + 1),
+                'from' => $period['from']->toDateString(),
+                'to' => $period['to']->toDateString(),
+                'summary' => $stats['summary'],
+                'causes' => $stats['causes'],
+            ];
+        }
+
+        return ['periods' => $rows, 'detail' => $stats];
+    }
+
+    /**
      * @return array{
      *     summary: array{
      *         absences: int,

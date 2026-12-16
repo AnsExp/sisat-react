@@ -67,11 +67,17 @@ class AbsenceController extends Controller
     public function dashboard(AbsenceFiltersRequest $request, AbsenceDashboardService $dashboard): Response
     {
         $company = CurrentCompany::get($request);
-        ['from' => $from, 'to' => $to] = $request->period();
+        $periods = $request->periods();
 
         return Inertia::render('absence/dashboard', [
-            'filters' => ['from' => $from->toDateString(), 'to' => $to->toDateString()],
-            'stats' => Inertia::defer(fn () => $dashboard->build($company, $from, $to)),
+            'filters' => [
+                'periods' => array_map(fn (array $period) => [
+                    'from' => $period['from']->toDateString(),
+                    'to' => $period['to']->toDateString(),
+                ], $periods),
+            ],
+            'maxPeriods' => AbsenceFiltersRequest::MAX_PERIODS,
+            'stats' => Inertia::defer(fn () => $dashboard->compare($company, $periods)),
         ]);
     }
 

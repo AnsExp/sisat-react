@@ -71,16 +71,17 @@ function absencePayload(array $overrides = []): array
 }
 
 /**
- * Stats of the absences dashboard of the current company.
+ * Stats of the absences dashboard of the current company: the compared
+ * periods and the detail of the most recent one.
  *
- * @param  array<string, string>  $query
- * @return array<string, mixed>
+ * @param  list<array{from: string, to: string}>  $periods
+ * @return array{periods: list<array<string, mixed>>, detail: array<string, mixed>}
  */
-function absenceDashboardStats(array $query = []): array
+function absenceDashboardComparison(array $periods = []): array
 {
     $stats = [];
 
-    test()->get(route('absences.dashboard', $query))
+    test()->get(route('absences.dashboard', $periods === [] ? [] : ['periods' => $periods]))
         ->assertOk()
         ->assertInertia(function (Assert $page) use (&$stats) {
             $page->component('absence/dashboard')
@@ -91,6 +92,17 @@ function absenceDashboardStats(array $query = []): array
         });
 
     return $stats;
+}
+
+/**
+ * Detail stats of the absences dashboard for a single period.
+ *
+ * @param  array{from?: string, to?: string}  $period
+ * @return array<string, mixed>
+ */
+function absenceDashboardStats(array $period = []): array
+{
+    return absenceDashboardComparison($period === [] ? [] : [$period])['detail'];
 }
 
 /**
@@ -483,9 +495,10 @@ test('the dashboard shows the current year up to today without a valid period', 
     $this->actingAs(User::factory()->superAdmin()->create());
     createAbsenceCompany('alfa', 'Alfa');
 
-    $this->get(route('absences.dashboard', ['from' => '2026-05-01', 'to' => '2026-04-01']))
+    $this->get(route('absences.dashboard', ['periods' => [['from' => '2026-05-01', 'to' => '2026-04-01']]]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters', ['from' => '2026-01-01', 'to' => '2026-12-14'])
+            ->where('filters', ['periods' => [['from' => '2026-01-01', 'to' => '2026-12-14']]])
+            ->where('maxPeriods', 4)
         );
 
     expect(absenceDashboardStats()['summary']['medical_rate'])->toBeNull();
@@ -509,4 +522,55 @@ test('the absence dashboard counts the employees dismissed during the period, no
         ->and($stats['employees'][0])->toMatchArray(['full_name' => 'Luis Pérez', 'dismissed' => true]);
 
     expect(absenceDashboardStats(['from' => '2025-11-01', 'to' => '2025-11-30'])['summary']['employees_total'])->toBe(3);
+});
+
+test('the absence dashboard compares periods by start date and details the most recent one', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createAbsenceCompany('alfa', 'Alfa');
+    $ana = createAbsenceEmployee($company, 'Ana');
+    $luis = createAbsenceEmployee($company, 'Luis');
+    createAbsence($ana, '2025-03-10', '2025-03-14', 'common_illness', 'J06.9');
+    createAbsence($luis, '2026-03-02', '2026-03-03', 'personal_leave');
+    createAbsence($luis, '2026-03-30', '2026-04-02', 'work_accident', 'S93.4');
+
+    $stats = absenceDashboardComparison([
+        ['from' => '2026-03-01', 'to' => '2026-03-31'],
+        ['from' => '2025-03-01', 'to' => '2025-03-31'],
+    ]);
+
+    expect(collect($stats['periods'])->map(fn (array $period) => [
+        $period['key'], $period['from'], $period['summary']['lost_days'], $period['summary']['medical_days'],
+    ])->all())->toBe([
+        ['p1', '2025-03-01', 5, 5],
+        ['p2', '2026-03-01', 4, 2],
+    ]);
+    expect(collect($stats['periods'][1]['causes'])->pluck('days', 'cause')->all())->toMatchArray([
+        'personal_leave' => 2,
+        'work_accident' => 2,
+        'common_illness' => 0,
+    ]);
+    expect($stats['detail']['summary']['lost_days'])->toBe(4)
+        ->and(collect($stats['detail']['employees'])->pluck('full_name')->all())->toBe(['Luis Pérez'])
+        ->and($stats['detail']['diagnoses'])->toBe([['code' => 'S93.4', 'absences' => 1, 'days' => 2]]);
+});
+
+test('the absence dashboard compares at most four periods and ignores invalid ones', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createAbsenceCompany('alfa', 'Alfa');
+
+    $this->get(route('absences.dashboard', ['periods' => [
+        ['from' => '2026-01-01', 'to' => '2026-01-31'],
+        ['from' => '2026-02-31', 'to' => '2026-03-01'],
+        ['from' => '2026-02-01', 'to' => '2026-02-28'],
+        ['from' => '2026-03-01', 'to' => '2026-03-31'],
+        ['from' => '2026-04-01', 'to' => '2026-04-30'],
+        ['from' => '2026-05-01', 'to' => '2026-05-31'],
+    ]]))->assertInertia(fn (Assert $page) => $page
+        ->where('filters.periods', [
+            ['from' => '2026-01-01', 'to' => '2026-01-31'],
+            ['from' => '2026-02-01', 'to' => '2026-02-28'],
+            ['from' => '2026-03-01', 'to' => '2026-03-31'],
+            ['from' => '2026-04-01', 'to' => '2026-04-30'],
+        ])
+    );
 });
