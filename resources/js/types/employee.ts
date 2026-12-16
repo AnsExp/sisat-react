@@ -46,7 +46,7 @@ export type WorkAptitude =
     | 'unfit';
 
 /** FEMO filter of the employees list. */
-export type FemoFilter = 'pending' | 'up_to_date';
+export type FemoFilter = 'pending' | 'up_to_date' | 'expiring';
 
 export type Laterality = 'right' | 'left' | 'both';
 
@@ -109,6 +109,8 @@ export type EmployeeFilters = {
     min_age: number | null;
     max_age: number | null;
     femo: FemoFilter | null;
+    /** Months ahead for femo 'expiring' (1–12); null otherwise. */
+    femo_months: number | null;
     /** Dismissed employees instead of the ones working (null). */
     status: 'dismissed' | null;
     sort: EmployeeSort;

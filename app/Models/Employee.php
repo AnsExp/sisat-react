@@ -115,6 +115,17 @@ class Employee extends Model
             : $query->working();
     }
 
+    /**
+     * Default months ahead in which an up-to-date FEMO evaluation counts as
+     * expiring (dashboard and list filter).
+     */
+    public const FEMO_EXPIRING_MONTHS = 2;
+
+    /**
+     * Most months ahead the list filter accepts for "expiring".
+     */
+    public const FEMO_EXPIRING_MAX_MONTHS = 12;
+
     public static function femoValidSince(): Carbon
     {
         return now()->subYear();
@@ -130,6 +141,17 @@ class Employee extends Model
         $pending
             ? $query->whereNot(fn (Builder $query) => $query->femoEvaluatedAfter(self::femoValidSince()))
             : $query->femoEvaluatedAfter(self::femoValidSince());
+    }
+
+    /**
+     * Employees whose FEMO evaluation is up to date but expires within the
+     * given months.
+     */
+    #[Scope]
+    protected function femoExpiring(Builder $query, int $months): void
+    {
+        $query->femoEvaluatedAfter(self::femoValidSince())
+            ->whereNot(fn (Builder $query) => $query->femoEvaluatedAfter(self::femoValidSince()->addMonths($months)));
     }
 
     /**
@@ -196,6 +218,7 @@ class Employee extends Model
      *     min_age: int|null,
      *     max_age: int|null,
      *     femo: string|null,
+     *     femo_months?: int|null,
      *     sort: string,
      *     direction: string,
      * }  $filters
@@ -215,7 +238,10 @@ class Employee extends Model
             ->when($filters['max_age'] !== null, fn (Builder $query) => $query->whereDate(
                 'birthday', '>', today()->subYears($filters['max_age'] + 1)
             ))
-            ->when($filters['femo'], fn (Builder $query, string $femo) => $query->femoPending($femo === 'pending'));
+            ->when($filters['femo'], fn (Builder $query, string $femo) => match ($femo) {
+                'expiring' => $query->femoExpiring($filters['femo_months'] ?? self::FEMO_EXPIRING_MONTHS),
+                default => $query->femoPending($femo === 'pending'),
+            });
 
         $direction = $filters['direction'] === 'desc' ? 'desc' : 'asc';
 

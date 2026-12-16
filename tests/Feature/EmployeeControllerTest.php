@@ -476,6 +476,7 @@ test('invalid filters are ignored and the applied filters are returned', functio
                 'min_age' => null,
                 'max_age' => null,
                 'femo' => null,
+                'femo_months' => null,
                 'status' => null,
                 'sort' => 'name',
                 'direction' => 'asc',
@@ -796,6 +797,37 @@ test('employees are filtered by a femo evaluation older than a year or missing',
         ->and(listedEmployeeNames($company, ['femo' => 'up_to_date']))
         ->toBe(['Diego Pérez', 'Elena Pérez']);
 });
+
+test('employees are filtered by a femo evaluation expiring within the chosen months', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Ana']);
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Bruno']), '2025-12-01');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Carla']), '2026-01-10');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Diego']), '2026-04-01');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Elena']), '2026-11-01');
+
+    expect(listedEmployeeNames($company, ['femo' => 'expiring', 'femo_months' => 1]))->toBe(['Carla Pérez'])
+        ->and(listedEmployeeNames($company, ['femo' => 'expiring']))->toBe(['Carla Pérez'])
+        ->and(listedEmployeeNames($company, ['femo' => 'expiring', 'femo_months' => 4]))->toBe(['Carla Pérez', 'Diego Pérez'])
+        ->and(listedEmployeeNames($company, ['femo' => 'expiring', 'femo_months' => 12]))->toBe(['Carla Pérez', 'Diego Pérez', 'Elena Pérez']);
+});
+
+test('the months of the expiring femo filter default to two and stay within a year', function (array $query, ?int $months) {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+
+    $this->get(route('employees.index', [$company, ...$query]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('filters.femo_months', $months));
+})->with([
+    'default' => [['femo' => 'expiring'], 2],
+    'chosen' => [['femo' => 'expiring', 'femo_months' => '6'], 6],
+    'too many' => [['femo' => 'expiring', 'femo_months' => '13'], 2],
+    'not a number' => [['femo' => 'expiring', 'femo_months' => 'x'], 2],
+    'other femo filter' => [['femo' => 'pending', 'femo_months' => '6'], null],
+]);
 
 test('the employees list shows the aptitude and the dates of the last and next femo evaluation', function () {
     $this->travelTo('2026-12-16 12:00');

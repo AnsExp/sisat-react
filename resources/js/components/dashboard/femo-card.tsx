@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import {
     Card,
@@ -8,6 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { index as employeesIndex } from '@/routes/employees';
 import { index as femoIndex } from '@/routes/femo';
 import type { DashboardStats } from '@/types';
 
@@ -15,19 +17,37 @@ function FemoState({
     label,
     count,
     className,
+    href,
 }: {
     label: string;
     count: number;
     className: string;
+    /** The employees list with the same filter, if there is one. */
+    href?: InertiaLinkProps['href'];
 }) {
-    return (
-        <div className={cn('rounded-lg border p-4', className)}>
+    const content = (
+        <>
             <p className="text-sm font-medium">{label}</p>
             <p className="mt-1 text-3xl font-semibold tabular-nums">{count}</p>
             <p className="text-xs opacity-80">
                 {count === 1 ? 'empleado' : 'empleados'}
+                {href && ' · ver lista'}
             </p>
-        </div>
+        </>
+    );
+
+    return href ? (
+        <Link
+            href={href}
+            className={cn(
+                'rounded-lg border p-4 transition-shadow hover:shadow-md',
+                className,
+            )}
+        >
+            {content}
+        </Link>
+    ) : (
+        <div className={cn('rounded-lg border p-4', className)}>{content}</div>
     );
 }
 
@@ -99,16 +119,24 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                     <FemoState
                         label="Pendientes"
                         count={femo.pending}
+                        href={employeesIndex({ query: { femo: 'pending' } })}
                         className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
                     />
                     <FemoState
                         label={`Por vencer en ${femo.expiring_months} meses`}
                         count={femo.expiring}
+                        href={employeesIndex({
+                            query: {
+                                femo: 'expiring',
+                                femo_months: femo.expiring_months,
+                            },
+                        })}
                         className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
                     />
                     <FemoState
                         label="Al día"
                         count={femo.up_to_date}
+                        href={employeesIndex({ query: { femo: 'up_to_date' } })}
                         className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
                     />
                 </div>

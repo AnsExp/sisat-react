@@ -25,7 +25,12 @@ const genderOptions: { value: Gender; label: string }[] = [
 const femoOptions: { value: FemoFilter; label: string }[] = [
     { value: 'pending', label: 'FEMO pendiente' },
     { value: 'up_to_date', label: 'FEMO al día' },
+    { value: 'expiring', label: 'FEMO por vencer' },
 ];
+
+/** Default and choices of months ahead for "FEMO por vencer". */
+const defaultFemoMonths = 2;
+const femoMonthOptions = Array.from({ length: 12 }, (_, index) => index + 1);
 
 type EmployeesFiltersProps = {
     filters: EmployeeFilters;
@@ -108,6 +113,7 @@ export default function EmployeesFilters({
             min_age: null,
             max_age: null,
             femo: null,
+            femo_months: null,
             status: null,
         });
     };
@@ -256,6 +262,10 @@ export default function EmployeesFilters({
                                 value === allOption
                                     ? null
                                     : (value as FemoFilter),
+                            femo_months:
+                                value === 'expiring'
+                                    ? (filters.femo_months ?? defaultFemoMonths)
+                                    : null,
                         })
                     }
                 >
@@ -276,6 +286,31 @@ export default function EmployeesFilters({
                         ))}
                     </SelectContent>
                 </Select>
+
+                {filters.femo === 'expiring' && (
+                    <Select
+                        value={String(filters.femo_months ?? defaultFemoMonths)}
+                        onValueChange={(value) =>
+                            onChange({ ...filters, femo_months: Number(value) })
+                        }
+                    >
+                        <SelectTrigger
+                            className="w-full lg:w-40"
+                            aria-label="Vence dentro de"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {femoMonthOptions.map((months) => (
+                                <SelectItem key={months} value={String(months)}>
+                                    {months === 1
+                                        ? 'Vence en 1 mes'
+                                        : `Vence en ${months} meses`}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
 
                 <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                     <span className="shrink-0 text-sm text-muted-foreground">

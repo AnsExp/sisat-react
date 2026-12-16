@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — FEMO filter "Por vencer" (`femo=expiring`) with a months selector (`femo_months`, 1–12, default `Employee::FEMO_EXPIRING_MONTHS` = 2, shared with the dashboard); scope `femoExpiring()`. Dashboard FEMO tiles "Pendientes" and "Por vencer" link to the filtered employee list. Next proposed: dashboard pending tray.
 - **2026-12-16** — Five welcome page proposals in `resources/js/pages/welcome.tsx.1` … `.5` (glass card, centred blurred, dark side panel, card with cover, editorial); the user renames the chosen one to `welcome.tsx`. Delete the rest afterwards.
 - **2026-12-16** — Visual: dashboard KPI cards with coloured icon tiles and progress bars, FEMO coverage bar, section titles (kept; the hero banner was removed by the user). Welcome page reduced to the essentials at the user's request (internal users already know the system): split screen, hero image (`public/images/hero.jpg`, 2400 px copy of `public/hero.jpg`) on the left, logo + name + login/dashboard button on the right. Waiting for the user's opinion; the original `public/hero.jpg` (1.8 MB) is unused.
 - **2026-12-16** — Quick access menu (Ctrl+K): employees and SISAT activities, each by its permission; route `permission:read.employees|read.sisat`; built without `cmdk` (Dialog + own keyboard handling). Suite 472/472.

@@ -36,11 +36,6 @@ class DashboardService
     private const EXPIRING_DAYS = 30;
 
     /**
-     * Months ahead to warn about FEMO evaluations that expire.
-     */
-    private const FEMO_EXPIRING_MONTHS = 2;
-
-    /**
      * Rows of each list of the "to attend" card.
      */
     private const ATTENTION_ROWS = 6;
@@ -138,14 +133,14 @@ class DashboardService
         $current = $company->employees()->working()->femoEvaluatedAfter($validSince)->count();
         $notExpiring = $company->employees()
             ->working()
-            ->femoEvaluatedAfter($validSince->copy()->addMonths(self::FEMO_EXPIRING_MONTHS))
+            ->femoEvaluatedAfter($validSince->copy()->addMonths(Employee::FEMO_EXPIRING_MONTHS))
             ->count();
 
         return [
             'pending' => $total - $current,
             'expiring' => $current - $notExpiring,
             'up_to_date' => $notExpiring,
-            'expiring_months' => self::FEMO_EXPIRING_MONTHS,
+            'expiring_months' => Employee::FEMO_EXPIRING_MONTHS,
         ];
     }
 
