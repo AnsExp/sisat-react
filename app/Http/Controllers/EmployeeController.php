@@ -59,6 +59,7 @@ class EmployeeController extends Controller
                 $company
                     ->employees()
                     ->with(['workspace', 'position'])
+                    ->withLastFemo()
                     ->filter($filters)
                     ->paginate(config('app.page_limit'))
                     ->withQueryString(),
@@ -134,7 +135,7 @@ class EmployeeController extends Controller
 
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
-                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'documents' => fn ($query) => $query->latest()])
+                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'documents' => fn ($query) => $query->latest()])->loadLastFemo()
             )->resolve(),
             'workspaces' => WorkspaceResource::collection(
                 $employee->company->workspaces()

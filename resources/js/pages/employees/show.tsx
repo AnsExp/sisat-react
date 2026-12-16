@@ -11,6 +11,7 @@ import {
     MapPinned,
     Pencil,
     Phone,
+    Stethoscope,
     UserRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -32,6 +33,7 @@ import {
 import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
+import FemoStatus from '@/components/employees/femo-status';
 import info from '@/routes/info';
 import { document as documentStorage } from '@/routes';
 
@@ -223,6 +225,12 @@ export default function Show({
                                         ) : (
                                             <EmptyValue />
                                         )}
+                                    </DetailItem>
+                                    <DetailItem
+                                        icon={Stethoscope}
+                                        label="Evaluación FEMO"
+                                    >
+                                        <FemoStatus employee={employee} />
                                     </DetailItem>
                                     <DetailItem icon={UserRound} label="Género">
                                         {employee.gender_label || (

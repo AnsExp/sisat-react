@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\WorkAptitude;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->string('phone')->nullable(true);
             $table->string('email')->nullable(true);
             $table->string('gender')->nullable(true);
+            $table->string('work_aptitude')->default(WorkAptitude::FIT->value)->nullable(false);
             $table->foreignId('ciuo_id')->nullable(true)->constrained('ciuos')->cascadeOnUpdate();
             $table->foreignId('company_id')->nullable(false)->constrained('companies')->cascadeOnDelete();
             $table->foreignId('workspace_id')->nullable(true)->constrained('workspaces')->cascadeOnUpdate();

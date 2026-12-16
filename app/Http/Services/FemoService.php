@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class FemoService
 {
@@ -31,49 +32,54 @@ class FemoService
      */
     public function store(Employee $employee, array $evaluation): array
     {
-        $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
+        return DB::transaction(function () use ($employee, $evaluation) {
 
-        $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
+            $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
 
-        $params = [
-            'employee' => $employee,
-            'evaluation' => $evaluation,
-            'vulnerabilityGroups' => VulnerabilityGroup::query()->orderBy('name')->get(),
-            'priorityCareGroupIds' => $employee->employeeVulnerability()
-                ->overlapping($attendedAt, $attendedAt)
-                ->pluck('vulnerability_group_id')
-                ->unique()
-                ->values()
-                ->all(),
-            'issuedAt' => now(),
-        ];
+            $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
-        $femoEvaluation = Pdf::loadView('documents.femo-evaluation', $params)->setPaper('A4')->output();
-        $femoCertification = Pdf::loadView('documents.femo-certificate', $params)->setPaper('A4')->output();
+            $params = [
+                'employee' => $employee,
+                'evaluation' => $evaluation,
+                'vulnerabilityGroups' => VulnerabilityGroup::query()->orderBy('name')->get(),
+                'priorityCareGroupIds' => $employee->employeeVulnerability()
+                    ->overlapping($attendedAt, $attendedAt)
+                    ->pluck('vulnerability_group_id')
+                    ->unique()
+                    ->values()
+                    ->all(),
+                'issuedAt' => now(),
+            ];
 
-        $evaluationSha256 = sha256($femoEvaluation);
-        $certificationSha256 = sha256($femoCertification);
+            $femoEvaluation = Pdf::loadView('documents.femo-evaluation', $params)->setPaper('A4')->output();
+            $femoCertification = Pdf::loadView('documents.femo-certificate', $params)->setPaper('A4')->output();
 
-        $evaluationFilepath = "{$evaluationSha256}.pdf";
-        $certificationFilepath = "{$certificationSha256}.pdf";
+            $evaluationSha256 = sha256($femoEvaluation);
+            $certificationSha256 = sha256($femoCertification);
 
-        storage()->put($evaluationFilepath, $femoEvaluation);
-        storage()->put($certificationFilepath, $femoCertification);
+            $evaluationFilepath = "{$evaluationSha256}.pdf";
+            $certificationFilepath = "{$certificationSha256}.pdf";
 
-        $documentCertificate = $employee->documents()->firstOrCreate(['sha256' => $certificationSha256], [
-            'key' => self::CERTIFICATE_KEY,
-            'snapshot' => $evaluation,
-            'filename' => "certification-femo-{$employee->id_card}-{$attendedAt}.pdf",
-            'filepath' => $certificationFilepath,
-        ]);
+            storage()->put($evaluationFilepath, $femoEvaluation);
+            storage()->put($certificationFilepath, $femoCertification);
 
-        $documentEvaluation = $employee->documents()->firstOrCreate(['sha256' => $evaluationSha256], [
-            'key' => self::EVALUATION_KEY,
-            'snapshot' => $evaluation,
-            'filename' => "evaluation-femo-{$employee->id_card}-{$attendedAt}.pdf",
-            'filepath' => $evaluationFilepath,
-        ]);
+            $documentCertificate = $employee->documents()->firstOrCreate(['sha256' => $certificationSha256], [
+                'key' => self::CERTIFICATE_KEY,
+                'snapshot' => $evaluation,
+                'filename' => "certification-femo-{$employee->id_card}-{$attendedAt}.pdf",
+                'filepath' => $certificationFilepath,
+            ]);
 
-        return [$documentCertificate, $documentEvaluation];
+            $documentEvaluation = $employee->documents()->firstOrCreate(['sha256' => $evaluationSha256], [
+                'key' => self::EVALUATION_KEY,
+                'snapshot' => $evaluation,
+                'filename' => "evaluation-femo-{$employee->id_card}-{$attendedAt}.pdf",
+                'filepath' => $evaluationFilepath,
+            ]);
+
+            $employee->update(['work_aptitude' => $evaluation['aptitude']]);
+
+            return [$documentCertificate, $documentEvaluation];
+        });
     }
 }

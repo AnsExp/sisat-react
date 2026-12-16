@@ -13,6 +13,7 @@ import {
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { ageFrom } from '@/lib/age';
 import { cn } from '@/lib/utils';
+import FemoStatus from '@/components/employees/femo-status';
 import { show as employeesShow } from '@/routes/employees';
 import type { Employee, EmployeeSort, Paginated, SortDirection } from '@/types';
 
@@ -56,8 +57,8 @@ function SortableHead({
     const Icon = !isActive
         ? ArrowUpDown
         : direction === 'asc'
-          ? ArrowUp
-          : ArrowDown;
+            ? ArrowUp
+            : ArrowDown;
 
     return (
         <TableHead
@@ -122,13 +123,11 @@ export default function EmployeesTable({
                             <SortableHead column="name" {...sortProps}>
                                 Nombre
                             </SortableHead>
-                            <SortableHead column="id_card" {...sortProps}>
-                                Cédula
-                            </SortableHead>
                             <SortableHead column="age" {...sortProps}>
                                 Edad
                             </SortableHead>
                             <TableHead className="px-4">Área y cargo</TableHead>
+                            <TableHead className="px-4">FEMO</TableHead>
                             <TableHead className="px-4">Género</TableHead>
                             <TableHead className="px-4">Contacto</TableHead>
                             <SortableHead column="created_at" {...sortProps}>
@@ -156,10 +155,14 @@ export default function EmployeesTable({
                                 return (
                                     <TableRow key={employee.id}>
                                         <TableCell className="px-4 font-medium">
-                                            {employee.full_name}
-                                        </TableCell>
-                                        <TableCell className="px-4 tabular-nums">
-                                            {employee.id_card}
+                                            <div className="flex flex-col">
+                                                <span>
+                                                    {employee.full_name}
+                                                </span>
+                                                <span className="text-xs text-muted-foreground tabular-nums">
+                                                    {employee.id_card}
+                                                </span>
+                                            </div>
                                         </TableCell>
                                         <TableCell className="px-4 tabular-nums">
                                             {age ?? <Muted>—</Muted>}
@@ -184,13 +187,16 @@ export default function EmployeesTable({
                                             )}
                                         </TableCell>
                                         <TableCell className="px-4">
+                                            <FemoStatus employee={employee} />
+                                        </TableCell>
+                                        <TableCell className="px-4">
                                             {employee.gender_label ?? (
                                                 <Muted>—</Muted>
                                             )}
                                         </TableCell>
                                         <TableCell className="px-4">
                                             {employee.email ||
-                                            employee.phone ? (
+                                                employee.phone ? (
                                                 <div className="flex flex-col">
                                                     {employee.email && (
                                                         <span>
@@ -210,10 +216,10 @@ export default function EmployeesTable({
                                         <TableCell className="px-4 whitespace-nowrap text-muted-foreground">
                                             {employee.created_at
                                                 ? registeredAtFormatter.format(
-                                                      new Date(
-                                                          employee.created_at,
-                                                      ),
-                                                  )
+                                                    new Date(
+                                                        employee.created_at,
+                                                    ),
+                                                )
                                                 : '—'}
                                         </TableCell>
                                         <TableCell className="px-4 text-right">

@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — FEMO status in the employee list (user's design): `employees.work_aptitude` (user edited the create migration; local DB needs `migrate:fresh --seed`), saved by `FemoService::store` (Claude fixed: it was assigned but never saved). Pending rule: no `femo_evaluation` newer than a year (`Employee::femoPending`, `femoValidSince`, `withLastFemo`/`loadLastFemo`). List column and employee page use `components/employees/femo-status.tsx`; filter `femo=pending|up_to_date` (also on the FEMO index, same component). Suite 430/430 only with `memory_limit=512M`: at 128M it now fails every run.
 - **2026-12-16** — FEMO demo data replaced with real data: new columns `users.professional_code` (profile settings) and `employees.hire_date` (employee form, detail page, seeder). The form prefills professional name/code from the logged-in user, hire date, clinical history number = ID card, establishment = workspace; institution and file number start empty. Suite 428/428. Note: the user dropped the `phpunit.xml` `memory_limit` change; the full suite sometimes exceeds 128M in `InfoControllerTest` (passes on rerun).
 - **2026-12-16** — User split the FEMO into two PDFs (`femo-evaluation`, `femo-certificate`, keys `femo_evaluation` medical / `femo_certificate` not medical), returned as a zip through `ZipService`, and linked employee documents for download. Claude polished it (return type, `.zip` name, leftover `console.log`), rewrote the FEMO tests (zip contents, certificate never shows diagnoses) and raised the test `memory_limit` to 512M in `phpunit.xml` (DomPDF made the full suite exceed 128M). Suite 423/423.
 - **2026-12-16** — Added `App\Http\Services\ZipService::download(array $documents, $filename)`: zips `Document` files from the `local` disk into the system temp folder, numbers repeated names, skips missing files, deletes the zip after sending (`tests/Feature/ZipServiceTest.php`). Not wired to any route yet. Proposed next: FEMO end to end (download links, certificate, remove demo data).
@@ -61,7 +62,7 @@ Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.
 - [ ] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Today only uniqueness. ID types: cédula, passport, other.
 - [ ] **Worker record**: hire date (done 2026-12-16, `employees.hire_date`), schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
 - [ ] **Active and terminated workers**, with a "Terminate" button (03:27, 04:15).
-- [ ] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20).
+- [x] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20). Done 2026-12-16, **needs a deeper review**. Next date is always last + 1 year; the physician cannot set another interval yet (see FEMO "next periodic evaluation date").
 - [ ] **Worker timeline**: hire, evaluations, training, accidents… clinical items visible only to health staff (04:13).
 - [ ] **Payroll CSV import** (does not read `hire_date` yet) with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
 
@@ -186,6 +187,7 @@ Extends the **SISAT** block under "Started modules".
   - [ ] Unify the "Condition" option of `vulnerable_groups_followup` in `config/sisat_boards.php` with the catalog.
   - Existing: models `VulnerabilityGroup`, `EmployeeVulnerability`, filter in `employees/dashboard`, SISAT page `information-analysis/vulnerable-groups-followup`. Check what to reuse.
 - [ ] **Company-wide indicators**
+  - Note: `work_aptitude` defaults to `fit` for employees never evaluated; the UI shows "Sin evaluación" when there is no FEMO, so the default is never displayed.
   - [ ] **Hours worked** (cumulative and per employee): empty because there is no source. **Undecided.** Most likely an API to the company's biometric clock; alternative: employees log in and clock in. Frequency/severity indexes and the absenteeism rate depend on it. See "scheduled man-hours" above.
 - [ ] **Signing professionals** (proposal, awaiting approval)
   - Regulation (Agreement 00004-2026, art. 19): 1–99 workers (categories I–III) → periodic documented visits, at least 40 min per worker per month; 100+ (IV–V) → permanent staff, 8 h/day. 1–24 workers with low risk → exempt from SISAT (art. 25).

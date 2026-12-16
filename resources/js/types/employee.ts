@@ -39,6 +39,15 @@ export type Ciuo = {
 
 export type Gender = 'male' | 'female' | 'other';
 
+export type WorkAptitude =
+    | 'fit'
+    | 'fit_under_observation'
+    | 'fit_with_restrictions'
+    | 'unfit';
+
+/** FEMO filter of the employees list. */
+export type FemoFilter = 'pending' | 'up_to_date';
+
 export type Laterality = 'right' | 'left' | 'both';
 
 export type BloodType = 'O+' | 'O-' | 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-';
@@ -58,6 +67,15 @@ export type Employee = {
     email: string | null;
     gender: Gender | null;
     gender_label: string | null;
+    /** Aptitude of the last FEMO evaluation; meaningless without one. */
+    work_aptitude: WorkAptitude | null;
+    work_aptitude_label: string | null;
+    /** Only on lists and pages that load the last FEMO evaluation. */
+    last_femo_at?: string | null;
+    /** A year after the last FEMO evaluation. */
+    next_femo_at?: string | null;
+    /** The last FEMO evaluation is a year old or more, or there is none. */
+    femo_pending?: boolean;
     company_id: number;
     workspace_id: number;
     position_id: number;
@@ -88,6 +106,7 @@ export type EmployeeFilters = {
     gender: Gender | null;
     min_age: number | null;
     max_age: number | null;
+    femo: FemoFilter | null;
     sort: EmployeeSort;
     direction: SortDirection;
 };

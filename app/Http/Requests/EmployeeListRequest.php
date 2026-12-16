@@ -40,6 +40,7 @@ class EmployeeListRequest extends FormRequest
      *     gender: string|null,
      *     min_age: int|null,
      *     max_age: int|null,
+     *     femo: 'pending'|'up_to_date'|null,
      *     sort: string,
      *     direction: string,
      * }
@@ -67,6 +68,7 @@ class EmployeeListRequest extends FormRequest
             'gender' => Gender::tryFrom((string) $this->query('gender'))?->value,
             'min_age' => $age('min_age'),
             'max_age' => $age('max_age'),
+            'femo' => in_array($this->query('femo'), ['pending', 'up_to_date'], true) ? $this->query('femo') : null,
             'sort' => in_array($sort, Employee::SORTABLE, true) ? $sort : 'name',
             'direction' => $this->query('direction') === 'desc' ? 'desc' : 'asc',
         ];

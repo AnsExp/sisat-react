@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\Gender;
+use App\Enums\WorkAptitude;
+use App\Http\Services\FemoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +26,8 @@ use Illuminate\Support\Str;
  * @property string|null $email
  * @property Gender|null $gender
  * @property Document[] $documents
+ * @property WorkAptitude $work_aptitude Aptitude of the last FEMO evaluation; meaningless without one.
+ * @property string|null $last_femo_at Date of the last FEMO evaluation, loaded by withLastFemo().
  * @property int $company_id
  * @property int $workspace_id
  * @property int $position_id
@@ -33,7 +37,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'hire_date', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
+#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'hire_date', 'phone', 'email', 'gender', 'work_aptitude', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
 class Employee extends Model
 {
     /**
@@ -53,6 +57,7 @@ class Employee extends Model
             'gender' => Gender::class,
             'birthday' => 'datetime:Y-m-d',
             'hire_date' => 'date',
+            'work_aptitude' => WorkAptitude::class,
         ];
     }
 
@@ -62,6 +67,56 @@ class Employee extends Model
      * @var list<string>
      */
     public const SORTABLE = ['name', 'id_card', 'age', 'created_at'];
+
+    /**
+     * A FEMO evaluation is current while it is less than a year old: from
+     * this moment on, an older one is pending.
+     */
+    public static function femoValidSince(): Carbon
+    {
+        return now()->subYear();
+    }
+
+    /**
+     * Employees whose FEMO evaluation is pending (the last one is a year old
+     * or more, or there is none), or with $pending false, up to date.
+     */
+    #[Scope]
+    protected function femoPending(Builder $query, bool $pending = true): void
+    {
+        $currentEvaluations = fn (Builder $documents) => $documents
+            ->tap(self::femoEvaluations(...))
+            ->where('created_at', '>', self::femoValidSince());
+
+        $pending
+            ? $query->whereDoesntHave('documents', $currentEvaluations)
+            : $query->whereHas('documents', $currentEvaluations);
+    }
+
+    /**
+     * Adds last_femo_at: the date of the last FEMO evaluation, or null.
+     */
+    #[Scope]
+    protected function withLastFemo(Builder $query): void
+    {
+        $query->withMax(['documents as last_femo_at' => self::femoEvaluations(...)], 'created_at');
+    }
+
+    /**
+     * Loads last_femo_at on an employee already retrieved.
+     */
+    public function loadLastFemo(): static
+    {
+        return $this->loadMax(['documents as last_femo_at' => self::femoEvaluations(...)], 'created_at');
+    }
+
+    /**
+     * Narrows the documents to the FEMO evaluations.
+     */
+    private static function femoEvaluations(Builder $documents): void
+    {
+        $documents->where('key', FemoService::EVALUATION_KEY);
+    }
 
     /**
      * Employees whose names or id card contain every word of the term.
@@ -90,6 +145,7 @@ class Employee extends Model
      *     gender: string|null,
      *     min_age: int|null,
      *     max_age: int|null,
+     *     femo: string|null,
      *     sort: string,
      *     direction: string,
      * }  $filters
@@ -108,7 +164,8 @@ class Employee extends Model
             ))
             ->when($filters['max_age'] !== null, fn (Builder $query) => $query->whereDate(
                 'birthday', '>', today()->subYears($filters['max_age'] + 1)
-            ));
+            ))
+            ->when($filters['femo'], fn (Builder $query, string $femo) => $query->femoPending($femo === 'pending'));
 
         $direction = $filters['direction'] === 'desc' ? 'desc' : 'asc';
 

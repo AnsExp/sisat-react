@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\RiskLevel;
+use App\Enums\WorkAptitude;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Services\FemoService;
 use App\Models\CIIU;
 use App\Models\Ciuo;
 use App\Models\Company;
@@ -420,7 +422,7 @@ test('invalid filters are ignored and the applied filters are returned', functio
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Ana', 'Bruno']);
 
-    $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3']))
+    $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3', 'femo' => 'late']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('filters', [
@@ -430,6 +432,7 @@ test('invalid filters are ignored and the applied filters are returned', functio
                 'gender' => null,
                 'min_age' => null,
                 'max_age' => null,
+                'femo' => null,
                 'sort' => 'name',
                 'direction' => 'asc',
             ])
@@ -713,4 +716,63 @@ test('changing or removing the vulnerability group ends the one in force', funct
 
     expect($employee->currentVulnerability()->exists())->toBeFalse()
         ->and(EmployeeVulnerability::pluck('vulnerability_group_id')->all())->toBe([$disability->id]);
+});
+
+/**
+ * Attaches to the employee a FEMO document uploaded on the given date.
+ */
+function femoDocumentAt(Employee $employee, string $date, string $key = FemoService::EVALUATION_KEY): void
+{
+    $employee->documents()->forceCreate([
+        'key' => $key,
+        'filename' => 'femo.pdf',
+        'filepath' => "{$employee->id}-{$date}.pdf",
+        'sha256' => hash('sha256', "{$employee->id}-{$date}"),
+        'created_at' => $date,
+    ]);
+}
+
+test('employees are filtered by a femo evaluation older than a year or missing', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Ana']);
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Bruno']), '2024-06-01');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Carla']), '2025-12-16 12:00');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Diego']), '2026-06-01');
+    $elena = createFilterableEmployee($company, ['first_name' => 'Elena']);
+    femoDocumentAt($elena, '2024-06-01');
+    femoDocumentAt($elena, '2026-03-01');
+    femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Fabio']), '2026-06-01', FemoService::CERTIFICATE_KEY);
+
+    expect(listedEmployeeNames($company, ['femo' => 'pending']))
+        ->toBe(['Ana Pérez', 'Bruno Pérez', 'Carla Pérez', 'Fabio Pérez'])
+        ->and(listedEmployeeNames($company, ['femo' => 'up_to_date']))
+        ->toBe(['Diego Pérez', 'Elena Pérez']);
+});
+
+test('the employees list shows the aptitude and the dates of the last and next femo evaluation', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    createFilterableEmployee($company, ['first_name' => 'Ana']);
+    $bruno = createFilterableEmployee($company, ['first_name' => 'Bruno', 'work_aptitude' => WorkAptitude::FIT_WITH_RESTRICTIONS]);
+    femoDocumentAt($bruno, '2026-03-01');
+
+    $this->get(route('employees.index'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('data.data.0.last_femo_at', null)
+            ->where('data.data.0.next_femo_at', null)
+            ->where('data.data.0.femo_pending', true)
+            ->where('data.data.1.work_aptitude', 'fit_with_restrictions')
+            ->where('data.data.1.last_femo_at', '2026-03-01')
+            ->where('data.data.1.next_femo_at', '2027-03-01')
+            ->where('data.data.1.femo_pending', false)
+        ));
+
+    $this->get(route('employees.show', $bruno))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('employee.next_femo_at', '2027-03-01')
+            ->where('employee.femo_pending', false)
+        );
 });

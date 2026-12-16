@@ -13,7 +13,7 @@ enum WorkAptitude: string
     {
         return match ($this) {
             WorkAptitude::FIT => 'Apto',
-            WorkAptitude::FIT_UNDER_OBSERVATION => 'Apto en observacion',
+            WorkAptitude::FIT_UNDER_OBSERVATION => 'Apto en observación',
             WorkAptitude::FIT_WITH_RESTRICTIONS => 'Apto con restricciones',
             WorkAptitude::UNFIT => 'No apto',
             default => 'Sin Especificar',

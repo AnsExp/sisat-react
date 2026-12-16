@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -31,6 +32,11 @@ class EmployeeResource extends JsonResource
      *     email: string|null,
      *     gender: string|null,
      *     gender_label: string|null,
+     *     work_aptitude: string|null,
+     *     work_aptitude_label: string|null,
+     *     last_femo_at: string|null,
+     *     next_femo_at: string|null,
+     *     femo_pending: bool,
      *     company_id: int,
      *     workspace_id: int,
      *     position_id: int,
@@ -63,6 +69,12 @@ class EmployeeResource extends JsonResource
             'email' => $this->email,
             'gender' => $this->gender?->value,
             'gender_label' => $this->gender?->label(),
+            'work_aptitude' => $this->work_aptitude?->value,
+            'work_aptitude_label' => $this->work_aptitude?->label(),
+            // Only with withLastFemo() or loadLastFemo().
+            'last_femo_at' => $this->whenHas('last_femo_at', fn (?string $date) => $date ? Carbon::parse($date)->toDateString() : null),
+            'next_femo_at' => $this->whenHas('last_femo_at', fn (?string $date) => $date ? Carbon::parse($date)->addYear()->toDateString() : null),
+            'femo_pending' => $this->whenHas('last_femo_at', fn (?string $date) => $date === null || Carbon::parse($date)->lte(Employee::femoValidSince())),
             'company_id' => $this->company_id,
             'workspace_id' => $this->workspace_id,
             'position_id' => $this->position_id,

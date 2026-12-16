@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RiskLevel;
+use App\Enums\WorkAptitude;
 use App\Models\CIIU;
 use App\Models\Ciuo;
 use App\Models\Company;
@@ -222,6 +223,8 @@ test('the femo evaluation and its certificate are saved as documents of the empl
     $response->assertOk()
         ->assertDownload("femo-{$employee->id_card}.zip")
         ->assertHeader('Content-Type', 'application/zip');
+
+    expect($employee->refresh()->work_aptitude)->toBe(WorkAptitude::FIT_WITH_RESTRICTIONS);
 
     $documents = $employee->documents()->orderBy('key')->get();
     expect($documents->pluck('filename', 'key')->all())->toBe([

@@ -39,6 +39,7 @@ class FemoController extends Controller
                 $company
                     ->employees()
                     ->with(['workspace', 'position'])
+                    ->withLastFemo()
                     ->filter($filters)
                     ->paginate(config('app.page_limit'))
                     ->withQueryString(),

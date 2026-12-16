@@ -9,7 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { EmployeeFilters, Gender, Workspace } from '@/types';
+import type { EmployeeFilters, FemoFilter, Gender, Workspace } from '@/types';
 
 /** Value of the "all" option: Radix Select items can not use ''. */
 const allOption = 'all';
@@ -20,6 +20,11 @@ const genderOptions: { value: Gender; label: string }[] = [
     { value: 'male', label: 'Masculino' },
     { value: 'female', label: 'Femenino' },
     { value: 'other', label: 'Otro' },
+];
+
+const femoOptions: { value: FemoFilter; label: string }[] = [
+    { value: 'pending', label: 'FEMO pendiente' },
+    { value: 'up_to_date', label: 'FEMO al día' },
 ];
 
 type EmployeesFiltersProps = {
@@ -40,7 +45,8 @@ function parseAge(value: string): number | null {
 
 /**
  * Filters of the employees list: search by name or id card, workspace,
- * position, gender and age range. Typed values are sent after a short pause.
+ * position, gender, age range and FEMO status. Typed values are sent after
+ * a short pause.
  */
 export default function EmployeesFilters({
     filters,
@@ -85,7 +91,8 @@ export default function EmployeesFilters({
         filters.position_id !== null ||
         filters.gender !== null ||
         filters.min_age !== null ||
-        filters.max_age !== null;
+        filters.max_age !== null ||
+        filters.femo !== null;
 
     const clearFilters = () => {
         setSearch('');
@@ -99,6 +106,7 @@ export default function EmployeesFilters({
             gender: null,
             min_age: null,
             max_age: null,
+            femo: null,
         });
     };
 
@@ -209,6 +217,36 @@ export default function EmployeesFilters({
                             Todos los géneros
                         </SelectItem>
                         {genderOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
+                <Select
+                    value={filters.femo ?? allOption}
+                    onValueChange={(value) =>
+                        onChange({
+                            ...filters,
+                            femo:
+                                value === allOption
+                                    ? null
+                                    : (value as FemoFilter),
+                        })
+                    }
+                >
+                    <SelectTrigger
+                        className="w-full lg:w-40"
+                        aria-label="Evaluación FEMO"
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={allOption}>
+                            FEMO: todos
+                        </SelectItem>
+                        {femoOptions.map((option) => (
                             <SelectItem key={option.value} value={option.value}>
                                 {option.label}
                             </SelectItem>
