@@ -5,6 +5,7 @@ namespace App\Http\Services;
 use App\Enums\AccidentInvestigationProcedureType;
 use App\Models\Absence;
 use App\Models\Company;
+use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\SisatActivity;
 use App\Models\SisatResult;
@@ -35,6 +36,11 @@ class DashboardService
     private const EXPIRING_DAYS = 30;
 
     /**
+     * Months ahead to warn about FEMO evaluations that expire.
+     */
+    private const FEMO_EXPIRING_MONTHS = 2;
+
+    /**
      * Rows of each list of the "to attend" card.
      */
     private const ATTENTION_ROWS = 6;
@@ -62,6 +68,7 @@ class DashboardService
      *     },
      *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>,
      *     workspaces: list<array{name: string, employees: int}>,
+     *     femo: array{pending: int, expiring: int, up_to_date: int, expiring_months: int},
      *     attention: array{
      *         absent_today: list<array{key: string, full_name: string, cause: string, ends_on: string}>,
      *         absent_today_total: int,
@@ -112,7 +119,32 @@ class DashboardService
                 ->get()
                 ->map(fn ($workspace) => ['name' => $workspace->name, 'employees' => $workspace->employees_count])
                 ->all(),
+            'femo' => $this->femo($company),
             'attention' => $this->attention($company, $today, $sisat['modules']),
+        ];
+    }
+
+    /**
+     * Employees by the state of their FEMO evaluation today. The three
+     * groups do not overlap: pending (none in the last year), expiring (up
+     * to date, but due in the next months) and up to date (the rest).
+     *
+     * @return array{pending: int, expiring: int, up_to_date: int, expiring_months: int}
+     */
+    private function femo(Company $company): array
+    {
+        $validSince = Employee::femoValidSince();
+        $total = $company->employees()->count();
+        $current = $company->employees()->femoEvaluatedAfter($validSince)->count();
+        $notExpiring = $company->employees()
+            ->femoEvaluatedAfter($validSince->copy()->addMonths(self::FEMO_EXPIRING_MONTHS))
+            ->count();
+
+        return [
+            'pending' => $total - $current,
+            'expiring' => $current - $notExpiring,
+            'up_to_date' => $notExpiring,
+            'expiring_months' => self::FEMO_EXPIRING_MONTHS,
         ];
     }
 

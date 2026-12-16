@@ -84,13 +84,20 @@ class Employee extends Model
     #[Scope]
     protected function femoPending(Builder $query, bool $pending = true): void
     {
-        $currentEvaluations = fn (Builder $documents) => $documents
-            ->tap(self::femoEvaluations(...))
-            ->where('created_at', '>', self::femoValidSince());
-
         $pending
-            ? $query->whereDoesntHave('documents', $currentEvaluations)
-            : $query->whereHas('documents', $currentEvaluations);
+            ? $query->whereNot(fn (Builder $query) => $query->femoEvaluatedAfter(self::femoValidSince()))
+            : $query->femoEvaluatedAfter(self::femoValidSince());
+    }
+
+    /**
+     * Employees with a FEMO evaluation after the date.
+     */
+    #[Scope]
+    protected function femoEvaluatedAfter(Builder $query, Carbon $date): void
+    {
+        $query->whereHas('documents', fn (Builder $documents) => $documents
+            ->tap(self::femoEvaluations(...))
+            ->where('created_at', '>', $date));
     }
 
     /**

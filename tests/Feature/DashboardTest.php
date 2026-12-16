@@ -2,6 +2,7 @@
 
 use App\Enums\RiskLevel;
 use App\Enums\WorkStaff;
+use App\Http\Services\FemoService;
 use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\Employee;
@@ -163,4 +164,39 @@ test('the dashboard falls back to the first company when the one in the session 
         ->assertInertia(fn (Assert $page) => $page
             ->where('selectedCompanyId', $company->id)
         );
+});
+
+/**
+ * Attaches to the employee a FEMO document uploaded on the given date.
+ */
+function dashboardFemoAt(Employee $employee, string $date, string $key = FemoService::EVALUATION_KEY): void
+{
+    $employee->documents()->forceCreate([
+        'key' => $key,
+        'filename' => 'femo.pdf',
+        'filepath' => "{$employee->id}-{$date}.pdf",
+        'sha256' => hash('sha256', "{$employee->id}-{$date}"),
+        'created_at' => $date,
+    ]);
+}
+
+test('the dashboard counts the employees with the femo pending, expiring in two months and up to date', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = createDashboardCompany('Alfa', $ciiu);
+
+    createDashboardEmployee($company, 'Ana');
+    dashboardFemoAt(createDashboardEmployee($company, 'Bruno'), '2025-12-01');
+    dashboardFemoAt(createDashboardEmployee($company, 'Fabio'), '2026-06-01', FemoService::CERTIFICATE_KEY);
+    dashboardFemoAt(createDashboardEmployee($company, 'Carla'), '2026-01-10');
+    dashboardFemoAt(createDashboardEmployee($company, 'Diego'), '2026-02-16 12:00');
+    dashboardFemoAt(createDashboardEmployee($company, 'Elena'), '2026-06-01');
+    dashboardFemoAt(createDashboardEmployee(createDashboardCompany('Zeta', $ciiu), 'Zoila'), '2026-06-01');
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('stats.femo', ['pending' => 3, 'expiring' => 2, 'up_to_date' => 1, 'expiring_months' => 2])
+        ));
 });

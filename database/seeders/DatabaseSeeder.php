@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             CiuoSeeder::class,
             VulnerabilityGroupSeeder::class,
             CompanySeeder::class,
+            // After the companies: it evaluates their employees.
+            FemoSeeder::class,
             // After the companies: it uses their areas and positions.
             RiskMatrixSeeder::class,
             // After the roles and the companies: it gives roles in the companies.

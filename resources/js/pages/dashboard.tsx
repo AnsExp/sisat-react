@@ -4,6 +4,7 @@ import AccidentsChart from '@/components/dashboard/accidents-chart';
 import AttentionCard from '@/components/dashboard/attention-card';
 import CountList from '@/components/dashboard/count-list';
 import DashboardHeader from '@/components/dashboard/dashboard-header';
+import FemoCard from '@/components/dashboard/femo-card';
 import KpiCards from '@/components/dashboard/kpi-cards';
 import ModuleComplianceChart from '@/components/dashboard/module-compliance-chart';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,6 +27,7 @@ function DashboardSkeleton() {
                     <Skeleton key={index} className="h-28 rounded-xl" />
                 ))}
             </div>
+            <Skeleton className="h-44 rounded-xl" />
             <Skeleton className="h-56 rounded-xl" />
             <div className="grid gap-4 lg:grid-cols-2">
                 <Skeleton className="h-96 rounded-xl" />
@@ -53,6 +55,8 @@ export default function Dashboard({
                     {stats && (
                         <div className="flex flex-col gap-4">
                             <KpiCards stats={stats} />
+
+                            <FemoCard femo={stats.femo} />
 
                             <AttentionCard attention={stats.attention} />
 

@@ -34,6 +34,13 @@ export type DashboardStats = {
     };
     vulnerability_groups: { slug: string; name: string; employees: number }[];
     workspaces: { name: string; employees: number }[];
+    /** Employees by FEMO state today; the groups do not overlap. */
+    femo: {
+        pending: number;
+        expiring: number;
+        up_to_date: number;
+        expiring_months: number;
+    };
     attention: {
         absent_today: {
             key: string;
