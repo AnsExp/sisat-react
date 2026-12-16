@@ -60,6 +60,11 @@ return [
     'update.absences',
     'destroy.absences',
 
+    // Matriz de riesgos (método general del INSHT), por versiones.
+    'read.risk-matrices',
+    'store.risk-matrices',
+    'update.risk-matrices',
+
     // FEMO: evaluación médica ocupacional y su certificado.
     'read.femo',
     'store.femo',

@@ -11,6 +11,7 @@ import {
     HardHat,
     GraduationCap,
     Users,
+    ChartArea,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -48,6 +49,7 @@ import absences from '@/routes/absences';
 import epp from '@/routes/epp';
 import training from '@/routes/training';
 import employees from '@/routes/employees';
+import riskMatrices from '@/routes/risk-matrices';
 
 const mainNavItems: NavItem[] = [
     {
@@ -84,6 +86,12 @@ const mainNavItems: NavItem[] = [
         title: 'EPP',
         href: epp.activity(),
         icon: HardHat,
+    },
+    {
+        title: 'Matriz de Riesgos',
+        href: riskMatrices.index(),
+        icon: ChartArea,
+        permission: 'read.risk-matrices',
     },
     {
         title: 'Capacitaciones',

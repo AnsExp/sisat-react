@@ -17,3 +17,4 @@ export type * from './employee-dashboard';
 export type * from './sisat-compliance';
 export type * from './vulnerability-dashboard';
 export type * from './absence';
+export type * from './risk-matrix';

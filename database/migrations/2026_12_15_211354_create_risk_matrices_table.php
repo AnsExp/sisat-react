@@ -11,18 +11,37 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // One row per version of the matrix of a company; the hazards hang from it.
         Schema::create('risk_matrices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('workspace_id')->nullable(false)->references('companies')->nullOnDelete();
-            $table->string('process')->nullable(true);
-            $table->string('type_hazard')->nullable(true);
-            $table->string('risk_factor')->nullable(false);
-            $table->text('description')->nullable(false);
-            $table->foreignId('position_id')->nullable(true)->references('companies')->nullOnDelete();
-            $table->integer('workers_affected', unsigned: true)->default(1);
-            $table->string('probability')->nullable(false);
-            $table->string('consequences')->nullable(false);
-            $table->jsonb('controls')->nullable(true);
+            $table->foreignId('company_id')->constrained()->cascadeOnDelete();
+            $table->string('version', 20);
+            $table->date('evaluated_on');
+            $table->date('review_on')->nullable();
+            $table->text('notes')->nullable();
+            $table->timestamps();
+
+            $table->unique(['company_id', 'version']);
+        });
+
+        Schema::create('hazards', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('risk_matrix_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('workspace_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('position_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('process')->nullable();
+            $table->string('hazard_type');
+            $table->string('risk_factor');
+            $table->text('description');
+            $table->unsignedInteger('exposed_workers')->default(1);
+            $table->string('probability');
+            $table->string('consequence');
+            // Follows from probability and consequence; stored to filter and count by level.
+            $table->string('risk_level')->index();
+            $table->json('controls')->nullable();
+            $table->string('responsible')->nullable();
+            $table->date('target_date')->nullable();
+            $table->string('status');
             $table->timestamps();
         });
     }
@@ -32,6 +51,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('hazards');
         Schema::dropIfExists('risk_matrices');
     }
 };

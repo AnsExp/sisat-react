@@ -99,10 +99,17 @@ Amplía `accident-investigation-procedure`.
 
 ### Matriz de riesgos (10:30–11:13)
 Hoy hay partes en `work-hazard-baseline` y `hierarchy-risk-controls`.
-- [ ] **Método general del INSHT**: el nivel de riesgo (trivial, tolerable, moderado, importante, intolerable) se calcula al instante con la probabilidad y la consecuencia.
-- [ ] **Mapa de calor** probabilidad × consecuencia; al tocar una celda se filtran los peligros de ese nivel.
-- [ ] **Peligro**: área, proceso, tipo, factor de riesgo, descripción, puesto expuesto, trabajadores expuestos, **controles según la jerarquía** (eliminación, sustitución, ingeniería, administrativos, EPP), responsable, fecha objetivo y estado.
-- [ ] **Matriz por empresa con versiones** ("versión 2.0 · evaluada el 11 mar 2026 · revisión 11 mar 2027").
+- **Realizado (2026-12-16), pendiente de una revisión más profunda**: módulo, pruebas y seeder funcionan, pero falta revisar con calma el código, la pantalla en el navegador y que la tabla del INSHT, los tipos de peligro y los controles coincidan con lo que usa la empresa.
+- [x] **Seeder** `RiskMatrixSeeder` (en `DatabaseSeeder`, después de `CompanySeeder`): peligros de un catálogo según el riesgo del CIIU (bajo casi todo verde, alto con naranja y rojo), versiones 1.0 y 2.0 en las empresas de riesgo medio y alto, y la empresa de riesgo bajo más pequeña sin matriz. Repetible: los números aleatorios dependen de la empresa.
+- [x] **Método general del INSHT**: el nivel de riesgo (trivial, tolerable, moderado, importante, intolerable) se calcula al instante con la probabilidad y la consecuencia.
+  - `HazardRiskLevel::assess()` (no confundir con `RiskLevel`, el riesgo del CIIU). El modelo `Hazard` lo recalcula en cada guardado y lo guarda en `risk_level`; el formulario muestra una vista previa con la misma tabla (`components/risk-matrices/risk-level.ts`).
+- [x] **Mapa de calor** probabilidad × consecuencia; al tocar una celda se filtran los peligros de esa celda (`risk-heat-map.tsx`).
+- [x] **Peligro**: área, proceso, tipo, factor de riesgo, descripción, puesto expuesto, trabajadores expuestos, **controles según la jerarquía** (eliminación, sustitución, ingeniería, administrativos, EPP), responsable, fecha objetivo y estado. Tabla `hazards`; los controles van en JSON.
+- [x] **Matriz por empresa con versiones** ("versión 2.0 · evaluada el 11 mar 2026 · revisión 11 mar 2027"). Tabla `risk_matrices`, módulo `/risk-matrices`.
+  - Solo se modifica la versión vigente (la última evaluada); las anteriores quedan como registro (403). Una versión nueva puede empezar con una copia de los peligros de la vigente.
+  - Permisos `read.risk-matrices`, `store.risk-matrices`, `update.risk-matrices`: el monitor los tiene todos y el gerente solo lee. **Confirmar**, y decidir si el médico debe verla (hoy no).
+  - [ ] Enlazar con las actividades SISAT `work-hazard-baseline` y `hierarchy-risk-controls`, que hoy guardan sus propios datos en `sisat_results` (ver la decisión sobre entidades propias).
+  - [ ] Faltan el método para riesgos psicosociales y ergonómicos específicos (hoy todos usan el método general), la exportación a PDF o Excel y los peligros por trabajador (hoy solo por puesto).
 
 ### EPP (11:13–11:39)
 - [ ] **Entrega de EPP**: trabajador, fecha y equipos (casco, guantes, botas…) con talla y cantidad. El **trabajador firma el acta en la tablet**.

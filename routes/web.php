@@ -10,6 +10,7 @@ use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
+use App\Http\Controllers\RiskMatrixController;
 use App\Http\Controllers\SisatController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\UserController;
@@ -121,6 +122,21 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::get('/dashboard', [AbsenceController::class, 'dashboard'])->name('absences.dashboard')->middleware('permission:read.absences');
         Route::get('/{employee:key}', [AbsenceController::class, 'employee'])->name('absences.employee')->middleware('permission:read.absences');
         Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store')->middleware('permission:store.absences');
+
+    });
+
+    Route::prefix('/risk-matrices')->group(function () {
+
+        Route::get('/', [RiskMatrixController::class, 'index'])->name('risk-matrices.index')->middleware('permission:read.risk-matrices');
+        Route::post('/', [RiskMatrixController::class, 'store'])->name('risk-matrices.store')->middleware('permission:store.risk-matrices');
+
+        Route::scopeBindings()->prefix('/{riskMatrix}')->group(function () {
+            Route::get('/', [RiskMatrixController::class, 'show'])->name('risk-matrices.show')->middleware('permission:read.risk-matrices');
+            Route::put('/', [RiskMatrixController::class, 'update'])->name('risk-matrices.update')->middleware('permission:update.risk-matrices');
+            Route::post('/hazards', [RiskMatrixController::class, 'storeHazard'])->name('risk-matrices.hazards.store')->middleware('permission:update.risk-matrices');
+            Route::put('/hazards/{hazard}', [RiskMatrixController::class, 'updateHazard'])->name('risk-matrices.hazards.update')->middleware('permission:update.risk-matrices');
+            Route::delete('/hazards/{hazard}', [RiskMatrixController::class, 'destroyHazard'])->name('risk-matrices.hazards.destroy')->middleware('permission:update.risk-matrices');
+        });
 
     });
 

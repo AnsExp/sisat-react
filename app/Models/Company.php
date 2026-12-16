@@ -41,7 +41,18 @@ class Company extends Model
     }
 
     /**
+     * Versions of the risk matrix of the company.
+     *
+     * @return HasMany<RiskMatrix, Company>
+     */
+    public function riskMatrices()
+    {
+        return $this->hasMany(RiskMatrix::class);
+    }
+
+    /**
      * Summary of employees
+     *
      * @return HasMany<Employee, Company>
      */
     public function employees()
@@ -59,7 +70,8 @@ class Company extends Model
         return $this->hasMany(SisatResult::class);
     }
 
-    public function metadata(){
+    public function metadata()
+    {
         return $this->hasMany(CompanyMetadata::class);
     }
 
