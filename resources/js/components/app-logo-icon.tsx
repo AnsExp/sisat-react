@@ -1,4 +1,6 @@
 import type { ImgHTMLAttributes } from 'react';
+import LogoColor from '../../../public/logo-color.svg';
+import LogoWhite from '../../../public/logo-white.svg';
 
 /**
  * TEMPORARY: company logo from public/logo.jpeg for the catalog screenshots.
@@ -6,14 +8,25 @@ import type { ImgHTMLAttributes } from 'react';
  */
 export default function AppLogoIcon({
     className,
+    width = 30,
     ...props
 }: ImgHTMLAttributes<HTMLImageElement>) {
     return (
-        <img
-            src="/logo.jpeg"
-            alt=""
-            {...props}
-            className={`aspect-square rounded-full object-contain ${className ?? ''}`}
-        />
+        <>
+            <img
+                src={LogoColor}
+                width={width}
+                alt="Logo"
+                className="dark:hidden"
+                {...props}
+            />
+            <img
+                src={LogoWhite}
+                width={width}
+                alt="Logo"
+                className="hidden dark:block"
+                {...props}
+            />
+        </>
     );
 }

@@ -30,9 +30,10 @@
             }
         </style>
 
-        {{-- TEMPORARY: company logo for the catalog screenshots; restore favicon.ico, favicon.svg and apple-touch-icon.png --}}
-        <link rel="icon" href="/logo.jpeg" type="image/jpeg">
-        <link rel="apple-touch-icon" href="/logo.jpeg">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/logo-color.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+        <link rel="icon" href="/logo-white.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @fonts
 
