@@ -236,6 +236,22 @@ export default function EmployeeFormDialog({
                                 </Field>
 
                                 <Field>
+                                    <FieldLabel htmlFor="employee-hire-date">
+                                        Fecha de ingreso
+                                    </FieldLabel>
+                                    <Input
+                                        id="employee-hire-date"
+                                        name="hire_date"
+                                        type="date"
+                                        defaultValue={employee?.hire_date ?? ''}
+                                        aria-invalid={
+                                            !!errors.hire_date || undefined
+                                        }
+                                    />
+                                    <InputError message={errors.hire_date} />
+                                </Field>
+
+                                <Field>
                                     <FieldLabel htmlFor="employee-email">
                                         Correo electrónico
                                     </FieldLabel>

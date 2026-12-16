@@ -33,6 +33,22 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
+test('the professional code can be saved and cleared from the profile', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'professional_code' => 'MSP-1234567'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->professional_code)->toBe('MSP-1234567');
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'professional_code' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->professional_code)->toBeNull();
+});
+
 test('email is stored in lowercase so the user can still log in', function () {
     $user = User::factory()->create();
 

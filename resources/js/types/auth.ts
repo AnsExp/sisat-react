@@ -14,6 +14,8 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    /** MSP professional code, printed on the FEMO. */
+    professional_code: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;

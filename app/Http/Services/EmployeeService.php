@@ -47,6 +47,7 @@ class EmployeeService
             'second_last_name' => $request->input('second_last_name'),
             'id_card' => $request->input('id_card'),
             'birthday' => $request->input('birthday'),
+            'hire_date' => $request->input('hire_date'),
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
             'gender' => $request->input('gender'),

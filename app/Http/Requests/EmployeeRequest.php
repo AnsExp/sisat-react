@@ -34,6 +34,7 @@ class EmployeeRequest extends FormRequest
             'second_last_name' => ['nullable', 'string', 'max:255'],
             'id_card' => ['required', 'string', Rule::unique('employees', 'id_card')->ignore($employee)],
             'birthday' => ['required', 'date'],
+            'hire_date' => ['nullable', 'date', 'after:birthday', 'before_or_equal:today'],
             'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
             'gender' => ['nullable', Rule::enum(Gender::class)],
@@ -72,6 +73,10 @@ class EmployeeRequest extends FormRequest
             'birthday.required' => 'La fecha de nacimiento es obligatoria.',
             'birthday.date' => 'La fecha de nacimiento no es válida.',
             'birthday.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
+
+            'hire_date.date' => 'La fecha de ingreso no es válida.',
+            'hire_date.after' => 'La fecha de ingreso debe ser posterior a la fecha de nacimiento.',
+            'hire_date.before_or_equal' => 'La fecha de ingreso no puede ser futura.',
 
             'phone.max' => 'El teléfono no debe exceder los :max caracteres.',
 

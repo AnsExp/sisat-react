@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — FEMO demo data replaced with real data: new columns `users.professional_code` (profile settings) and `employees.hire_date` (employee form, detail page, seeder). The form prefills professional name/code from the logged-in user, hire date, clinical history number = ID card, establishment = workspace; institution and file number start empty. Suite 428/428. Note: the user dropped the `phpunit.xml` `memory_limit` change; the full suite sometimes exceeds 128M in `InfoControllerTest` (passes on rerun).
 - **2026-12-16** — User split the FEMO into two PDFs (`femo-evaluation`, `femo-certificate`, keys `femo_evaluation` medical / `femo_certificate` not medical), returned as a zip through `ZipService`, and linked employee documents for download. Claude polished it (return type, `.zip` name, leftover `console.log`), rewrote the FEMO tests (zip contents, certificate never shows diagnoses) and raised the test `memory_limit` to 512M in `phpunit.xml` (DomPDF made the full suite exceed 128M). Suite 423/423.
 - **2026-12-16** — Added `App\Http\Services\ZipService::download(array $documents, $filename)`: zips `Document` files from the `local` disk into the system temp folder, numbers repeated names, skips missing files, deletes the zip after sending (`tests/Feature/ZipServiceTest.php`). Not wired to any route yet. Proposed next: FEMO end to end (download links, certificate, remove demo data).
 - **2026-12-16** — User decision: security is deferred to the end; build a product that looks functional first (see `CLAUDE.md`). Findings parked for later: `read.sisat-confidential` is never enforced (manager and monitor can open the 38 physician activities), and `AbsenceResource` returns `diagnosis_code` to the manager.
@@ -58,11 +59,11 @@ Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.
 ### Companies and workers
 - [ ] **Company record with official catalogs**: CIIU 4 (exists), **INEC provinces and cantons**, **IESS employer code** (03:08). List shows RUC, activity, workers (active / declared) and risk.
 - [ ] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Today only uniqueness. ID types: cédula, passport, other.
-- [ ] **Worker record**: hire date, schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
+- [ ] **Worker record**: hire date (done 2026-12-16, `employees.hire_date`), schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
 - [ ] **Active and terminated workers**, with a "Terminate" button (03:27, 04:15).
 - [ ] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20).
 - [ ] **Worker timeline**: hire, evaluations, training, accidents… clinical items visible only to health staff (04:13).
-- [ ] **Payroll CSV import** with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
+- [ ] **Payroll CSV import** (does not read `hire_date` yet) with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
 
 ### FEMO (04:27–06:52)
 Extends the **FEMO** block under "Started modules".
@@ -151,13 +152,14 @@ Extends the **SISAT** block under "Started modules".
 
 ### System administration (14:27–15:10)
 - [ ] **Organization settings** (our company): name, legal name, RUC, **ACESS establishment code**, address, city, province, phone, email, logo, printed on FEMO, certificate and reports. Also the **periodic evaluation interval** (e.g. 12 months). Partial: companies have a logo.
-- [ ] **My profile**: name, ID card, specialty, **MSP professional code** (required to sign; printed on FEMO and certificate), phone, confidentiality agreement status, password change. Overlaps "Signing professionals".
+- [ ] **My profile**: name, ID card, specialty, **MSP professional code** (done 2026-12-16 as optional `users.professional_code`; required to sign; printed on FEMO and certificate), phone, confidentiality agreement status, password change. Overlaps "Signing professionals".
 - [ ] **Users by invitation**: emailed link to set a password; specialty and professional code. Partial: CRUD at `/users`.
 - [ ] **SRI electronic invoicing**: services with VAT, XAdES-BES signed invoices (offline scheme), RIDE PDF. Only if the system will invoice.
 
 ### Access and account (00:57–02:05)
 - [ ] Password recovery with a 2-hour link and Spanish validation messages. Fortify probably covers it; review the texts.
 - [ ] **Responsive design** for desktop, tablet and phone (collapsible menu).
+- [ ] Settings pages (profile, security, appearance) are still in English from the starter kit; translate to Spanish.
 
 ## New modules
 
@@ -253,7 +255,7 @@ Extends the **SISAT** block under "Started modules".
   - [ ] Store the priority-care groups of the care date in the snapshot too (today only in the PDF).
   - [x] Employee documents are listed in `employees/show` with a download link (route `document`).
   - [ ] Decide whether `FemoRequest` rejects gyneco-obstetric, pregnancy and breastfeeding data for men (today only hidden).
-  - [ ] Replace remaining `demo` data in `form.tsx` (institution, establishment, clinical record, file, hire date, professional).
+  - [x] **Needs a deeper review.** Replaced the `demo` data in `form.tsx` (2026-12-16): professional name and code from the logged-in user (`users.professional_code`, editable in profile settings), hire date from `employees.hire_date`, clinical history number = ID card, establishment = workspace (editable); institution and file number are typed by the physician.
   - [ ] Errors shown as a list, not next to each field.
   - [ ] Confirmation on cancel or save draft.
   - [x] Certificate generated from the evaluation (`documents/femo-certificate.blade.php`, no diagnoses). Saving returns a zip with both PDFs.

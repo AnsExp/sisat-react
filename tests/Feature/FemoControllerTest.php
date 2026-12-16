@@ -172,6 +172,20 @@ test('the femo form receives the ciuo of the employee and no stored vital signs'
         );
 });
 
+test('the femo form receives the hire date of the employee and the professional code of the user', function () {
+    $this->actingAs(User::factory()->superAdmin()->create(['name' => 'Dra. Ruiz', 'professional_code' => 'MSP-7654321']));
+    $employee = femoEmployee();
+    $employee->update(['hire_date' => '2018-04-02']);
+
+    $this->get(route('femo.form', $employee))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('employee.hire_date', '2018-04-02')
+            ->where('auth.user.name', 'Dra. Ruiz')
+            ->where('auth.user.professional_code', 'MSP-7654321')
+        );
+});
+
 test('the priority care of the femo form are the vulnerability groups in force today', function () {
     $this->travelTo('2026-06-15');
     $this->actingAs(User::factory()->superAdmin()->create());

@@ -545,6 +545,32 @@ test('an employee is updated and the ciuo occupation can be changed or removed',
     expect($employee->refresh()->ciuo_id)->toBeNull();
 });
 
+test('an employee is saved with the date the employee joined the company', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['hire_date' => '2015-03-01']))
+        ->assertSessionHasNoErrors();
+
+    expect(Employee::sole()->hire_date->toDateString())->toBe('2015-03-01');
+});
+
+test('the hire date must be after the birthday and not in the future', function (string $hireDate, string $message) {
+    $this->travelTo('2026-12-16');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['hire_date' => $hireDate]))
+        ->assertSessionHasErrors(['hire_date' => $message]);
+
+    expect(Employee::count())->toBe(0);
+})->with([
+    'before the birthday' => ['1985-01-01', 'La fecha de ingreso debe ser posterior a la fecha de nacimiento.'],
+    'in the future' => ['2026-12-17', 'La fecha de ingreso no puede ser futura.'],
+]);
+
 test('the ciuo search returns every match', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = Employee::find(createCompanyWithEmployees('acme', ['Ana'])->employees()->value('id'));

@@ -1,4 +1,4 @@
-import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { Check, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -26,7 +26,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ageFrom } from '@/lib/age';
 import { cn } from '@/lib/utils';
 import femo, { index as femoIndex } from '@/routes/femo';
-import type { Company, Employee, VulnerabilityGroup } from '@/types';
+import type { Auth, Company, Employee, VulnerabilityGroup } from '@/types';
 
 type FormProps = {
     /** With the vulnerabilities in force today. */
@@ -135,20 +135,6 @@ const jobPeriodOptions: Option[] = [
     { value: 'previous', label: 'Anterior' },
     { value: 'current', label: 'Actual' },
 ];
-
-/**
- * Example data for the fields the company and employee models do not have
- * yet, so the form can be reviewed as a whole.
- */
-const demo = {
-    institution: 'Sistema Nacional de Salud',
-    establishment: 'Matriz',
-    clinicalHistory: 'HC-000124',
-    fileNumber: 'ARCH-0087',
-    admissionDate: '2023-03-01',
-    professional: 'Dra. María Fernanda López',
-    professionalCode: 'MSP-1234567',
-};
 
 export default function FemoFormPage({
     currentCompany: company,
@@ -617,7 +603,6 @@ function EstablishmentStep({
                         <FormField
                             label="Institución del sistema"
                             name="institution"
-                            defaultValue={demo.institution}
                         />
                         <FormField
                             label="RUC"
@@ -632,17 +617,16 @@ function EstablishmentStep({
                         <FormField
                             label="Establecimiento / centro de trabajo"
                             name="establishment"
-                            defaultValue={demo.establishment}
+                            defaultValue={employee.workspace?.name ?? ''}
                         />
                         <FormField
                             label="Número de historia clínica"
                             name="clinical_history_number"
-                            defaultValue={demo.clinicalHistory}
+                            defaultValue={employee.id_card}
                         />
                         <FormField
                             label="Número de archivo"
                             name="file_number"
-                            defaultValue={demo.fileNumber}
                         />
                     </div>
                 </SubSection>
@@ -753,7 +737,7 @@ function EstablishmentStep({
                         label="Fecha de ingreso al trabajo"
                         name="admission_date"
                         type="date"
-                        defaultValue={demo.admissionDate}
+                        defaultValue={employee.hire_date ?? ''}
                     />
                     {evaluationType === 'refound' && (
                         <FormField
@@ -1366,6 +1350,9 @@ function ExamsAndDiagnosisStep() {
 }
 
 function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
+    /** The professional is the user filling the form. */
+    const { user } = usePage<{ auth: Auth }>().props.auth;
+
     return (
         <>
             <FormSection letter="L" title="Aptitud médica para el trabajo">
@@ -1418,12 +1405,12 @@ function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
                     <FormField
                         label="Nombres y apellidos del profesional"
                         name="professional_name"
-                        defaultValue={demo.professional}
+                        defaultValue={user.name}
                     />
                     <FormField
                         label="Código médico"
                         name="professional_code"
-                        defaultValue={demo.professionalCode}
+                        defaultValue={user.professional_code ?? ''}
                     />
                 </div>
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground">

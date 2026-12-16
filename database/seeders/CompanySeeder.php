@@ -110,6 +110,7 @@ class CompanySeeder extends Seeder
                 for ($i = 0; $i < $employeesCount; $i++) {
                     $gender = fake()->randomElement($genders);
                     $currentPosition = fake()->randomElement($positionsIndex);
+                    $birthday = Carbon::instance(fake()->dateTimeBetween('1980-01-01', '2000-01-01'));
                     $employee = Employee::create([
                         'key' => Employee::generateKey(),
                         'first_name' => fake()->firstName($gender),
@@ -119,7 +120,8 @@ class CompanySeeder extends Seeder
                         'gender' => $gender,
                         'email' => fake()->email(),
                         'phone' => fake()->phoneNumber(),
-                        'birthday' => fake()->dateTimeBetween('1980-01-01', '2000-01-01')->format('Y-m-d'),
+                        'birthday' => $birthday->toDateString(),
+                        'hire_date' => fake()->dateTimeBetween(max($birthday->copy()->addYears(18), Carbon::parse('2010-01-01')), 'now')->format('Y-m-d'),
                         'id_card' => fake()->numerify('##########'),
                         'position_id' => $currentPosition->id,
                         'workspace_id' => $currentPosition->workspace->id,

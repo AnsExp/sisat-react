@@ -77,6 +77,28 @@ export default function Profile() {
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="professional_code">
+                                    Professional code (MSP)
+                                </Label>
+
+                                <Input
+                                    id="professional_code"
+                                    className="mt-1 block w-full"
+                                    defaultValue={
+                                        auth.user.professional_code ?? ''
+                                    }
+                                    name="professional_code"
+                                    maxLength={50}
+                                    placeholder="Only for health professionals"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.professional_code}
+                                />
+                            </div>
+
                             <div className="flex items-center gap-4">
                                 <Button
                                     disabled={processing}

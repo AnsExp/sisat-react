@@ -1,6 +1,7 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import {
     Briefcase,
+    BriefcaseBusiness,
     Cake,
     CalendarClock,
     CalendarPlus,
@@ -209,6 +210,16 @@ export default function Show({
                                                     </span>
                                                 )}
                                             </>
+                                        ) : (
+                                            <EmptyValue />
+                                        )}
+                                    </DetailItem>
+                                    <DetailItem
+                                        icon={BriefcaseBusiness}
+                                        label="Fecha de ingreso"
+                                    >
+                                        {employee.hire_date ? (
+                                            formatDate(employee.hire_date)
                                         ) : (
                                             <EmptyValue />
                                         )}

@@ -53,6 +53,7 @@ export type Employee = {
     full_name: string;
     id_card: string;
     birthday: string | null;
+    hire_date: string | null;
     phone: string | null;
     email: string | null;
     gender: Gender | null;

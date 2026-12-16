@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
  * @property string|null $second_last_name
  * @property string $id_card
  * @property Carbon $birthday
+ * @property Carbon|null $hire_date
  * @property string|null $phone
  * @property string|null $email
  * @property Gender|null $gender
@@ -32,7 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
+#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'hire_date', 'phone', 'email', 'gender', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
 class Employee extends Model
 {
     /**
@@ -51,6 +52,7 @@ class Employee extends Model
         return [
             'gender' => Gender::class,
             'birthday' => 'datetime:Y-m-d',
+            'hire_date' => 'date',
         ];
     }
 
