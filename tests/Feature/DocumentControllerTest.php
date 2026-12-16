@@ -127,7 +127,7 @@ test('the certificate of an absence reaches the company through the employee', f
 
 test('a medical document needs the medical documents permission', function (string $role, int $status) {
     actingInCompany($role, $this->company);
-    $document = attachDocument(documentEmployee($this->company), '%PDF femo', 'femo.pdf', FemoService::DOCUMENT_KEY);
+    $document = attachDocument(documentEmployee($this->company), '%PDF femo', 'femo.pdf', FemoService::EVALUATION_KEY);
 
     $this->get(route('document', $document->sha256))->assertStatus($status);
 })->with([

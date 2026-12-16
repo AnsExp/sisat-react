@@ -11,25 +11,31 @@ use Illuminate\Support\Carbon;
 class FemoService
 {
     /**
-     * Key of the FEMO documents of an employee.
+     * Key of the full evaluation (sections A to P): it has health data.
      */
-    public const DOCUMENT_KEY = 'femo_document';
+    public const EVALUATION_KEY = 'femo_evaluation';
 
     /**
-     * Fills the state occupational evaluation form (and its certificate) with
-     * the evaluation, saves the PDF and keeps it as a document of the
-     * employee. The priority care are the vulnerability groups of the
-     * employee in force on the attention day.
+     * Key of the fitness certificate: it never shows diagnoses.
+     */
+    public const CERTIFICATE_KEY = 'femo_certificate';
+
+    /**
+     * Fills the state occupational evaluation form and its fitness
+     * certificate with the evaluation, saves both PDF and keeps them as
+     * documents of the employee. The priority care are the vulnerability
+     * groups of the employee in force on the attention day.
      *
      * @param  array<string, mixed>  $evaluation
+     * @return array{0: Document, 1: Document} The certificate and the evaluation.
      */
-    public function store(Employee $employee, array $evaluation): Document
+    public function store(Employee $employee, array $evaluation): array
     {
         $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
 
         $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
-        $pdf = Pdf::loadView('documents.occupational-certificate', [
+        $params = [
             'employee' => $employee,
             'evaluation' => $evaluation,
             'vulnerabilityGroups' => VulnerabilityGroup::query()->orderBy('name')->get(),
@@ -40,22 +46,34 @@ class FemoService
                 ->values()
                 ->all(),
             'issuedAt' => now(),
-        ])->setPaper('a4')->output();
+        ];
 
-        $sha256 = sha256($pdf);
-        $filepath = "{$sha256}.pdf";
+        $femoEvaluation = Pdf::loadView('documents.femo-evaluation', $params)->setPaper('A4')->output();
+        $femoCertification = Pdf::loadView('documents.femo-certificate', $params)->setPaper('A4')->output();
 
-        storage()->put($filepath, $pdf);
+        $evaluationSha256 = sha256($femoEvaluation);
+        $certificationSha256 = sha256($femoCertification);
 
-        /*
-         * The same PDF twice (e.g. a double submit in the same second) is the
-         * same document: sha256 is unique.
-         */
-        return $employee->documents()->firstOrCreate(['sha256' => $sha256], [
-            'key' => self::DOCUMENT_KEY,
+        $evaluationFilepath = "{$evaluationSha256}.pdf";
+        $certificationFilepath = "{$certificationSha256}.pdf";
+
+        storage()->put($evaluationFilepath, $femoEvaluation);
+        storage()->put($certificationFilepath, $femoCertification);
+
+        $documentCertificate = $employee->documents()->firstOrCreate(['sha256' => $certificationSha256], [
+            'key' => self::CERTIFICATE_KEY,
             'snapshot' => $evaluation,
-            'filename' => "evaluacion-ocupacional-{$employee->id_card}-{$attendedAt}.pdf",
-            'filepath' => $filepath,
+            'filename' => "certification-femo-{$employee->id_card}-{$attendedAt}.pdf",
+            'filepath' => $certificationFilepath,
         ]);
+
+        $documentEvaluation = $employee->documents()->firstOrCreate(['sha256' => $evaluationSha256], [
+            'key' => self::EVALUATION_KEY,
+            'snapshot' => $evaluation,
+            'filename' => "evaluation-femo-{$employee->id_card}-{$attendedAt}.pdf",
+            'filepath' => $evaluationFilepath,
+        ]);
+
+        return [$documentCertificate, $documentEvaluation];
     }
 }

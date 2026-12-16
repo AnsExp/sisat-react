@@ -191,7 +191,7 @@ test('the priority care of the femo form are the vulnerability groups in force t
         );
 });
 
-test('the femo evaluation is saved as a document of the employee and downloaded', function () {
+test('the femo evaluation and its certificate are saved as documents of the employee and downloaded in a zip', function () {
     Storage::fake('local');
     $this->travelTo('2026-12-14 10:00');
     $this->actingAs(User::factory()->superAdmin()->create());
@@ -205,24 +205,35 @@ test('the femo evaluation is saved as a document of the employee and downloaded'
         'unknown_field' => 'no se guarda',
     ]));
 
-    $fileName = "evaluacion-ocupacional-{$employee->id_card}-2026-12-01.pdf";
     $response->assertOk()
-        ->assertDownload($fileName)
-        ->assertHeader('Content-Type', 'application/pdf');
+        ->assertDownload("femo-{$employee->id_card}.zip")
+        ->assertHeader('Content-Type', 'application/zip');
 
-    $document = $employee->documents()->sole();
-    expect($document->key)->toBe('femo_document')
-        ->and($document->filename)->toBe($fileName)
-        ->and($document->snapshot)->toMatchArray([
+    $documents = $employee->documents()->orderBy('key')->get();
+    expect($documents->pluck('filename', 'key')->all())->toBe([
+        'femo_certificate' => "certification-femo-{$employee->id_card}-2026-12-01.pdf",
+        'femo_evaluation' => "evaluation-femo-{$employee->id_card}-2026-12-01.pdf",
+    ]);
+
+    foreach ($documents as $document) {
+        expect($document->snapshot)->toMatchArray([
             'weight' => '70',
             'height' => '175',
             'blood_pressure' => '120/80',
             'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
         ])
-        ->and($document->snapshot)->not->toHaveKey('unknown_field');
-    Storage::disk('local')->assertExists($document->filepath);
-    expect(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
-        ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);
+            ->and($document->snapshot)->not->toHaveKey('unknown_field')
+            ->and(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
+            ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);
+    }
+
+    $zip = new ZipArchive;
+    $zip->open($response->baseResponse->getFile()->getPathname());
+    expect([$zip->getNameIndex(0), $zip->getNameIndex(1)])->toBe([
+        "certification-femo-{$employee->id_card}-2026-12-01.pdf",
+        "evaluation-femo-{$employee->id_card}-2026-12-01.pdf",
+    ]);
+    $zip->close();
 });
 
 test('an invalid femo evaluation saves no document', function () {
@@ -247,14 +258,19 @@ test('the femo evaluation of an employee of another company cannot be downloaded
     expect($employee->documents()->count())->toBe(0);
 });
 
-test('the femo pdf is filled with the evaluation and the priority care of the attention day', function () {
-    $this->actingAs(User::factory()->superAdmin()->create());
-    $employee = femoEmployee();
+/**
+ * Data of the FEMO views: an evaluation with a diagnosis and the disability
+ * group in force on the attention day.
+ *
+ * @return array<string, mixed>
+ */
+function femoViewData(Employee $employee): array
+{
     $disability = VulnerabilityGroup::forceCreate(['slug' => 'discapacidad', 'name' => 'Discapacidad']);
     VulnerabilityGroup::forceCreate(['slug' => 'adulto-mayor', 'name' => 'Adulto mayor']);
     $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
-    $this->view('documents.occupational-certificate', [
+    return [
         'employee' => $employee,
         'evaluation' => validFemoPayload([
             'evaluation_type' => 'withdrawal',
@@ -271,7 +287,11 @@ test('the femo pdf is filled with the evaluation and the priority care of the at
         'vulnerabilityGroups' => VulnerabilityGroup::orderBy('name')->get(),
         'priorityCareGroupIds' => [$disability->id],
         'issuedAt' => now(),
-    ])
+    ];
+}
+
+test('the femo evaluation pdf is filled with the evaluation and the priority care of the attention day', function () {
+    $this->view('documents.femo-evaluation', femoViewData(femoEmployee()))
         ->assertSee('Pérez')
         ->assertSee('4110 · Empleado de oficina')
         ->assertSee('2026/12/01')
@@ -285,4 +305,14 @@ test('the femo pdf is filled with the evaluation and the priority care of the at
         ->assertSeeInOrder(['>&nbsp;</span>Adulto mayor', '>X</span>Discapacidad'], false)
         ->assertSeeInOrder(['>X</span>RETIRO'], false)
         ->assertSeeInOrder(['>X</span>APTO CON LIMITACIONES'], false);
+});
+
+test('the femo certificate shows the fitness but never the diagnoses', function () {
+    $this->view('documents.femo-certificate', femoViewData(femoEmployee()))
+        ->assertSee('Pérez')
+        ->assertSee('Pausas activas cada hora.')
+        ->assertSee('Dra. Ruiz')
+        ->assertSeeInOrder(['>X</span>APTO CON LIMITACIONES'], false)
+        ->assertDontSee('Z10.0')
+        ->assertDontSee('Examen ocupacional');
 });

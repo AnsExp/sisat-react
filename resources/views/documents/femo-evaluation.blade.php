@@ -18,10 +18,10 @@
      */
 
 
-    $value = fn (string $key, mixed $default = '') => data_get($evaluation, $key) ?? $default;
-    $box = fn (bool $checked): string => '<span class="box">'.($checked ? 'X' : '&nbsp;').'</span>';
-    $checked = fn (string $key): bool => filled($value($key, null));
-    $date = fn (?string $day): string => $day ? Carbon::parse($day)->format('Y/m/d') : '';
+    $value = fn(string $key, mixed $default = '') => data_get($evaluation, $key) ?? $default;
+    $box = fn(bool $checked): string => '<span class="box">' . ($checked ? 'X' : '&nbsp;') . '</span>';
+    $checked = fn(string $key): bool => filled($value($key, null));
+    $date = fn(?string $day): string => $day ? Carbon::parse($day)->format('Y/m/d') : '';
 
     /**
      * Rows of a repeatable table without the empty ones, padded with empty
@@ -29,7 +29,7 @@
      */
     $rows = function (string $key, int $minimum) use ($value): array {
         $filled = collect($value($key, []))
-            ->filter(fn ($row) => is_array($row) && collect($row)->filter(fn ($field) => filled($field))->isNotEmpty())
+            ->filter(fn($row) => is_array($row) && collect($row)->filter(fn($field) => filled($field))->isNotEmpty())
             ->values();
 
         return $filled->pad(max($minimum, $filled->count()), [])->all();
@@ -233,7 +233,7 @@
                 {!! $box($employee->gender === Gender::FEMALE) !!}Mujer
             </td>
             <td>{{ $employee->birthday?->format('Y/m/d') }}</td>
-            <td>{{ $age !== null ? $age.' años' : '' }}</td>
+            <td>{{ $age !== null ? $age . ' años' : '' }}</td>
             <td>{{ $value('blood_type') }}</td>
             <td>{{ $laterality?->label() }}</td>
         </tr>
@@ -248,7 +248,7 @@
             <th colspan="2">FECHA DE ATENCIÓN (aaaa/mm/dd)</th>
         </tr>
         <tr>
-            <td colspan="2">{{ $employee->ciuo ? $employee->ciuo->code.' · '.$employee->ciuo->title : '' }}</td>
+            <td colspan="2">{{ $employee->ciuo ? $employee->ciuo->code . ' · ' . $employee->ciuo->title : '' }}</td>
             <td colspan="2">{{ $attendedAt->format('Y/m/d') }}</td>
         </tr>
         <tr>
@@ -267,7 +267,8 @@
             @endforeach
         </tr>
         <tr>
-            <td colspan="4"><strong>Observación:</strong> <span class="text">{{ $value('reason_observation') }}</span></td>
+            <td colspan="4"><strong>Observación:</strong> <span class="text">{{ $value('reason_observation') }}</span>
+            </td>
         </tr>
     </table>
 
@@ -284,7 +285,8 @@
             <td colspan="3" class="text">{{ $value('family_history') }}</td>
         </tr>
         <tr>
-            <th rowspan="2">CONDICIÓN ESPECIAL PARA LAS ATENCIONES DE URGENCIA, EMERGENCIA Y TRATAMIENTO MÉDICO (referido por el paciente)</th>
+            <th rowspan="2">CONDICIÓN ESPECIAL PARA LAS ATENCIONES DE URGENCIA, EMERGENCIA Y TRATAMIENTO MÉDICO
+                (referido por el paciente)</th>
             <td colspan="3">
                 En caso de requerir transfusiones autoriza:
                 {!! $box($value('authorizes_transfusions') === 'yes') !!}SÍ
@@ -360,7 +362,8 @@
             </tr>
         @endforeach
         <tr>
-            <td colspan="3" class="note">* Registrar el resultado únicamente si interfiere con la actividad laboral y previa autorización del titular.</td>
+            <td colspan="3" class="note">* Registrar el resultado únicamente si interfiere con la actividad laboral y
+                previa autorización del titular.</td>
             <td colspan="3">
                 Planificación familiar:
                 @foreach ($familyPlanning as $option => $label)
@@ -401,7 +404,8 @@
             <tr>
                 @if ($key)
                     <th>
-                        {{ $substances[$key] }}@if ($key === 'other' && filled($value('substances.other.name'))): {{ $value('substances.other.name') }}@endif
+                        {{ $substances[$key] }}@if ($key === 'other' && filled($value('substances.other.name'))):
+                        {{ $value('substances.other.name') }}@endif
                     </th>
                     <td class="center">{{ $value("substances.{$key}.months") }}</td>
                     <td class="center">{!! $box($checked("substances.{$key}.former")) !!}</td>
@@ -417,7 +421,8 @@
             </tr>
         @endforeach
         <tr>
-            <td colspan="9"><strong>Observación:</strong> <span class="text">{{ $value('background_observation') }}</span></td>
+            <td colspan="9"><strong>Observación:</strong> <span
+                    class="text">{{ $value('background_observation') }}</span></td>
         </tr>
     </table>
 
@@ -478,10 +483,12 @@
             </tr>
         @endforeach
         <tr>
-            <td colspan="7" class="note">Si existe evidencia de patología marcar con "X" y describir en la siguiente sección colocando el numeral.</td>
+            <td colspan="7" class="note">Si existe evidencia de patología marcar con "X" y describir en la siguiente
+                sección colocando el numeral.</td>
         </tr>
         <tr>
-            <td colspan="7"><strong>Observación:</strong> <span class="text">{{ $value('physical_exam_observation') }}</span></td>
+            <td colspan="7"><strong>Observación:</strong> <span
+                    class="text">{{ $value('physical_exam_observation') }}</span></td>
         </tr>
     </table>
 
@@ -494,7 +501,8 @@
         </tr>
         <tr>
             <th colspan="3">PUESTO DE TRABAJO</th>
-            <td colspan="{{ count($activities) }}">{{ $employee->position?->name }}{{ $employee->ciuo ? ' (CIUO '.$employee->ciuo->code.')' : '' }}</td>
+            <td colspan="{{ count($activities) }}">
+                {{ $employee->position?->name }}{{ $employee->ciuo ? ' (CIUO ' . $employee->ciuo->code . ')' : '' }}</td>
         </tr>
         <tr>
             <th colspan="3">ACTIVIDADES IMPORTANTES DENTRO DE LA JORNADA LABORAL</th>
@@ -510,7 +518,7 @@
         </tr>
         @foreach (FemoCatalog::riskGroups() as $group)
             @php
-                $groupRowCount = collect($group['subgroups'])->sum(fn ($subgroup) => count($subgroup['risks']));
+                $groupRowCount = collect($group['subgroups'])->sum(fn($subgroup) => count($subgroup['risks']));
                 $isFirstGroupRow = true;
             @endphp
             @foreach ($group['subgroups'] as $subgroup)
@@ -525,8 +533,9 @@
                             <td rowspan="{{ count($subgroup['risks']) }}" style="width: 8%;">{{ mb_strtoupper($subgroup['name']) }}</td>
                         @endif
                         @php $isFirstSubgroupRow = false; @endphp
-                        <td @if (! $subgroup['name']) colspan="2" @endif>
-                            {{ $risk }}@if ($risk === 'Otros' && filled($value("risks.{$riskKey}.description"))): {{ $value("risks.{$riskKey}.description") }}@endif
+                        <td @if (!$subgroup['name']) colspan="2" @endif>
+                            {{ $risk }}@if ($risk === 'Otros' && filled($value("risks.{$riskKey}.description"))):
+                            {{ $value("risks.{$riskKey}.description") }}@endif
                         </td>
                         @foreach ($activities as $number)
                             <td class="center">{{ $checked("risks.{$riskKey}.{$number}") ? 'X' : '' }}</td>
@@ -548,7 +557,8 @@
 
     <table>
         <tr>
-            <th class="section" colspan="11">H. ACTIVIDAD LABORAL / INCIDENTES / ACCIDENTES / ENFERMEDADES OCUPACIONALES</th>
+            <th class="section" colspan="11">H. ACTIVIDAD LABORAL / INCIDENTES / ACCIDENTES / ENFERMEDADES OCUPACIONALES
+            </th>
         </tr>
         <tr>
             <th colspan="11">ANTECEDENTES DE EMPLEOS ANTERIORES Y/O TRABAJO ACTUAL</th>
@@ -608,7 +618,8 @@
 
     <table>
         <tr>
-            <th class="section" colspan="3">J. RESULTADOS DE EXÁMENES GENERALES Y ESPECÍFICOS DE ACUERDO AL RIESGO Y PUESTO DE TRABAJO (IMAGEN, LABORATORIO Y OTROS)</th>
+            <th class="section" colspan="3">J. RESULTADOS DE EXÁMENES GENERALES Y ESPECÍFICOS DE ACUERDO AL RIESGO Y
+                PUESTO DE TRABAJO (IMAGEN, LABORATORIO Y OTROS)</th>
         </tr>
         <tr>
             <th style="width: 30%;">NOMBRE DEL EXAMEN</th>
@@ -623,13 +634,15 @@
             </tr>
         @endforeach
         <tr>
-            <td colspan="3"><strong>Observaciones:</strong> <span class="text">{{ $value('exams_observation') }}</span></td>
+            <td colspan="3"><strong>Observaciones:</strong> <span class="text">{{ $value('exams_observation') }}</span>
+            </td>
         </tr>
     </table>
 
     <table>
         <tr>
-            <th class="section" colspan="5">K. DIAGNÓSTICO <span style="font-weight: normal;">(PRE: presuntivo · DEF: definitivo)</span></th>
+            <th class="section" colspan="5">K. DIAGNÓSTICO <span style="font-weight: normal;">(PRE: presuntivo · DEF:
+                    definitivo)</span></th>
         </tr>
         <tr>
             <th class="center" style="width: 4%;"></th>
@@ -661,7 +674,8 @@
             @endforeach
         </tr>
         <tr>
-            <td colspan="4"><strong>Observaciones:</strong> <span class="text">{{ $value('aptitude_observation') }}</span></td>
+            <td colspan="4"><strong>Observaciones:</strong> <span
+                    class="text">{{ $value('aptitude_observation') }}</span></td>
         </tr>
     </table>
 
@@ -693,7 +707,8 @@
             </td>
         </tr>
         <tr>
-            <td colspan="2"><strong>Observación:</strong> <span class="text">{{ $value('withdrawal.observation') }}</span></td>
+            <td colspan="2"><strong>Observación:</strong> <span
+                    class="text">{{ $value('withdrawal.observation') }}</span></td>
         </tr>
     </table>
 
@@ -715,120 +730,6 @@
         </tr>
     </table>
 
-    {{-- ===================== Página 4: certificado ===================== --}}
-    <div class="page-break"></div>
-
-    <h1>CERTIFICADO - EVALUACIÓN MÉDICA OCUPACIONAL</h1>
-
-    <table>
-        <tr>
-            <th class="section" colspan="6">A. DATOS DEL ESTABLECIMIENTO - DATOS DEL USUARIO</th>
-        </tr>
-        <tr>
-            <th>INSTITUCIÓN DEL SISTEMA</th>
-            <th>RUC</th>
-            <th>CIIU</th>
-            <th>ESTABLECIMIENTO / CENTRO DE TRABAJO</th>
-            <th>NÚMERO DE FORMULARIO</th>
-            <th>NÚMERO DE ARCHIVO</th>
-        </tr>
-        <tr>
-            <td>{{ $value('institution') }}</td>
-            <td>{{ $employee->company->ruc }}</td>
-            <td>{{ $employee->company->ciiu?->code }}</td>
-            <td>{{ $value('establishment') }}</td>
-            <td>{{ $value('clinical_history_number') }}</td>
-            <td>{{ $value('file_number') }}</td>
-        </tr>
-    </table>
-
-    <table>
-        <tr>
-            <th>PRIMER APELLIDO</th>
-            <th>SEGUNDO APELLIDO</th>
-            <th>PRIMER NOMBRE</th>
-            <th>SEGUNDO NOMBRE</th>
-            <th>SEXO</th>
-            <th>PUESTO DE TRABAJO (CIUO)</th>
-        </tr>
-        <tr>
-            <td>{{ $employee->last_name }}</td>
-            <td>{{ $employee->second_last_name }}</td>
-            <td>{{ $employee->first_name }}</td>
-            <td>{{ $employee->second_first_name }}</td>
-            <td>{{ $employee->gender?->label() }}</td>
-            <td>{{ $employee->ciuo ? $employee->ciuo->code.' · '.$employee->ciuo->title : '' }}</td>
-        </tr>
-    </table>
-
-    <table>
-        <tr>
-            <th class="section" colspan="4">B. DATOS GENERALES</th>
-        </tr>
-        <tr>
-            <th>FECHA DE EMISIÓN (aaaa/mm/dd)</th>
-            <td colspan="3">{{ $issuedAt->format('Y/m/d') }}</td>
-        </tr>
-        <tr>
-            @foreach ($evaluationTypes as $type => $label)
-                <td>{!! $box($evaluationType->value === $type) !!}{{ $label }}</td>
-            @endforeach
-        </tr>
-    </table>
-
-    <table>
-        <tr>
-            <th class="section" colspan="4">C. APTITUD MÉDICA PARA EL TRABAJO</th>
-        </tr>
-        <tr>
-            <td colspan="4">Después de la valoración médica ocupacional se certifica que la persona en mención es calificada como:</td>
-        </tr>
-        <tr>
-            @foreach ($aptitudes as $option => $label)
-                <td>{!! $box($aptitude->value === $option) !!}{{ $label }}</td>
-            @endforeach
-        </tr>
-        <tr>
-            <td colspan="4" class="tall"><span class="label">Detalle de observaciones</span><span class="text">{{ $value('aptitude_observation') }}</span></td>
-        </tr>
-    </table>
-
-    <table>
-        <tr>
-            <th class="section">D. RECOMENDACIONES / OBSERVACIONES</th>
-        </tr>
-        <tr>
-            <td class="text tall">{{ $value('recommendations') }}</td>
-        </tr>
-    </table>
-
-    <p>
-        Con este documento certifico que el trabajador se ha sometido a la evaluación médica requerida para
-        (el ingreso / la ejecución / el reingreso y retiro) al puesto laboral y se le ha informado sobre los riesgos
-        relacionados con el trabajo, emitiendo recomendaciones relacionadas con su estado de salud.
-    </p>
-    <p class="note">
-        La presente certificación se expide con base en el formulario de Evaluación Ocupacional, el cual tiene carácter
-        de confidencial.
-    </p>
-
-    <table>
-        <tr>
-            <th class="section" colspan="3">E. DATOS DEL PROFESIONAL</th>
-            <th class="section">F. FIRMA DEL USUARIO</th>
-        </tr>
-        <tr>
-            <th>NOMBRE Y APELLIDO</th>
-            <th>CÓDIGO MÉDICO</th>
-            <th>FIRMA Y SELLO</th>
-            <td rowspan="2" style="width: 25%;"></td>
-        </tr>
-        <tr>
-            <td class="signature">{{ $value('professional_name') }}</td>
-            <td>{{ $value('professional_code') }}</td>
-            <td></td>
-        </tr>
-    </table>
 </body>
 
 </html>

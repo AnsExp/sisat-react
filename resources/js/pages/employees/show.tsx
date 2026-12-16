@@ -32,6 +32,7 @@ import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import info from '@/routes/info';
+import { document as documentStorage } from '@/routes';
 
 type ShowProps = {
     currentCompany: Company;
@@ -292,9 +293,12 @@ export default function Show({
                                                 className="flex items-center gap-3 px-4 py-3"
                                             >
                                                 <FileText className="size-4 shrink-0 text-muted-foreground" />
-                                                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                                <a
+                                                    href={documentStorage(document).url}
+                                                    className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+                                                >
                                                     {document.filename}
-                                                </span>
+                                                </a>
                                                 <span className="shrink-0 text-xs text-muted-foreground">
                                                     {formatDate(
                                                         document.created_at,

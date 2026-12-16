@@ -28,7 +28,7 @@ class Document extends Model
      * Keys of the documents with health data: they need the
      * read.medical-documents permission.
      */
-    public const MEDICAL_KEYS = [FemoService::DOCUMENT_KEY, Absence::DOCUMENT_KEY];
+    public const MEDICAL_KEYS = [FemoService::EVALUATION_KEY, Absence::DOCUMENT_KEY];
 
     /**
      * Get the attributes that should be cast.

@@ -1,331 +1,281 @@
-# Pendientes del proyecto
+# Development agenda
 
-Lista de trabajo compartida entre equipos (y sesiones de Claude). Marca con `[x]` lo terminado y agrega notas debajo de cada punto cuando cambie algo.
+Claude's working agenda and development journal for SISAT. Claude owns this file: it may rewrite, reorder or prune it freely. Rules and decisions that must always hold live in `CLAUDE.md`, not here.
 
-## Dirección del producto (demo de referencia)
+Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parentheses, e.g. (04:27), point to the reference demo video.
 
-Puntos de la demo de **Segsa** (`Video Demo.mp4`, 19 min, revisada el 2026-12-14), un sistema de salud ocupacional para Ecuador muy parecido al que queremos. Entre paréntesis, el minuto del video. "Ya existe" o "Parcial" indica lo que el proyecto ya tiene; lo demás es nuevo. Es una guía de funciones y reglas, no un diseño que copiar.
+## Journal
 
-A diferencia de la demo, el sistema **no se vende ni se cobra por usarlo**: es de la empresa de salud ocupacional, que carga los datos de cada empresa cliente y les da seguimiento. A la empresa cliente se le pueden dar usuarios para ver el avance o administrar sus datos. Sin registro público, planes ni suscripciones; al terminar el contrato se exportan sus datos, se eliminan y sus usuarios pierden el acceso.
+Newest first. One line per session: what was done and what comes next.
 
-### Decisiones de fondo que plantea la demo
-- [ ] **Organización de los datos (tenant)**: en Segsa el cliente es un *centro* (prestador de salud ocupacional, empresa con servicio médico propio o médico independiente) que atiende a **varias empresas**; los usuarios pertenecen al centro y ven las empresas del centro (00:57, 03:00). Aquí hoy el usuario tiene roles por empresa (`CurrentCompany`, Spatie teams). Decidir si añadimos el nivel "centro" por encima de las empresas.
-- [ ] **Separación estricta de datos clínicos** (eje de toda la demo): cada rol ve solo lo que necesita y **la API se niega a entregar datos clínicos** a quien no le corresponde, no solo se ocultan en pantalla (15:54). Es el punto "Acceso a datos de salud" de SISAT, pero para todo el sistema.
-- [ ] **Horas trabajadas**: Segsa no las mide; usa **horas-hombre programadas = trabajadores × 8 h × días laborables** (08:00, 12:00: "104.400 horas-hombre programadas, 8 h por día laborable"). Es una salida para el punto pendiente "Horas trabajadas" y para los índices de frecuencia y gravedad, mientras no haya biométrico.
+- **2026-12-16** — User split the FEMO into two PDFs (`femo-evaluation`, `femo-certificate`, keys `femo_evaluation` medical / `femo_certificate` not medical), returned as a zip through `ZipService`, and linked employee documents for download. Claude polished it (return type, `.zip` name, leftover `console.log`), rewrote the FEMO tests (zip contents, certificate never shows diagnoses) and raised the test `memory_limit` to 512M in `phpunit.xml` (DomPDF made the full suite exceed 128M). Suite 423/423.
+- **2026-12-16** — Added `App\Http\Services\ZipService::download(array $documents, $filename)`: zips `Document` files from the `local` disk into the system temp folder, numbers repeated names, skips missing files, deletes the zip after sending (`tests/Feature/ZipServiceTest.php`). Not wired to any route yet. Proposed next: FEMO end to end (download links, certificate, remove demo data).
+- **2026-12-16** — User decision: security is deferred to the end; build a product that looks functional first (see `CLAUDE.md`). Findings parked for later: `read.sisat-confidential` is never enforced (manager and monitor can open the 38 physician activities), and `AbsenceResource` returns `diagnosis_code` to the manager.
+- **2026-12-16** — Closed small debt: `CiiuResource` file rename, `SisatResultResource` returns `data`, deleted `pages/users/show.tsx`; confirmed `tsc` clean, server-side route permissions and company checks already in place. Suite 417/417. Decided: no "center" tenant (see `CLAUDE.md`). Added audit module as a future item. Created `CLAUDE.md`; translated this file to English. Open question for the user: `/CLAUDE.md` is listed in `.gitignore`, so it does not sync between machines yet.
+- **2026-12-16** — Risk matrix module (`risk_matrices`, `hazards`, INSHT method, heat map, versions, seeder). Needs a deeper review.
+- **2026-12-15** — Roadmap rebuilt from the Segsa demo. Removed employee vital signs (now per FEMO evaluation). `documents.sha256` no longer unique. Roles and permissions per company.
 
-### Roles (8 perfiles del sistema + roles personalizados) (13:40–18:41)
-Hoy existen `manager`, `monitor` y `medical`, con sus permisos en `config/segsa_permission.php` y `CompanyRole::permissions()` (ver "Asignación usuario ↔ empresa").
-- [ ] **Médico ocupacional**: FEMO, firma de certificados, dispensario, vigilancia y SISAT.
-- [ ] **Director médico**: administra el centro y además tiene acceso clínico.
-- [ ] **Seguridad e higiene**: accidentes, matriz de riesgos, EPP, capacitaciones e indicadores. **Sin historias clínicas** (09:24).
-- [ ] **Empresa cliente (talento humano)**: portal de su empresa con su nómina, la cobertura y las evaluaciones vencidas. Los certificados muestran aptitud, limitaciones y recomendaciones, **nunca diagnósticos** (15:19).
-- [ ] **Enfermería**: dispensario y vacunación; **no firma evaluaciones** (16:08).
-- [ ] **Recepción**: importa nóminas, entrega certificados y emite facturas, sin ver diagnósticos (16:34).
-- [ ] **Administrador**: gestiona el centro completo **sin acceso clínico**; ve la lista de evaluaciones y los certificados, no los diagnósticos (17:22).
-- [ ] **Psicología**: evaluación psicosocial y apoyo en el FEMO.
-- [ ] **Roles personalizados**, permiso por permiso, agrupados (empresas y nómina, evaluaciones, dispensario, vigilancia…). Los permisos clínicos van marcados como confidenciales (13:54).
-- [ ] **Acuerdo de confidencialidad** (Acuerdo Ministerial MSP 00025-2025): antes de su primer acceso a datos clínicos, el usuario lo lee, lo acepta y lo firma. Sin él, no ve nada clínico (18:10).
+## Estimate (2026-12-16)
 
-### Cumplimiento legal transversal
-- [ ] **Auditoría de accesos (LOPDP)**: quién consultó, creó, editó, firmó o exportó cada registro, cuándo y desde qué IP. **Cada lectura de datos clínicos queda registrada.** Con filtros por usuario, acción y entidad, y exportación a CSV (14:08).
-- [ ] **Autorización de datos del trabajador**: el expediente marca "Sin autorización de datos" mientras no la haya (04:15).
-- [ ] **Portabilidad**: exportar todos los datos del centro, clínicos incluidos, en un ZIP con JSON (14:27, 17:33).
-- [ ] **Aceptación de la política de privacidad (LOPDP)** en el primer acceso del usuario (01:27).
-- [ ] **Calendario de feriados de Ecuador** para todos los plazos en días hábiles (10:13). Parcial: `AccidentNotice` cuenta días laborables, pero sin feriados.
+About 8–12 more weeks for everything below, including 1.5–2 weeks of hardening before production. A first production release limited to the essentials (clinical data separation, legal compliance, signed FEMO with certificate) could take 5–6 weeks. Main risks: growing scope, doctor and legal review.
 
-### Inicio y navegación
-- [ ] **Bandeja "Hoy"**: 4 indicadores (trabajadores activos, cobertura de evaluaciones, evaluaciones vencidas, accidentes abiertos) y **pendientes ordenados por plazo legal**: controles de grupos vulnerables, evaluaciones vencidas o por vencer, capacitaciones atrasadas, avisos al IESS, Plan Anual sin aprobar, reposiciones de EPP vencidas, actas sin firma, trabajadores sin evaluación. A la derecha, la distribución de aptitudes y las evaluaciones firmadas por mes (02:18–02:48). Parcial: el dashboard ya tiene datos reales, pero no la lista de pendientes.
-- [ ] **Búsqueda global con Ctrl+K**: encuentra trabajadores por nombre o cédula y salta a cualquier sección (02:48).
-- [x] Tema claro u oscuro con un clic (17:38). Ya existe.
+## Product direction (reference demo)
 
-### Empresas y trabajadores
-- [ ] **Ficha de empresa con catálogos oficiales**: CIIU 4 (ya existe), **provincias y cantones del INEC** y **código patronal del IESS** (03:08). El listado muestra RUC, actividad, trabajadores (activos / declarados) y riesgo.
-- [ ] **Validación de la cédula con el algoritmo oficial** (dígito verificador) antes de guardar (03:59). Hoy solo se exige que sea única. Tipos de identificación: cédula, pasaporte u otro.
-- [ ] **Ficha del trabajador**: fecha de ingreso, horario, turno, tipo de contrato, nivel de riesgo del puesto, exposiciones de riesgo, y grupo sanguíneo "solo con carné verificable" (04:00). Parcial: CIUO-08 con búsqueda (ya existe).
-- [ ] **Trabajadores activos y de baja**, con un botón "Dar de baja" (03:27, 04:15).
-- [ ] **Lista de trabajadores** con su aptitud vigente, la fecha de la próxima evaluación y un filtro "solo vencidos" (03:20).
-- [ ] **Línea de tiempo del trabajador**: ingreso, evaluaciones, capacitaciones, accidentes… "Todo su historial en un solo lugar; lo clínico solo lo ven los profesionales de salud" (04:13).
-- [ ] **Importar nómina desde CSV** con una plantilla descargable y validación de cada fila (cédulas, fechas, empresa) antes de importar (16:34). Parcial: ya existe `employees.import`.
+Items from the **Segsa** demo (`Video Demo.mp4`, 19 min, reviewed 2026-12-14), an Ecuadorian occupational health system close to what we want. A guide to features and rules, not a design to copy. "Exists" / "Partial" marks what the project already has.
+
+Unlike the demo, the system is **not sold**: it belongs to our occupational health company, which loads and follows up each client company's data (see "Data ownership" in `CLAUDE.md`). No public sign-up, plans or subscriptions. At contract end, the client's data is exported, deleted and its users lose access.
+
+### Core decisions raised by the demo
+- [x] **Tenant model**: decided 2026-12-16, no "center" level; keep roles per company. See `CLAUDE.md`.
+- [ ] **Strict clinical data separation** (deferred to the end of development) (the backbone of the demo): each role sees only what it needs and **the API refuses clinical data** to whoever is not entitled, not just hidden in the UI (15:54). Same as SISAT's "Health data access" item, but system-wide.
+- [ ] **Hours worked**: Segsa does not measure them; it uses **scheduled man-hours = workers × 8 h × working days** (08:00, 12:00). A way out for "Hours worked" and for frequency/severity indexes until there is a biometric clock.
+
+### Roles (8 system profiles + custom roles) (13:40–18:41)
+Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.php` and `CompanyRole::permissions()` (see "User ↔ company assignment").
+- [ ] **Occupational physician**: FEMO, certificate signing, dispensary, surveillance, SISAT.
+- [ ] **Medical director**: administers the system and also has clinical access.
+- [ ] **Safety and hygiene**: accidents, risk matrix, PPE, training, indicators. **No clinical records** (09:24).
+- [ ] **Client company (HR)**: portal with its payroll, coverage and overdue evaluations. Certificates show fitness, limitations and recommendations, **never diagnoses** (15:19). Per `CLAUDE.md`, client users may get read or write access on request.
+- [ ] **Nursing**: dispensary and vaccination; **does not sign evaluations** (16:08).
+- [ ] **Reception**: imports payroll, delivers certificates, issues invoices, no diagnoses (16:34).
+- [ ] **Administrator**: manages everything **without clinical access**; sees the evaluation list and certificates, not diagnoses (17:22).
+- [ ] **Psychology**: psychosocial evaluation and FEMO support.
+- [ ] **Custom roles**, permission by permission, grouped (companies and payroll, evaluations, dispensary, surveillance…). Clinical permissions flagged as confidential (13:54).
+- [ ] **Confidentiality agreement** (MSP Ministerial Agreement 00025-2025): before first access to clinical data the user reads, accepts and signs it; without it, nothing clinical is visible (18:10).
+
+### Cross-cutting legal compliance
+- [ ] **Access audit (LOPDP)**: who viewed, created, edited, signed or exported each record, when and from which IP. **Every clinical read is logged.** Filters by user, action and entity; CSV export (14:08). Tracked as the future "Audit module" below.
+- [ ] **Worker data authorization**: the record shows "No data authorization" until there is one (04:15).
+- [ ] **Portability**: export all of a client company's data, clinical included, as a ZIP of JSON (14:27, 17:33).
+- [ ] **Privacy policy acceptance (LOPDP)** on the user's first access (01:27).
+- [ ] **Ecuador holiday calendar** for every business-day deadline (10:13). Partial: `AccidentNotice` counts working days, without holidays.
+
+### Home and navigation
+- [ ] **"Today" inbox**: 4 KPIs (active workers, evaluation coverage, overdue evaluations, open accidents) and **pending items sorted by legal deadline**: vulnerable-group checkups, overdue or due evaluations, late training, IESS notices, unapproved Annual Plan, overdue PPE replacements, unsigned records, workers without evaluation. Side panel: fitness distribution and signed evaluations per month (02:18–02:48). Partial: dashboard has real data, no pending list.
+- [ ] **Global search with Ctrl+K**: workers by name or ID card, jump to any section (02:48).
+- [x] Light/dark theme toggle (17:38).
+
+### Companies and workers
+- [ ] **Company record with official catalogs**: CIIU 4 (exists), **INEC provinces and cantons**, **IESS employer code** (03:08). List shows RUC, activity, workers (active / declared) and risk.
+- [ ] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Today only uniqueness. ID types: cédula, passport, other.
+- [ ] **Worker record**: hire date, schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
+- [ ] **Active and terminated workers**, with a "Terminate" button (03:27, 04:15).
+- [ ] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20).
+- [ ] **Worker timeline**: hire, evaluations, training, accidents… clinical items visible only to health staff (04:13).
+- [ ] **Payroll CSV import** with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
 
 ### FEMO (04:27–06:52)
-Amplía el bloque **FEMO** de "Módulos iniciados".
-- [ ] **Nueva evaluación** desde el trabajador: tipo (ingreso, periódica, reintegro, retiro…) y fecha. **Precarga** antecedentes, estilo de vida, historia laboral y riesgos de la última evaluación firmada.
-- [ ] Formulario oficial del MSP en **7 pasos** (ya existe) **con autoguardado** mientras se escribe ("Guardado 03:39 p. m.").
-- [ ] **Tamizajes AUDIT (alcohol) y Fagerström (tabaco)** con puntaje y riesgo automáticos.
-- [ ] **IMC calculado solo** al escribir peso y talla.
-- [ ] Riesgos del puesto en una matriz por tipo: físicos, mecánicos, químicos, biológicos, ergonómicos y psicosociales.
-- [ ] **Diagnóstico CIE-10** con buscador sobre los ~14 000 códigos, por código o por palabra; cada diagnóstico se marca como presuntivo (PRE) o definitivo (DEF). Los diagnósticos no se imprimen en el certificado.
-- [ ] Aptitud (apto, apto en observación, apto con limitaciones, no apto) con observaciones y la **fecha de la próxima evaluación periódica** (p. ej. "en 12 meses").
-- [ ] **Autorización del trabajador firmada en pantalla**, con el dedo o el mouse, antes de firmar.
-- [ ] **Firma del profesional**: comprueba que estén la autorización, las constantes vitales, al menos un diagnóstico y la aptitud. Después la evaluación queda **inmutable**.
-- [ ] **Adenda**: corregir una evaluación firmada crea una adenda; la original queda anulada, pero **nunca se borra**. También se puede anular.
-- [ ] **Certificado de aptitud HCU081 numerado** (CERT-2026-0037), **sin diagnósticos**, en PDF.
-- [ ] **Enviar el certificado por correo** al contacto de talento humano de la empresa (o a otro correo).
-- [ ] **PDF del FEMO completo**, bloques A–P, para el expediente clínico. Parcial: ya se genera el PDF.
-- [ ] Estados de la evaluación: borrador, firmada, anulada. Cada una se marca como "Confidencial".
-- Decisión (2026-12-15): no habrá tabla `femo_evaluations`. La evaluación validada se guarda en `documents.snapshot` (JSON), reutilizable para otros documentos. La precarga, la adenda, la cobertura y los pendientes deben construirse sobre ese snapshot.
+Extends the **FEMO** block under "Started modules".
+- Decision (2026-12-15): no `femo_evaluations` table. The validated evaluation lives in `documents.snapshot` (JSON). Preload, addenda, coverage and pending lists must build on that snapshot.
+- [ ] **New evaluation** from the worker: type (pre-employment, periodic, return-to-work, exit…) and date. **Preloads** history, lifestyle, work history and risks from the last signed evaluation.
+- [ ] Official MSP form in **7 steps** (exists) **with autosave** ("Saved 03:39 p.m.").
+- [ ] **AUDIT (alcohol) and Fagerström (tobacco) screenings** with automatic score and risk.
+- [ ] **BMI computed** from weight and height.
+- [ ] Job risks as a matrix by type: physical, mechanical, chemical, biological, ergonomic, psychosocial.
+- [ ] **ICD-10 (CIE-10) diagnosis** search over ~14,000 codes, by code or word; each marked presumptive (PRE) or definitive (DEF). Diagnoses never print on the certificate.
+- [ ] Fitness (fit, fit under observation, fit with limitations, unfit) with notes and the **next periodic evaluation date** (e.g. "in 12 months").
+- [ ] **Worker authorization signed on screen** (finger or mouse) before signing.
+- [ ] **Professional signature**: requires authorization, vital signs, at least one diagnosis and fitness. Then the evaluation is **immutable**.
+- [ ] **Addendum**: correcting a signed evaluation creates an addendum; the original is voided but **never deleted**. Voiding is also possible.
+- [ ] **Numbered HCU081 fitness certificate** (CERT-2026-0037), **no diagnoses**, PDF.
+- [ ] **Email the certificate** to the company's HR contact (or another address).
+- [ ] **Full FEMO PDF**, blocks A–P, for the clinical record. Partial: the PDF is generated.
+- [ ] Evaluation states: draft, signed, voided. Each marked "Confidential".
 
-### Dispensario (07:05–07:59)
-- [ ] **Atención de morbilidad**: trabajador, tipo, motivo, enfermedad actual, signos vitales, diagnóstico CIE-10, si está relacionada con el trabajo (no / posible / sí) y tratamiento.
-- [ ] **Medicamentos entregados del botiquín**, que **descuentan el stock** solos (cantidad, dosis, frecuencia).
-- [ ] **Un reposo pasa automáticamente a ausentismo.**
-- [ ] **Botiquín**: inventario con lotes, caducidad y alertas de stock mínimo y de caducidad próxima.
-- [ ] **Vacunación**: cada dosis con su lote y la fecha de la próxima. Se relaciona con la decisión pendiente de `immunization-program` (un registro por trabajador y vacuna).
+### Dispensary (07:05–07:59)
+- [ ] **Morbidity care**: worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
+- [ ] **Medication handed out from the kit** automatically **decrements stock** (quantity, dose, frequency).
+- [ ] **Sick leave automatically becomes an absence.**
+- [ ] **Medicine kit**: inventory with batches, expiry, low-stock and near-expiry alerts.
+- [ ] **Vaccination**: each dose with batch and next dose date. Ties to the pending `immunization-program` decision (one record per worker and vaccine).
 
-### Ausentismo (07:59–08:22)
-Amplía el módulo **Ausentismo**.
-- [ ] Reúne los reposos del dispensario y los **certificados externos** del IESS o de médicos privados ("Registrar certificado").
-- [ ] Indicadores **sobre 200 000 horas**: tasa de ausentismo (días laborables perdidos ÷ programados), índice de frecuencia e índice de severidad, con días perdidos y episodios. Responde al punto pendiente de la tasa: usa **días laborables**, no calendario.
+### Absenteeism (07:59–08:22)
+Extends the **Absenteeism** module.
+- [ ] Collects dispensary sick leaves and **external certificates** from IESS or private doctors ("Register certificate").
+- [ ] Indicators **per 200,000 hours**: absenteeism rate (lost working days ÷ scheduled), frequency and severity indexes, lost days and episodes. Uses **working days**, not calendar days.
 
-### Grupos vulnerables (08:22–08:53)
-Amplía el módulo **Grupos vulnerables**.
-- [ ] Condiciones: embarazo, lactancia, discapacidad, **sustituto de persona con discapacidad**, enfermedad crónica y enfermedad catastrófica.
-- [ ] Datos de la condición: fecha probable de parto, detalle, **medidas en el puesto** y fecha de inicio.
-- [ ] **Controles con fecha de próximo control** y una alerta de controles vencidos.
-- [ ] **Cupo legal de inclusión**: con 25 trabajadores o más, al menos el 4 % con discapacidad (los sustitutos cuentan). Avance por empresa: "2 de 3 requeridas · faltan 1".
-- [ ] Dato sensible: solo lo ve el equipo de salud.
+### Vulnerable groups (08:22–08:53)
+Extends the **Vulnerable groups** module.
+- [ ] Conditions: pregnancy, breastfeeding, disability, **substitute for a person with disability**, chronic disease, catastrophic disease.
+- [ ] Condition data: expected due date, detail, **workplace measures**, start date.
+- [ ] **Checkups with next checkup date** and an overdue alert.
+- [ ] **Legal inclusion quota**: 25+ workers → at least 4 % with disability (substitutes count). Per company: "2 of 3 required · 1 missing".
+- [ ] Sensitive data: health staff only.
 
-### Enfermedades profesionales (08:53–09:12)
-- [ ] Casos con los **cinco criterios de calificación**, los plazos de aviso y documentos de la **Resolución IESS C.D. 513** (arts. 43 y 45) y el **listado OIT 2010**.
-- [ ] **Semáforo de días hábiles** para notificar al IESS y entregar los documentos ("Aviso al IESS: 4 días hábiles · 17 dic 2026").
-- [ ] Filtros por empresa y casos abiertos o todos. Marcados como confidenciales.
+### Occupational diseases (08:53–09:12)
+- [ ] Cases with the **five qualification criteria**, notice deadlines and documents per **IESS Resolution C.D. 513** (arts. 43, 45) and the **ILO 2010 list**.
+- [ ] **Business-day traffic light** for IESS notice and documents ("IESS notice: 4 business days · 17 Dec 2026").
+- [ ] Filters by company, open or all cases. Marked confidential.
 
-### Accidentes de trabajo (09:34–10:30)
-Amplía `accident-investigation-procedure`.
-- [ ] **Registro**: trabajador, fecha y hora, tipo (en el trabajo, in itinere…), lugar, actividad que realizaba, descripción, mecanismo, agente, **lesiones** (parte del cuerpo, tipo, gravedad), días perdidos, primeros auxilios, e incapacidad temporal, permanente o mortal.
-- [ ] **Investigación**: causas inmediatas, básicas y raíz, y **acciones correctivas con responsable y plazo**. Resuelve el indicador pendiente 5.a.3.
-- [ ] **Plazo de 10 días término para avisar al IESS**, contados con los feriados de Ecuador.
-- [ ] Estados: abierto, en investigación, cerrado, no aplica (incidente sin lesión) y calificado por el IESS. Resumen: accidentes del año, días perdidos, avisos pendientes y casos abiertos.
+### Work accidents (09:34–10:30)
+Extends `accident-investigation-procedure`.
+- [ ] **Record**: worker, date and time, type (at work, commuting…), place, activity, description, mechanism, agent, **injuries** (body part, type, severity), lost days, first aid, temporary/permanent/fatal disability.
+- [ ] **Investigation**: immediate, basic and root causes, **corrective actions with owner and deadline**. Solves indicator 5.a.3.
+- [ ] **10 business-day deadline to notify IESS**, counting Ecuador holidays.
+- [ ] States: open, under investigation, closed, not applicable (no-injury incident), qualified by IESS. Summary: accidents this year, lost days, pending notices, open cases.
 
-### Matriz de riesgos (10:30–11:13)
-Hoy hay partes en `work-hazard-baseline` y `hierarchy-risk-controls`.
-- **Realizado (2026-12-16), pendiente de una revisión más profunda**: módulo, pruebas y seeder funcionan, pero falta revisar con calma el código, la pantalla en el navegador y que la tabla del INSHT, los tipos de peligro y los controles coincidan con lo que usa la empresa.
-- [x] **Seeder** `RiskMatrixSeeder` (en `DatabaseSeeder`, después de `CompanySeeder`): peligros de un catálogo según el riesgo del CIIU (bajo casi todo verde, alto con naranja y rojo), versiones 1.0 y 2.0 en las empresas de riesgo medio y alto, y la empresa de riesgo bajo más pequeña sin matriz. Repetible: los números aleatorios dependen de la empresa.
-- [x] **Método general del INSHT**: el nivel de riesgo (trivial, tolerable, moderado, importante, intolerable) se calcula al instante con la probabilidad y la consecuencia.
-  - `HazardRiskLevel::assess()` (no confundir con `RiskLevel`, el riesgo del CIIU). El modelo `Hazard` lo recalcula en cada guardado y lo guarda en `risk_level`; el formulario muestra una vista previa con la misma tabla (`components/risk-matrices/risk-level.ts`).
-- [x] **Mapa de calor** probabilidad × consecuencia; al tocar una celda se filtran los peligros de esa celda (`risk-heat-map.tsx`).
-- [x] **Peligro**: área, proceso, tipo, factor de riesgo, descripción, puesto expuesto, trabajadores expuestos, **controles según la jerarquía** (eliminación, sustitución, ingeniería, administrativos, EPP), responsable, fecha objetivo y estado. Tabla `hazards`; los controles van en JSON.
-- [x] **Matriz por empresa con versiones** ("versión 2.0 · evaluada el 11 mar 2026 · revisión 11 mar 2027"). Tabla `risk_matrices`, módulo `/risk-matrices`.
-  - Solo se modifica la versión vigente (la última evaluada); las anteriores quedan como registro (403). Una versión nueva puede empezar con una copia de los peligros de la vigente.
-  - Permisos `read.risk-matrices`, `store.risk-matrices`, `update.risk-matrices`: el monitor los tiene todos y el gerente solo lee. **Confirmar**, y decidir si el médico debe verla (hoy no).
-  - [ ] Enlazar con las actividades SISAT `work-hazard-baseline` y `hierarchy-risk-controls`, que hoy guardan sus propios datos en `sisat_results` (ver "SISAT activity storage" en `CLAUDE.md`).
-  - [ ] Faltan el método para riesgos psicosociales y ergonómicos específicos (hoy todos usan el método general), la exportación a PDF o Excel y los peligros por trabajador (hoy solo por puesto).
+### Risk matrix (10:30–11:13)
+- Done 2026-12-16, **needs a deeper review**: code, the screen in the browser, and whether the INSHT table, hazard types and controls match what the company uses.
+- [x] `RiskMatrixSeeder` (after `CompanySeeder`): hazards from a catalog by CIIU risk; versions 1.0 and 2.0 for medium/high-risk companies; the smallest low-risk company has none. Deterministic per company.
+- [x] **INSHT general method**: risk level (trivial, tolerable, moderate, important, intolerable) from probability × consequence. `HazardRiskLevel::assess()` (not `RiskLevel`, which is the CIIU risk); `Hazard` recomputes `risk_level` on save; the form previews with the same table (`components/risk-matrices/risk-level.ts`).
+- [x] **Heat map**; clicking a cell filters its hazards (`risk-heat-map.tsx`).
+- [x] **Hazard**: area, process, type, risk factor, description, exposed position and workers, **controls by hierarchy** (elimination, substitution, engineering, administrative, PPE; JSON), owner, target date, status. Table `hazards`.
+- [x] **Versioned matrix per company**. Table `risk_matrices`, module `/risk-matrices`. Only the current version is editable (older ones 403); a new version may copy the current hazards.
+  - Permissions `read/store/update.risk-matrices`: monitor all, manager read-only. **To confirm**, and whether the physician should see it (today no).
+- [ ] Link with SISAT activities `work-hazard-baseline` and `hierarchy-risk-controls`, which store their own data in `sisat_results` (see "SISAT activity storage" in `CLAUDE.md`).
+- [ ] Specific methods for psychosocial and ergonomic risks (today all use the general method), PDF/Excel export, hazards per worker (today per position).
 
-### EPP (11:13–11:39)
-- [ ] **Entrega de EPP**: trabajador, fecha y equipos (casco, guantes, botas…) con talla y cantidad. El **trabajador firma el acta en la tablet**.
-- [ ] **Reposiciones programadas según la vida útil** de cada equipo, con una lista de reposiciones vencidas y próximas a 30 días.
-- [ ] Resumen: entregas del año, equipos entregados, reposiciones vencidas y actas sin firma.
+### PPE (11:13–11:39)
+- [ ] **PPE delivery**: worker, date, items (helmet, gloves, boots…) with size and quantity. **Worker signs the record on a tablet.**
+- [ ] **Scheduled replacements by service life**, with overdue and next-30-days lists.
+- [ ] Summary: deliveries this year, items delivered, overdue replacements, unsigned records.
 
-### Capacitaciones (11:39–11:59)
-Amplía el punto **Capacitaciones**.
-- [ ] **Catálogo de cursos** (o tema libre): empresa, título, tema, fecha, duración, facilitador, modalidad (presencial, virtual o híbrida) y estado (planificada, realizada o cancelada).
-- [ ] **Convocar a toda la nómina con un clic**, y registrar **asistencia y notas**.
+### Training (11:39–11:59)
+Extends **Training**.
+- [ ] **Course catalog** (or free topic): company, title, topic, date, duration, facilitator, mode (in person, virtual, hybrid), state (planned, done, cancelled).
+- [ ] **Invite the whole payroll in one click**; record **attendance and grades**.
 
-### Indicadores (11:59–12:23)
-- [ ] **Índices reactivos del IESS** (Res. C.D. 513, base 200 000 horas): índice de frecuencia, índice de gravedad y tasa de riesgo, **con la fórmula explicada** junto a cada uno. Datos de base: trabajadores, horas trabajadas, accidentes, días perdidos y enfermedades profesionales calificadas.
-- [ ] Indicadores de vigilancia de la salud del Sistema Único de Trabajo.
-- [ ] **Exportación a CSV y PDF** para el reporte anual de enero.
+### Indicators (11:59–12:23)
+- [ ] **IESS reactive indexes** (Res. C.D. 513, 200,000-hour base): frequency, severity and risk rate, **formula explained** next to each. Inputs: workers, hours worked, accidents, lost days, qualified occupational diseases.
+- [ ] Health surveillance indicators of the Sistema Único de Trabajo.
+- [ ] **CSV and PDF export** for the January annual report.
 
-### SISAT y Plan Anual (12:27–13:40)
-Amplía el bloque **SISAT** de "Módulos iniciados".
-- [ ] **Categoría SISAT por empresa** (I a V) según el número de trabajadores y el riesgo ("Categoría III · mediana tipo A (50 a 99)"), y el **personal mínimo exigido** (arts. 16–19, tablas 2–4). Parcial: hoy solo se usa para decidir qué actividades aplican.
-- [ ] **Componentes marcados solos cuando ya existe la evidencia** en el sistema: evaluaciones, capacitaciones, simulacros… Hoy cada actividad se llena aparte.
-- [ ] **Marcar un componente como cumplido sin evidencia, con una nota de respaldo obligatoria** (documento, fecha o responsable que lo acredita).
-- [ ] **Visitas del profesional** (art. 19): fecha y hora, minutos, trabajadores atendidos, actividades y componentes trabajados. Gráfico de minutos por mes contra el mínimo de **40 min por trabajador al mes** en las categorías I a III. Era el "más adelante" de la propuesta de profesionales.
-- [ ] **Plan Anual de Salud en el Trabajo**: se genera como borrador con el diagnóstico real de la empresa (trabajadores, evaluaciones, accidentes, riesgos priorizados), objetivos y un **cronograma mensual por componente**. Se ajusta, se descarga en PDF y **el empleador lo aprueba en el último trimestre del año anterior** (art. 28). Hay un aviso en "Hoy" mientras no esté aprobado.
-- [ ] **Informe de cumplimiento** descargable. Estados por componente: cumplido, parcial y pendiente.
+### SISAT and Annual Plan (12:27–13:40)
+Extends the **SISAT** block under "Started modules".
+- [ ] **SISAT category per company** (I–V) by headcount and risk, and **required minimum staff** (arts. 16–19, tables 2–4). Partial: only used to decide which activities apply.
+- [ ] **Components auto-checked when evidence already exists** in the system (evaluations, training, drills…). Today each activity is filled separately.
+- [ ] **Mark a component as met without evidence, with a mandatory supporting note.**
+- [ ] **Professional visits** (art. 19): date/time, minutes, workers seen, activities, components. Chart of minutes per month vs the **40 min per worker per month** minimum in categories I–III.
+- [ ] **Annual Occupational Health Plan**: draft generated from the company's real diagnosis, objectives and a **monthly schedule per component**; editable, PDF, **approved by the employer in the last quarter of the prior year** (art. 28). Warning in "Today" while unapproved.
+- [ ] Downloadable **compliance report**. Component states: met, partial, pending.
 
-### Administración del centro (14:27–15:10)
-- [ ] **Configuración del centro**: nombre, razón social, RUC, **código del establecimiento ACESS**, dirección, ciudad, provincia, teléfono, correo y logo, que se imprimen en el FEMO, el certificado y los informes. También la **periodicidad de la evaluación periódica** (p. ej. cada 12 meses). Parcial: la empresa ya tiene logo.
-- [ ] **Mi perfil**: nombre, cédula, especialidad, **código profesional del MSP** (obligatorio para firmar; se imprime en el FEMO y el certificado), teléfono, estado del acuerdo de confidencialidad y cambio de contraseña. Coincide con la propuesta de "Profesionales que firman los documentos".
-- [ ] **Usuarios por invitación**: se envía un enlace por correo para que el usuario cree su contraseña. Con especialidad y código profesional. Parcial: ya existe el CRUD en `/users`.
-- [ ] **Facturación electrónica del SRI**: servicios con su IVA, facturas firmadas con XAdES-BES (esquema offline) y el RIDE en PDF. Solo si el sistema va a facturar sus servicios.
+### System administration (14:27–15:10)
+- [ ] **Organization settings** (our company): name, legal name, RUC, **ACESS establishment code**, address, city, province, phone, email, logo, printed on FEMO, certificate and reports. Also the **periodic evaluation interval** (e.g. 12 months). Partial: companies have a logo.
+- [ ] **My profile**: name, ID card, specialty, **MSP professional code** (required to sign; printed on FEMO and certificate), phone, confidentiality agreement status, password change. Overlaps "Signing professionals".
+- [ ] **Users by invitation**: emailed link to set a password; specialty and professional code. Partial: CRUD at `/users`.
+- [ ] **SRI electronic invoicing**: services with VAT, XAdES-BES signed invoices (offline scheme), RIDE PDF. Only if the system will invoice.
 
-### Acceso y cuenta (00:57–02:05)
-- [ ] Recuperación de contraseña con un enlace válido por 2 horas y mensajes de validación en español. La recuperación probablemente ya viene con Laravel Fortify; falta revisar los textos.
-- [ ] **Diseño adaptable**: el mismo sistema se usa en escritorio, tablet y celular (el menú se recoge en un botón). La demo hace la mitad del recorrido en tablet y celular.
+### Access and account (00:57–02:05)
+- [ ] Password recovery with a 2-hour link and Spanish validation messages. Fortify probably covers it; review the texts.
+- [ ] **Responsive design** for desktop, tablet and phone (collapsible menu).
 
-## Módulos nuevos
+## New modules
 
-- [x] **Dashboard principal con datos reales**
-  - `DashboardController` ya consulta la empresa actual (`CurrentCompany`); no queda ningún `random_int` en `app/`.
-- [ ] **Ausentismo de trabajadores** (módulo `/absences`)
-  - [x] Tabla `absences`: primer y último día (`starts_on`, `ends_on`), causa (`AbsenceCause`), CIE-10 opcional y notas. Documentos en `documents` con la clave `absence_document` (`Absence::DOCUMENT_KEY`).
-  - [x] Registro desde la lista (busca al empleado) o desde la página del empleado. No se permiten dos ausencias del mismo empleado con un día en común; tampoco un archivo ya registrado (el `sha256` es único).
-  - [x] Lista con filtros (empleado, causa, fechas), página por empleado (`/absences/{cédula}`, con los días de este año) y dashboard por periodo (días por causa, evolución, áreas, empleados y diagnósticos con más días, tasa de ausentismo médico).
-  - Decisiones tomadas sin confirmar: días calendario (no laborables), solo días completos, fecha de fin obligatoria, certificado opcional. Causas médicas para la tasa: enfermedad común, accidente de trabajo y enfermedad profesional (maternidad/paternidad no cuenta).
-  - [ ] La tasa usa el personal actual y días calendario: el indicador 79 pide "días programados de trabajo". Revisar cuando existan las horas trabajadas.
-  - [ ] Editar y eliminar ausencias (hoy solo se registran).
-  - [ ] Enlazar con el FEMO de reintegro (2.2.e) y con los accidentes de trabajo de SISAT (índice de gravedad).
-  - [ ] Falta un acceso a las ausencias desde la página del empleado.
-- [ ] **Capacitaciones**
-  - Por ahora el menú lleva a la actividad SISAT `health-safety-training` (`TrainingController`); EPP hace lo mismo con su actividad. Falta decidir si habrá un módulo propio.
-- [ ] **Grupos vulnerables**
-  - [x] Catálogo común a todas las empresas, definido solo en `VulnerabilityGroupSeeder` (sin CRUD en pantalla).
-  - [x] Dashboard `/vulnerability-groups/dashboard`: hasta 4 periodos para comparar, barras por grupo y periodo, evolución mensual (trimestral o anual en rangos largos) y tabla. Un empleado cuenta si su condición está vigente en algún momento del periodo.
-  - [x] Empleados de cada grupo en un rango de fechas: `/vulnerability-groups/{slug}`.
-  - [x] Quitado el CRUD (`VulnerabilityGroupService`, acciones del controlador y sus pruebas).
-    - [x] Borrados `VulnerabilityGroupRequest.php` y `vulnerability-group-form-dialog.tsx`.
-  - [x] Asignar el grupo a cada empleado desde el modal del empleado, en un formulario aparte de los datos personales (`EmployeeController::vulnerability`, `EmployeeVulnerabilityRequest`, `EmployeeService::updateVulnerability`, ruta `employees.vulnerability`).
-    - Un grupo nuevo empieza hoy (`valid_from`); conservar el grupo conserva su fecha de inicio y solo cambia la fecha límite (opcional, no pasada) y las notas.
-    - Cambiar o quitar el grupo cierra el vigente con `valid_to` = ayer, para no perder el historial que lee el dashboard; si había empezado hoy se borra (corrección del mismo día).
-    - Solo se puede registrar en un empleado ya guardado. Cualquiera de los dos formularios cierra el modal al guardar: lo no guardado del otro se pierde.
-  - [x] Atención prioritaria del FEMO: muestra el catálogo y marca los grupos del empleado vigentes hoy, de solo lectura y sin enviarse (`FemoRequest` ya no valida `priority_care`). Si la fecha de atención no es hoy, igual se usan los grupos de hoy.
-  - [ ] Unificar con el catálogo la opción "Condición" de `vulnerable_groups_followup` en `config/sisat_boards.php`.
-  - Ya existen los modelos `VulnerabilityGroup` y `EmployeeVulnerability`, el filtro en `employees/dashboard` y la página SISAT `information-analysis/vulnerable-groups-followup`. Revisar qué se reutiliza.
-- [ ] **Indicadores generales de la empresa**
-  - [ ] **Horas trabajadas** (acumuladas y por empleado): el indicador está vacío porque el sistema no tiene de dónde tomar las horas. **Sin decidir cómo obtenerlas.**
-    - Lo más probable: una API conectada al marcado biométrico de la empresa.
-    - Alternativa considerada: que cada empleado inicie sesión y marque el inicio de su jornada.
-    - De este dato dependen también los índices de frecuencia y gravedad (ver `workplace-accidents`) y la tasa de ausentismo.
-- [ ] **Profesionales que firman los documentos** (propuesta, pendiente de aprobación)
-  - Normativa (Acuerdo 00004-2026, Art. 19): con 1 a 99 trabajadores (categorías I a III) el médico hace visitas periódicas documentadas, mínimo 40 minutos al mes por trabajador; desde 100 (IV y V) es personal permanente, 8 horas diarias. Con 1 a 24 trabajadores y riesgo bajo, la empresa está exceptuada del SISAT (Art. 25).
-  - [ ] Tabla `professionals`: nombre, cédula, tipo (médico, psicólogo, enfermería, técnico SST), registro ACESS/SENESCYT o MDT y `user_id` opcional. Sin `company_id`: un médico externo puede atender a varias empresas.
-  - [ ] Tabla `company_professional`: modalidad (visitas o permanente), fechas de inicio y fin, y si es el predeterminado.
-  - [ ] Representante legal como columnas de `companies` (nombre, cédula y cargo), en lugar de una tabla de metadatos.
-  - [ ] Al emitir un documento, elegir al firmante y guardar una copia de sus datos y de los del representante legal, para que los documentos antiguos no cambien si cambia la persona.
-  - Por decidir: si cada empresa ve solo a sus médicos (recomendado) o hay un catálogo compartido, y si la firma es a mano o electrónica.
-  - Más adelante: registrar las visitas y comprobar los 40 minutos mensuales por trabajador.
-- [ ] **Firma dibujada al exportar documentos** (propuesta, pendiente de aprobación)
-  - Al exportar un PDF se abre un diálogo con un canvas donde el usuario firma con el mouse, el dedo o un lápiz. No es una firma con validez legal: en pantalla se llama "Autorización" o "Constancia de conformidad", no "firma electrónica" (la validez legal en Ecuador exige un certificado acreditado, como los de FirmaEC).
-  - Flujo: el canvas se exporta como PNG (`toDataURL`) y se envía con la solicitud; Laravel valida que sea un PNG real (`getimagesizefromstring`, máx. ~200 KB y dimensiones acotadas); la vista Blade lo inserta con `<img src="data:image/png;base64,…">` junto al nombre, la cédula y la fecha; el PDF se guarda con `store_document()`.
-  - [ ] Componente de firma en React: escalar con `devicePixelRatio`, `touch-action: none`, Pointer Events, botón "Limpiar", no permitir firmar en blanco y recortar el espacio vacío.
-  - [ ] Tabla `signatures`: `user_id` (si firma un usuario), `signer_name` y `signer_id_card` (si firma un trabajador), `signable` (polimórfica), `image_path`, `document_sha256`, `signed_at`, `ip` y `user_agent`. Este registro es lo que da valor a la autorización.
-  - [ ] Prototipo en la exportación del FEMO (certificado de aptitud).
-  - [ ] Después: consentimientos del trabajador en tablet (`references/`: acuerdo de confidencialidad y autorización del tratamiento de datos de salud), constancias de entrega de informes, capacitaciones y simulacros.
-  - Por decidir: librería `signature_pad` (trazo más natural, dependencia nueva) o componente propio; en el FEMO, si firma solo el médico o también el trabajador; si se permite una firma guardada por usuario (más cómodo, pero quita fuerza a la autorización).
-  - Más adelante, si hace falta validez legal: firmar el mismo PDF con el certificado `.p12` del médico.
-  - Ojo: `documents.sha256` es único (ver "Errores y deuda conocida").
+- [x] **Main dashboard with real data**: `DashboardController` uses `CurrentCompany`; no `random_int` left in `app/`.
+- [ ] **Absenteeism** (`/absences`)
+  - [x] Table `absences`: `starts_on`, `ends_on`, cause (`AbsenceCause`), optional ICD-10, notes. Documents in `documents` with key `absence_document` (`Absence::DOCUMENT_KEY`).
+  - [x] Register from the list (employee search) or the employee page. No overlapping absences for the same employee; `AbsenceRequest` also rejects an already-registered file (a leftover from the old unique `sha256`, see debt).
+  - [x] List with filters, page per employee (`/absences/{cédula}`, this year's days), dashboard per period (days by cause, trend, areas, top employees and diagnoses, medical absenteeism rate).
+  - Unconfirmed decisions: calendar days, whole days only, end date required, optional certificate. Medical causes for the rate: common illness, work accident, occupational disease (maternity/paternity excluded).
+  - [ ] The rate uses current headcount and calendar days; indicator 79 asks for "scheduled working days". Revisit with hours worked.
+  - [ ] Edit and delete absences (today only create).
+  - [ ] Link with return-to-work FEMO (2.2.e) and SISAT work accidents (severity index).
+  - [ ] Access to absences from the employee page.
+- [ ] **Training**: the menu points to SISAT activity `health-safety-training` (`TrainingController`); PPE does the same with its activity. Decide whether it gets its own module.
+- [ ] **Vulnerable groups**
+  - [x] Shared catalog, only in `VulnerabilityGroupSeeder` (no CRUD; old CRUD, request and dialog removed).
+  - [x] Dashboard `/vulnerability-groups/dashboard`: up to 4 periods, bars per group and period, monthly trend (quarterly/yearly for long ranges), table. An employee counts if the condition is valid at any point in the period.
+  - [x] Employees per group in a date range: `/vulnerability-groups/{slug}`.
+  - [x] Assign the group from the employee modal, separate form (`EmployeeController::vulnerability`, `EmployeeVulnerabilityRequest`, `EmployeeService::updateVulnerability`, route `employees.vulnerability`).
+    - A new group starts today (`valid_from`); keeping the group keeps its start and only changes the optional end date (not past) and notes.
+    - Changing or removing closes the current one with `valid_to` = yesterday (history for the dashboard); if it started today it is deleted (same-day correction).
+    - Only for saved employees. Either form closes the modal on save; unsaved data in the other is lost.
+  - [x] FEMO priority care shows the catalog with the employee's groups valid today, read-only and not submitted (`FemoRequest` no longer validates `priority_care`).
+  - [ ] Unify the "Condition" option of `vulnerable_groups_followup` in `config/sisat_boards.php` with the catalog.
+  - Existing: models `VulnerabilityGroup`, `EmployeeVulnerability`, filter in `employees/dashboard`, SISAT page `information-analysis/vulnerable-groups-followup`. Check what to reuse.
+- [ ] **Company-wide indicators**
+  - [ ] **Hours worked** (cumulative and per employee): empty because there is no source. **Undecided.** Most likely an API to the company's biometric clock; alternative: employees log in and clock in. Frequency/severity indexes and the absenteeism rate depend on it. See "scheduled man-hours" above.
+- [ ] **Signing professionals** (proposal, awaiting approval)
+  - Regulation (Agreement 00004-2026, art. 19): 1–99 workers (categories I–III) → periodic documented visits, at least 40 min per worker per month; 100+ (IV–V) → permanent staff, 8 h/day. 1–24 workers with low risk → exempt from SISAT (art. 25).
+  - [ ] Table `professionals`: name, ID card, type (physician, psychologist, nursing, OSH technician), ACESS/SENESCYT or MDT registration, optional `user_id`. No `company_id`: an external physician may serve several companies.
+  - [ ] Table `company_professional`: mode (visits or permanent), start/end dates, default flag.
+  - [ ] Legal representative as `companies` columns (name, ID card, title).
+  - [ ] When issuing a document, choose the signer and snapshot their data and the legal representative's, so old documents don't change.
+  - To decide: whether each company sees only its own physicians (recommended) or a shared catalog; handwritten or electronic signature.
+  - Later: record visits and check the 40 monthly minutes per worker.
+- [ ] **Drawn signature on document export** (proposal, awaiting approval)
+  - A canvas dialog on PDF export; signed with mouse, finger or pen. Not legally binding: call it "Authorization" or "Acknowledgement", never "electronic signature" (legal validity in Ecuador needs an accredited certificate such as FirmaEC).
+  - Flow: canvas → PNG (`toDataURL`) sent with the request; Laravel checks it is a real PNG (`getimagesizefromstring`, ~200 KB max, bounded size); Blade inlines it as `data:image/png;base64` with name, ID card and date; PDF stored with `store_document()`.
+  - [ ] React signature component: `devicePixelRatio` scaling, `touch-action: none`, Pointer Events, "Clear" button, no blank signatures, trim whitespace.
+  - [ ] Table `signatures`: `user_id` (user signer), `signer_name` and `signer_id_card` (worker signer), polymorphic `signable`, `image_path`, `document_sha256`, `signed_at`, `ip`, `user_agent`. This record is what gives the authorization value.
+  - [ ] Prototype on FEMO export (fitness certificate).
+  - [ ] Then: worker consents on tablet (`references/`: confidentiality agreement and health data authorization), report delivery receipts, training, drills.
+  - To decide: `signature_pad` library (new dependency) or own component; in FEMO, physician only or worker too; whether a saved per-user signature is allowed.
+  - Later, for legal validity: sign the same PDF with the physician's `.p12` certificate.
+- [ ] **Audit module** (not urgent, future)
+  - Who viewed, created, edited, signed or exported each record, when and from which IP, with filters and export. Details under "Access audit (LOPDP)".
+  - Becomes more important once client-company users get write access to their data.
 
-## Módulos iniciados
+## Started modules
 
-- [ ] **SISAT** (iniciado, pendiente)
-  - Los slugs de módulos y de actividades son únicos en todo el sistema, aunque las migraciones no lo obliguen.
-  - Se traduce desde la versión Livewire (`resources/views/pages/sisat`), por grupos de actividades que se comportan igual. Las carpetas `companies/` (stand-by) se ignoran: fue un experimento suspendido.
-  - Patrón React: página `sisat/modules/{módulo}/{actividad}.tsx`, datos en `App\Http\Sisat\{Módulo}\{Actividad}`, reglas en `App\Http\Requests\Sisat\...` (pueden definir `messages()`), guardado en `App\Http\Services\Sisat\...`, todo en `sisat_results.data`.
-  - [x] Grupo A — tablero de casos por etapa: `data-review` (componentes genéricos en `components/sisat/case-board/`).
-  - [x] Grupo A: `management-planning` (reutiliza `case-board`), con los 6 tipos de cambio del documento y el trabajador como solicitante.
-    - [ ] Datos que pide SISAT-FOR-01F y la actividad todavía no guarda: fecha prevista de ejecución, población impactada, puestos o GES, peligros por factor de riesgo y plan preventivo por ámbito (ver `references/fallas de documento.md`, sección 3).
-  - [x] Grupo B — diagnóstico por empleado: `general-diagnosis`, `mental-diagnosis`, `physical-diagnosis` (`components/sisat/general-diagnosis/diagnosis-board.tsx`, clases base `DiagnosisData`, `DiagnosisRules`, `DiagnosisResult`).
-    - [x] Avance de las tres: trabajadores con un diagnóstico de hace un año o menos ÷ total de trabajadores (`DiagnosisCalculate`). `GeneralDiagnosisQuery` solo lo usa Livewire.
-  - [x] Grupo C — `risk-control-systems-followup` y `basic-services-inspection`, con el tablero genérico de cronograma.
-  - [x] Grupo D — módulo por defecto (tabla de documentos): ya no hace falta, las 59 actividades sembradas tienen su propia página.
-  - Las páginas de módulo (`sisat.module`) redirigen a `sisat.show`; los resúmenes por módulo quedan en pausa hasta que se decida su contenido.
-  - [x] `process-mapping` y `module-card` ya no pasan `company` a las rutas SISAT (`tsc` sin errores).
-  - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
-    - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
-    - [x] Por trabajador (`workers`): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
-    - [x] Programa (`program`): `health-promotion-evaluation`, `specialized-epidemiological-monitoring`.
-    - [x] Informe (`report`): `epidemiological-findings-report`, `epidemiological-surveillance-analysis` (ya hay tablero genérico `report-board`).
-    - [x] Casos (`cases`): `work-reintegration-program`.
-    - [x] Cronograma (`schedule`): `basic-services-inspection` (como en la maqueta; en Livewire solo se marcaba el mes) y `risk-control-systems-followup`.
-      - [ ] Falta el indicador 2.1.e.2 (no conformidades cerradas en plazo): exige registrar el cierre.
-    - [ ] Página del módulo con `module-summary` (en pausa: las páginas de módulo redirigen a `sisat.show`).
-  - **Comunicación y capacitación** (`communication-training`):
-    - [x] `risk-communication-worker`: tablero genérico por trabajador (`components/sisat/workers-board/`, clases base `WorkersBoardData`, `WorkersBoardRules`, `WorkersBoardResult`). Un registro por trabajador; al actualizarlo, el anterior pasa a `data.history`.
-    - [x] `health-safety-training`: tablero genérico de programa anual (`components/sisat/program-board/`, clases base `ProgramBoardData`, `ProgramBoardRules`, `ProgramBoardResult`). Sirve también para `health-promotion-evaluation`, `specialized-epidemiological-monitoring`, `drills-execution`, `public-health-programs`, `workplace-mental-health-program`.
-      - Con `training => true` en `config/sisat_boards.php`, la ejecución pide además modalidad, evaluados y aprobados (indicador de eficacia 3.b.3). Solo lo usa esta actividad.
-    - [x] Página del módulo: resumen con el avance real (`components/sisat/module-summary.tsx` y `SisatProgressService::module`), reutilizable en los demás módulos.
-  - **Acciones preventivas** (`preventive-actions`):
-    - [x] `hierarchy-risk-controls`: plan de medidas según la jerarquía de controles (componentes en `components/sisat/hierarchy-risk-controls/`).
-      - [ ] Falta el indicador 4.a.2 (riesgos reducidos a nivel tolerable): exige registrar la reevaluación del riesgo.
-    - [x] `safety-plans`: pasos por ítem ingresado (`step-checklist`).
-    - [x] Página del módulo con `module-summary` (datos en `ModuleComplianceData`, común con `communication-training`).
-  - **Accidentes de trabajo** (`workplace-accidents`):
-    - [x] `accident-investigation-procedure`: tablero de casos con los empleados. Comparte con `data-review` las clases base `IncidentBoardData`, `IncidentBoardRules`, `IncidentBoardResult` y `components/sisat/incident-board/`.
-      - El plazo del aviso al IESS (10 días laborables) está en `App\Support\AccidentNotice` y no descuenta feriados.
-      - [ ] Faltan los indicadores 5.a.3 (acciones correctivas con responsable y plazo), 5.a.4 (requisitos del procedimiento) y los índices de frecuencia y gravedad (días perdidos y horas-hombre).
-    - [x] Página del módulo con `module-summary`.
-  - **Preparación ante emergencias** (`emergency-preparedness`):
-    - [x] `major-accident-risk-evaluation`, `emergency-action-plan`: tablero genérico de documento (`components/sisat/document-board/`, clases base `DocumentBoardData`, `DocumentBoardRules`, `DocumentBoardResult`, etapas en `DocumentStage`).
-    - [x] `emergency-equipment-maintenance`: tablero genérico de cronograma (`components/sisat/schedule-board/`, clases base `ScheduleBoardData`, `ScheduleBoardRules`, `ScheduleBoardResult`). El formato es el de `risk-control-systems-followup`, que puede reutilizarlo.
-    - [x] `emergency-contingency-plans` (áreas de la empresa) y `brigade-recruitment-training` (brigadas ingresadas): pasos por ítem.
-    - [x] `first-response-training`: por trabajador. `drills-execution`: programa anual.
-    - [x] Página del módulo con `module-summary`.
-    - [ ] Faltan los indicadores 6.c.2 (brigadistas que conocen el plan), 6.e.2 por brigadista (hoy es por brigada) y 6.g.2 (hallazgos del simulacro cerrados), el tiempo de primera atención y el vencimiento anual (documentos de más de 12 meses y entrenamientos de años anteriores siguen contando).
-  - **Enfermedades profesionales** (`occupational-diseases`):
-    - [x] `clinical-findings-analysis`, `non-occupational-factors-exclusion`, `occupational-disease-investigation`: tablero genérico de casos configurado en `config/sisat_boards.php` (`components/sisat/case-board/case-board.tsx`, clases base `CaseBoardData`, `CaseBoardRules`, `CaseBoardResult`, `CaseResource`). `IncidentBoard*` ahora extiende estas clases, con enums en lugar de configuración. Sirve también para `work-reintegration-program`, `primary-health-care-program`, `occupational-diseases-records`, `work-accidents-records`, `control-entities-records`, `new-health-services-needs`.
-    - [x] `similar-exposure-groups-diseases`: pasos por GES (los registrados en `exposure-groups-identification`).
-    - [x] Página del módulo con `module-summary`.
-    - [ ] Faltan el plazo de reporte de las presuntas EP (7.d.1: hoy solo se ve cuántas se reportaron), los requisitos del procedimiento (7.d.2), la prevalencia de manifestaciones tempranas por GES y la tasa de incidencia de EP.
-  - **Cuidado de la salud general** (`general-health-care`), todo con tableros genéricos ya existentes:
-    - [x] `immunization-program` (por trabajador), `public-health-programs` y `workplace-mental-health-program` (programa anual), `primary-health-care-program` (casos, con el indicador 8.c.1).
-    - [x] Página del módulo con `module-summary`.
-    - [ ] Faltan los elementos del programa de salud mental (8.d.1), los casos de salud mental con seguimiento (8.d.2) y la tasa de ausentismo por causa médica.
-  - **Mantenimiento de registros** (`records-maintenance`):
-    - [x] Pasos por ítem: `occupational-health-policies-records`, `health-care-records`, `compliance-evidence-records` (ingresados) y `occupational-exposure-records` (GES).
-    - [x] Casos: `occupational-diseases-records` y `work-accidents-records` (clase base `RegisteredCasesData`, comparan sus registros con los casos de 7.d y 5.a) y `control-entities-records` (sin trabajador).
-    - [x] `health-records-updating`: por trabajador, configurado en `config/sisat_boards.php`. Una evidencia PDF por actualización (en Livewire eran varias). Los enums `HealthRecordsUpdating*` solo los usa Livewire.
-    - [x] Página del módulo con `module-summary`.
-    - [ ] Faltan el plazo de los requerimientos (9.h.1) y los incidentes de acceso no autorizado (9.f).
-  - **Seguimiento y evaluación** (`monitoring-evaluation`):
-    - [x] `health-work-data-analysis`, `trends-indicators-analysis`: tablero genérico de informes por período (`components/sisat/report-board/`, clases base `ReportBoardData`, `ReportBoardRules`, `ReportBoardResult`).
-    - [x] `quality-improvement-program` y `new-health-services-needs`: casos, configurados en `config/sisat_boards.php`. Los enums `QualityImprovementProgram*` solo los usa Livewire.
-    - [x] `occupational-epidemiological-research`: programa anual (una evidencia PDF por estudio; en Livewire eran varias). El enum `OccupationalEpidemiologicalResearchStatus` solo lo usa Livewire.
-    - [x] `internal-audit-compliance`: pasos por cada componente SISAT que aplica a la empresa.
-    - [x] Página del módulo con `module-summary`.
-    - [ ] Faltan el plazo de las acciones de mejora (10.a.1), los indicadores clave que cumplen su meta (10.d.2) y los requisitos de la auditoría anual (10.e.2).
-  - **Decisiones pendientes** (recomendaciones):
-    - [ ] Plazos: 7.d.1, 9.h.1 y 10.a.1 miden si el caso se cerró a tiempo, pero los casos no tienen fecha límite. Recomendación: agregar una fecha límite opcional al tablero de casos, que resuelve los tres.
-    - [ ] **Acceso a datos de salud** (se pospone mientras el proyecto esté en desarrollo; resolver antes de producción): no hay permisos por rol en SISAT; cualquier usuario autenticado ve los expedientes, los hallazgos clínicos y las vacunas, y `DocumentController` entregaba cualquier PDF sin comprobar la empresa (resuelto el 2026-12-15: solo entrega documentos de la empresa actual o formatos de SISAT, y los médicos —`Document::MEDICAL_KEYS`— exigen `read.medical-documents`). Recomendación: restringir por rol y comprobar la empresa al descargar, antes de cargar datos reales. Los permisos ya existen (`read.sisat-confidential`, `update.sisat-medical`, `read.medical-documents`…); falta aplicarlos en las rutas y en los datos de SISAT.
-    - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
-    - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
-- [x] **Error 500 al subir dos veces el mismo PDF** (2026-12-15): se quitó la restricción única de `documents.sha256`; el mismo archivo puede pertenecer a varios dueños y en disco sigue habiendo uno solo. La descarga busca la huella entre los documentos visibles (`Document::visibleIn`).
-  - [x] `documents.sha256` tiene un índice normal (en la migración `create_documents_table`).
-  - [ ] Decidir qué hacer con los parches que existían por la restricción: el rechazo de archivos ya registrados en `AbsenceRequest`, el `firstOrCreate` de `FemoService` y el "Folio" de `SisatResultSeeder`.
-    - [ ] Actividades de casos sin ningún caso (accidentes, enfermedades) muestran 0 %. Recomendación: contarlas como 100 %, porque no tener accidentes no es un incumplimiento.
-  - [x] `SisatResultResource` (y el tipo `SisatResult`) entrega `data` en vez de la columna vieja `results`; `ManagementPlanning` ya leía `data->status`.
-- [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
-  - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
-  - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: la CIUO se toma del empleado.
-  - [x] Constantes vitales en cada evaluación (2026-12-15): el empleado ya no guarda signos vitales (se quitaron el modelo, la ficha "Información médica", su diálogo, su ruta y el permiso `update.vital-signs`; una migración borra la tabla `employee_vital_signs`). El médico ingresa peso y talla (obligatorios), grupo sanguíneo y lateralidad en el FEMO; `FemoRequest` los valida y quedan en el PDF y en `documents.snapshot`. Grupo sanguíneo y lateralidad se piden en cada consulta a propósito, por simplicidad. Los rangos de validación esperan la revisión de un médico.
-  - [x] PDF de la evaluación: `FemoController::store` valida, rellena `documents/occupational-certificate.blade.php` (transcripción del Excel `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: formulario A–P en 3 páginas + certificado) y lo descarga; la página lo envía con `fetch`, guarda el PDF y vuelve al índice FEMO. Comprueba que el empleado sea de la empresa actual (404). Ya no escribe la petición en el log (eran datos de salud). Sin logo: `public/img/sisag-logo.jpeg` no existe.
-  - [ ] `App\Support\FemoCatalog` repite las listas de `femo-risk-factors.tsx` y `femo-physical-exam.tsx` (claves de riesgo y regiones). Si cambian en un lado hay que cambiarlas en el otro; mejor enviarlas desde el backend.
-  - [ ] En el PDF la atención prioritaria usa los grupos vigentes en la fecha de atención; en pantalla, los de hoy.
-  - [x] El PDF generado se guarda en el disco `local` y queda como documento del empleado (`documents`, clave `femo_document`, `FemoService::DOCUMENT_KEY`); la descarga sale de ese archivo.
-  - [x] Los datos de la evaluación se guardan en `documents.snapshot` (solo los campos validados).
-  - [ ] Guardar también en el snapshot los grupos vulnerables (atención prioritaria) del día de la atención: hoy solo quedan en el PDF.
-  - [ ] Los documentos del empleado (incluidos los `femo_document`) ya se listan en `employees/show`, pero sin enlace para descargarlos.
-  - [ ] Decidir si `FemoRequest` rechaza datos gineco-obstétricos, embarazo y lactancia para hombres (hoy solo se ocultan en pantalla).
-  - [ ] Reemplazar los datos `demo` restantes de `form.tsx` (institución, establecimiento, historia clínica, archivo, fecha de ingreso, profesional).
-  - [x] El formulario se envía a `femo.store` desde el último paso (antes el `<Form>` de la página era la propia página y no enviaba nada). Con errores del servidor muestra la lista arriba y lleva al primer paso con error.
-  - [ ] Los errores se muestran en una lista, no junto a cada campo.
-  - [ ] Confirmación al cancelar o guardar borrador.
-  - [ ] Certificado generado a partir de la evaluación.
-  - [x] La ruta `femo.form` comprueba que el empleado sea de la empresa actual (404).
+- [ ] **SISAT**
+  - Module and activity slugs are unique system-wide, though migrations don't enforce it.
+  - Translated from the Livewire version (`resources/views/pages/sisat`) by groups of activities that behave alike. Ignore the `companies/` folders (suspended experiment).
+  - React pattern: page `sisat/modules/{module}/{activity}.tsx`, data in `App\Http\Sisat\{Module}\{Activity}`, rules in `App\Http\Requests\Sisat\...` (may define `messages()`), saving in `App\Http\Services\Sisat\...`, stored in `sisat_results.data` by default (complex activities may use their own tables, see `CLAUDE.md`).
+  - Module pages (`sisat.module`) redirect to `sisat.show`; per-module summaries paused until their content is decided.
+  - Generic boards in `components/sisat/` with base classes `*Data`, `*Rules`, `*Result`: `case-board` (`CaseBoard*`, `CaseResource`; `IncidentBoard*` extends it with enums), `step-checklist`, `workers-board` (one record per worker, previous one goes to `data.history`), `program-board`, `report-board`, `schedule-board`, `document-board` (`DocumentStage`), `general-diagnosis/diagnosis-board` (`Diagnosis*`), `module-summary` (`SisatProgressService::module`, `ModuleComplianceData`). Many are configured in `config/sisat_boards.php`.
+  - [x] **Guidance and planning**: `data-review` (case board), `management-planning` (case board, 6 change types, worker as requester), `process-mapping`.
+    - [ ] SISAT-FOR-01F data not yet stored: planned execution date, impacted population, positions or SEGs, hazards by risk factor, preventive plan by scope (`references/fallas de documento.md`, section 3).
+  - [x] **Information analysis**: diagnosis per employee (`general-`, `mental-`, `physical-diagnosis`; progress = workers with a diagnosis ≤ 1 year ÷ total, `DiagnosisCalculate`); step checklists (`exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation`, `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline`); per worker (exams and vulnerable groups, **manual for now, should be fed by FEMO**); program, report, cases and schedule boards (`basic-services-inspection`, `risk-control-systems-followup`).
+    - [ ] Indicator 2.1.e.2 (non-conformities closed on time): needs a closing record.
+    - [ ] Module page with `module-summary` (paused).
+  - [x] **Communication and training**: `risk-communication-worker` (workers board), `health-safety-training` (program board; `training => true` asks for mode, assessed and passed for indicator 3.b.3). Module page with `module-summary`.
+  - [x] **Preventive actions**: `hierarchy-risk-controls` (`components/sisat/hierarchy-risk-controls/`), `safety-plans` (step checklist). Module page.
+    - [ ] Indicator 4.a.2 (risks reduced to tolerable): needs a risk reassessment record.
+  - [x] **Work accidents**: `accident-investigation-procedure` (incident board). IESS notice deadline (10 working days) in `App\Support\AccidentNotice`, no holidays. Module page.
+    - [ ] Indicators 5.a.3 (corrective actions with owner and deadline), 5.a.4 (procedure requirements), frequency and severity indexes.
+  - [x] **Emergency preparedness**: `major-accident-risk-evaluation`, `emergency-action-plan` (document board), `emergency-equipment-maintenance` (schedule board), `emergency-contingency-plans` and `brigade-recruitment-training` (step checklists), `first-response-training` (per worker), `drills-execution` (program). Module page.
+    - [ ] Indicators 6.c.2 (brigade members who know the plan), 6.e.2 per brigade member (today per brigade), 6.g.2 (drill findings closed), first-response time, annual expiry.
+  - [x] **Occupational diseases**: `clinical-findings-analysis`, `non-occupational-factors-exclusion`, `occupational-disease-investigation` (case board), `similar-exposure-groups-diseases` (steps per SEG). Module page.
+    - [ ] 7.d.1 reporting deadline of suspected cases, 7.d.2 procedure requirements, early-sign prevalence per SEG, incidence rate.
+  - [x] **General health care**: `immunization-program` (per worker), `public-health-programs`, `workplace-mental-health-program` (program), `primary-health-care-program` (cases, indicator 8.c.1). Module page.
+    - [ ] 8.d.1 mental health program elements, 8.d.2 mental health cases followed up, medical absenteeism rate.
+  - [x] **Records maintenance**: step checklists (`occupational-health-policies-records`, `health-care-records`, `compliance-evidence-records`, `occupational-exposure-records`), cases (`occupational-diseases-records`, `work-accidents-records` via `RegisteredCasesData`, `control-entities-records`), `health-records-updating` (per worker, one PDF per update). Module page.
+    - [ ] 9.h.1 request deadlines, 9.f unauthorized access incidents.
+  - [x] **Monitoring and evaluation**: `health-work-data-analysis`, `trends-indicators-analysis` (report board), `quality-improvement-program`, `new-health-services-needs` (cases), `occupational-epidemiological-research` (program), `internal-audit-compliance` (steps per applicable component). Module page.
+    - [ ] 10.a.1 improvement action deadlines, 10.d.2 key indicators meeting target, 10.e.2 annual audit requirements.
+  - Livewire-only leftovers: `GeneralDiagnosisQuery`, enums `HealthRecordsUpdating*`, `QualityImprovementProgram*`, `OccupationalEpidemiologicalResearchStatus`.
+  - **Pending decisions** (recommendations):
+    - [ ] Deadlines: 7.d.1, 9.h.1, 10.a.1 measure on-time closing but cases have no due date. Recommend an optional due date on the case board (solves all three).
+    - [ ] **Health data access** (postponed during development; **resolve before production**): no role checks inside SISAT; `read.sisat-confidential` is defined but never enforced (only a UI badge), so any user with `read.sisat` sees records, clinical findings and vaccines. Also `AbsenceResource` returns `diagnosis_code` to the manager. `DocumentController` already restricts to the current company or SISAT templates, and medical documents (`Document::MEDICAL_KEYS`) require `read.medical-documents`. Permissions exist (`read.sisat-confidential`, `update.sisat-medical`, `read.medical-documents`…); apply them to SISAT routes and data.
+    - [ ] `immunization-program` keeps one record per worker (a second vaccine pushes the first to history). Recommend one record per worker and vaccine.
+    - [ ] Annual validity: documents older than 12 months (6.a.1) and previous years' training (6.d.1) still count. Recommend they expire.
+    - [ ] Case activities with no cases (accidents, diseases) show 0 %. Recommend 100 %: having no accidents is not non-compliance.
+- [ ] **FEMO** — occupational medical evaluation (paused)
+  - Page `femo/form` (route `femo.form`), 7 steps following the official form (sections A–P + certificate). `femo-form-dialog.tsx` is unused.
+  - System-computed fields (`fromSystem`) have no `name` and are not submitted; CIUO comes from the employee.
+  - [x] Vital signs per evaluation (2026-12-15): weight and height required, blood type and laterality asked each time on purpose; validated by `FemoRequest`, stored in the PDF and `documents.snapshot`. Validation ranges await a physician's review.
+  - [x] PDF: `FemoController::store` validates and fills `documents/occupational-certificate.blade.php` (from `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: A–P in 3 pages + certificate). Stored on the `local` disk as an employee document (key `femo_document`, `FemoService::DOCUMENT_KEY`); data in `documents.snapshot`. Checks the employee's company (404). No request logging (health data). No logo yet.
+  - [x] Form submits to `femo.store` from the last step; server errors show a list and jump to the first step with an error. `femo.form` checks the employee's company.
+  - [ ] `App\Support\FemoCatalog` duplicates the lists in `femo-risk-factors.tsx` and `femo-physical-exam.tsx`; send them from the backend.
+  - [ ] Blood type and laterality options duplicated in `femo/form.tsx`; `FemoRequest` already uses enums `BloodType`, `Laterality`.
+  - [ ] Priority care: PDF uses groups valid on the care date; screen uses today's.
+  - [ ] Store the priority-care groups of the care date in the snapshot too (today only in the PDF).
+  - [x] Employee documents are listed in `employees/show` with a download link (route `document`).
+  - [ ] Decide whether `FemoRequest` rejects gyneco-obstetric, pregnancy and breastfeeding data for men (today only hidden).
+  - [ ] Replace remaining `demo` data in `form.tsx` (institution, establishment, clinical record, file, hire date, professional).
+  - [ ] Errors shown as a list, not next to each field.
+  - [ ] Confirmation on cancel or save draft.
+  - [x] Certificate generated from the evaluation (`documents/femo-certificate.blade.php`, no diagnoses). Saving returns a zip with both PDFs.
+  - [ ] File names are in English (`certification-femo-…`, `evaluation-femo-…`) while the UI is Spanish: confirm with the user.
+  - [ ] Existing databases may still hold documents with the old key `femo_document`, which is no longer in `Document::MEDICAL_KEYS` (security, deferred): migrate them to `femo_evaluation` before production.
 
-## Errores y deuda conocida
+## Known bugs and debt
 
-- [ ] **Logo de la empresa en SVG que siga el tema**: hoy es un cambio temporal para las capturas del catálogo; `AppLogoIcon` muestra `public/logo.jpeg` (una imagen fija que no cambia con el tema) y el favicon apunta a ese mismo archivo.
-  - [ ] Reemplazar la imagen por el SVG de la empresa dentro de `resources/js/components/app-logo-icon.tsx`, con los colores en `fill="currentColor"` o variables de CSS, para que alterne entre el tema claro y el oscuro como el resto de la interfaz (`dark:`). Si el logo tiene varios colores, usar dos versiones (clara y oscura) y mostrar una u otra según el tema.
-  - [ ] Revisar cómo se ve en sus lugares: sidebar (`app-logo.tsx`), encabezado móvil, pantallas de login, páginas de error 403 y 404 y bienvenida (`welcome.tsx`). En `app-logo.tsx` y `welcome.tsx` se quitó el cuadrado de color que rodeaba al logo: decidir si vuelve.
-  - [ ] Favicon: devolver `app.blade.php` a `favicon.ico`, `favicon.svg` y `apple-touch-icon.png`, generados a partir del logo nuevo. El `favicon.svg` puede seguir el tema del navegador con `@media (prefers-color-scheme: dark)` dentro del SVG.
-  - [ ] Después, borrar `public/logo.jpeg` si ya no se usa (también falta el logo del PDF del FEMO, ver FEMO).
-
-    - [x] `documents.sha256` ya no es único (ver "Errores y deuda conocida").
-- [x] **La suite completa pasa: 417 de 417** (al 2026-12-16). Se actualizaron las pruebas a la empresa en sesión, a las páginas de módulo que redirigen y a las rutas por `key`. Las pruebas del logo ya no necesitan la extensión GD.
-  - Errores reales encontrados al actualizarlas, ya corregidos: `Employee` no generaba su `key` (crear o importar empleados daba 500; ahora la genera el modelo al crearse); `WorkspaceRequest` leía la empresa de la URL (crear o renombrar áreas daba 500); áreas, cargos y `employees.show` no comprobaban la empresa actual (ahora 404).
-- [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
-- [x] **Edición de empleados**: `EmployeeRequest` usa `CurrentCompany`, `EmployeeService::update()` guarda los campos y `update()` vuelve a la ficha del empleado.
-  - [x] CIUO en el modal del empleado: se busca por código o título (`Ciuo::search`, sin límite de resultados) con el botón "Buscar" y se elige una coincidencia (`components/employees/ciuo-search-field.tsx`).
-  - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
-  - [x] La ficha del empleado (`employees.show`) comprueba que sea de la empresa actual, como `employees.vulnerability`.
-  - [x] `employees.update` comprueba que el empleado sea de la empresa actual (404).
-- [x] **`CiiuResource`**: archivo renombrado a `CiiuResource.php` y los 5 imports corregidos (2026-12-16).
-- [x] **Cambio de rutas de empresa**: terminado, `tsc` pasa sin errores (2026-12-16).
-- [ ] **Asignación usuario ↔ empresa**
-  - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
-  - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
-  - [x] Permisos por rol: diccionario `config/segsa_permission.php` (`acción.recurso`), asignados en `CompanyRole::permissions()` y creados por `RoleSeeder`. El super administrador los tiene todos (`Gate::before`). La vista recibe `auth.permissions` de la empresa actual (`useCan`, `ProtectedComponent`, `NavItem.permission`).
-  - [x] Permisos en el servidor: todas las rutas de `web.php` llevan `permission:...`; solo `current-company.update` (comprueba la empresa permitida) y los ajustes personales de `settings.php` no lo llevan.
-  - [ ] Confirmar las asignaciones que no se pidieron: `read.sisat` y `read.documents` para los tres roles, `read.vulnerability-groups` para el médico.
-  - [x] CRUD de usuarios en `/users` (`UserController`, `UserRequest`, `UserService`), con empresas y roles en el mismo formulario: con "super administrador" marcado no se eligen roles; sin marcar, hay que elegir al menos una empresa y al menos un rol en cada una. `User::companyRoles()` lee los roles de todas las empresas (`roles()` de Spatie solo ve la actual).
-    - Las rutas de usuarios piden `read.users`, `store.users`, `update.users` y `destroy.users` (ya no existe el gate `manage-users`). Ningún rol los tiene, así que hoy solo los super administradores gestionan usuarios.
-    - Los usuarios creados, o a los que se les cambia el correo, quedan con el correo verificado. **Confirmar**, o que verifiquen ellos mismos.
-    - Al marcar "super administrador" se borran sus roles por empresa.
-    - Un super administrador no puede quitarse su propio rol ni eliminarse a sí mismo desde esta pantalla.
-    - [ ] Los usuarios existentes sin roles deberán recibir al menos una empresa la próxima vez que se editen.
-    - [ ] Por decidir: no se puede dejar a un usuario sin empresas para quitarle el acceso; hoy la única forma es eliminarlo. ¿Permitir usuarios sin empresas?
-    - [x] Borrada `pages/users/show.tsx` (copia de la ficha del empleado sin ruta).
-  - [ ] Quién puede crear, editar y eliminar empresas (`CompanyController`): hoy cualquier usuario con acceso; el listado muestra todas las empresas.
-- [ ] `femo/form.tsx` repite las listas de grupo sanguíneo y lateralidad; `FemoRequest` ya valida con los enums `BloodType` y `Laterality`, pero las opciones del formulario podrían venir del backend.
+- [ ] **Theme-aware SVG company logo**: `AppLogoIcon` shows `public/logo.jpeg` (fixed image) and the favicon points to it; temporary for catalog screenshots.
+  - [ ] Put the SVG in `resources/js/components/app-logo-icon.tsx` with `fill="currentColor"` or CSS variables; if multicolor, a light and a dark version.
+  - [ ] Check it in the sidebar (`app-logo.tsx`), mobile header, login, 403/404 and `welcome.tsx`. The colored square around the logo was removed in `app-logo.tsx` and `welcome.tsx`: decide whether it returns.
+  - [ ] Favicon: restore `favicon.ico`, `favicon.svg`, `apple-touch-icon.png` in `app.blade.php` from the new logo (`favicon.svg` may use `prefers-color-scheme`).
+  - [ ] Then delete `public/logo.jpeg` if unused (FEMO PDF also lacks a logo).
+- [ ] **Leftovers from the old unique `documents.sha256`** (now a plain index; the same file may belong to several owners, one copy on disk, download resolves through `Document::visibleIn`): decide what to do with the duplicate-file rejection in `AbsenceRequest`, the `firstOrCreate` in `FemoService` and the "Folio" in `SisatResultSeeder`.
+- [ ] **`risk-control-systems-followup` progress**: `RiskControlSystemsFollowup` counts the current month as due, the schedule totals don't. Decide which is right.
+- [ ] To decide: the CIUO search offers all 4 levels; seeders assign only level 4. Restrict search and validation to level 4?
+- [ ] `EmployeeController::destroy` has no route (dead code).
+- [ ] **User ↔ company assignment**
+  - Done: roles per company with Spatie `teams` (`company_id`, `App\Support\CompanyTeamResolver`); `CurrentCompany::allowed()` = companies where the user has a role (all for `users.is_super_admin`), switching to a non-allowed one is 404. Roles `manager`, `monitor`, `medical` (`App\Enums\CompanyRole`, `RoleSeeder`); `User` helpers `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`. Permission dictionary `config/segsa_permission.php` (`action.resource`), super admin passes everything (`Gate::before`), the UI gets `auth.permissions` (`useCan`, `ProtectedComponent`, `NavItem.permission`). Every `web.php` route has `permission:...` except `current-company.update` and personal settings.
+  - Done: user CRUD at `/users` with companies and roles in one form (super admin → no roles; otherwise at least one company with at least one role). `User::companyRoles()` reads roles across companies. Routes need `read/store/update/destroy.users`, which no role has: only super admins manage users. Super admins cannot demote or delete themselves. Checking super admin wipes their company roles.
+  - [ ] Confirm unrequested grants: `read.sisat` and `read.documents` for all three roles, `read.vulnerability-groups` for the physician.
+  - [ ] Confirm that created users (or users whose email changes) are marked verified, or let them verify themselves.
+  - [ ] Existing users without roles must get at least one company on their next edit.
+  - [ ] To decide: allow users without companies (today the only way to revoke access is deleting the user).
+  - [ ] Who may create, edit and delete companies (`CompanyController`): today anyone with the permission; the list shows all companies.

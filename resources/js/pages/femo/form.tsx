@@ -385,7 +385,7 @@ function FemoForm({
 
             if (!response.ok) {
                 setErrors({
-                    form: 'No se pudo generar el PDF de la evaluación. Inténtalo de nuevo.',
+                    form: 'No se pudieron generar los documentos de la evaluación. Inténtalo de nuevo.',
                 });
                 stepsTopRef.current?.scrollIntoView({ block: 'start' });
 
@@ -395,7 +395,7 @@ function FemoForm({
             downloadBlob(
                 await response.blob(),
                 fileNameFrom(response) ??
-                    `evaluacion-ocupacional-${employee.id_card}.pdf`,
+                    `femo-${employee.id_card}.zip`,
             );
             router.visit(listHref);
         } catch {
@@ -506,7 +506,7 @@ function FemoForm({
                         {isLastStep ? (
                             <Button type="submit" disabled={processing}>
                                 {processing ? <Spinner /> : <Check />}
-                                Generar PDF
+                                Generar documentos
                             </Button>
                         ) : (
                             <Button type="button" onClick={goToNextStep}>

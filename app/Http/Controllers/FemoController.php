@@ -8,6 +8,7 @@ use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\VulnerabilityGroupResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Http\Services\FemoService;
+use App\Http\Services\ZipService;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
@@ -75,10 +76,8 @@ class FemoController extends Controller
     {
         abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
 
-        $document = $this->service->store($employee, $request->validated());
+        $documents = $this->service->store($employee, $request->validated());
 
-        return storage()->download($document->filepath, $document->filename, [
-            'Content-Type' => 'application/pdf',
-        ]);
+        return ZipService::download($documents, "femo-{$employee->id_card}.zip");
     }
 }
