@@ -19,6 +19,17 @@ type DashboardProps = {
     stats?: DashboardStats;
 };
 
+function SectionTitle({ children }: { children: string }) {
+    return (
+        <div className="flex items-center gap-3 pt-2">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                {children}
+            </h2>
+            <div className="h-px flex-1 bg-border" />
+        </div>
+    );
+}
+
 function DashboardSkeleton() {
     return (
         <div className="flex flex-col gap-4">
@@ -56,9 +67,13 @@ export default function Dashboard({
                         <div className="flex flex-col gap-4">
                             <KpiCards stats={stats} />
 
+                            <SectionTitle>Vigilancia de la salud</SectionTitle>
+
                             <FemoCard femo={stats.femo} />
 
                             <AttentionCard attention={stats.attention} />
+
+                            <SectionTitle>Cumplimiento y seguridad</SectionTitle>
 
                             <div className="grid gap-4 lg:grid-cols-2">
                                 <ModuleComplianceChart
@@ -66,6 +81,8 @@ export default function Dashboard({
                                 />
                                 <AccidentsChart accidents={stats.accidents} />
                             </div>
+
+                            <SectionTitle>Población y ausentismo</SectionTitle>
 
                             <div className="grid gap-4 lg:grid-cols-2">
                                 <div className="flex flex-col gap-2">

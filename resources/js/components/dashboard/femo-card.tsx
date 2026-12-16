@@ -36,6 +36,18 @@ function FemoState({
  * in the next months and up to date. The groups do not overlap.
  */
 export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
+    const total = femo.pending + femo.expiring + femo.up_to_date;
+    const share = (count: number) => (total > 0 ? (count / total) * 100 : 0);
+    const segments = [
+        {
+            key: 'up_to_date',
+            count: femo.up_to_date,
+            className: 'bg-emerald-500',
+        },
+        { key: 'expiring', count: femo.expiring, className: 'bg-amber-500' },
+        { key: 'pending', count: femo.pending, className: 'bg-red-500' },
+    ];
+
     return (
         <Card className="gap-4">
             <CardHeader className="flex flex-row items-start justify-between gap-4">
@@ -53,22 +65,53 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                     <ArrowRight className="size-3" />
                 </Link>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-3">
-                <FemoState
-                    label="Pendientes"
-                    count={femo.pending}
-                    className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-                />
-                <FemoState
-                    label={`Por vencer en ${femo.expiring_months} meses`}
-                    count={femo.expiring}
-                    className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
-                />
-                <FemoState
-                    label="Al día"
-                    count={femo.up_to_date}
-                    className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-                />
+            <CardContent className="flex flex-col gap-4">
+                {total > 0 && (
+                    <div className="flex flex-col gap-1.5">
+                        <div className="flex items-baseline justify-between text-sm">
+                            <span className="text-muted-foreground">
+                                Cobertura con evaluación vigente
+                            </span>
+                            <span className="font-semibold tabular-nums">
+                                {`${Math.round(share(femo.up_to_date + femo.expiring))} %`}
+                            </span>
+                        </div>
+                        <div
+                            className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
+                            role="img"
+                            aria-label={`${femo.up_to_date} al día, ${femo.expiring} por vencer, ${femo.pending} pendientes`}
+                        >
+                            {segments
+                                .filter((segment) => segment.count > 0)
+                                .map((segment) => (
+                                    <div
+                                        key={segment.key}
+                                        className={segment.className}
+                                        style={{
+                                            width: `${share(segment.count)}%`,
+                                        }}
+                                    />
+                                ))}
+                        </div>
+                    </div>
+                )}
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <FemoState
+                        label="Pendientes"
+                        count={femo.pending}
+                        className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+                    />
+                    <FemoState
+                        label={`Por vencer en ${femo.expiring_months} meses`}
+                        count={femo.expiring}
+                        className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                    />
+                    <FemoState
+                        label="Al día"
+                        count={femo.up_to_date}
+                        className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                    />
+                </div>
             </CardContent>
         </Card>
     );

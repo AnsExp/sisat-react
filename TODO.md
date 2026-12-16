@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — Visual: dashboard KPI cards with coloured icon tiles and progress bars, FEMO coverage bar, section titles (kept; the hero banner was removed by the user). New welcome page proposal with the hero (`public/images/hero.jpg`, 2400 px copy of the user's `public/hero.jpg`, mirrored, dark gradient): modules, how we work, safeguards, access band. Waiting for the user's opinion; the original `public/hero.jpg` (1.8 MB) is unused.
 - **2026-12-16** — Quick access menu (Ctrl+K): employees and SISAT activities, each by its permission; route `permission:read.employees|read.sisat`; built without `cmdk` (Dialog + own keyboard handling). Suite 472/472.
 - **2026-12-16** — Cédula rule `EcuadorianIdCard` in `EmployeeRequest` (bypassed when local: remove before production, see debt); tests use `validIdCard()` from `tests/Pest.php`. Employee timeline ("Historial" card). Suite 466/466.
 - **2026-12-16** — User moved employee dates into the create migration: `hired_at` (required, replaces `hire_date`; its add migration was deleted) and `fired_at` (replaces `dismissed_at`). Renamed everywhere (older journal lines were rewritten by the rename). Hire date now required in the form and in the CSV import (`fecha_ingreso` column, also DD/MM/AAAA); `EmployeeSeeder` (unused, was missing `birthday`) now sets both dates. Suite 452/452. Local DB needs `migrate:fresh --seed`.
