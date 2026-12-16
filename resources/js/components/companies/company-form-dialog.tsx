@@ -77,7 +77,7 @@ export default function CompanyFormDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
@@ -244,6 +244,131 @@ export default function CompanyFormDialog({
                                 ></Textarea>
                                 <InputError message={errors.address} />
                             </div>
+
+                            <fieldset className="grid gap-4 rounded-lg border p-4">
+                                <legend className="px-1 text-sm font-medium">
+                                    Representante legal
+                                </legend>
+
+                                <Field>
+                                    <FieldLabel htmlFor="ceo-full-name">
+                                        Nombre completo
+                                    </FieldLabel>
+                                    <Input
+                                        id="ceo-full-name"
+                                        name="ceo[full_name]"
+                                        required
+                                        defaultValue={company?.ceo?.full_name ?? ''}
+                                        aria-invalid={
+                                            !!errors['ceo.full_name'] || undefined
+                                        }
+                                        placeholder="Nombres y apellidos"
+                                    />
+                                    <InputError message={errors['ceo.full_name']} />
+                                </Field>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <Field>
+                                        <FieldLabel htmlFor="ceo-id-card">
+                                            Cédula
+                                        </FieldLabel>
+                                        <Input
+                                            id="ceo-id-card"
+                                            name="ceo[id_card]"
+                                            required
+                                            inputMode="numeric"
+                                            maxLength={10}
+                                            defaultValue={company?.ceo?.id_card ?? ''}
+                                            aria-invalid={
+                                                !!errors['ceo.id_card'] ||
+                                                undefined
+                                            }
+                                            placeholder="10 dígitos"
+                                        />
+                                        <InputError
+                                            message={errors['ceo.id_card']}
+                                        />
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor="ceo-position">
+                                            Cargo
+                                        </FieldLabel>
+                                        <Input
+                                            id="ceo-position"
+                                            name="ceo[position]"
+                                            required
+                                            defaultValue={
+                                                company?.ceo?.position ??
+                                                'Gerente general'
+                                            }
+                                            aria-invalid={
+                                                !!errors['ceo.position'] ||
+                                                undefined
+                                            }
+                                        />
+                                        <InputError
+                                            message={errors['ceo.position']}
+                                        />
+                                    </Field>
+                                </div>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <Field>
+                                        <FieldLabel htmlFor="ceo-email">
+                                            Correo (opcional)
+                                        </FieldLabel>
+                                        <Input
+                                            id="ceo-email"
+                                            name="ceo[email]"
+                                            type="email"
+                                            defaultValue={company?.ceo?.email ?? ''}
+                                            aria-invalid={
+                                                !!errors['ceo.email'] ||
+                                                undefined
+                                            }
+                                        />
+                                        <InputError message={errors['ceo.email']} />
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor="ceo-phone">
+                                            Teléfono (opcional)
+                                        </FieldLabel>
+                                        <Input
+                                            id="ceo-phone"
+                                            name="ceo[phone]"
+                                            type="tel"
+                                            maxLength={20}
+                                            defaultValue={company?.ceo?.phone ?? ''}
+                                            aria-invalid={
+                                                !!errors['ceo.phone'] ||
+                                                undefined
+                                            }
+                                        />
+                                        <InputError message={errors['ceo.phone']} />
+                                    </Field>
+                                </div>
+
+                                <Field>
+                                    <FieldLabel htmlFor="ceo-appointed-at">
+                                        Fecha de nombramiento (opcional)
+                                    </FieldLabel>
+                                    <Input
+                                        id="ceo-appointed-at"
+                                        name="ceo[appointed_at]"
+                                        type="date"
+                                        defaultValue={
+                                            company?.ceo?.appointed_at ?? ''
+                                        }
+                                        aria-invalid={
+                                            !!errors['ceo.appointed_at'] ||
+                                            undefined
+                                        }
+                                    />
+                                    <InputError
+                                        message={errors['ceo.appointed_at']}
+                                    />
+                                </Field>
+                            </fieldset>
 
                             <DialogFooter>
                                 <DialogClose asChild>

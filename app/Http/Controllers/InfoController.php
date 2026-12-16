@@ -30,7 +30,7 @@ class InfoController extends Controller
 
         return Inertia::render('info', [
             'company' => CompanyResource::make(
-                $company->load('ciiu')->loadCount(['workspaces', 'employees', 'sisatResults'])
+                $company->load(['ciiu', 'metadata' => fn ($metadata) => $metadata->where('key', Company::CEO_KEY)])->loadCount(['workspaces', 'employees', 'sisatResults'])
             )->resolve(),
             'logo_url' => $this->logoUrl($company),
             'ciius' => Inertia::optional(function () use ($code) {

@@ -33,6 +33,7 @@ class CompanyController extends Controller
             'companies' => Inertia::defer(fn () => CompanyResource::collection(
                 Company::query()
                     ->with('ciiu')
+                    ->withCeo()
                     ->withCount('employees')
                     ->orderBy('name')
                     ->paginate(perPage: config('app.page_limit'), pageName: 'companies_page')

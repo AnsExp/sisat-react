@@ -19,7 +19,7 @@ class CompanyService
         return DB::transaction(function () use ($request) {
             $ciiu = CIIU::findByCode($request->input('ciiu.code'));
 
-            return Company::create([
+            $company = Company::create([
                 'name' => $request->input('name'),
                 'email' => $request->input('email'),
                 'ruc' => $request->input('ruc'),
@@ -27,6 +27,10 @@ class CompanyService
                 'address' => $request->input('address'),
                 'slug' => $this->uniqueSlug($request->input('name')),
             ]);
+
+            $this->saveCeo($company, $request);
+
+            return $company;
         });
     }
 
@@ -43,6 +47,8 @@ class CompanyService
                 'address' => $request->input('address'),
                 'slug' => $this->uniqueSlug($request->input('name'), $company),
             ]);
+
+            $this->saveCeo($company, $request);
 
             return $company;
         });
@@ -72,6 +78,23 @@ class CompanyService
         DB::transaction(function () use ($company) {
             $company->delete();
         });
+    }
+
+    /**
+     * Stores the legal representative in the company metadata (key "ceo").
+     */
+    private function saveCeo(Company $company, Request $request): void
+    {
+        $ceo = $request->input('ceo', []);
+
+        $company->metadata()->updateOrCreate(['key' => Company::CEO_KEY], ['value' => [
+            'full_name' => Str::squish($ceo['full_name']),
+            'id_card' => trim($ceo['id_card']),
+            'position' => Str::squish($ceo['position']),
+            'email' => $ceo['email'] ?? null,
+            'phone' => $ceo['phone'] ?? null,
+            'appointed_at' => $ceo['appointed_at'] ?? null,
+        ]]);
     }
 
     /**

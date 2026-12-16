@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — Company legal representative stored in `company_metadata` key `ceo` (`Company::CEO_KEY`, accessor `ceo`, scope `withCeo()`): full name, cédula (EcuadorianIdCard), position required; email, phone, appointment date optional. Asked in the company form (create, edit, info page), shown in a "Representante legal" card on the info page, seeded. Existing companies have none until edited (the form then requires it). Pending boss: rest of the company record (province/canton, IESS employer number, declared workers).
 - **2026-12-16** — FEMO filter "Por vencer" (`femo=expiring`) with a months selector (`femo_months`, 1–12, default `Employee::FEMO_EXPIRING_MONTHS` = 2, shared with the dashboard); scope `femoExpiring()`. Dashboard FEMO tiles "Pendientes" and "Por vencer" link to the filtered employee list. Next proposed: dashboard pending tray.
 - **2026-12-16** — Five welcome page proposals in `resources/js/pages/welcome.tsx.1` … `.5` (glass card, centred blurred, dark side panel, card with cover, editorial); the user renames the chosen one to `welcome.tsx`. Delete the rest afterwards.
 - **2026-12-16** — Visual: dashboard KPI cards with coloured icon tiles and progress bars, FEMO coverage bar, section titles (kept; the hero banner was removed by the user). Welcome page reduced to the essentials at the user's request (internal users already know the system): split screen, hero image (`public/images/hero.jpg`, 2400 px copy of `public/hero.jpg`) on the left, logo + name + login/dashboard button on the right. Waiting for the user's opinion; the original `public/hero.jpg` (1.8 MB) is unused.
@@ -30,6 +31,8 @@ Newest first. One line per session: what was done and what comes next.
 - **2026-12-15** — Roadmap rebuilt from the Segsa demo. Removed employee vital signs (now per FEMO evaluation). `documents.sha256` no longer unique. Roles and permissions per company.
 
 ## Estimate (2026-12-16)
+
+Revised at the end of 2026-12-16 (very productive day: 19 journal entries, tests 417 → 478; part of it was rework of dismissal and welcome): estimate kept at 8–12 weeks, most likely 8–10 if the pace holds; first production release lowered to 4–5 weeks. Biggest risk: decisions pending from the user's boss (pending tray, next FEMO date, welcome page) and medical/legal review. Re-check after one or two more weeks.
 
 About 8–12 more weeks for everything below, including 1.5–2 weeks of hardening before production. A first production release limited to the essentials (clinical data separation, legal compliance, signed FEMO with certificate) could take 5–6 weeks. Main risks: growing scope, doctor and legal review.
 

@@ -10,6 +10,25 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 /**
+ * Legal representative data as the company form sends it.
+ *
+ * @param  array<string, string|null>  $overrides
+ * @return array<string, string|null>
+ */
+function legalRepresentative(array $overrides = []): array
+{
+    return [
+        'full_name' => 'María  Fernanda Andrade',
+        'id_card' => validIdCard(1),
+        'position' => 'Gerente general',
+        'email' => 'gerencia@acme.com',
+        'phone' => '0991234567',
+        'appointed_at' => '2024-03-01',
+        ...$overrides,
+    ];
+}
+
+/**
  * Creates the given number of companies sharing one CIIU.
  */
 function createCompanies(int $count): void
@@ -87,6 +106,7 @@ test('a company can be created', function () {
         'ciiu' => ['code' => $ciiu->code],
         'email' => 'contacto@acme.com',
         'address' => 'Av. Amazonas',
+        'ceo' => legalRepresentative(),
     ])
         ->assertRedirect(route('companies.index'))
         ->assertSessionHasNoErrors();
@@ -96,7 +116,16 @@ test('a company can be created', function () {
     expect($company->name)->toBe('Acme Industrial')
         ->and($company->slug)->toBe('acme-industrial')
         ->and($company->email)->toBe('contacto@acme.com')
-        ->and($company->ciiu_id)->toBe($ciiu->id);
+        ->and($company->ciiu_id)->toBe($ciiu->id)
+        ->and($company->ceo)->toBe([
+            'full_name' => 'María Fernanda Andrade',
+            'id_card' => validIdCard(1),
+            'position' => 'Gerente general',
+            'email' => 'gerencia@acme.com',
+            'phone' => '0991234567',
+            'appointed_at' => '2024-03-01',
+        ])
+        ->and($company->metadata()->where('key', 'ceo')->count())->toBe(1);
 });
 
 test('a company slug is unique even when names produce the same slug', function () {
@@ -110,6 +139,7 @@ test('a company slug is unique even when names produce the same slug', function 
         'ruc' => '1790012345002',
         'ciiu' => ['code' => $ciiu->code],
         'email' => 'ventas@acme.com',
+        'ceo' => legalRepresentative(),
     ])->assertSessionHasNoErrors();
 
     expect(Company::where('name', 'ACME!')->value('slug'))->toBe('acme-2');
@@ -144,6 +174,7 @@ test('a company can be updated and keeps its slug when the name does not change'
             'ciiu' => ['code' => $ciiu->code],
             'email' => 'nuevo@empresa.com',
             'address' => 'Av. Amazonas',
+            'ceo' => legalRepresentative(),
         ])
         ->assertRedirect(route('companies.index'))
         ->assertSessionHasNoErrors();
@@ -154,6 +185,89 @@ test('a company can be updated and keeps its slug when the name does not change'
         ->and($company->ruc)->toBe('1790012345001')
         ->and($company->email)->toBe('nuevo@empresa.com')
         ->and($company->address)->toBe('Av. Amazonas');
+});
+
+test('updating a company replaces its legal representative instead of adding another', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanies(1);
+    $company = Company::sole();
+    $payload = ['name' => $company->name, 'ruc' => $company->ruc, 'ciiu' => ['code' => 'A0111'], 'email' => 'uno@empresa.com'];
+
+    $this->put(route('companies.update', $company), [...$payload, 'ceo' => legalRepresentative()])->assertSessionHasNoErrors();
+    $this->put(route('companies.update', $company->fresh()), [...$payload, 'ceo' => legalRepresentative([
+        'full_name' => 'Jorge Salazar',
+        'id_card' => validIdCard(2),
+        'email' => null,
+        'phone' => null,
+        'appointed_at' => null,
+    ])])->assertSessionHasNoErrors();
+
+    expect($company->metadata()->where('key', 'ceo')->count())->toBe(1)
+        ->and($company->fresh()->ceo)->toMatchArray([
+            'full_name' => 'Jorge Salazar',
+            'id_card' => validIdCard(2),
+            'email' => null,
+            'phone' => null,
+            'appointed_at' => null,
+        ]);
+});
+
+test('the legal representative of the current company is updated from the info page', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanies(1);
+    $company = Company::sole();
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->put(route('info.update'), [
+            'name' => 'Empresa 01',
+            'ruc' => $company->ruc,
+            'ciiu' => ['code' => 'A0111'],
+            'email' => 'uno@empresa.com',
+            'ceo' => legalRepresentative(),
+        ])
+        ->assertRedirect(route('info.show'))
+        ->assertSessionHasNoErrors();
+
+    expect($company->fresh()->ceo['full_name'])->toBe('María Fernanda Andrade');
+});
+
+test('a company requires a valid legal representative', function (array $ceo, array $errors) {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanies(1);
+
+    $this->post(route('companies.store'), [
+        'name' => 'Acme',
+        'ruc' => '1790012345001',
+        'ciiu' => ['code' => 'A0111'],
+        'email' => 'contacto@acme.com',
+        'ceo' => $ceo,
+    ])->assertSessionHasErrors($errors);
+
+    expect(Company::count())->toBe(1);
+})->with([
+    'missing' => [[], ['ceo.full_name', 'ceo.id_card', 'ceo.position']],
+    'invalid id card' => [legalRepresentative(['id_card' => '1234567890']), ['ceo.id_card' => 'La cédula no es válida.']],
+    'invalid email' => [legalRepresentative(['email' => 'no-es-correo']), ['ceo.email']],
+    'future appointment' => [legalRepresentative(['appointed_at' => '2999-01-01']), ['ceo.appointed_at']],
+]);
+
+test('the company list and info page show the legal representative', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanies(2);
+    $company = Company::where('slug', 'empresa-1')->sole();
+    $company->metadata()->create(['key' => Company::CEO_KEY, 'value' => ['full_name' => 'Jorge Salazar', 'id_card' => validIdCard(2), 'position' => 'Gerente', 'email' => null, 'phone' => null, 'appointed_at' => null]]);
+
+    $this->get(route('companies.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('companies.data.0.ceo.full_name', 'Jorge Salazar')
+                ->where('companies.data.1.ceo', null)
+            )
+        );
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->get(route('info.show'))
+        ->assertInertia(fn (Assert $page) => $page->where('company.ceo.full_name', 'Jorge Salazar'));
 });
 
 test('a company can not take the email of another company', function () {

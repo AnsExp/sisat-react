@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +31,9 @@ class Company extends Model
 {
     /** Metadata key where the logo is stored. */
     public const LOGO_KEY = 'logo';
+
+    /** Metadata key where the legal representative is stored. */
+    public const CEO_KEY = 'ceo';
 
     /**
      * Summary of workspaces
@@ -83,6 +88,29 @@ class Company extends Model
     protected function logo(): Attribute
     {
         return Attribute::get(fn () => $this->metadata()->where('key', self::LOGO_KEY)->first()?->value);
+    }
+
+    /**
+     * Legal representative of the company, if registered. Uses the loaded
+     * metadata when there is (see withCeo()), to avoid a query per company.
+     *
+     * @return Attribute<array{full_name: string, id_card: string, position: string, email: string|null, phone: string|null, appointed_at: string|null}|null, never>
+     */
+    protected function ceo(): Attribute
+    {
+        return Attribute::get(fn () => ($this->relationLoaded('metadata')
+            ? $this->metadata->firstWhere('key', self::CEO_KEY)
+            : $this->metadata()->where('key', self::CEO_KEY)->first()
+        )?->value);
+    }
+
+    /**
+     * Loads the metadata of the legal representative with the companies.
+     */
+    #[Scope]
+    protected function withCeo(Builder $query): void
+    {
+        $query->with(['metadata' => fn ($metadata) => $metadata->where('key', self::CEO_KEY)]);
     }
 
     public static function findBySlug(string $slug)

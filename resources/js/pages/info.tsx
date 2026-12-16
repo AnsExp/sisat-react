@@ -9,6 +9,8 @@ import {
     Mail,
     MapPin,
     Pen,
+    Phone,
+    UserRound,
     Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -343,6 +345,55 @@ export default function Info({ company, logo_url }: ShowProps) {
                                 <p className="text-sm text-muted-foreground">
                                     La empresa no tiene una actividad CIIU
                                     asignada.
+                                </p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="lg:col-span-3">
+                        <CardHeader>
+                            <CardTitle>Representante legal</CardTitle>
+                            <CardDescription>
+                                Persona que responde legalmente por la empresa
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {company.ceo ? (
+                                <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                    <DetailItem
+                                        icon={UserRound}
+                                        label="Nombre"
+                                    >
+                                        {company.ceo.full_name}
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                            {company.ceo.position}
+                                        </span>
+                                    </DetailItem>
+                                    <DetailItem icon={Hash} label="Cédula">
+                                        <span className="tabular-nums">
+                                            {company.ceo.id_card}
+                                        </span>
+                                    </DetailItem>
+                                    <DetailItem
+                                        icon={CalendarClock}
+                                        label="Fecha de nombramiento"
+                                    >
+                                        {(company.ceo.appointed_at &&
+                                            formatDate(
+                                                `${company.ceo.appointed_at}T00:00:00`,
+                                            )) || <EmptyValue />}
+                                    </DetailItem>
+                                    <DetailItem icon={Mail} label="Correo">
+                                        {company.ceo.email ?? <EmptyValue />}
+                                    </DetailItem>
+                                    <DetailItem icon={Phone} label="Teléfono">
+                                        {company.ceo.phone ?? <EmptyValue />}
+                                    </DetailItem>
+                                </dl>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    No hay un representante legal registrado.
+                                    Edita la empresa para agregarlo.
                                 </p>
                             )}
                         </CardContent>

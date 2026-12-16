@@ -92,6 +92,17 @@ class CompanySeeder extends Seeder
                         'ciiu_id' => $ciiuId,
                     ]
                 );
+                $company->metadata()->create([
+                    'key' => Company::CEO_KEY,
+                    'value' => [
+                        'full_name' => fake()->name(),
+                        'id_card' => fake()->numerify('17########'),
+                        'position' => fake()->randomElement(['Gerente general', 'Presidente ejecutivo', 'Representante legal']),
+                        'email' => fake()->safeEmail(),
+                        'phone' => fake()->numerify('09########'),
+                        'appointed_at' => fake()->dateTimeBetween('-8 years', '-1 month')->format('Y-m-d'),
+                    ],
+                ]);
                 $positionsIndex = [];
                 foreach ($this->departments as $department => $positions) {
                     $workspace = Workspace::create([

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\EcuadorianIdCard;
 use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,6 +37,13 @@ class CompanyRequest extends FormRequest
             'ruc' => ['required', 'string', 'max:13'],
             'address' => ['nullable', 'string', 'max:500'],
             'email' => ['required', 'string', 'email', Rule::unique('companies', 'email')->ignore($company)],
+
+            'ceo.full_name' => ['required', 'string', 'max:255'],
+            'ceo.id_card' => ['required', 'string', new EcuadorianIdCard],
+            'ceo.position' => ['required', 'string', 'max:100'],
+            'ceo.email' => ['nullable', 'string', 'email', 'max:255'],
+            'ceo.phone' => ['nullable', 'string', 'max:20'],
+            'ceo.appointed_at' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ];
     }
 
@@ -65,6 +73,16 @@ class CompanyRequest extends FormRequest
             'email.string' => 'El correo electrónico debe ser una cadena de texto.',
             'email.email' => 'El correo electrónico debe tener un formato válido.',
             'email.unique' => 'Este correo electrónico ya está registrado en otra empresa.',
+
+            'ceo.full_name.required' => 'El nombre del representante legal es obligatorio.',
+            'ceo.full_name.max' => 'El nombre del representante legal no debe exceder los :max caracteres.',
+            'ceo.id_card.required' => 'La cédula del representante legal es obligatoria.',
+            'ceo.position.required' => 'El cargo del representante legal es obligatorio.',
+            'ceo.position.max' => 'El cargo no debe exceder los :max caracteres.',
+            'ceo.email.email' => 'El correo del representante legal debe tener un formato válido.',
+            'ceo.phone.max' => 'El teléfono no debe exceder los :max caracteres.',
+            'ceo.appointed_at.date_format' => 'La fecha de nombramiento no es válida.',
+            'ceo.appointed_at.before_or_equal' => 'La fecha de nombramiento no puede ser futura.',
         ];
     }
 }
