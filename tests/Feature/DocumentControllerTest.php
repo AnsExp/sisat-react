@@ -39,6 +39,7 @@ function documentEmployee(Company $company): Employee
         'last_name' => 'Pérez',
         'id_card' => sprintf('%010d', $company->id),
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $company->id,
     ]);
 }

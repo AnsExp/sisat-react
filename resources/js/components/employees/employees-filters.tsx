@@ -92,7 +92,8 @@ export default function EmployeesFilters({
         filters.gender !== null ||
         filters.min_age !== null ||
         filters.max_age !== null ||
-        filters.femo !== null;
+        filters.femo !== null ||
+        filters.status !== null;
 
     const clearFilters = () => {
         setSearch('');
@@ -107,6 +108,7 @@ export default function EmployeesFilters({
             min_age: null,
             max_age: null,
             femo: null,
+            status: null,
         });
     };
 
@@ -221,6 +223,27 @@ export default function EmployeesFilters({
                                 {option.label}
                             </SelectItem>
                         ))}
+                    </SelectContent>
+                </Select>
+
+                <Select
+                    value={filters.status ?? 'working'}
+                    onValueChange={(value) =>
+                        onChange({
+                            ...filters,
+                            status: value === 'dismissed' ? 'dismissed' : null,
+                        })
+                    }
+                >
+                    <SelectTrigger
+                        className="w-full lg:w-36"
+                        aria-label="Estado del empleado"
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="working">Activos</SelectItem>
+                        <SelectItem value="dismissed">Despedidos</SelectItem>
                     </SelectContent>
                 </Select>
 

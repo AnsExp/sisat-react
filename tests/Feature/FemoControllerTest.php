@@ -35,6 +35,7 @@ function createFemoCompany(string $slug, string $name, array $firstNames): Compa
             'last_name' => 'Pérez',
             'id_card' => sprintf('%010d', $company->id * 1000 + $index),
             'birthday' => '1990-01-01',
+            'hired_at' => '2020-01-01',
             'company_id' => $company->id,
             'ciuo_id' => $ciuo->id,
         ]);
@@ -176,12 +177,12 @@ test('the femo form receives the ciuo of the employee and no stored vital signs'
 test('the femo form receives the hire date of the employee and the professional code of the user', function () {
     $this->actingAs(User::factory()->superAdmin()->create(['name' => 'Dra. Ruiz', 'professional_code' => 'MSP-7654321']));
     $employee = femoEmployee();
-    $employee->update(['hire_date' => '2018-04-02']);
+    $employee->update(['hired_at' => '2018-04-02']);
 
     $this->get(route('femo.form', $employee))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('employee.hire_date', '2018-04-02')
+            ->where('employee.hired_at', '2018-04-02')
             ->where('auth.user.name', 'Dra. Ruiz')
             ->where('auth.user.professional_code', 'MSP-7654321')
         );

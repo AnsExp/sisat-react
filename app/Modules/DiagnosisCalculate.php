@@ -20,13 +20,14 @@ abstract class DiagnosisCalculate implements ActivityItem
 
     public function calculate(Company $company, SisatActivity $activity)
     {
-        $total = $company->employees()->count();
+        $total = $company->employees()->working()->count();
 
         if ($total === 0) {
             return 0;
         }
 
         $diagnosed = $company->employees()
+            ->working()
             ->whereHas('documents', fn (Builder $query) => $query->currentDiagnosis($this->key()))
             ->count();
 

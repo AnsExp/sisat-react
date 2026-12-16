@@ -21,9 +21,23 @@ function formatDay(date: string): string {
 /**
  * FEMO status of an employee: the aptitude of the last evaluation and the
  * date the next one is due, in red once it is pending. Needs the employee
- * loaded with its last FEMO date (withLastFemo / loadLastFemo).
+ * loaded with its last FEMO date (withLastFemo / loadLastFemo). A dismissed
+ * employee has no evaluation due: the date of dismissal shows instead.
  */
 export default function FemoStatus({ employee }: { employee: Employee }) {
+    if (employee.fired_at) {
+        return (
+            <div className="flex flex-col items-start gap-1">
+                <Badge variant="outline" className="text-muted-foreground">
+                    Despedido
+                </Badge>
+                <span className="text-xs text-muted-foreground">
+                    el {formatDay(employee.fired_at)}
+                </span>
+            </div>
+        );
+    }
+
     if (!employee.last_femo_at || !employee.next_femo_at) {
         return (
             <div className="flex flex-col items-start gap-1">

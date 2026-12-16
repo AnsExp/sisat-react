@@ -39,7 +39,7 @@ enum CompanyCategory
 
     public static function fromCompany(Company $company)
     {
-        $employeesCount = $company->employees()->count();
+        $employeesCount = $company->employees()->working()->count();
         $riskLevel = $company->ciiu?->level;
 
         $isMediumOrHigh = \in_array($riskLevel, [RiskLevel::MEDIUM, RiskLevel::HIGH], true);

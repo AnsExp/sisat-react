@@ -121,7 +121,7 @@ class CompanySeeder extends Seeder
                         'email' => fake()->email(),
                         'phone' => fake()->phoneNumber(),
                         'birthday' => $birthday->toDateString(),
-                        'hire_date' => fake()->dateTimeBetween(max($birthday->copy()->addYears(18), Carbon::parse('2010-01-01')), 'now')->format('Y-m-d'),
+                        'hired_at' => fake()->dateTimeBetween(max($birthday->copy()->addYears(18), Carbon::parse('2010-01-01')), 'now')->format('Y-m-d'),
                         'id_card' => fake()->numerify('##########'),
                         'position_id' => $currentPosition->id,
                         'workspace_id' => $currentPosition->workspace->id,

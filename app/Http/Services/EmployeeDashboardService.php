@@ -70,12 +70,13 @@ class EmployeeDashboardService
     {
         $vulnerabilities = EmployeeVulnerability::query()
             ->active()
-            ->whereIn('employee_id', $company->employees()->select('id'))
+            ->whereIn('employee_id', $company->employees()->working()->select('id'))
             ->get(['employee_id', 'vulnerability_group_id'])
             ->groupBy('employee_id')
             ->map(fn (Collection $rows): array => $rows->pluck('vulnerability_group_id')->map(fn ($id): int => (int) $id)->unique()->values()->all());
 
         return $company->employees()
+            ->working()
             ->get(['id', 'workspace_id', 'position_id', 'gender', 'birthday'])
             ->map(fn (Employee $employee): array => [
                 'workspace_id' => $employee->workspace_id === null ? null : (int) $employee->workspace_id,

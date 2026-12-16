@@ -56,6 +56,7 @@ class WorkersBoardData implements ActivityData
             'counts' => Inertia::defer(fn () => $this->counts($company, $activity, $config), 'board'),
             'workers' => Inertia::defer(fn () => $this->workers($company, $activity, $config, $filter, $search), 'board'),
             'employees' => Inertia::defer(fn () => $company->employees()
+                ->working()
                 ->orderBy('first_name')
                 ->orderBy('last_name')
                 ->get()
@@ -87,6 +88,7 @@ class WorkersBoardData implements ActivityData
     private function employees(Company $company, array $config, Collection $records): Collection
     {
         return $company->employees()
+            ->working()
             ->with(['position', 'workspace'])
             ->when($config['population'], fn ($query) => $query->whereIn('id', $records->keys()))
             ->orderBy('first_name')

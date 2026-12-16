@@ -62,7 +62,9 @@ export type Employee = {
     full_name: string;
     id_card: string;
     birthday: string | null;
-    hire_date: string | null;
+    hired_at: string;
+    /** Day the employee was dismissed; null while they work in the company. */
+    fired_at: string | null;
     phone: string | null;
     email: string | null;
     gender: Gender | null;
@@ -107,6 +109,8 @@ export type EmployeeFilters = {
     min_age: number | null;
     max_age: number | null;
     femo: FemoFilter | null;
+    /** Dismissed employees instead of the ones working (null). */
+    status: 'dismissed' | null;
     sort: EmployeeSort;
     direction: SortDirection;
 };

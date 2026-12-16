@@ -257,8 +257,8 @@ test('the brigades are entered in the activity', function () {
 
 test('the first response training is registered by worker', function () {
     $activity = emergencyActivity('first-response-training');
-    $employee = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'company_id' => $this->company->id]);
-    Employee::forceCreate(['first_name' => 'Luis', 'last_name' => 'Mora', 'id_card' => '0102030406', 'birthday' => '1990-01-01', 'company_id' => $this->company->id]);
+    $employee = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id]);
+    Employee::forceCreate(['first_name' => 'Luis', 'last_name' => 'Mora', 'id_card' => '0102030406', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id]);
     SisatResult::forceCreate(['company_id' => $this->company->id, 'sisat_activity_id' => $activity->id, 'data' => [
         'employee' => ['id' => $employee->id], 'date' => '2026-06-01', 'state' => 'entrenado',
         'fields' => ['primera_respuesta' => 'Entrenado', 'primeros_auxilios_psicologicos' => 'Entrenado'],

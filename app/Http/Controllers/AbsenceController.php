@@ -160,6 +160,7 @@ class AbsenceController extends Controller
 
             return EmployeeResource::collection(
                 $company->employees()
+                    ->working()
                     ->search($term)
                     ->with(['workspace', 'position'])
                     ->orderBy('first_name')

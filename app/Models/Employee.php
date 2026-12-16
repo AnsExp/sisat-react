@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Enums\Gender;
 use App\Enums\WorkAptitude;
 use App\Http\Services\FemoService;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -21,7 +23,7 @@ use Illuminate\Support\Str;
  * @property string|null $second_last_name
  * @property string $id_card
  * @property Carbon $birthday
- * @property Carbon|null $hire_date
+ * @property Carbon|null $hired_at
  * @property string|null $phone
  * @property string|null $email
  * @property Gender|null $gender
@@ -34,12 +36,16 @@ use Illuminate\Support\Str;
  * @property int $ciuo_id
  * @property Ciuo $ciuo
  * @property Company $company
+ * @property Carbon|null $fired_at Day the employee was dismissed; null while they work in the company.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  */
-#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'hire_date', 'phone', 'email', 'gender', 'work_aptitude', 'company_id', 'workspace_id', 'position_id', 'ciuo_id'])]
+#[Fillable(['key', 'first_name', 'second_first_name', 'last_name', 'second_last_name', 'id_card', 'birthday', 'hired_at', 'phone', 'email', 'gender', 'work_aptitude', 'company_id', 'workspace_id', 'position_id', 'ciuo_id', 'fired_at'])]
 class Employee extends Model
 {
+    use SoftDeletes;
+
     /**
      * Every employee gets its key when created, wherever it comes from
      * (form, import, seeders), unless one is given.
@@ -56,7 +62,8 @@ class Employee extends Model
         return [
             'gender' => Gender::class,
             'birthday' => 'datetime:Y-m-d',
-            'hire_date' => 'date',
+            'hired_at' => 'date',
+            'fired_at' => 'date',
             'work_aptitude' => WorkAptitude::class,
         ];
     }
@@ -72,6 +79,42 @@ class Employee extends Model
      * A FEMO evaluation is current while it is less than a year old: from
      * this moment on, an older one is pending.
      */
+    /**
+     * Employees who work in the company today: not dismissed. Lists and
+     * current metrics use it; dismissed employees keep their record and
+     * history.
+     */
+    #[Scope]
+    protected function working(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('fired_at'));
+    }
+
+    /**
+     * Employees who worked in the company on some day from the date on,
+     * for the metrics of a period: the ones working today and the ones
+     * dismissed on that day or later.
+     */
+    #[Scope]
+    protected function employedFrom(Builder $query, CarbonInterface $date): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereNull($query->qualifyColumn('fired_at'))
+            ->orWhereDate($query->qualifyColumn('fired_at'), '>=', $date->toDateString()));
+    }
+
+    /**
+     * Working or dismissed employees, as the list filter asks; working by
+     * default.
+     */
+    #[Scope]
+    protected function status(Builder $query, ?string $status): void
+    {
+        $status === 'dismissed'
+            ? $query->whereNotNull($query->qualifyColumn('fired_at'))
+            : $query->working();
+    }
+
     public static function femoValidSince(): Carbon
     {
         return now()->subYear();
@@ -160,7 +203,7 @@ class Employee extends Model
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {
-        $query->search($filters['search']);
+        $query->search($filters['search'])->status($filters['status'] ?? null);
 
         $query
             ->when($filters['workspace_id'], fn (Builder $query, int $workspaceId) => $query->where('workspace_id', $workspaceId))

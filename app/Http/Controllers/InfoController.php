@@ -43,7 +43,7 @@ class InfoController extends Controller
                 return PositionResource::collection(Workspace::find($request->input('worskpace_id'))->positions()->orderBy('name')->get())->resolve();
             }),
             'employees' => Inertia::optional(function () use ($company) {
-                return EmployeeResource::collection($company->employees()->orderBy('first_name')->get())->resolve();
+                return EmployeeResource::collection($company->employees()->working()->orderBy('first_name')->get())->resolve();
             }),
         ]);
     }

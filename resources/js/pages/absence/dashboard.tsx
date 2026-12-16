@@ -286,6 +286,8 @@ export default function Dashboard({ filters, stats }: DashboardProps) {
                                                 <span className="block text-xs text-muted-foreground">
                                                     {employee.workspace ??
                                                         'Sin área'}
+                                                    {employee.dismissed &&
+                                                        ' · Despedido'}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums">

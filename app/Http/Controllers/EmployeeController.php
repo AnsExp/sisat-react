@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DismissEmployeeRequest;
 use App\Http\Requests\EmployeeImportRequest;
 use App\Http\Requests\EmployeeListRequest;
 use App\Http\Requests\EmployeeRequest;
@@ -21,6 +22,7 @@ use App\Models\Ciuo;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
@@ -217,15 +219,31 @@ class EmployeeController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Dismisses the employee: they leave the company's list and metrics,
+     * and keep their record.
      */
-    public function destroy(Employee $employee)
+    public function dismiss(DismissEmployeeRequest $request, Employee $employee): RedirectResponse
     {
-        $company = $employee->company;
-        $this->service->destroy($employee);
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$employee->display_name()} fue eliminado."]);
+        $this->service->dismiss($employee, $request->validated('fired_at'));
 
-        return to_route('employees.index');
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$employee->display_name()} fue despedido de la empresa."]);
+
+        return to_route('employees.show', $employee);
+    }
+
+    /**
+     * Readmits a dismissed employee: they work in the company again.
+     */
+    public function readmit(Request $request, Employee $employee): RedirectResponse
+    {
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
+
+        $this->service->readmit($employee);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$employee->display_name()} fue readmitido en la empresa."]);
+
+        return to_route('employees.show', $employee);
     }
 }

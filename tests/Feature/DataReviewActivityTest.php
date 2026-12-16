@@ -37,6 +37,7 @@ beforeEach(function () {
         'last_name' => 'Pérez',
         'id_card' => '0102030405',
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $this->company->id,
     ]);
 });
@@ -111,6 +112,7 @@ test('a case can not be registered for an employee of another company', function
         'last_name' => 'Mora',
         'id_card' => '0999999999',
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $this->otherCompany->id,
     ]);
 

@@ -38,6 +38,7 @@ class FemoController extends Controller
             'data' => Inertia::defer(fn () => EmployeeResource::collection(
                 $company
                     ->employees()
+                    ->working()
                     ->with(['workspace', 'position'])
                     ->withLastFemo()
                     ->filter($filters)

@@ -41,6 +41,7 @@ function createAbsenceEmployee(Company $company, string $firstName, ?Workspace $
         'last_name' => 'Pérez',
         'id_card' => sprintf('%010d', $sequence),
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $company->id,
         'workspace_id' => $workspace?->id,
     ]);
@@ -488,4 +489,24 @@ test('the dashboard shows the current year up to today without a valid period', 
         );
 
     expect(absenceDashboardStats()['summary']['medical_rate'])->toBeNull();
+});
+
+test('the absence dashboard counts the employees dismissed during the period, not before', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createAbsenceCompany('alfa', 'Alfa');
+    createAbsenceEmployee($company, 'Ana');
+    $luis = createAbsenceEmployee($company, 'Luis');
+    createAbsence($luis, '2026-06-01', '2026-06-03');
+    $luis->update(['fired_at' => '2026-07-15']);
+    $marta = createAbsenceEmployee($company, 'Marta');
+    createAbsence($marta, '2025-11-03', '2025-11-04');
+    $marta->update(['fired_at' => '2025-12-20']);
+
+    $stats = absenceDashboardStats(['from' => '2026-01-01', 'to' => '2026-12-14']);
+
+    expect($stats['summary']['employees_total'])->toBe(2)
+        ->and($stats['summary']['lost_days'])->toBe(3)
+        ->and($stats['employees'][0])->toMatchArray(['full_name' => 'Luis Pérez', 'dismissed' => true]);
+
+    expect(absenceDashboardStats(['from' => '2025-11-01', 'to' => '2025-11-30'])['summary']['employees_total'])->toBe(3);
 });

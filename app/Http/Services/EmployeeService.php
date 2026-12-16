@@ -47,7 +47,7 @@ class EmployeeService
             'second_last_name' => $request->input('second_last_name'),
             'id_card' => $request->input('id_card'),
             'birthday' => $request->input('birthday'),
-            'hire_date' => $request->input('hire_date'),
+            'hired_at' => $request->input('hired_at'),
             'phone' => $request->input('phone'),
             'email' => $request->input('email'),
             'gender' => $request->input('gender'),
@@ -101,10 +101,20 @@ class EmployeeService
         });
     }
 
-    public function destroy(Employee $employee): void
+    /**
+     * Dismisses the employee on the given day: they leave the company's
+     * list and metrics, and keep their record and history.
+     */
+    public function dismiss(Employee $employee, string $dismissedAt): void
     {
-        DB::transaction(function () use ($employee) {
-            $employee->delete();
-        });
+        $employee->update(['fired_at' => $dismissedAt]);
+    }
+
+    /**
+     * Readmits a dismissed employee: they work in the company again.
+     */
+    public function readmit(Employee $employee): void
+    {
+        $employee->update(['fired_at' => null]);
     }
 }

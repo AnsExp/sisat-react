@@ -241,14 +241,15 @@ export default function EmployeeFormDialog({
                                     </FieldLabel>
                                     <Input
                                         id="employee-hire-date"
-                                        name="hire_date"
+                                        name="hired_at"
                                         type="date"
-                                        defaultValue={employee?.hire_date ?? ''}
+                                        required
+                                        defaultValue={employee?.hired_at ?? ''}
                                         aria-invalid={
-                                            !!errors.hire_date || undefined
+                                            !!errors.hired_at || undefined
                                         }
                                     />
-                                    <InputError message={errors.hire_date} />
+                                    <InputError message={errors.hired_at} />
                                 </Field>
 
                                 <Field>

@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->otherCompany = Company::forceCreate(['name' => 'Zeta', 'slug' => 'zeta', 'ruc' => '0000000000002', 'ciiu_id' => $ciiu->id]);
     $this->module = SisatModule::forceCreate(['name' => 'Registros', 'slug' => 'records-maintenance']);
     [$this->employee] = array_map(fn (string $name, string $idCard) => Employee::forceCreate([
-        'first_name' => $name, 'last_name' => 'Pérez', 'id_card' => $idCard, 'birthday' => '1990-01-01', 'company_id' => $this->company->id,
+        'first_name' => $name, 'last_name' => 'Pérez', 'id_card' => $idCard, 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id,
     ]), ['Ana', 'Luis'], ['0102030405', '0102030406']);
 });
 

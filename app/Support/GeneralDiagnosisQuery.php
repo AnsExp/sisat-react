@@ -39,6 +39,7 @@ final class GeneralDiagnosisQuery
     {
         return $this->company
             ->employees()
+            ->working()
             ->getQuery()
             ->select('employees.*')
             ->leftJoinSub($this->latestResults(), 'latest', 'latest.employee_id', '=', 'employees.id')
@@ -72,6 +73,7 @@ final class GeneralDiagnosisQuery
 
         $row = $this->company
             ->employees()
+            ->working()
             ->getQuery()
             ->leftJoinSub($this->latestResults(), 'latest', 'latest.employee_id', '=', 'employees.id')
             ->selectRaw('COUNT(*) AS total')

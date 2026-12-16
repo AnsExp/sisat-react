@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::get('/', [EmployeeController::class, 'index'])->name('employees.index')->middleware('permission:read.employees');
         Route::post('/', [EmployeeController::class, 'store'])->name('employees.store')->middleware('permission:store.employees');
         Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update')->middleware('permission:update.employees');
+        Route::post('/{employee:key}/dismiss', [EmployeeController::class, 'dismiss'])->name('employees.dismiss')->middleware('permission:destroy.employees');
+        Route::post('/{employee:key}/readmit', [EmployeeController::class, 'readmit'])->name('employees.readmit')->middleware('permission:destroy.employees');
         Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability')->middleware('permission:update.employee-vulnerabilities');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import')->middleware('permission:import.employees');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard')->middleware('permission:dashboard.employees');

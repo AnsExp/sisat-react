@@ -33,7 +33,7 @@ class ModuleChecker
             return self::$activityCache[$companyKey][$activityKey];
         }
 
-        $employeeCount = $company->employees()->count();
+        $employeeCount = $company->employees()->working()->count();
         $companyLevel = $company->ciiu->level->value;
 
         foreach ($activity->rules ?? [] as $rule) {

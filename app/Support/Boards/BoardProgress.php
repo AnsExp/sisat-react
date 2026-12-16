@@ -55,7 +55,7 @@ final class BoardProgress
         $ok = array_key_first($config['states']);
         $done = $records->where('data.state', $ok)->count();
 
-        return [$done, $config['population'] ? $records->count() : $company->employees()->count()];
+        return [$done, $config['population'] ? $records->count() : $company->employees()->working()->count()];
     }
 
     /**

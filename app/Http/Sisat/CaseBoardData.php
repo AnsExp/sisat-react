@@ -125,6 +125,7 @@ class CaseBoardData implements ActivityData
     private function employees(Company $company): Collection
     {
         return $company->employees()
+            ->working()
             ->orderBy('first_name')
             ->orderBy('last_name')
             ->get()

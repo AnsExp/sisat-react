@@ -28,8 +28,8 @@ beforeEach(function () {
     $this->otherCompany = Company::forceCreate(['name' => 'Zeta', 'slug' => 'zeta', 'ruc' => '0000000000002', 'ciiu_id' => $ciiu->id]);
     $this->module = SisatModule::forceCreate(['name' => 'Comunicación y capacitación', 'slug' => 'communication-training']);
 
-    $this->ana = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'company_id' => $this->company->id]);
-    $this->luis = Employee::forceCreate(['first_name' => 'Luis', 'last_name' => 'Mora', 'id_card' => '0102030406', 'birthday' => '1990-01-01', 'company_id' => $this->company->id]);
+    $this->ana = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id]);
+    $this->luis = Employee::forceCreate(['first_name' => 'Luis', 'last_name' => 'Mora', 'id_card' => '0102030406', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id]);
 });
 
 afterEach(fn () => Carbon::setTestNow());
@@ -106,7 +106,7 @@ test('registering an employee again keeps the previous record in its history', f
 
 test('the record of an employee follows the configuration of the board', function (array $payload, string $field) {
     $activity = createCommunicationActivity($this->module, 'risk-communication-worker');
-    $foreign = Employee::forceCreate(['first_name' => 'Eva', 'last_name' => 'Sol', 'id_card' => '0999999999', 'birthday' => '1990-01-01', 'company_id' => $this->otherCompany->id]);
+    $foreign = Employee::forceCreate(['first_name' => 'Eva', 'last_name' => 'Sol', 'id_card' => '0999999999', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->otherCompany->id]);
 
     $this->post(route('sisat.result', [$this->module, $activity]), [
         'employee' => ['id' => $this->ana->id], 'date' => '2026-06-01', 'state' => 'informado',

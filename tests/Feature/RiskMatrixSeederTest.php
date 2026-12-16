@@ -35,6 +35,7 @@ function createSeededRiskCompany(string $slug, RiskLevel $level, int $employees)
             'last_name' => (string) $number,
             'id_card' => sprintf('%s%04d', substr((string) crc32($slug), 0, 6), $number),
             'birthday' => '1990-01-01',
+            'hired_at' => '2020-01-01',
             'company_id' => $company->id,
             'workspace_id' => $workspace->id,
             'position_id' => $position->id,

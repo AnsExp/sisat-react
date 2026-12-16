@@ -45,6 +45,7 @@ function createPresentationCompany(): Company
             'last_name' => "Número {$number}",
             'id_card' => sprintf('%010d', $number),
             'birthday' => '1990-01-01',
+            'hired_at' => '2020-01-01',
             'gender' => $number % 3 === 0 ? 'female' : 'male',
             'company_id' => $company->id,
             'workspace_id' => $position->workspace_id,

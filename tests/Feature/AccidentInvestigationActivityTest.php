@@ -34,7 +34,7 @@ beforeEach(function () {
         'responsable' => WorkStaff::SECURITY_MONITOR,
         'rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['low']]],
     ]);
-    $this->employee = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'company_id' => $this->company->id]);
+    $this->employee = Employee::forceCreate(['first_name' => 'Ana', 'last_name' => 'Pérez', 'id_card' => '0102030405', 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $this->company->id]);
 });
 
 afterEach(fn () => Carbon::setTestNow());

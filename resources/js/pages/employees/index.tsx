@@ -61,7 +61,9 @@ function hasActiveFilters(filters: EmployeeFilters): boolean {
         filters.position_id !== null ||
         filters.gender !== null ||
         filters.min_age !== null ||
-        filters.max_age !== null
+        filters.max_age !== null ||
+        filters.femo !== null ||
+        filters.status !== null
     );
 }
 

@@ -46,6 +46,7 @@ function createDashboardScenario(): array
         'last_name' => 'Pérez',
         'id_card' => fake()->unique()->numerify('##########'),
         'birthday' => $birthday,
+        'hired_at' => '2020-01-01',
         'gender' => $gender,
         'company_id' => $company->id,
         'workspace_id' => $workspace?->id,

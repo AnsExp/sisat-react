@@ -28,6 +28,7 @@ abstract class DiagnosisData implements ActivityData
             'data' => Inertia::defer(function () use ($company) {
                 $filter = request('filter');
                 $employees = $company->employees()
+                    ->working()
                     ->when($filter === 'diagnosed', fn (Builder $query) => $query->whereHas('documents', fn (Builder $query) => $query->currentDiagnosis($this->key())))
                     ->when($filter === 'undiagnosed', fn (Builder $query) => $query->whereDoesntHave('documents', fn (Builder $query) => $query->currentDiagnosis($this->key())))
                     ->with(['workspace', 'position'])

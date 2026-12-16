@@ -66,7 +66,7 @@ function diagnosisActivity(string $slug): SisatActivity
 
 function diagnosisEmployee(Company $company, string $name, string $idCard): Employee
 {
-    return Employee::forceCreate(['first_name' => $name, 'last_name' => 'Pérez', 'id_card' => $idCard, 'birthday' => '1990-01-01', 'company_id' => $company->id]);
+    return Employee::forceCreate(['first_name' => $name, 'last_name' => 'Pérez', 'id_card' => $idCard, 'birthday' => '1990-01-01', 'hired_at' => '2020-01-01', 'company_id' => $company->id]);
 }
 
 dataset('diagnoses', ['general-diagnosis', 'physical-diagnosis', 'mental-diagnosis']);

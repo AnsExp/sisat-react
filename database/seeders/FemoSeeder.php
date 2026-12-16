@@ -86,7 +86,7 @@ class FemoSeeder extends Seeder
             ->subDays($random->getInt($days[0], $days[1]))
             ->setTime($random->getInt(8, 16), $random->getInt(0, 59));
         $aptitude = WorkAptitude::from($this->pick($random, array_values(self::APTITUDES), array_keys(self::APTITUDES)));
-        $type = $employee->hire_date?->isSameDay($attendedAt) ? EvaluationType::INCOME : EvaluationType::NEWSPAPER;
+        $type = $employee->hired_at?->isSameDay($attendedAt) ? EvaluationType::INCOME : EvaluationType::NEWSPAPER;
         $snapshot = [
             'evaluation_type' => $type->value,
             'attended_at' => $attendedAt->toDateString(),

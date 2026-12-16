@@ -32,6 +32,7 @@ class EmployeeImportService
         'segundo_apellido' => 'second_last_name',
         'cedula' => 'id_card',
         'fecha_nacimiento' => 'birthday',
+        'fecha_ingreso' => 'hired_at',
         'telefono' => 'phone',
         'email' => 'email',
         'genero' => 'gender',
@@ -79,7 +80,7 @@ class EmployeeImportService
             str_getcsv($headerLine, $delimiter, escape: ''),
         );
 
-        $missingColumns = array_diff(['primer_nombre', 'primer_apellido', 'cedula', 'fecha_nacimiento'], $header);
+        $missingColumns = array_diff(['primer_nombre', 'primer_apellido', 'cedula', 'fecha_nacimiento', 'fecha_ingreso'], $header);
 
         if ($missingColumns !== []) {
             throw ValidationException::withMessages([
@@ -135,8 +136,10 @@ class EmployeeImportService
             $attributes['gender'] = $this->normalizeGender($attributes['gender']);
         }
 
-        if (isset($attributes['birthday']) && preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $attributes['birthday'], $matches)) {
-            $attributes['birthday'] = "{$matches[3]}-{$matches[2]}-{$matches[1]}";
+        foreach (['birthday', 'hired_at'] as $date) {
+            if (isset($attributes[$date]) && preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $attributes[$date], $matches)) {
+                $attributes[$date] = "{$matches[3]}-{$matches[2]}-{$matches[1]}";
+            }
         }
 
         return $attributes;
@@ -173,6 +176,7 @@ class EmployeeImportService
             'second_last_name' => ['nullable', 'string', 'max:255'],
             'id_card' => ['required', 'string', 'max:20', Rule::unique('employees', 'id_card')],
             'birthday' => ['required', 'date', 'before:today'],
+            'hired_at' => ['required', 'date', 'after:birthday', 'before_or_equal:today'],
             'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
             'gender' => ['nullable', Rule::enum(Gender::class)],

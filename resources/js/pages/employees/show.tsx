@@ -13,6 +13,7 @@ import {
     Phone,
     Stethoscope,
     UserRound,
+    UserX,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -32,7 +33,10 @@ import {
 } from '@/routes/employees';
 import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
+import DismissEmployeeDialog from '@/components/employees/dismiss-employee-dialog';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
+import ReadmitEmployeeDialog from '@/components/employees/readmit-employee-dialog';
+import { useCan } from '@/hooks/use-can';
 import EmployeeAbsencesCard from '@/components/employees/employee-absences-card';
 import type { EmployeeAbsences } from '@/components/employees/employee-absences-card';
 import FemoStatus from '@/components/employees/femo-status';
@@ -130,6 +134,7 @@ export default function Show({
         ],
     });
 
+    const can = useCan();
     const age = ageFrom(employee.birthday);
     const documents = employee.documents ?? [];
 
@@ -182,8 +187,26 @@ export default function Show({
                                         {employee.workspace.name}
                                     </Badge>
                                 )}
+                                {employee.fired_at && (
+                                    <Badge variant="destructive">
+                                        Despedido el{' '}
+                                        {formatDate(
+                                            employee.fired_at,
+                                            shortDateFormatter,
+                                        )}
+                                    </Badge>
+                                )}
                             </div>
                         </div>
+                        {can('destroy.employees') && (
+                            <div className="sm:ms-auto">
+                                {employee.fired_at ? (
+                                    <ReadmitEmployeeDialog employee={employee} />
+                                ) : (
+                                    <DismissEmployeeDialog employee={employee} />
+                                )}
+                            </div>
+                        )}
                     </div>
                 </Card>
 
@@ -225,12 +248,24 @@ export default function Show({
                                         icon={BriefcaseBusiness}
                                         label="Fecha de ingreso"
                                     >
-                                        {employee.hire_date ? (
-                                            formatDate(employee.hire_date)
+                                        {employee.hired_at ? (
+                                            formatDate(employee.hired_at)
                                         ) : (
                                             <EmptyValue />
                                         )}
                                     </DetailItem>
+                                    {employee.fired_at && (
+                                        <DetailItem
+                                            icon={UserX}
+                                            label="Fecha de despido"
+                                        >
+                                            <span className="text-destructive">
+                                                {formatDate(
+                                                    employee.fired_at,
+                                                )}
+                                            </span>
+                                        </DetailItem>
+                                    )}
                                     <DetailItem
                                         icon={Stethoscope}
                                         label="Evaluación FEMO"

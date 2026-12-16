@@ -79,6 +79,8 @@ export type AbsenceDashboardStats = {
         id_card: string;
         full_name: string;
         workspace: string | null;
+        /** No longer works in the company. */
+        dismissed: boolean;
         absences: number;
         days: number;
         medical_days: number;

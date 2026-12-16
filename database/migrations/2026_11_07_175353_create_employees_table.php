@@ -29,7 +29,10 @@ return new class extends Migration
             $table->foreignId('company_id')->nullable(false)->constrained('companies')->cascadeOnDelete();
             $table->foreignId('workspace_id')->nullable(true)->constrained('workspaces')->cascadeOnUpdate();
             $table->foreignId('position_id')->nullable(true)->constrained('positions')->cascadeOnUpdate();
+            $table->timestamp('hired_at')->nullable(false);
+            $table->timestamp('fired_at')->nullable(true);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

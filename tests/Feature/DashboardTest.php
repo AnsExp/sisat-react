@@ -110,6 +110,7 @@ function createDashboardEmployee(Company $company, string $firstName, ?Workspace
         'last_name' => 'Pérez',
         'id_card' => fake()->unique()->numerify('##########'),
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $company->id,
         'workspace_id' => $workspace?->id,
     ]);
@@ -198,5 +199,21 @@ test('the dashboard counts the employees with the femo pending, expiring in two 
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('stats.femo', ['pending' => 3, 'expiring' => 2, 'up_to_date' => 1, 'expiring_months' => 2])
+        ));
+});
+
+test('the dashboard leaves out dismissed employees', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = createDashboardCompany('Alfa', $ciiu);
+    createDashboardEmployee($company, 'Ana');
+    createDashboardEmployee($company, 'Luis')->update(['fired_at' => '2026-12-01']);
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('stats.employees.total', 1)
+            ->where('stats.femo.pending', 1)
         ));
 });

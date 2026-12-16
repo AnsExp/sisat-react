@@ -22,16 +22,16 @@ class WorkspaceController extends Controller
     {
         $company = CurrentCompany::get();
         $workspaces = $company->workspaces()
-            ->withCount(['employees', 'positions'])
-            ->with(['positions' => fn ($query) => $query->withCount('employees')->orderBy('name')])
+            ->withCount(['employees' => fn ($query) => $query->working(), 'positions'])
+            ->with(['positions' => fn ($query) => $query->withCount(['employees' => fn ($query) => $query->working()])->orderBy('name')])
             ->orderBy('name')
             ->get();
 
         return Inertia::render('workspaces/index', [
             'company' => CompanyResource::make($company)->resolve(),
             'workspaces' => WorkspaceResource::collection($workspaces)->resolve(),
-            'employeesCount' => $company->employees()->count(),
-            'unassignedEmployeesCount' => $company->employees()->whereNull('workspace_id')->count(),
+            'employeesCount' => $company->employees()->working()->count(),
+            'unassignedEmployeesCount' => $company->employees()->working()->whereNull('workspace_id')->count(),
         ]);
     }
 

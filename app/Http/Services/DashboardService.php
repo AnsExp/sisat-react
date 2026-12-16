@@ -87,8 +87,8 @@ class DashboardService
 
         return [
             'employees' => [
-                'total' => $company->employees()->count(),
-                'new_this_month' => $company->employees()->where('created_at', '>=', $today->startOfMonth())->count(),
+                'total' => $company->employees()->working()->count(),
+                'new_this_month' => $company->employees()->working()->where('created_at', '>=', $today->startOfMonth())->count(),
             ],
             'sisat' => [
                 'progress' => $sisat['progress'],
@@ -113,7 +113,7 @@ class DashboardService
             'accidents' => $this->accidents($company, $today),
             'vulnerability_groups' => $this->vulnerabilityGroups($company),
             'workspaces' => $company->workspaces()
-                ->withCount('employees')
+                ->withCount(['employees' => fn ($query) => $query->working()])
                 ->orderByDesc('employees_count')
                 ->orderBy('name')
                 ->get()
@@ -134,9 +134,10 @@ class DashboardService
     private function femo(Company $company): array
     {
         $validSince = Employee::femoValidSince();
-        $total = $company->employees()->count();
-        $current = $company->employees()->femoEvaluatedAfter($validSince)->count();
+        $total = $company->employees()->working()->count();
+        $current = $company->employees()->working()->femoEvaluatedAfter($validSince)->count();
         $notExpiring = $company->employees()
+            ->working()
             ->femoEvaluatedAfter($validSince->copy()->addMonths(self::FEMO_EXPIRING_MONTHS))
             ->count();
 
@@ -213,7 +214,7 @@ class DashboardService
     {
         return EmployeeVulnerability::query()
             ->active()
-            ->whereIn('employee_id', $company->employees()->select('id'))
+            ->whereIn('employee_id', $company->employees()->working()->select('id'))
             ->with('vulnerabilityGroup')
             ->get()
             ->groupBy('vulnerability_group_id')
@@ -244,7 +245,7 @@ class DashboardService
     private function attention(Company $company, CarbonImmutable $today, array $modules): array
     {
         $absentToday = Absence::query()
-            ->whereIn('employee_id', $company->employees()->select('id'))
+            ->whereIn('employee_id', $company->employees()->working()->select('id'))
             ->overlapping($today->toDateString(), $today->toDateString())
             ->with('employee')
             ->orderBy('ends_on')
@@ -252,7 +253,7 @@ class DashboardService
 
         $expiring = EmployeeVulnerability::query()
             ->active()
-            ->whereIn('employee_id', $company->employees()->select('id'))
+            ->whereIn('employee_id', $company->employees()->working()->select('id'))
             ->whereDate('valid_to', '<=', $today->addDays(self::EXPIRING_DAYS)->toDateString())
             ->with(['employee', 'vulnerabilityGroup'])
             ->orderBy('valid_to')

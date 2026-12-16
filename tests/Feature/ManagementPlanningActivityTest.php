@@ -37,6 +37,7 @@ beforeEach(function () {
         'last_name' => 'Pérez',
         'id_card' => '0102030405',
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $this->company->id,
     ]);
 });

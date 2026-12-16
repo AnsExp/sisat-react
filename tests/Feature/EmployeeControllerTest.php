@@ -40,6 +40,7 @@ function createCompanyWithEmployees(string $slug, array $firstNames): Company
             'last_name' => 'Pérez',
             'id_card' => sprintf('%010d', $company->id * 1000 + $index),
             'birthday' => '1990-01-01',
+            'hired_at' => '2020-01-01',
             'company_id' => $company->id,
         ]);
     }
@@ -222,6 +223,7 @@ test('an employee can be created for a company', function () {
         'last_name' => 'Pérez',
         'id_card' => '1712345678',
         'birthday' => '1990-05-20',
+        'hired_at' => '2020-01-01',
         'email' => 'ana@acme.com',
         'phone' => '0991234567',
         'gender' => 'female',
@@ -252,6 +254,7 @@ test('an employee requires valid data', function () {
         'last_name' => '',
         'id_card' => $existingIdCard,
         'birthday' => 'no-es-una-fecha',
+        'hired_at' => '2020-01-01',
         'email' => 'no-es-un-correo',
         'gender' => 'desconocido',
     ])->assertSessionHasErrors(['first_name', 'last_name', 'id_card', 'birthday', 'email', 'gender', 'workspace.id', 'position.id']);
@@ -271,6 +274,7 @@ test('the position must belong to the selected workspace of the company', functi
         'last_name' => 'Pérez',
         'id_card' => '1712345678',
         'birthday' => '1990-05-20',
+        'hired_at' => '2020-01-01',
     ];
 
     $this->post(route('employees.store'), [
@@ -299,6 +303,7 @@ test('an id card cannot be repeated even in another company', function () {
         'last_name' => 'Pérez',
         'id_card' => Employee::sole()->id_card,
         'birthday' => '1985-01-01',
+        'hired_at' => '2020-01-01',
         'workspace' => ['id' => $workspace->id],
         'position' => ['id' => $workspace->positions()->sole()->id],
     ])->assertSessionHasErrors('id_card');
@@ -310,9 +315,9 @@ test('employees can be imported from a csv file', function () {
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
 
-    $csv = "\u{FEFF}primer_nombre;segundo_nombre;primer_apellido;segundo_apellido;cedula;fecha_nacimiento;telefono;email;genero\n"
-        ."Ana;María;Pérez;Gómez;1712345678;1990-05-20;0991234567;ana@acme.com;femenino\n"
-        ."Carlos;;Torres;;0923456789;15/08/1985;;;M\n"
+    $csv = "\u{FEFF}primer_nombre;segundo_nombre;primer_apellido;segundo_apellido;cedula;fecha_nacimiento;fecha_ingreso;telefono;email;genero\n"
+        ."Ana;María;Pérez;Gómez;1712345678;1990-05-20;2018-03-01;0991234567;ana@acme.com;femenino\n"
+        ."Carlos;;Torres;;0923456789;15/08/1985;02/01/2024;;;M\n"
         ."\n";
 
     $this->post(route('employees.import', $company), [
@@ -328,6 +333,8 @@ test('employees can be imported from a csv file', function () {
         ->and($employees[0]->gender->value)->toBe('female')
         ->and($employees[1]->second_first_name)->toBeNull()
         ->and($employees[1]->birthday->toDateString())->toBe('1985-08-15')
+        ->and($employees[0]->hired_at->toDateString())->toBe('2018-03-01')
+        ->and($employees[1]->hired_at->toDateString())->toBe('2024-01-02')
         ->and($employees[1]->gender->value)->toBe('male');
 });
 
@@ -336,10 +343,10 @@ test('no employee is imported when a row is invalid', function () {
     $company = createCompanyWithEmployees('acme', ['Carlos']);
     $existingIdCard = Employee::sole()->id_card;
 
-    $csv = "primer_nombre,primer_apellido,cedula,fecha_nacimiento\n"
-        ."Ana,Pérez,1712345678,1990-05-20\n"
-        .",Torres,{$existingIdCard},1985-08-15\n"
-        ."Luis,Mora,1712345678,1980-01-01\n";
+    $csv = "primer_nombre,primer_apellido,cedula,fecha_nacimiento,fecha_ingreso\n"
+        ."Ana,Pérez,1712345678,1990-05-20,2018-03-01\n"
+        .",Torres,{$existingIdCard},1985-08-15,2018-03-01\n"
+        ."Luis,Mora,1712345678,1980-01-01,\n";
 
     $this->post(route('employees.import', $company), [
         'file' => UploadedFile::fake()->createWithContent('empleados.csv', $csv),
@@ -371,6 +378,7 @@ function createFilterableEmployee(Company $company, array $attributes): Employee
         'last_name' => 'Pérez',
         'id_card' => fake()->unique()->numerify('##########'),
         'birthday' => '1990-01-01',
+        'hired_at' => '2020-01-01',
         'company_id' => $company->id,
         ...$attributes,
     ]);
@@ -457,7 +465,7 @@ test('invalid filters are ignored and the applied filters are returned', functio
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', ['Ana', 'Bruno']);
 
-    $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3', 'femo' => 'late']))
+    $this->get(route('employees.index', [$company, 'gender' => 'x', 'min_age' => 'abc', 'max_age' => 500, 'sort' => 'password', 'direction' => 'up', 'workspace_id' => '-3', 'femo' => 'late', 'status' => 'fired']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('filters', [
@@ -468,6 +476,7 @@ test('invalid filters are ignored and the applied filters are returned', functio
                 'min_age' => null,
                 'max_age' => null,
                 'femo' => null,
+                'status' => null,
                 'sort' => 'name',
                 'direction' => 'asc',
             ])
@@ -495,6 +504,7 @@ function employeeFormData(Workspace $workspace, array $overrides = []): array
         'last_name' => 'Pérez',
         'id_card' => '1712345678',
         'birthday' => '1990-05-20',
+        'hired_at' => '2020-01-01',
         'workspace' => ['id' => $workspace->id],
         'position' => ['id' => $workspace->positions()->first()->id],
         ...$overrides,
@@ -588,23 +598,24 @@ test('an employee is saved with the date the employee joined the company', funct
     $company = createCompanyWithEmployees('acme', []);
     $workspace = createWorkspace($company, 'Producción', ['Operario']);
 
-    $this->post(route('employees.store'), employeeFormData($workspace, ['hire_date' => '2015-03-01']))
+    $this->post(route('employees.store'), employeeFormData($workspace, ['hired_at' => '2015-03-01']))
         ->assertSessionHasNoErrors();
 
-    expect(Employee::sole()->hire_date->toDateString())->toBe('2015-03-01');
+    expect(Employee::sole()->hired_at->toDateString())->toBe('2015-03-01');
 });
 
-test('the hire date must be after the birthday and not in the future', function (string $hireDate, string $message) {
+test('the hire date is required, after the birthday and not in the future', function (string $hireDate, string $message) {
     $this->travelTo('2026-12-16');
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
     $workspace = createWorkspace($company, 'Producción', ['Operario']);
 
-    $this->post(route('employees.store'), employeeFormData($workspace, ['hire_date' => $hireDate]))
-        ->assertSessionHasErrors(['hire_date' => $message]);
+    $this->post(route('employees.store'), employeeFormData($workspace, ['hired_at' => $hireDate]))
+        ->assertSessionHasErrors(['hired_at' => $message]);
 
     expect(Employee::count())->toBe(0);
 })->with([
+    'missing' => ['', 'La fecha de ingreso es obligatoria.'],
     'before the birthday' => ['1985-01-01', 'La fecha de ingreso debe ser posterior a la fecha de nacimiento.'],
     'in the future' => ['2026-12-17', 'La fecha de ingreso no puede ser futura.'],
 ]);
@@ -810,4 +821,96 @@ test('the employees list shows the aptitude and the dates of the last and next f
             ->where('employee.next_femo_at', '2027-03-01')
             ->where('employee.femo_pending', false)
         );
+});
+
+test('a dismissed employee leaves the list but keeps their record and history', function () {
+    $this->travelTo('2026-12-16');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana', 'Luis']);
+    $ana = Employee::where('first_name', 'Ana')->sole();
+    $absence = $ana->absence()->create(['starts_on' => '2026-12-01', 'ends_on' => '2026-12-02', 'cause' => 'common_illness']);
+
+    $this->post(route('employees.dismiss', $ana), ['fired_at' => '2026-12-15'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('employees.show', $ana));
+
+    $this->assertNotSoftDeleted($ana);
+    expect($ana->refresh()->fired_at->toDateString())->toBe('2026-12-15')
+        ->and(listedEmployeeNames($company))->toBe(['Luis Pérez'])
+        ->and(listedEmployeeNames($company, ['status' => 'dismissed']))->toBe(['Ana Pérez'])
+        ->and($absence->refresh()->employee->is($ana))->toBeTrue();
+    $this->get(route('employees.show', $ana))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('employee.fired_at', '2026-12-15'));
+});
+
+test('a dismissed employee is readmitted', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    $ana = Employee::sole();
+    $ana->update(['fired_at' => '2026-03-10']);
+
+    $this->post(route('employees.readmit', $ana))
+        ->assertRedirect(route('employees.show', $ana));
+
+    expect($ana->refresh()->fired_at)->toBeNull()
+        ->and(listedEmployeeNames($company))->toBe(['Ana Pérez']);
+});
+
+test('the dismissal date is required, not in the future nor before the hire date', function (array $data, array $errors) {
+    $this->travelTo('2026-12-16');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', ['Ana']);
+    $ana = Employee::sole();
+    $ana->update(['hired_at' => '2024-03-01']);
+
+    $this->post(route('employees.dismiss', $ana), $data)->assertSessionHasErrors($errors);
+
+    expect($ana->refresh()->fired_at)->toBeNull();
+})->with([
+    'missing' => [[], ['fired_at' => 'Ingresa la fecha de despido.']],
+    'future' => [['fired_at' => '2026-12-17'], ['fired_at' => 'La fecha de despido no puede ser futura.']],
+    'before hire' => [['fired_at' => '2024-02-29'], ['fired_at' => 'La fecha de despido no puede ser anterior a la fecha de ingreso.']],
+]);
+
+test('an employee of another company cannot be dismissed nor readmitted', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', []);
+    createCompanyWithEmployees('otra', ['Zoila', 'Zenón']);
+    [$zoila, $zenon] = Employee::orderBy('id')->get()->all();
+    $zenon->update(['fired_at' => '2026-01-01']);
+
+    $this->post(route('employees.dismiss', $zoila), ['fired_at' => '2026-01-01'])->assertNotFound();
+    $this->post(route('employees.readmit', $zenon))->assertNotFound();
+
+    expect($zoila->refresh()->fired_at)->toBeNull()
+        ->and($zenon->refresh()->fired_at)->not->toBeNull();
+});
+
+test('dismissing and readmitting an employee need the permission to delete employees', function () {
+    $user = User::factory()->create();
+    $company = createCompanyWithEmployees('acme', ['Ana', 'Luis']);
+    assignCompanyRole($user, $company, 'recepcion');
+    Role::findByName('recepcion', 'web')->givePermissionTo(Permission::findOrCreate('read.employees', 'web'));
+    [$ana, $luis] = Employee::orderBy('id')->get()->all();
+    $luis->update(['fired_at' => '2026-01-01']);
+
+    $this->actingAs($user)
+        ->post(route('employees.dismiss', $ana), ['fired_at' => '2026-01-01'])
+        ->assertForbidden();
+    $this->post(route('employees.readmit', $luis))->assertForbidden();
+
+    expect($ana->refresh()->fired_at)->toBeNull()
+        ->and($luis->refresh()->fired_at)->not->toBeNull();
+});
+
+test('the id card of a dismissed employee is not registered again', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+    $ana = Employee::sole();
+    $ana->update(['fired_at' => '2026-01-01']);
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['id_card' => $ana->id_card]))
+        ->assertSessionHasErrors(['id_card' => 'Ya existe un empleado con esta cédula. Si fue despedido, búscalo en «Despedidos» y readmítelo.']);
 });

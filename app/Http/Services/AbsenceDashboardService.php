@@ -48,14 +48,14 @@ class AbsenceDashboardService
      *         buckets: list<array{from: string, to: string, medical_days: int, other_days: int}>,
      *     },
      *     workspaces: list<array{name: string, absences: int, employees: int, days: int}>,
-     *     employees: list<array{key: string, id_card: string, full_name: string, workspace: string|null, absences: int, days: int, medical_days: int}>,
+     *     employees: list<array{key: string, id_card: string, full_name: string, workspace: string|null, dismissed: bool, absences: int, days: int, medical_days: int}>,
      *     diagnoses: list<array{code: string, absences: int, days: int}>,
      * }
      */
     public function build(Company $company, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $absences = Absence::query()
-            ->whereIn('employee_id', $company->employees()->select('id'))
+            ->whereIn('employee_id', $company->employees()->employedFrom($from)->select('id'))
             ->overlapping($from->toDateString(), $to->toDateString())
             ->with('employee.workspace')
             ->get();
@@ -64,7 +64,7 @@ class AbsenceDashboardService
             ->sum(fn (Absence $absence) => $absence->daysBetween($start ?? $from, $end ?? $to));
         $medical = fn (Collection $absences): Collection => $absences->filter(fn (Absence $absence) => $absence->cause->isMedical());
 
-        $employeesTotal = $company->employees()->count();
+        $employeesTotal = $company->employees()->employedFrom($from)->count();
         $periodDays = (int) $from->diffInDays($to) + 1;
         $medicalDays = $daysIn($medical($absences));
 
@@ -110,6 +110,7 @@ class AbsenceDashboardService
                     'id_card' => $absences->first()->employee->id_card,
                     'full_name' => Str::squish($absences->first()->employee->display_name()),
                     'workspace' => $absences->first()->employee->workspace?->name,
+                    'dismissed' => $absences->first()->employee->fired_at !== null,
                     'absences' => $absences->count(),
                     'days' => $daysIn($absences),
                     'medical_days' => $daysIn($medical($absences)),

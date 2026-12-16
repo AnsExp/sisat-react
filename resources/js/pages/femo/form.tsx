@@ -737,7 +737,7 @@ function EstablishmentStep({
                         label="Fecha de ingreso al trabajo"
                         name="admission_date"
                         type="date"
-                        defaultValue={employee.hire_date ?? ''}
+                        defaultValue={employee.hired_at ?? ''}
                     />
                     {evaluationType === 'refound' && (
                         <FormField
