@@ -18,6 +18,7 @@ use App\Http\Services\AbsenceService;
 use App\Http\Services\EmployeeDashboardService;
 use App\Http\Services\EmployeeImportService;
 use App\Http\Services\EmployeeService;
+use App\Http\Services\EmployeeTimelineService;
 use App\Models\Ciuo;
 use App\Models\Employee;
 use App\Models\VulnerabilityGroup;
@@ -139,7 +140,7 @@ class EmployeeController extends Controller
      * Display the specified resource, with its absences when the user can
      * read them.
      */
-    public function show(Employee $employee, Request $request, AbsenceService $absences)
+    public function show(Employee $employee, Request $request, AbsenceService $absences, EmployeeTimelineService $timeline)
     {
         abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
 
@@ -165,6 +166,7 @@ class EmployeeController extends Controller
                         ->get()
                 )->resolve(),
             ] : null,
+            'timeline' => Inertia::defer(fn () => $timeline->build($employee, $request->user()->can('read.absences'))),
         ]);
     }
 

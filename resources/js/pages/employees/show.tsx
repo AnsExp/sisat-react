@@ -35,6 +35,8 @@ import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import DismissEmployeeDialog from '@/components/employees/dismiss-employee-dialog';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
+import EmployeeTimelineCard from '@/components/employees/employee-timeline-card';
+import type { TimelineEvent } from '@/components/employees/employee-timeline-card';
 import ReadmitEmployeeDialog from '@/components/employees/readmit-employee-dialog';
 import { useCan } from '@/hooks/use-can';
 import EmployeeAbsencesCard from '@/components/employees/employee-absences-card';
@@ -50,6 +52,8 @@ type ShowProps = {
     vulnerabilityGroups: VulnerabilityGroup[];
     /** Null when the user cannot read absences. */
     absences: EmployeeAbsences | null;
+    /** Deferred: loads after the page. */
+    timeline?: TimelineEvent[];
 };
 
 const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
@@ -119,6 +123,7 @@ export default function Show({
     workspaces,
     vulnerabilityGroups,
     absences,
+    timeline,
 }: ShowProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
     setLayoutProps({
@@ -328,6 +333,8 @@ export default function Show({
                                 </dl>
                             </CardContent>
                         </Card>
+
+                        <EmployeeTimelineCard events={timeline} />
 
                         <Card>
                             <CardHeader>

@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — Cédula rule `EcuadorianIdCard` in `EmployeeRequest` (bypassed when local: remove before production, see debt); tests use `validIdCard()` from `tests/Pest.php`. Employee timeline ("Historial" card). Suite 466/466.
 - **2026-12-16** — User moved employee dates into the create migration: `hired_at` (required, replaces `hire_date`; its add migration was deleted) and `fired_at` (replaces `dismissed_at`). Renamed everywhere (older journal lines were rewritten by the rename). Hire date now required in the form and in the CSV import (`fecha_ingreso` column, also DD/MM/AAAA); `EmployeeSeeder` (unused, was missing `birthday`) now sets both dates. Suite 452/452. Local DB needs `migrate:fresh --seed`.
 - **2026-12-16** — Dismissal reworked by the user: no soft delete, only `fired_at`; readmit action (clears it, `destroy.employees`), list filter `status=dismissed`, `working()` applied to every current-staff list and count (FEMO list, SISAT boards and calculators, workspaces, info, vulnerability groups, absence employee search, dashboards). FEMO cell shows "Despedido". Suite 451/451.
 - **2026-12-16** — Employee dismissal: user added `hired_at` + soft deletes to the create migration; renamed to `fired_at` (it is the dismissal date, `hired_at` is the hiring date). `employees.dismiss` (`destroy.employees`), scopes `working()` / `employedFrom()` in dashboard, employee, absence and vulnerability metrics; dead `destroy` action removed. Local DB needs `migrate:fresh --seed`.
@@ -66,11 +67,11 @@ Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.
 
 ### Companies and workers
 - [ ] **Company record with official catalogs**: CIIU 4 (exists), **INEC provinces and cantons**, **IESS employer code** (03:08). List shows RUC, activity, workers (active / declared) and risk.
-- [ ] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Today only uniqueness. ID types: cédula, passport, other.
+- [x] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Done 2026-12-16: `App\Rules\EcuadorianIdCard` (10 digits, province 01–24 or 30, third digit < 6, module 10) in `EmployeeRequest`. Pending: the CSV import does not use it yet; ID types (passport, other) not supported.
 - [ ] **Worker record**: hire date (done 2026-12-16, `employees.hired_at`), schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
 - [x] **Dismissed workers** (2026-12-16): "Despedir" / "Readmitir" on the employee page, "Activos / Despedidos" filter; only `fired_at`, no soft delete, see `CLAUDE.md`. Pending: no reason field; exit FEMO not linked; seeders have no dismissed employees; employee import does not offer to readmit an existing dismissed id card.
 - [x] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20). Done 2026-12-16, **needs a deeper review**. Next date is always last + 1 year; the physician cannot set another interval yet (see FEMO "next periodic evaluation date").
-- [ ] **Worker timeline**: hire, evaluations, training, accidents… clinical items visible only to health staff (04:13).
+- [x] **Worker timeline** (2026-12-16, `EmployeeTimelineService`, deferred `timeline` prop, "Historial" card): hire, dismissal, FEMO (type + aptitude, never diagnoses), absences (only with `read.absences`), vulnerability groups, other documents. Pending: training and accidents (they live in SISAT `data`).
 - [ ] **Payroll CSV import** (does not read `hired_at` yet) with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
 
 ### FEMO (04:27–06:52)
@@ -272,6 +273,8 @@ Extends the **SISAT** block under "Started modules".
   - [ ] Existing databases may still hold documents with the old key `femo_document`, which is no longer in `Document::MEDICAL_KEYS` (security, deferred): migrate them to `femo_evaluation` before production.
 
 ## Known bugs and debt
+
+- [ ] **Before production: remove the local-environment bypass of `App\Rules\EcuadorianIdCard`** (every ID card passes when `APP_ENV=local`, so fake seeded data can be edited). The seeders generate invalid ID cards (`numerify`), which only works because of that bypass.
 
 - [ ] **Theme-aware SVG company logo**: `AppLogoIcon` shows `public/logo.jpeg` (fixed image) and the favicon points to it; temporary for catalog screenshots.
   - [ ] Put the SVG in `resources/js/components/app-logo-icon.tsx` with `fill="currentColor"` or CSS variables; if multicolor, a light and a dark version.

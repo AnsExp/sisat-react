@@ -38,7 +38,7 @@ function createCompanyWithEmployees(string $slug, array $firstNames): Company
         Employee::forceCreate([
             'first_name' => $firstName,
             'last_name' => 'Pérez',
-            'id_card' => sprintf('%010d', $company->id * 1000 + $index),
+            'id_card' => validIdCard($company->id * 1000 + $index),
             'birthday' => '1990-01-01',
             'hired_at' => '2020-01-01',
             'company_id' => $company->id,
@@ -221,7 +221,7 @@ test('an employee can be created for a company', function () {
         'first_name' => 'Ana',
         'second_first_name' => 'María',
         'last_name' => 'Pérez',
-        'id_card' => '1712345678',
+        'id_card' => '1710034065',
         'birthday' => '1990-05-20',
         'hired_at' => '2020-01-01',
         'email' => 'ana@acme.com',
@@ -237,7 +237,7 @@ test('an employee can be created for a company', function () {
 
     expect($employee->company_id)->toBe($company->id)
         ->and($employee->first_name)->toBe('Ana')
-        ->and($employee->id_card)->toBe('1712345678')
+        ->and($employee->id_card)->toBe('1710034065')
         ->and($employee->birthday->toDateString())->toBe('1990-05-20')
         ->and($employee->gender->value)->toBe('female')
         ->and($employee->workspace_id)->toBe($workspace->id)
@@ -272,7 +272,7 @@ test('the position must belong to the selected workspace of the company', functi
     $employee = [
         'first_name' => 'Ana',
         'last_name' => 'Pérez',
-        'id_card' => '1712345678',
+        'id_card' => '1710034065',
         'birthday' => '1990-05-20',
         'hired_at' => '2020-01-01',
     ];
@@ -502,7 +502,7 @@ function employeeFormData(Workspace $workspace, array $overrides = []): array
     return [
         'first_name' => 'Ana',
         'last_name' => 'Pérez',
-        'id_card' => '1712345678',
+        'id_card' => '1710034065',
         'birthday' => '1990-05-20',
         'hired_at' => '2020-01-01',
         'workspace' => ['id' => $workspace->id],
@@ -913,4 +913,79 @@ test('the id card of a dismissed employee is not registered again', function () 
 
     $this->post(route('employees.store'), employeeFormData($workspace, ['id_card' => $ana->id_card]))
         ->assertSessionHasErrors(['id_card' => 'Ya existe un empleado con esta cédula. Si fue despedido, búscalo en «Despedidos» y readmítelo.']);
+});
+
+test('a new employee needs a valid id card', function () {
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $company = createCompanyWithEmployees('acme', []);
+    $workspace = createWorkspace($company, 'Producción', ['Operario']);
+
+    $this->post(route('employees.store'), employeeFormData($workspace, ['id_card' => '1710034066']))
+        ->assertSessionHasErrors(['id_card' => 'La cédula no es válida.']);
+});
+
+/**
+ * Timeline events of the employee page, once the deferred prop loads.
+ *
+ * @return list<array<string, mixed>>
+ */
+function employeeTimeline(Employee $employee): array
+{
+    $events = [];
+
+    test()->get(route('employees.show', $employee))
+        ->assertOk()
+        ->assertInertia(function (Assert $page) use (&$events) {
+            $page->missing('timeline')->loadDeferredProps(function (Assert $reload) use (&$events) {
+                $events = $reload->toArray()['props']['timeline'];
+            });
+        });
+
+    return $events;
+}
+
+test('the employee page shows their history, the latest first', function () {
+    $this->travelTo('2026-12-16');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    createCompanyWithEmployees('acme', ['Ana']);
+    $ana = Employee::sole();
+    $ana->update(['hired_at' => '2020-03-02', 'fired_at' => '2026-12-10']);
+    $snapshot = ['evaluation_type' => 'newspaper', 'attended_at' => '2026-02-05', 'aptitude' => 'fit_with_restrictions', 'diagnoses' => [['code' => 'J45']]];
+    foreach ([FemoService::EVALUATION_KEY => 'evaluacion.pdf', FemoService::CERTIFICATE_KEY => 'certificado.pdf'] as $key => $filename) {
+        $ana->documents()->create(['key' => $key, 'filename' => $filename, 'filepath' => $filename, 'sha256' => hash('sha256', $filename), 'snapshot' => $snapshot]);
+    }
+    $ana->documents()->forceCreate(['key' => 'other', 'filename' => 'contrato.pdf', 'filepath' => 'contrato.pdf', 'sha256' => hash('sha256', 'contrato'), 'created_at' => '2020-03-02 10:00']);
+    $ana->absence()->create(['starts_on' => '2026-06-01', 'ends_on' => '2026-06-03', 'cause' => 'common_illness']);
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'embarazo', 'name' => 'Embarazo']);
+    $ana->employeeVulnerability()->create(['vulnerability_group_id' => $group->id, 'valid_from' => '2025-01-10', 'valid_to' => '2025-10-10']);
+
+    $events = employeeTimeline($ana);
+
+    expect(array_map(fn (array $event) => [$event['date'], $event['type']], $events))->toBe([
+        ['2026-12-10', 'fired'],
+        ['2026-06-01', 'absence'],
+        ['2026-02-05', 'femo'],
+        ['2025-10-10', 'vulnerability_end'],
+        ['2025-01-10', 'vulnerability_start'],
+        ['2020-03-02', 'document'],
+        ['2020-03-02', 'hired'],
+    ])
+        ->and($events[1])->toMatchArray(['title' => 'Ausencia · Enfermedad común', 'detail' => '3 días, hasta el 03/06/2026'])
+        ->and($events[2]['title'])->toStartWith('Evaluación FEMO · ')
+        ->and($events[2]['detail'])->toBe('Apto con restricciones')
+        ->and(array_column($events[2]['documents'], 'filename'))->toBe(['evaluacion.pdf', 'certificado.pdf'])
+        ->and(json_encode($events))->not->toContain('J45');
+});
+
+test('the history leaves out absences for a user who cannot read them', function () {
+    $user = User::factory()->create();
+    $company = createCompanyWithEmployees('acme', ['Ana']);
+    assignCompanyRole($user, $company, 'recepcion');
+    Role::findByName('recepcion', 'web')->givePermissionTo(Permission::findOrCreate('read.employees', 'web'));
+    $ana = Employee::sole();
+    $ana->absence()->create(['starts_on' => '2026-06-01', 'ends_on' => '2026-06-03', 'cause' => 'common_illness']);
+
+    $this->actingAs($user);
+
+    expect(array_column(employeeTimeline($ana), 'type'))->toBe(['hired']);
 });

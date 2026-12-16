@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Gender;
+use App\Rules\EcuadorianIdCard;
 use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,7 +33,7 @@ class EmployeeRequest extends FormRequest
             'second_first_name' => ['nullable', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'second_last_name' => ['nullable', 'string', 'max:255'],
-            'id_card' => ['required', 'string', Rule::unique('employees', 'id_card')->ignore($employee)],
+            'id_card' => ['required', 'string', new EcuadorianIdCard, Rule::unique('employees', 'id_card')->ignore($employee)],
             'birthday' => ['required', 'date'],
             'hired_at' => ['required', 'date', 'after:birthday', 'before_or_equal:today'],
             'phone' => ['nullable', 'string', 'max:20'],

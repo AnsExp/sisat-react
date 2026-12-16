@@ -82,3 +82,21 @@ function createRoleCompany(string $name): Company
         'ciiu_id' => $ciiu->id,
     ]);
 }
+
+/**
+ * A well-formed Ecuadorian ID card (Pichincha) built from a sequence
+ * number, with its check digit.
+ */
+function validIdCard(int $sequence): string
+{
+    $first = '17'.str_pad((string) ($sequence % 10_000_000), 7, '0', STR_PAD_LEFT);
+    $first[2] = (string) min((int) $first[2], 5);
+    $sum = 0;
+
+    foreach (str_split($first) as $index => $digit) {
+        $product = (int) $digit * ($index % 2 === 0 ? 2 : 1);
+        $sum += $product > 9 ? $product - 9 : $product;
+    }
+
+    return $first.((10 - $sum % 10) % 10);
+}
