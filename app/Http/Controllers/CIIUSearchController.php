@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\CIIUResource;
+use App\Http\Resources\CiiuResource;
 use App\Models\CIIU;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -28,6 +28,6 @@ class CIIUSearchController extends Controller
             ->orderBy('code')
             ->get();
 
-        return CIIUResource::collection($ciius);
+        return CiiuResource::collection($ciius);
     }
 }

@@ -5,7 +5,7 @@ export type SisatResult = {
     id: number;
     company_id: number;
     sisat_activity_id: number;
-    results: Record<string, unknown> | null;
+    data: Record<string, unknown> | null;
     company?: Company;
     activity?: SisatActivity;
     created_at: string | null;

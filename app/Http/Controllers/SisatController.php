@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SisatRequest;
-use App\Http\Resources\CIIUResource;
+use App\Http\Resources\CiiuResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Services\SisatProgressService;
 use App\Http\Services\SisatService;
@@ -51,7 +51,7 @@ class SisatController extends Controller
             return [];
         }
 
-        return CIIUResource::collection(
+        return CiiuResource::collection(
             Ciiu::query()
                 ->whereLike('code', "%{$code}%")
                 ->limit(20)

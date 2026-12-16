@@ -108,7 +108,7 @@ Hoy hay partes en `work-hazard-baseline` y `hierarchy-risk-controls`.
 - [x] **Matriz por empresa con versiones** ("versión 2.0 · evaluada el 11 mar 2026 · revisión 11 mar 2027"). Tabla `risk_matrices`, módulo `/risk-matrices`.
   - Solo se modifica la versión vigente (la última evaluada); las anteriores quedan como registro (403). Una versión nueva puede empezar con una copia de los peligros de la vigente.
   - Permisos `read.risk-matrices`, `store.risk-matrices`, `update.risk-matrices`: el monitor los tiene todos y el gerente solo lee. **Confirmar**, y decidir si el médico debe verla (hoy no).
-  - [ ] Enlazar con las actividades SISAT `work-hazard-baseline` y `hierarchy-risk-controls`, que hoy guardan sus propios datos en `sisat_results` (ver la decisión sobre entidades propias).
+  - [ ] Enlazar con las actividades SISAT `work-hazard-baseline` y `hierarchy-risk-controls`, que hoy guardan sus propios datos en `sisat_results` (ver "SISAT activity storage" en `CLAUDE.md`).
   - [ ] Faltan el método para riesgos psicosociales y ergonómicos específicos (hoy todos usan el método general), la exportación a PDF o Excel y los peligros por trabajador (hoy solo por puesto).
 
 ### EPP (11:13–11:39)
@@ -165,7 +165,7 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [x] Dashboard `/vulnerability-groups/dashboard`: hasta 4 periodos para comparar, barras por grupo y periodo, evolución mensual (trimestral o anual en rangos largos) y tabla. Un empleado cuenta si su condición está vigente en algún momento del periodo.
   - [x] Empleados de cada grupo en un rango de fechas: `/vulnerability-groups/{slug}`.
   - [x] Quitado el CRUD (`VulnerabilityGroupService`, acciones del controlador y sus pruebas).
-    - [ ] Quedan sin uso `app/Http/Requests/VulnerabilityGroupRequest.php` y `vulnerability-group-form-dialog.tsx` (este da 2 errores de `tsc`): borrarlos.
+    - [x] Borrados `VulnerabilityGroupRequest.php` y `vulnerability-group-form-dialog.tsx`.
   - [x] Asignar el grupo a cada empleado desde el modal del empleado, en un formulario aparte de los datos personales (`EmployeeController::vulnerability`, `EmployeeVulnerabilityRequest`, `EmployeeService::updateVulnerability`, ruta `employees.vulnerability`).
     - Un grupo nuevo empieza hoy (`valid_from`); conservar el grupo conserva su fecha de inicio y solo cambia la fecha límite (opcional, no pasada) y las notas.
     - Cambiar o quitar el grupo cierra el vigente con `valid_to` = ayer, para no perder el historial que lee el dashboard; si había empezado hoy se borra (corrección del mismo día).
@@ -211,7 +211,7 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [x] Grupo C — `risk-control-systems-followup` y `basic-services-inspection`, con el tablero genérico de cronograma.
   - [x] Grupo D — módulo por defecto (tabla de documentos): ya no hace falta, las 59 actividades sembradas tienen su propia página.
   - Las páginas de módulo (`sisat.module`) redirigen a `sisat.show`; los resúmenes por módulo quedan en pausa hasta que se decida su contenido.
-  - [ ] `process-mapping` y `module-card` todavía pasan `company` a las rutas SISAT, que ya no lo llevan (errores de `tsc`).
+  - [x] `process-mapping` y `module-card` ya no pasan `company` a las rutas SISAT (`tsc` sin errores).
   - **Análisis de la información** (`information-analysis`), `config/sisat_boards.php` copiado del proyecto Livewire:
     - [x] Pasos por ítem (componentes en `components/sisat/step-checklist/`, clases base `StepChecklistData`, `StepChecklistRules`, `StepChecklistResult`): `exposure-groups-identification`, `industrial-hygiene-evaluation`, `ppe-efficiency-evaluation` (ítems ingresados) y `exposure-agents-analysis`, `occupational-exams-matrix`, `work-hazard-baseline` (ítems de otro módulo).
     - [x] Por trabajador (`workers`): exámenes de ingreso, periódico, reintegro y retiro, evaluación médico-psicológica, grupos vulnerables. **Registro manual por ahora; pendiente de cambios cuando el FEMO guarde evaluaciones** (los exámenes deberían alimentarse del FEMO).
@@ -271,10 +271,10 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
     - [ ] `immunization-program` guarda un solo registro por trabajador: al registrar una segunda vacuna, la primera pasa al historial y el estado es el de la última. Recomendación: un registro por trabajador y vacuna.
     - [ ] Vigencia anual: los documentos de más de 12 meses (6.a.1) y los entrenamientos de años anteriores (6.d.1) siguen contando en el avance. Recomendación: que venzan.
 - [x] **Error 500 al subir dos veces el mismo PDF** (2026-12-15): se quitó la restricción única de `documents.sha256`; el mismo archivo puede pertenecer a varios dueños y en disco sigue habiendo uno solo. La descarga busca la huella entre los documentos visibles (`Document::visibleIn`).
-  - [ ] Agregar un índice normal a `documents.sha256` (la descarga y el FEMO buscan por esa columna).
+  - [x] `documents.sha256` tiene un índice normal (en la migración `create_documents_table`).
   - [ ] Decidir qué hacer con los parches que existían por la restricción: el rechazo de archivos ya registrados en `AbsenceRequest`, el `firstOrCreate` de `FemoService` y el "Folio" de `SisatResultSeeder`.
     - [ ] Actividades de casos sin ningún caso (accidentes, enfermedades) muestran 0 %. Recomendación: contarlas como 100 %, porque no tener accidentes no es un incumplimiento.
-  - [ ] `SisatResultResource` y los calculadores de `ManagementPlanning` todavía leen la columna vieja `results` en vez de `data`: corregir al traducir esos patrones.
+  - [x] `SisatResultResource` (y el tipo `SisatResult`) entrega `data` en vez de la columna vieja `results`; `ManagementPlanning` ya leía `data->status`.
 - [ ] **FEMO** — evaluación médica ocupacional (iniciado, en pausa)
   - Página `femo/form` (ruta `femo.form`) de 7 pasos; sigue el formulario del Estado (secciones A–P + certificado). `femo-form-dialog.tsx` ya no se usa.
   - Los campos "calculables" (datos del sistema, `fromSystem`) no llevan `name` y no se envían: la CIUO se toma del empleado.
@@ -292,7 +292,7 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [ ] Los errores se muestran en una lista, no junto a cada campo.
   - [ ] Confirmación al cancelar o guardar borrador.
   - [ ] Certificado generado a partir de la evaluación.
-  - [ ] La ruta `femo.form` no comprueba que el empleado sea de la empresa actual.
+  - [x] La ruta `femo.form` comprueba que el empleado sea de la empresa actual (404).
 
 ## Errores y deuda conocida
 
@@ -303,26 +303,21 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
   - [ ] Después, borrar `public/logo.jpeg` si ya no se usa (también falta el logo del PDF del FEMO, ver FEMO).
 
     - [x] `documents.sha256` ya no es único (ver "Errores y deuda conocida").
-- [x] **La suite completa pasa: 355 de 355** (al 2026-12-15). Se actualizaron las pruebas a la empresa en sesión, a las páginas de módulo que redirigen y a las rutas por `key`. Las pruebas del logo ya no necesitan la extensión GD.
+- [x] **La suite completa pasa: 417 de 417** (al 2026-12-16). Se actualizaron las pruebas a la empresa en sesión, a las páginas de módulo que redirigen y a las rutas por `key`. Las pruebas del logo ya no necesitan la extensión GD.
   - Errores reales encontrados al actualizarlas, ya corregidos: `Employee` no generaba su `key` (crear o importar empleados daba 500; ahora la genera el modelo al crearse); `WorkspaceRequest` leía la empresa de la URL (crear o renombrar áreas daba 500); áreas, cargos y `employees.show` no comprobaban la empresa actual (ahora 404).
 - [ ] **Avance de `risk-control-systems-followup`**: `RiskControlSystemsFollowup` cuenta el mes en curso como exigible y los totales del cronograma no, así que pueden no coincidir. Decidir cuál vale.
 - [x] **Edición de empleados**: `EmployeeRequest` usa `CurrentCompany`, `EmployeeService::update()` guarda los campos y `update()` vuelve a la ficha del empleado.
   - [x] CIUO en el modal del empleado: se busca por código o título (`Ciuo::search`, sin límite de resultados) con el botón "Buscar" y se elige una coincidencia (`components/employees/ciuo-search-field.tsx`).
   - [ ] Por decidir: el buscador ofrece los 4 niveles de la CIUO; los seeders solo asignan el nivel 4. ¿Limitar búsqueda y validación al nivel 4?
   - [x] La ficha del empleado (`employees.show`) comprueba que sea de la empresa actual, como `employees.vulnerability`.
-  - [ ] `employees.update` todavía no comprueba la empresa del empleado.
-- [ ] **`CiiuResource`** (riesgo bajo): la clase se llama `CiiuResource`, pero el archivo es `CIIUResource.php` y 5 archivos importan `CIIUResource`. Funciona también en Linux, porque PHP no distingue mayúsculas en los nombres de clase y la ruta coincide con el nombre del archivo; solo fallaría con `composer dump-autoload --classmap-authoritative`. Unificar el nombre (archivo e imports) cuando se toque.
-- [ ] **Cambio de rutas de empresa sin terminar**: `@/routes/companies` ya existe otra vez, pero `tsc` sigue con 15 errores (al 2026-12-15):
-  - Rutas que todavía reciben `company`: `workspace-card.tsx` (5), `process-mapping/*` (3), `module-card` desde `sisat/show.tsx`.
-  - `sisat/index.tsx` usa `companies.index` con un `Company` como parámetro.
-  - `employee-import-dialog.tsx` pasa un string a una ruta sin parámetros.
-  - `ciiu-combobox.tsx` importa `@/routes/ciius`, que no existe.
-  - `vulnerability-group-form-dialog.tsx`: ya no se usa, basta con borrarlo (ver Grupos vulnerables).
+  - [x] `employees.update` comprueba que el empleado sea de la empresa actual (404).
+- [x] **`CiiuResource`**: archivo renombrado a `CiiuResource.php` y los 5 imports corregidos (2026-12-16).
+- [x] **Cambio de rutas de empresa**: terminado, `tsc` pasa sin errores (2026-12-16).
 - [ ] **Asignación usuario ↔ empresa**
   - [x] Roles por empresa con Spatie `teams` (`company_id`, resolver `App\Support\CompanyTeamResolver`). `CurrentCompany::allowed()` son las empresas donde el usuario tiene un rol (todas para `users.is_super_admin`); `get()` usa la de la sesión solo si está permitida. Cambiar a una empresa no permitida da 404.
   - [x] Roles `manager`, `monitor` y `medical` (`App\Enums\CompanyRole`, creados por `RoleSeeder`). En `User`: `hasRoleInCompany()`, `isSuperAdmin()`, `isManager()`, `isMonitor()`, `isMedical()`.
   - [x] Permisos por rol: diccionario `config/segsa_permission.php` (`acción.recurso`), asignados en `CompanyRole::permissions()` y creados por `RoleSeeder`. El super administrador los tiene todos (`Gate::before`). La vista recibe `auth.permissions` de la empresa actual (`useCan`, `ProtectedComponent`, `NavItem.permission`).
-  - [ ] Aplicar los permisos en el servidor (`->can(...)`) a todas las rutas: hoy solo las de usuarios los comprueban; las demás solo se ocultan en el menú.
+  - [x] Permisos en el servidor: todas las rutas de `web.php` llevan `permission:...`; solo `current-company.update` (comprueba la empresa permitida) y los ajustes personales de `settings.php` no lo llevan.
   - [ ] Confirmar las asignaciones que no se pidieron: `read.sisat` y `read.documents` para los tres roles, `read.vulnerability-groups` para el médico.
   - [x] CRUD de usuarios en `/users` (`UserController`, `UserRequest`, `UserService`), con empresas y roles en el mismo formulario: con "super administrador" marcado no se eligen roles; sin marcar, hay que elegir al menos una empresa y al menos un rol en cada una. `User::companyRoles()` lee los roles de todas las empresas (`roles()` de Spatie solo ve la actual).
     - Las rutas de usuarios piden `read.users`, `store.users`, `update.users` y `destroy.users` (ya no existe el gate `manage-users`). Ningún rol los tiene, así que hoy solo los super administradores gestionan usuarios.
@@ -331,6 +326,6 @@ Amplía el bloque **SISAT** de "Módulos iniciados".
     - Un super administrador no puede quitarse su propio rol ni eliminarse a sí mismo desde esta pantalla.
     - [ ] Los usuarios existentes sin roles deberán recibir al menos una empresa la próxima vez que se editen.
     - [ ] Por decidir: no se puede dejar a un usuario sin empresas para quitarle el acceso; hoy la única forma es eliminarlo. ¿Permitir usuarios sin empresas?
-    - [ ] `pages/users/show.tsx` es una copia de la ficha del empleado y no tiene ruta: borrarla o convertirla en la ficha del usuario.
+    - [x] Borrada `pages/users/show.tsx` (copia de la ficha del empleado sin ruta).
   - [ ] Quién puede crear, editar y eliminar empresas (`CompanyController`): hoy cualquier usuario con acceso; el listado muestra todas las empresas.
 - [ ] `femo/form.tsx` repite las listas de grupo sanguíneo y lateralidad; `FemoRequest` ya valida con los enums `BloodType` y `Laterality`, pero las opciones del formulario podrían venir del backend.

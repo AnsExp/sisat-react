@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyRequest;
-use App\Http\Resources\CIIUResource;
+use App\Http\Resources\CiiuResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Services\CompanyService;
 use App\Models\Ciiu;
@@ -38,7 +38,7 @@ class CompanyController extends Controller
                     ->paginate(perPage: config('app.page_limit'), pageName: 'companies_page')
                     ->withQueryString()
             )),
-            'ciius' => Inertia::optional(fn () => CIIUResource::collection(Ciiu::searchByCode($code))->resolve()),
+            'ciius' => Inertia::optional(fn () => CiiuResource::collection(Ciiu::searchByCode($code))->resolve()),
         ]);
     }
 

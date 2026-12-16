@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyLogoRequest;
 use App\Http\Requests\CompanyRequest;
-use App\Http\Resources\CIIUResource;
+use App\Http\Resources\CiiuResource;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
@@ -81,6 +81,6 @@ class InfoController extends Controller
 
     private function ciiusResults(string $code)
     {
-        return CIIUResource::collection(Ciiu::searchByCode($code))->resolve();
+        return CiiuResource::collection(Ciiu::searchByCode($code))->resolve();
     }
 }

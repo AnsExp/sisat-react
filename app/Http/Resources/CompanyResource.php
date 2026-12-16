@@ -43,7 +43,7 @@ class CompanyResource extends JsonResource
             'address' => $this->address,
             'email' => $this->email,
             'ciiu_id' => $this->ciiu_id,
-            'ciiu' => $this->whenLoaded('ciiu', fn ($ciiu) => CIIUResource::make($ciiu)->resolve()),
+            'ciiu' => $this->whenLoaded('ciiu', fn ($ciiu) => CiiuResource::make($ciiu)->resolve()),
             'workspaces' => $this->whenLoaded('workspaces', fn ($w) => WorkspaceResource::collection($w)->resolve()),
             'employees' => $this->whenLoaded('employees', fn ($e) => EmployeeResource::collection($e)->resolve()),
             'sisat_results' => $this->whenLoaded('sisatResults', fn ($s) => SisatResultResource::collection($s)->resolve()),
