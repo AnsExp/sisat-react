@@ -10,6 +10,7 @@ use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
+use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\RiskMatrixController;
 use App\Http\Controllers\SisatController;
 use App\Http\Controllers\TrainingController;
@@ -29,6 +30,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::get('/dashboard', DashboardController::class)->name('dashboard')->middleware('permission:read.dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
+    Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware('permission:read.employees|read.sisat');
     Route::get('/epp', EPPController::class)->name('epp.activity')->middleware('permission:read.sisat');
     Route::get('/training', TrainingController::class)->name('training.activity')->middleware('permission:read.sisat');
 

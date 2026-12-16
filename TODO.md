@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-16** — Quick access menu (Ctrl+K): employees and SISAT activities, each by its permission; route `permission:read.employees|read.sisat`; built without `cmdk` (Dialog + own keyboard handling). Suite 472/472.
 - **2026-12-16** — Cédula rule `EcuadorianIdCard` in `EmployeeRequest` (bypassed when local: remove before production, see debt); tests use `validIdCard()` from `tests/Pest.php`. Employee timeline ("Historial" card). Suite 466/466.
 - **2026-12-16** — User moved employee dates into the create migration: `hired_at` (required, replaces `hire_date`; its add migration was deleted) and `fired_at` (replaces `dismissed_at`). Renamed everywhere (older journal lines were rewritten by the rename). Hire date now required in the form and in the CSV import (`fecha_ingreso` column, also DD/MM/AAAA); `EmployeeSeeder` (unused, was missing `birthday`) now sets both dates. Suite 452/452. Local DB needs `migrate:fresh --seed`.
 - **2026-12-16** — Dismissal reworked by the user: no soft delete, only `fired_at`; readmit action (clears it, `destroy.employees`), list filter `status=dismissed`, `working()` applied to every current-staff list and count (FEMO list, SISAT boards and calculators, workspaces, info, vulnerability groups, absence employee search, dashboards). FEMO cell shows "Despedido". Suite 451/451.
@@ -62,7 +63,7 @@ Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.
 
 ### Home and navigation
 - [ ] **"Today" inbox** (partial 2026-12-16: dashboard FEMO card with pending / expiring / up to date counts): 4 KPIs (active workers, evaluation coverage, overdue evaluations, open accidents) and **pending items sorted by legal deadline**: vulnerable-group checkups, overdue or due evaluations, late training, IESS notices, unapproved Annual Plan, overdue PPE replacements, unsigned records, workers without evaluation. Side panel: fitness distribution and signed evaluations per month (02:18–02:48). Partial: dashboard has real data, no pending list.
-- [ ] **Global search with Ctrl+K**: workers by name or ID card, jump to any section (02:48).
+- [x] **Global search with Ctrl+K** (2026-12-16): `QuickSearchController` (`/quick-search`, JSON) + `components/quick-search.tsx` in the sidebar header; employees by name or ID card (fired ones marked) and SISAT activities with a page (accent-insensitive). Pending: sections and quick actions ("Registrar ausencia", "Nuevo empleado"); the header layout (`app-header.tsx`) does not include it.
 - [x] Light/dark theme toggle (17:38).
 
 ### Companies and workers
