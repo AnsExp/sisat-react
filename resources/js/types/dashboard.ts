@@ -1,9 +1,7 @@
-import type { AbsenceDashboardStats } from './absence';
+import type { AbsenceDashboardStats } from "./absence";
 
 export type AccidentType =
-    | 'accident_with_leave'
-    | 'accident_without_leave'
-    | 'incident';
+    "accident_with_leave" | "accident_without_leave" | "incident";
 
 export type DashboardStats = {
     employees: { total: number; new_this_month: number };
@@ -21,7 +19,7 @@ export type DashboardStats = {
         year: number;
         lost_days: number;
         medical_rate: number | null;
-        trend: AbsenceDashboardStats['trend'];
+        trend: AbsenceDashboardStats["trend"];
     };
     accidents: {
         types: { key: AccidentType; label: string }[];
@@ -49,13 +47,6 @@ export type DashboardStats = {
             ends_on: string;
         }[];
         absent_today_total: number;
-        expiring_vulnerabilities: {
-            key: string;
-            full_name: string;
-            group: string;
-            valid_to: string;
-        }[];
-        expiring_vulnerabilities_total: number;
         pending_activities: {
             name: string;
             slug: string;
@@ -64,4 +55,27 @@ export type DashboardStats = {
         }[];
         pending_activities_total: number;
     };
+    /** Pending items with a deadline, the first ones of each kind. */
+    pending: {
+        items: PendingItem[];
+        totals: Record<PendingKind, number>;
+        femo_months: number;
+        vulnerability_days: number;
+    };
+};
+
+export type PendingKind = "iess_notice" | "femo" | "vulnerability";
+
+export type PendingItem = {
+    kind: PendingKind;
+    key: string;
+    title: string;
+    detail: string;
+    /** Deadline, Y-m-d. */
+    due: string;
+    /** Date the detail refers to (accident, last evaluation), Y-m-d. */
+    date: string | null;
+    employee_key: string | null;
+    module_slug: string | null;
+    activity_slug: string | null;
 };

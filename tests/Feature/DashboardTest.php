@@ -93,8 +93,19 @@ test('the dashboard sends the overview of the current company', function () {
                 ->where('stats.workspaces', [['name' => 'Producción', 'employees' => 2], ['name' => 'Bodega', 'employees' => 0]])
                 ->where('stats.attention.absent_today_total', 1)
                 ->where('stats.attention.absent_today.0', ['key' => $ana->key, 'full_name' => 'Ana Pérez', 'cause' => 'Enfermedad común', 'ends_on' => '2026-12-15'])
-                ->where('stats.attention.expiring_vulnerabilities_total', 1)
-                ->where('stats.attention.expiring_vulnerabilities.0', ['key' => $ana->key, 'full_name' => 'Ana Pérez', 'group' => 'Embarazo', 'valid_to' => '2026-12-31'])
+                ->missing('stats.attention.expiring_vulnerabilities')
+                ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 2, 'vulnerability' => 1])
+                ->where('stats.pending.items.3', [
+                    'kind' => 'vulnerability',
+                    'key' => 'vulnerability-'.EmployeeVulnerability::where('employee_id', $ana->id)->value('id'),
+                    'title' => 'Ana Pérez',
+                    'detail' => 'Embarazo · revisar si sigue vigente',
+                    'due' => '2026-12-31',
+                    'date' => null,
+                    'employee_key' => $ana->key,
+                    'module_slug' => null,
+                    'activity_slug' => null,
+                ])
             )
         );
 });
@@ -215,5 +226,63 @@ test('the dashboard leaves out dismissed employees', function () {
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('stats.employees.total', 1)
             ->where('stats.femo.pending', 1)
+        ));
+});
+
+test('the dashboard lists the pending items with a deadline, the most overdue first', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = createDashboardCompany('Alfa', $ciiu);
+
+    $ana = createDashboardEmployee($company, 'Ana');
+    $bruno = createDashboardEmployee($company, 'Bruno');
+    dashboardFemoAt($bruno, '2025-12-01 09:00');
+    $carla = createDashboardEmployee($company, 'Carla');
+    dashboardFemoAt($carla, '2026-01-20 09:00');
+    dashboardFemoAt(createDashboardEmployee($company, 'Diego'), '2026-06-01 09:00');
+    $fired = createDashboardEmployee($company, 'Elena');
+    $fired->forceFill(['fired_at' => '2026-11-01'])->save();
+
+    $module = SisatModule::forceCreate(['name' => 'Accidentes de trabajo', 'slug' => 'workplace-accidents']);
+    $accidents = SisatActivity::forceCreate([
+        'name' => 'Investigación de accidentes',
+        'slug' => 'accident-investigation-procedure',
+        'sisat_module_id' => $module->id,
+        'responsable' => WorkStaff::SECURITY_MONITOR,
+        'rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['low']]],
+    ]);
+    $pending = SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => 'accident_without_leave', 'date' => '2026-12-10', 'employee' => ['id' => $ana->id], 'status' => 'registered']]);
+    SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => 'accident_with_leave', 'date' => '2026-12-01', 'employee' => ['id' => $bruno->id], 'status' => 'social_security', 'stages' => ['social_security' => ['date' => '2026-12-05']]]]);
+    SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => 'incident', 'date' => '2026-12-11', 'status' => 'registered']]);
+
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'embarazo', 'name' => 'Embarazo']);
+    EmployeeVulnerability::forceCreate(['employee_id' => $carla->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-04-01', 'valid_to' => '2026-12-20']);
+    EmployeeVulnerability::forceCreate(['employee_id' => $carla->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-04-01', 'valid_to' => '2027-03-01']);
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 3, 'vulnerability' => 1])
+            ->where('stats.pending.femo_months', 2)
+            ->where('stats.pending.vulnerability_days', 30)
+            ->where('stats.pending.items', fn ($items) => collect($items)->map(fn ($item) => [$item['kind'], $item['title'], $item['due'], $item['date']])->all() === [
+                ['femo', 'Ana Pérez', '2020-01-01', null],
+                ['femo', 'Bruno Pérez', '2026-12-01', '2025-12-01'],
+                ['vulnerability', 'Carla Pérez', '2026-12-20', null],
+                ['iess_notice', 'Aviso de accidente al IESS', '2026-12-24', '2026-12-10'],
+                ['femo', 'Carla Pérez', '2027-01-20', '2026-01-20'],
+            ])
+            ->where('stats.pending.items.3', [
+                'kind' => 'iess_notice',
+                'key' => "iess-{$pending->id}",
+                'title' => 'Aviso de accidente al IESS',
+                'detail' => 'Ana Pérez · Accidente sin baja',
+                'due' => '2026-12-24',
+                'date' => '2026-12-10',
+                'employee_key' => null,
+                'module_slug' => 'workplace-accidents',
+                'activity_slug' => 'accident-investigation-procedure',
+            ])
         ));
 });

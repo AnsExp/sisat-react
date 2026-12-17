@@ -1,28 +1,26 @@
-import { Link } from '@inertiajs/react';
-import type { InertiaLinkProps } from '@inertiajs/react';
-import { CalendarX, ClipboardList, HeartPulse } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Link } from "@inertiajs/react";
+import type { InertiaLinkProps } from "@inertiajs/react";
+import { CalendarX, ClipboardList } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
     employee as absencesEmployee,
     index as absencesIndex,
-} from '@/routes/absences';
-import { show as employeesShow } from '@/routes/employees';
-import { activity as sisatActivity, show as sisatShow } from '@/routes/sisat';
-import { index as vulnerabilityGroupsIndex } from '@/routes/vulnerability-groups';
-import type { DashboardStats } from '@/types';
+} from "@/routes/absences";
+import { activity as sisatActivity, show as sisatShow } from "@/routes/sisat";
+import type { DashboardStats } from "@/types";
 
-const dateFormatter = new Intl.DateTimeFormat('es', {
-    day: 'numeric',
-    month: 'short',
+const dateFormatter = new Intl.DateTimeFormat("es", {
+    day: "numeric",
+    month: "short",
 });
 
 /** Formats a Y-m-d date without moving it to another day by the time zone. */
@@ -44,7 +42,7 @@ function AttentionSection({
     total: number;
     shown: number;
     emptyMessage: string;
-    moreHref: InertiaLinkProps['href'];
+    moreHref: InertiaLinkProps["href"];
     children: ReactNode;
 }) {
     return (
@@ -80,7 +78,7 @@ function AttentionRow({
     title,
     detail,
 }: {
-    href: InertiaLinkProps['href'];
+    href: InertiaLinkProps["href"];
     title: string;
     detail: string;
 }) {
@@ -100,14 +98,14 @@ function AttentionRow({
 }
 
 /**
- * What needs attention today: who is absent, which vulnerability
- * conditions end within 30 days and which SISAT activities are not started.
+ * What needs attention today: who is absent and which SISAT activities
+ * are not started. Deadlines are in the pending tray.
  */
 export default function AttentionCard({
     attention,
     className,
 }: {
-    attention: DashboardStats['attention'];
+    attention: DashboardStats["attention"];
     className?: string;
 }) {
     return (
@@ -115,11 +113,10 @@ export default function AttentionCard({
             <CardHeader>
                 <CardTitle>Para atender hoy</CardTitle>
                 <CardDescription>
-                    Ausencias en curso, condiciones de vulnerabilidad por vencer
-                    y actividades sin empezar
+                    Ausencias en curso y actividades sin empezar
                 </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-6 md:grid-cols-3">
+            <CardContent className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
                 <AttentionSection
                     icon={CalendarX}
                     title="Ausentes hoy"
@@ -134,23 +131,6 @@ export default function AttentionCard({
                             href={absencesEmployee(absence.key)}
                             title={absence.full_name}
                             detail={`${absence.cause} · hasta el ${formatDate(absence.ends_on)}`}
-                        />
-                    ))}
-                </AttentionSection>
-                <AttentionSection
-                    icon={HeartPulse}
-                    title="Vulnerabilidad por vencer"
-                    total={attention.expiring_vulnerabilities_total}
-                    shown={attention.expiring_vulnerabilities.length}
-                    emptyMessage="Ninguna condición vence en los próximos 30 días."
-                    moreHref={vulnerabilityGroupsIndex()}
-                >
-                    {attention.expiring_vulnerabilities.map((vulnerability) => (
-                        <AttentionRow
-                            key={`${vulnerability.key}-${vulnerability.group}`}
-                            href={employeesShow(vulnerability.key)}
-                            title={vulnerability.full_name}
-                            detail={`${vulnerability.group} · vence el ${formatDate(vulnerability.valid_to)}`}
                         />
                     ))}
                 </AttentionSection>

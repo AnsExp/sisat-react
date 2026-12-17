@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\SisatActivity;
 use App\Models\SisatResult;
+use App\Support\AccidentNotice;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -40,6 +41,16 @@ class DashboardService
      */
     private const ATTENTION_ROWS = 6;
 
+    /**
+     * Rows of each kind of the pending tray.
+     */
+    private const PENDING_ROWS = 10;
+
+    /**
+     * Order of the pending tray: by deadline, then by title.
+     */
+    private const PENDING_ORDER = [['due', 'asc'], ['title', 'asc']];
+
     public function __construct(
         private SisatProgressService $sisatProgress,
         private AbsenceDashboardService $absenceDashboard,
@@ -67,11 +78,10 @@ class DashboardService
      *     attention: array{
      *         absent_today: list<array{key: string, full_name: string, cause: string, ends_on: string}>,
      *         absent_today_total: int,
-     *         expiring_vulnerabilities: list<array{key: string, full_name: string, group: string, valid_to: string}>,
-     *         expiring_vulnerabilities_total: int,
      *         pending_activities: list<array{name: string, slug: string, module: string, module_slug: string}>,
      *         pending_activities_total: int,
      *     },
+     *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability: int}, femo_months: int, vulnerability_days: int},
      * }
      */
     public function build(Company $company): array
@@ -116,6 +126,159 @@ class DashboardService
                 ->all(),
             'femo' => $this->femo($company),
             'attention' => $this->attention($company, $today, $sisat['modules']),
+            'pending' => $this->pending($company, $today),
+        ];
+    }
+
+    /**
+     * Pending items with a deadline, by kind, each sorted by the deadline
+     * (the most overdue first): IESS notices of accidents not presented,
+     * FEMO evaluations overdue or expiring and vulnerability conditions that
+     * end soon. Only the first rows of each kind are sent, with the totals.
+     *
+     * @return array{
+     *     items: list<array{kind: string, key: string, title: string, detail: string, due: string, date: string|null, employee_key: string|null, module_slug: string|null, activity_slug: string|null}>,
+     *     totals: array{iess_notice: int, femo: int, vulnerability: int},
+     *     femo_months: int,
+     *     vulnerability_days: int,
+     * }
+     */
+    private function pending(Company $company, CarbonImmutable $today): array
+    {
+        $groups = [
+            'iess_notice' => $this->pendingNotices($company),
+            'femo' => $this->pendingFemo($company),
+            'vulnerability' => $this->pendingVulnerabilities($company, $today),
+        ];
+
+        return [
+            'items' => collect($groups)
+                ->flatMap(fn (Collection $items) => $items->sortBy(self::PENDING_ORDER)->take(self::PENDING_ROWS))
+                ->sortBy(self::PENDING_ORDER)
+                ->values()
+                ->all(),
+            'totals' => array_map(fn (Collection $items) => $items->count(), $groups),
+            'femo_months' => Employee::FEMO_EXPIRING_MONTHS,
+            'vulnerability_days' => self::EXPIRING_DAYS,
+        ];
+    }
+
+    /**
+     * Accidents whose notice to the IESS has not been presented, due ten
+     * working days after the accident.
+     *
+     * @return Collection<int, array<string, string|null>>
+     */
+    private function pendingNotices(Company $company): Collection
+    {
+        $activity = SisatActivity::query()->where('slug', self::ACCIDENTS_ACTIVITY)->with('module')->first();
+
+        if ($activity === null) {
+            return collect();
+        }
+
+        $cases = SisatResult::query()
+            ->where('company_id', $company->id)
+            ->where('sisat_activity_id', $activity->id)
+            ->get()
+            ->filter(function (SisatResult $case) {
+                $notice = new AccidentNotice($case);
+
+                return isset($case->data['date']) && $notice->isRequired() && $notice->presentedOn() === null;
+            });
+
+        $employees = $company->employees()
+            ->whereIn('id', $cases->map(fn (SisatResult $case) => $case->data['employee']['id'] ?? null)->filter())
+            ->get()
+            ->keyBy('id');
+
+        return $cases->map(function (SisatResult $case) use ($activity, $employees) {
+            $employee = $employees->get($case->data['employee']['id'] ?? null);
+            $type = AccidentInvestigationProcedureType::from($case->data['work_incident']);
+
+            return $this->pendingItem(
+                kind: 'iess_notice',
+                key: "iess-{$case->id}",
+                title: 'Aviso de accidente al IESS',
+                detail: collect([$employee ? Str::squish($employee->display_name()) : null, $type->label()])->filter()->implode(' · '),
+                due: (new AccidentNotice($case))->dueDate(),
+                date: $case->data['date'],
+                moduleSlug: $activity->module->slug,
+                activitySlug: $activity->slug,
+            );
+        })->values();
+    }
+
+    /**
+     * Employees whose FEMO evaluation is overdue, missing or expiring in the
+     * next months. It is due a year after the last one or, without any, on
+     * the hiring date (the pre-employment evaluation).
+     *
+     * @return Collection<int, array<string, string|null>>
+     */
+    private function pendingFemo(Company $company): Collection
+    {
+        $notExpiringSince = Employee::femoValidSince()->addMonths(Employee::FEMO_EXPIRING_MONTHS);
+
+        return $company->employees()
+            ->working()
+            ->whereNot(fn ($query) => $query->femoEvaluatedAfter($notExpiringSince))
+            ->withLastFemo()
+            ->get()
+            ->map(function (Employee $employee) {
+                $last = $employee->last_femo_at ? CarbonImmutable::parse($employee->last_femo_at) : null;
+                $due = $last?->addYear() ?? CarbonImmutable::parse($employee->hired_at ?? $employee->created_at);
+
+                return $this->pendingItem(
+                    kind: 'femo',
+                    key: "femo-{$employee->key}",
+                    title: Str::squish($employee->display_name()),
+                    detail: $last ? 'Evaluación FEMO periódica · última' : 'Sin evaluación FEMO',
+                    due: $due->toDateString(),
+                    date: $last?->toDateString(),
+                    employeeKey: $employee->key,
+                );
+            });
+    }
+
+    /**
+     * Vulnerability conditions in force that end in the next days.
+     *
+     * @return Collection<int, array<string, string|null>>
+     */
+    private function pendingVulnerabilities(Company $company, CarbonImmutable $today): Collection
+    {
+        return EmployeeVulnerability::query()
+            ->active()
+            ->whereIn('employee_id', $company->employees()->working()->select('id'))
+            ->whereDate('valid_to', '<=', $today->addDays(self::EXPIRING_DAYS)->toDateString())
+            ->with(['employee', 'vulnerabilityGroup'])
+            ->get()
+            ->map(fn (EmployeeVulnerability $vulnerability) => $this->pendingItem(
+                kind: 'vulnerability',
+                key: "vulnerability-{$vulnerability->id}",
+                title: Str::squish($vulnerability->employee->display_name()),
+                detail: "{$vulnerability->vulnerabilityGroup->name} · revisar si sigue vigente",
+                due: $vulnerability->valid_to->toDateString(),
+                employeeKey: $vulnerability->employee->key,
+            ));
+    }
+
+    /**
+     * @return array{kind: string, key: string, title: string, detail: string, due: string, date: string|null, employee_key: string|null, module_slug: string|null, activity_slug: string|null}
+     */
+    private function pendingItem(string $kind, string $key, string $title, string $detail, string $due, ?string $date = null, ?string $employeeKey = null, ?string $moduleSlug = null, ?string $activitySlug = null): array
+    {
+        return [
+            'kind' => $kind,
+            'key' => $key,
+            'title' => $title,
+            'detail' => $detail,
+            'due' => $due,
+            'date' => $date,
+            'employee_key' => $employeeKey,
+            'module_slug' => $moduleSlug,
+            'activity_slug' => $activitySlug,
         ];
     }
 
@@ -224,15 +387,13 @@ class DashboardService
     }
 
     /**
-     * What needs attention today: employees absent today, vulnerability
-     * conditions that end soon and SISAT activities not started.
+     * What needs attention today: employees absent today and SISAT
+     * activities not started. Deadlines go to the pending tray.
      *
      * @param  list<array<string, mixed>>  $modules  Modules of SisatProgressService.
      * @return array{
      *     absent_today: list<array{key: string, full_name: string, cause: string, ends_on: string}>,
      *     absent_today_total: int,
-     *     expiring_vulnerabilities: list<array{key: string, full_name: string, group: string, valid_to: string}>,
-     *     expiring_vulnerabilities_total: int,
      *     pending_activities: list<array{name: string, slug: string, module: string, module_slug: string}>,
      *     pending_activities_total: int,
      * }
@@ -244,14 +405,6 @@ class DashboardService
             ->overlapping($today->toDateString(), $today->toDateString())
             ->with('employee')
             ->orderBy('ends_on')
-            ->get();
-
-        $expiring = EmployeeVulnerability::query()
-            ->active()
-            ->whereIn('employee_id', $company->employees()->working()->select('id'))
-            ->whereDate('valid_to', '<=', $today->addDays(self::EXPIRING_DAYS)->toDateString())
-            ->with(['employee', 'vulnerabilityGroup'])
-            ->orderBy('valid_to')
             ->get();
 
         $pendingActivities = collect($modules)
@@ -272,13 +425,6 @@ class DashboardService
                 'ends_on' => $absence->ends_on->toDateString(),
             ])->values()->all(),
             'absent_today_total' => $absentToday->count(),
-            'expiring_vulnerabilities' => $expiring->take(self::ATTENTION_ROWS)->map(fn (EmployeeVulnerability $vulnerability) => [
-                'key' => $vulnerability->employee->key,
-                'full_name' => Str::squish($vulnerability->employee->display_name()),
-                'group' => $vulnerability->vulnerabilityGroup->name,
-                'valid_to' => $vulnerability->valid_to->toDateString(),
-            ])->values()->all(),
-            'expiring_vulnerabilities_total' => $expiring->count(),
             'pending_activities' => $pendingActivities->take(self::ATTENTION_ROWS)->values()->all(),
             'pending_activities_total' => $pendingActivities->count(),
         ];

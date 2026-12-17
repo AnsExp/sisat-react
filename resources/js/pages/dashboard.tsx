@@ -1,18 +1,19 @@
-import { Deferred, Head, Link } from '@inertiajs/react';
-import TrendChart from '@/components/absences/dashboard/trend-chart';
-import AccidentsChart from '@/components/dashboard/accidents-chart';
-import AttentionCard from '@/components/dashboard/attention-card';
-import CountList from '@/components/dashboard/count-list';
-import DashboardHeader from '@/components/dashboard/dashboard-header';
-import FemoCard from '@/components/dashboard/femo-card';
-import KpiCards from '@/components/dashboard/kpi-cards';
-import ModuleComplianceChart from '@/components/dashboard/module-compliance-chart';
-import { Skeleton } from '@/components/ui/skeleton';
-import { dashboard } from '@/routes';
-import { dashboard as absencesDashboard } from '@/routes/absences';
-import { dashboard as employeesDashboard } from '@/routes/employees';
-import { dashboard as vulnerabilityGroupsDashboard } from '@/routes/vulnerability-groups';
-import type { Company, DashboardStats } from '@/types';
+import { Deferred, Head, Link } from "@inertiajs/react";
+import TrendChart from "@/components/absences/dashboard/trend-chart";
+import AccidentsChart from "@/components/dashboard/accidents-chart";
+import AttentionCard from "@/components/dashboard/attention-card";
+import CountList from "@/components/dashboard/count-list";
+import DashboardHeader from "@/components/dashboard/dashboard-header";
+import FemoCard from "@/components/dashboard/femo-card";
+import KpiCards from "@/components/dashboard/kpi-cards";
+import ModuleComplianceChart from "@/components/dashboard/module-compliance-chart";
+import PendingCard from "@/components/dashboard/pending-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { dashboard } from "@/routes";
+import { dashboard as absencesDashboard } from "@/routes/absences";
+import { dashboard as employeesDashboard } from "@/routes/employees";
+import { dashboard as vulnerabilityGroupsDashboard } from "@/routes/vulnerability-groups";
+import type { Company, DashboardStats } from "@/types";
 
 type DashboardProps = {
     currentCompany: Company;
@@ -71,9 +72,17 @@ export default function Dashboard({
 
                             <FemoCard femo={stats.femo} />
 
-                            <AttentionCard attention={stats.attention} />
+                            <div className="grid gap-4 lg:grid-cols-3">
+                                <PendingCard
+                                    pending={stats.pending}
+                                    className="lg:col-span-2"
+                                />
+                                <AttentionCard attention={stats.attention} />
+                            </div>
 
-                            <SectionTitle>Cumplimiento y seguridad</SectionTitle>
+                            <SectionTitle>
+                                Cumplimiento y seguridad
+                            </SectionTitle>
 
                             <div className="grid gap-4 lg:grid-cols-2">
                                 <ModuleComplianceChart
@@ -105,10 +114,10 @@ export default function Dashboard({
                                                 count: workspace.employees,
                                             }),
                                         )}
-                                        unit={['empleado', 'empleados']}
+                                        unit={["empleado", "empleados"]}
                                         emptyMessage="La empresa no tiene áreas de trabajo."
                                         link={{
-                                            label: 'Ver empleados',
+                                            label: "Ver empleados",
                                             href: employeesDashboard(),
                                         }}
                                     />
@@ -122,10 +131,10 @@ export default function Dashboard({
                                                 count: group.employees,
                                             }),
                                         )}
-                                        unit={['empleado', 'empleados']}
+                                        unit={["empleado", "empleados"]}
                                         emptyMessage="Ningún empleado tiene una condición de vulnerabilidad vigente."
                                         link={{
-                                            label: 'Ver grupos',
+                                            label: "Ver grupos",
                                             href: vulnerabilityGroupsDashboard(),
                                         }}
                                     />
@@ -142,7 +151,7 @@ export default function Dashboard({
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: "Dashboard",
             href: dashboard(),
         },
     ],
