@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-17** — Spanish everywhere: `lang/es/{auth,passwords,pagination,validation}.php` + `lang/es.json` (Fortify, notifications, settings toasts); before this, Laravel showed raw keys like `auth.failed` (no `lang/` folder with `APP_LOCALE=es`). Translated settings (profile, security, appearance, 2FA, delete account), auth pages (login, forgot/reset/confirm password, 2FA challenge), user menu and base `ui` accessibility labels. "Dashboard" kept on purpose. `app-header.tsx` (unused header layout) left as is.
 - **2026-12-17** — `AuditLogSeeder` (last in DatabaseSeeder): fictitious demo trail, ~40 entries per company over the last 45 days, made by the company's manager/medical/monitor (and sometimes the super admin) on real records (employees, absences, FEMO documents, vulnerabilities, trainings, deleted holidays). It only adds rows, never deletes. Remove it (or skip it) when real companies go live.
 - **2026-12-17** — Audit module on the user's `AuditLog` model: `App\Support\AuditTrail` listens to created/updated/deleted/restored of every model and stores user, company (record's `company_id`, the company itself, or the current one), table, record, IP, agent and old/new values (only changed fields; hidden attributes and timestamps left out; no-change updates and writes without a signed-in user skipped). Migration fixed (column names had a trailing space; user/company nullable + nullOnDelete; old/new nullable; agent text; indexes). Document bulk deletes now go one by one so they are audited. View `/audit-logs` (super admin only, permission `read.audit-logs` with no role) with filters by user, record and action and a changes dialog.
 - **2026-12-17** — Doctors: the user created `doctors` (1:1 with `users`; made `user_id` unique). FEMO form gets `professional` from the logged-in user's doctor (section O read-only, `fromSystem`); `store` overrides the typed name/code with the doctor's. Users without doctor type it as before (accepted risk until the audit module). `UsersSeeder` gives doctor data to medico1–5, medico6 left without on purpose. Medical role got absences (read/store/update). Next: audit module (user to define scope).
@@ -190,9 +191,9 @@ Extends the **SISAT** block under "Started modules".
 - [ ] **SRI electronic invoicing**: services with VAT, XAdES-BES signed invoices (offline scheme), RIDE PDF. Only if the system will invoice.
 
 ### Access and account (00:57–02:05)
-- [ ] Password recovery with a 2-hour link and Spanish validation messages. Fortify probably covers it; review the texts.
+- [ ] Password recovery with a 2-hour link and Spanish validation messages. Fortify probably covers it; review the texts. Texts translated 2026-12-17 (`lang/es`); the 2-hour expiry is still to set (`auth.passwords.users.expire`).
 - [ ] **Responsive design** for desktop, tablet and phone (collapsible menu).
-- [ ] Settings pages (profile, security, appearance) are still in English from the starter kit; translate to Spanish.
+- [x] Settings pages translated to Spanish (2026-12-17), with Laravel language files.
 
 ## New modules
 
