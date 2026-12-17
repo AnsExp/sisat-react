@@ -13,8 +13,9 @@ class ManagementPlanning implements ActivityItem
     {
         $total = $activity->results()->where('company_id', $company->id)->count();
 
+        // Without changes (methods, machinery, staff…) to plan there is nothing pending: it complies.
         if ($total === 0) {
-            return 0;
+            return 1;
         }
 
         $authorized = $activity->results()

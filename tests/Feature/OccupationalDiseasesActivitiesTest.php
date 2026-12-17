@@ -58,6 +58,7 @@ function createDiseaseCase(Company $company, SisatActivity $activity, Employee $
     ]]);
 }
 
+// Without suspected diseases there is nothing to investigate: the board complies (100 %).
 test('each board of cases shows its configured types and stages', function (string $slug, string $item, array $stages) {
     $activity = diseasesActivity($slug);
 
@@ -70,7 +71,7 @@ test('each board of cases shows its configured types and stages', function (stri
             ->has('board.types', 4)
             ->where('stages', fn ($props) => collect($props)->pluck('value')->all() === $stages)
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('progress', 0)
+                ->where('progress', fn ($progress) => (float) $progress === 1.0)
                 ->where('totals', array_fill_keys($stages, 0))
                 ->has('employees', 1)
                 ->has("{$stages[0]}_cases.data", 0)

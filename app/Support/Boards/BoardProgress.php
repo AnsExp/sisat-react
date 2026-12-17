@@ -29,7 +29,13 @@ final class BoardProgress
             'controls' => self::controls($records),
         };
 
-        return $total > 0 ? min(1, $done / $total) : 0.0;
+        if ($total === 0) {
+            // A board whose cases only appear when something happens (an
+            // accident, a disease, a request) complies while there are none.
+            return ($config['empty_complies'] ?? false) ? 1.0 : 0.0;
+        }
+
+        return min(1, $done / $total);
     }
 
     /**

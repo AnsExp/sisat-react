@@ -205,6 +205,8 @@ return [
     // 2.3.g · Programa de reinserción laboral para el trabajador
     'work_reintegration_program' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Caso',
         'employee' => true,
         'types' => [
@@ -345,6 +347,8 @@ return [
     // 7.b · Análisis de hallazgos clínicos asociados con exposiciones específicas
     'clinical_findings_analysis' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Hallazgo',
         'employee' => true,
         'types' => [
@@ -364,6 +368,8 @@ return [
     // 7.c · Exclusión de factores no ocupacionales como posibles causas de enfermedades profesionales
     'non_occupational_factors_exclusion' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Caso sospechoso',
         'employee' => true,
         'types' => [
@@ -382,6 +388,8 @@ return [
     // 7.d · Procedimiento para la investigación, reporte y datos de posibles enfermedades profesionales
     'occupational_disease_investigation' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Presunta EP',
         'employee' => true,
         'types' => [
@@ -464,6 +472,8 @@ return [
     // 9.d · Registro de presuntas enfermedades profesionales y EP calificadas
     'occupational_diseases_records' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Registro',
         'employee' => true,
         'types' => [
@@ -480,6 +490,8 @@ return [
     // 9.e · Registro de presuntos accidentes de trabajo y AT calificados
     'work_accidents_records' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Registro',
         'employee' => true,
         'types' => [
@@ -513,6 +525,8 @@ return [
     // 9.h · Todos los demás registros en materia de SST solicitados por los entes de control
     'control_entities_records' => [
         'pattern' => 'cases',
+        // The cases only appear when something happens: none means compliant.
+        'empty_complies' => true,
         'item' => 'Requerimiento',
         'employee' => false,
         'types' => [
