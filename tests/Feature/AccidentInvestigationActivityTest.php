@@ -5,6 +5,7 @@ use App\Enums\WorkStaff;
 use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
@@ -236,6 +237,21 @@ test('a case closed as not applicable or erroneous needs no notice, and an erron
                 ->where('notices', ['on_time' => 0, 'due' => 0, 'overdue' => 0])
                 // Of the two cases that count, the one not applicable is closed.
                 ->where('progress', 0.5)
+            )
+        );
+});
+
+test('the deadline of the notice skips the holidays of every company and of the company', function () {
+    Holiday::create(['date' => '2020-06-05', 'name' => 'Feriado nacional', 'once' => false]);
+    Holiday::create(['date' => '2026-06-08', 'name' => 'Aniversario', 'company_id' => $this->company->id, 'once' => true]);
+    Holiday::create(['date' => '2026-06-09', 'name' => 'Aniversario Zeta', 'company_id' => $this->otherCompany->id, 'once' => true]);
+    // Monday 2026-06-01: ten working days end on Monday 15, two more holidays move it to Wednesday 17.
+    createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01');
+
+    $this->get(route('sisat.activity', [$this->module, $this->activity]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('registered_cases.data.0.pending_notice', ['due' => '2026-06-17', 'is_overdue' => false])
             )
         );
 });

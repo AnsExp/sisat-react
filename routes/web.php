@@ -8,6 +8,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
+use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\QuickSearchController;
@@ -123,6 +124,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::put('/{user:email}', [UserController::class, 'update'])->name('users.update')->middleware('permission:update.users');
         Route::delete('/{user:email}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('permission:destroy.users');
         Route::post('/', [UserController::class, 'store'])->name('users.store')->middleware('permission:store.users');
+
+    });
+
+    Route::prefix('/holidays')->group(function () {
+
+        Route::get('/', [HolidayController::class, 'index'])->name('holidays.index')->middleware('permission:read.holidays');
+        Route::post('/', [HolidayController::class, 'store'])->name('holidays.store')->middleware('permission:store.holidays');
+        Route::put('/{holiday}', [HolidayController::class, 'update'])->name('holidays.update')->middleware('permission:update.holidays');
+        Route::delete('/{holiday}', [HolidayController::class, 'destroy'])->name('holidays.destroy')->middleware('permission:destroy.holidays');
 
     });
 

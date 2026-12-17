@@ -12,6 +12,7 @@ import {
     GraduationCap,
     Users,
     ChartArea,
+    CalendarDays,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -50,6 +51,7 @@ import epp from '@/routes/epp';
 import training from '@/routes/training';
 import employees from '@/routes/employees';
 import riskMatrices from '@/routes/risk-matrices';
+import holidays from '@/routes/holidays';
 
 const mainNavItems: NavItem[] = [
     {
@@ -117,6 +119,12 @@ const footerNavItems: NavItem[] = [
         href: info.show(),
         icon: Info,
         permission: 'read.company-info',
+    },
+    {
+        title: 'Días festivos',
+        href: holidays.index(),
+        icon: CalendarDays,
+        permission: 'read.holidays',
     },
     {
         title: 'Usuarios',

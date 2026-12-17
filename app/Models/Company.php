@@ -75,6 +75,11 @@ class Company extends Model
         return $this->hasMany(SisatResult::class);
     }
 
+    public function holidays()
+    {
+        return $this->hasMany(Holiday::class);
+    }
+
     public function metadata()
     {
         return $this->hasMany(CompanyMetadata::class);

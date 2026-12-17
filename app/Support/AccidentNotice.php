@@ -15,7 +15,7 @@ final class AccidentNotice
 {
     /**
      * Legal term, in working days from the accident (procedure
-     * PRO-SISAT-05a, phase 2). The holidays are not taken into account.
+     * PRO-SISAT-05a, phase 2), without the holidays of the company.
      */
     public const WORKING_DAYS = 10;
 
@@ -37,7 +37,9 @@ final class AccidentNotice
      */
     public function dueDate(): string
     {
-        return Carbon::parse($this->case->data['date'])->addWeekdays(self::WORKING_DAYS)->toDateString();
+        return WorkingDays::for($this->case->company_id)
+            ->addWorkingDays(Carbon::parse($this->case->data['date']), self::WORKING_DAYS)
+            ->toDateString();
     }
 
     /**

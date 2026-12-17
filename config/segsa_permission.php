@@ -54,6 +54,13 @@ return [
     // Grupos vulnerables: catálogo, dashboard y empleados por grupo.
     'read.vulnerability-groups',
 
+    // Días festivos: cada empresa administra los suyos. Los de todas las
+    // empresas se cargan con HolidaySeeder y no se cambian desde la vista.
+    'read.holidays',
+    'store.holidays',
+    'update.holidays',
+    'destroy.holidays',
+
     // Ausentismo.
     'read.absences',
     'store.absences',

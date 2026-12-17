@@ -22,7 +22,7 @@ test('the views get the permissions of the user in the current company', functio
     $this->actingAs($user)
         ->get(route('sisat.show'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('auth.permissions', fn ($permissions) => collect($permissions)->sort()->values()->all() === ['read.documents', 'read.risk-matrices', 'read.sisat', 'store.risk-matrices', 'update.risk-matrices', 'update.sisat-security'])
+            ->where('auth.permissions', fn ($permissions) => collect($permissions)->sort()->values()->all() === ['read.documents', 'read.holidays', 'read.risk-matrices', 'read.sisat', 'store.risk-matrices', 'update.risk-matrices', 'update.sisat-security'])
         );
 });
 

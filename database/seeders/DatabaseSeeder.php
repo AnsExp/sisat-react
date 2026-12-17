@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             CiuoSeeder::class,
             VulnerabilityGroupSeeder::class,
             CompanySeeder::class,
+            // National holidays, for every company.
+            HolidaySeeder::class,
             // After the companies: it evaluates their employees.
             FemoSeeder::class,
             // After the companies: it uses their areas and positions.

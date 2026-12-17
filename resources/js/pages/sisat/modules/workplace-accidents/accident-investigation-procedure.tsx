@@ -193,8 +193,8 @@ function NoticesCard({ notices }: { notices?: Notices }) {
                     </>
                 )}
                 <span className="text-xs text-muted-foreground sm:ms-auto">
-                    Plazo: 10 días laborables desde el accidente, sin contar
-                    feriados
+                    Plazo: 10 días hábiles desde el accidente, sin fines de
+                    semana ni días festivos
                 </span>
             </CardContent>
         </Card>
