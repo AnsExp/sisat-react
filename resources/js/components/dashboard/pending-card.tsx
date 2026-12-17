@@ -50,6 +50,18 @@ function daysUntil(date: string): number {
     );
 }
 
+/** Badge of an employee never evaluated: pending, not overdue. */
+function NeverEvaluatedBadge({ due }: { due: string }) {
+    return (
+        <span
+            className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            title={`Ingreso: ${formatDate(due)}`}
+        >
+            Sin evaluación
+        </span>
+    );
+}
+
 function DueBadge({ due }: { due: string }) {
     const days = daysUntil(due);
     const label =
@@ -100,7 +112,12 @@ function PendingRow({ item }: { item: PendingItem }) {
                     {item.date && ` · ${formatDate(item.date)}`}
                 </span>
             </span>
-            <DueBadge due={item.due} />
+            {/* A FEMO item without a previous evaluation is pending, not overdue. */}
+            {item.kind === "femo" && item.date === null ? (
+                <NeverEvaluatedBadge due={item.due} />
+            ) : (
+                <DueBadge due={item.due} />
+            )}
         </>
     );
 
@@ -184,7 +201,7 @@ export default function PendingCard({
                 </CardTitle>
                 <CardDescription>
                     Por fecha límite: avisos de accidente al IESS, evaluaciones
-                    FEMO vencidas o que vencen en {pending.femo_months} meses y
+                    FEMO pendientes, vencidas o que vencen en {pending.femo_months} meses y
                     condiciones de vulnerabilidad que terminan en{" "}
                     {pending.vulnerability_days} días
                 </CardDescription>

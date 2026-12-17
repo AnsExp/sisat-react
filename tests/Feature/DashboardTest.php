@@ -192,7 +192,7 @@ function dashboardFemoAt(Employee $employee, string $date, string $key = FemoSer
     ]);
 }
 
-test('the dashboard counts the employees with the femo pending, expiring in two months and up to date', function () {
+test('the dashboard counts the employees with the femo pending, expired, expiring in two months and up to date', function () {
     $this->travelTo('2026-12-16 12:00');
     $this->actingAs(User::factory()->superAdmin()->create());
     $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
@@ -209,7 +209,7 @@ test('the dashboard counts the employees with the femo pending, expiring in two 
     $this->withSession(['current_company_id' => $company->id])
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
-            ->where('stats.femo', ['pending' => 3, 'expiring' => 2, 'up_to_date' => 1, 'expiring_months' => 2])
+            ->where('stats.femo', ['pending' => 2, 'expired' => 1, 'expiring' => 2, 'up_to_date' => 1, 'expiring_months' => 2])
         ));
 });
 

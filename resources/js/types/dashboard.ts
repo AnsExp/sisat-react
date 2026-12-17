@@ -34,7 +34,10 @@ export type DashboardStats = {
     workspaces: { name: string; employees: number }[];
     /** Employees by FEMO state today; the groups do not overlap. */
     femo: {
+        /** Never evaluated. */
         pending: number;
+        /** The last evaluation is a year old or more. */
+        expired: number;
         expiring: number;
         up_to_date: number;
         expiring_months: number;

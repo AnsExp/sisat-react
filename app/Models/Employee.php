@@ -132,15 +132,33 @@ class Employee extends Model
     }
 
     /**
-     * Employees whose FEMO evaluation is pending (the last one is a year old
-     * or more, or there is none), or with $pending false, up to date.
+     * Employees that never had a FEMO evaluation: it is pending, not
+     * expired, since there is nothing to expire.
      */
     #[Scope]
-    protected function femoPending(Builder $query, bool $pending = true): void
+    protected function femoPending(Builder $query): void
     {
-        $pending
-            ? $query->whereNot(fn (Builder $query) => $query->femoEvaluatedAfter(self::femoValidSince()))
-            : $query->femoEvaluatedAfter(self::femoValidSince());
+        $query->whereDoesntHave('documents', self::femoEvaluations(...));
+    }
+
+    /**
+     * Employees that had a FEMO evaluation, but the last one is a year old
+     * or more.
+     */
+    #[Scope]
+    protected function femoExpired(Builder $query): void
+    {
+        $query->whereHas('documents', self::femoEvaluations(...))
+            ->whereNot(fn (Builder $query) => $query->femoEvaluatedAfter(self::femoValidSince()));
+    }
+
+    /**
+     * Employees whose FEMO evaluation is up to date (less than a year old).
+     */
+    #[Scope]
+    protected function femoUpToDate(Builder $query): void
+    {
+        $query->femoEvaluatedAfter(self::femoValidSince());
     }
 
     /**
@@ -239,8 +257,10 @@ class Employee extends Model
                 'birthday', '>', today()->subYears($filters['max_age'] + 1)
             ))
             ->when($filters['femo'], fn (Builder $query, string $femo) => match ($femo) {
+                'pending' => $query->femoPending(),
+                'expired' => $query->femoExpired(),
                 'expiring' => $query->femoExpiring($filters['femo_months'] ?? self::FEMO_EXPIRING_MONTHS),
-                default => $query->femoPending($femo === 'pending'),
+                default => $query->femoUpToDate(),
             });
 
         $direction = $filters['direction'] === 'desc' ? 'desc' : 'asc';

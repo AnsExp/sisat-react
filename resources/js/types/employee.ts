@@ -46,7 +46,7 @@ export type WorkAptitude =
     | 'unfit';
 
 /** FEMO filter of the employees list. */
-export type FemoFilter = 'pending' | 'up_to_date' | 'expiring';
+export type FemoFilter = 'pending' | 'expired' | 'up_to_date' | 'expiring';
 
 export type Laterality = 'right' | 'left' | 'both';
 

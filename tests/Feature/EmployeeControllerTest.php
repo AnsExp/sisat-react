@@ -779,7 +779,7 @@ function femoDocumentAt(Employee $employee, string $date, string $key = FemoServ
     ]);
 }
 
-test('employees are filtered by a femo evaluation older than a year or missing', function () {
+test('employees are filtered by a femo evaluation missing, older than a year or up to date', function () {
     $this->travelTo('2026-12-16 12:00');
     $this->actingAs(User::factory()->superAdmin()->create());
     $company = createCompanyWithEmployees('acme', []);
@@ -793,7 +793,9 @@ test('employees are filtered by a femo evaluation older than a year or missing',
     femoDocumentAt(createFilterableEmployee($company, ['first_name' => 'Fabio']), '2026-06-01', FemoService::CERTIFICATE_KEY);
 
     expect(listedEmployeeNames($company, ['femo' => 'pending']))
-        ->toBe(['Ana Pérez', 'Bruno Pérez', 'Carla Pérez', 'Fabio Pérez'])
+        ->toBe(['Ana Pérez', 'Fabio Pérez'])
+        ->and(listedEmployeeNames($company, ['femo' => 'expired']))
+        ->toBe(['Bruno Pérez', 'Carla Pérez'])
         ->and(listedEmployeeNames($company, ['femo' => 'up_to_date']))
         ->toBe(['Diego Pérez', 'Elena Pérez']);
 });

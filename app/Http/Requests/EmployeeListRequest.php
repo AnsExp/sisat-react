@@ -40,7 +40,7 @@ class EmployeeListRequest extends FormRequest
      *     gender: string|null,
      *     min_age: int|null,
      *     max_age: int|null,
-     *     femo: 'pending'|'up_to_date'|'expiring'|null,
+     *     femo: 'pending'|'expired'|'up_to_date'|'expiring'|null,
      *     femo_months: int|null,
      *     status: 'dismissed'|null,
      *     sort: string,
@@ -62,7 +62,7 @@ class EmployeeListRequest extends FormRequest
         };
 
         $sort = $this->query('sort');
-        $femo = in_array($this->query('femo'), ['pending', 'up_to_date', 'expiring'], true) ? $this->query('femo') : null;
+        $femo = in_array($this->query('femo'), ['pending', 'expired', 'up_to_date', 'expiring'], true) ? $this->query('femo') : null;
 
         return [
             'search' => Str::limit(trim((string) $this->query('search')), 100, '') ?: null,

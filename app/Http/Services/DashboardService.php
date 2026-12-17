@@ -74,7 +74,7 @@ class DashboardService
      *     },
      *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>,
      *     workspaces: list<array{name: string, employees: int}>,
-     *     femo: array{pending: int, expiring: int, up_to_date: int, expiring_months: int},
+     *     femo: array{pending: int, expired: int, expiring: int, up_to_date: int, expiring_months: int},
      *     attention: array{
      *         absent_today: list<array{key: string, full_name: string, cause: string, ends_on: string}>,
      *         absent_today_total: int,
@@ -283,16 +283,18 @@ class DashboardService
     }
 
     /**
-     * Employees by the state of their FEMO evaluation today. The three
-     * groups do not overlap: pending (none in the last year), expiring (up
-     * to date, but due in the next months) and up to date (the rest).
+     * Employees by the state of their FEMO evaluation today. The four
+     * groups do not overlap: pending (never evaluated), expired (the last
+     * one is a year old or more), expiring (up to date, but due in the next
+     * months) and up to date (the rest).
      *
-     * @return array{pending: int, expiring: int, up_to_date: int, expiring_months: int}
+     * @return array{pending: int, expired: int, expiring: int, up_to_date: int, expiring_months: int}
      */
     private function femo(Company $company): array
     {
         $validSince = Employee::femoValidSince();
-        $total = $company->employees()->working()->count();
+        $pending = $company->employees()->working()->femoPending()->count();
+        $expired = $company->employees()->working()->femoExpired()->count();
         $current = $company->employees()->working()->femoEvaluatedAfter($validSince)->count();
         $notExpiring = $company->employees()
             ->working()
@@ -300,7 +302,8 @@ class DashboardService
             ->count();
 
         return [
-            'pending' => $total - $current,
+            'pending' => $pending,
+            'expired' => $expired,
             'expiring' => $current - $notExpiring,
             'up_to_date' => $notExpiring,
             'expiring_months' => Employee::FEMO_EXPIRING_MONTHS,

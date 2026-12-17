@@ -23,7 +23,8 @@ const genderOptions: { value: Gender; label: string }[] = [
 ];
 
 const femoOptions: { value: FemoFilter; label: string }[] = [
-    { value: 'pending', label: 'FEMO pendiente' },
+    { value: 'pending', label: 'FEMO pendiente (sin evaluación)' },
+    { value: 'expired', label: 'FEMO vencida' },
     { value: 'up_to_date', label: 'FEMO al día' },
     { value: 'expiring', label: 'FEMO por vencer' },
 ];

@@ -52,11 +52,12 @@ function FemoState({
 }
 
 /**
- * Employees by the state of their FEMO evaluation today: pending, expiring
- * in the next months and up to date. The groups do not overlap.
+ * Employees by the state of their FEMO evaluation today: pending (never
+ * evaluated), expired, expiring in the next months and up to date. The
+ * groups do not overlap.
  */
 export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
-    const total = femo.pending + femo.expiring + femo.up_to_date;
+    const total = femo.pending + femo.expired + femo.expiring + femo.up_to_date;
     const share = (count: number) => (total > 0 ? (count / total) * 100 : 0);
     const segments = [
         {
@@ -65,7 +66,8 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
             className: 'bg-emerald-500',
         },
         { key: 'expiring', count: femo.expiring, className: 'bg-amber-500' },
-        { key: 'pending', count: femo.pending, className: 'bg-red-500' },
+        { key: 'expired', count: femo.expired, className: 'bg-red-500' },
+        { key: 'pending', count: femo.pending, className: 'bg-slate-400' },
     ];
 
     return (
@@ -99,7 +101,7 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                         <div
                             className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
                             role="img"
-                            aria-label={`${femo.up_to_date} al día, ${femo.expiring} por vencer, ${femo.pending} pendientes`}
+                            aria-label={`${femo.up_to_date} al día, ${femo.expiring} por vencer, ${femo.expired} vencidas, ${femo.pending} pendientes`}
                         >
                             {segments
                                 .filter((segment) => segment.count > 0)
@@ -115,11 +117,17 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                         </div>
                     </div>
                 )}
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <FemoState
                         label="Pendientes"
                         count={femo.pending}
                         href={employeesIndex({ query: { femo: 'pending' } })}
+                        className="border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    />
+                    <FemoState
+                        label="Vencidas"
+                        count={femo.expired}
+                        href={employeesIndex({ query: { femo: 'expired' } })}
                         className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
                     />
                     <FemoState
