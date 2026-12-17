@@ -63,6 +63,7 @@ enum CompanyRole: string
                 'read.documents',
             ],
             CompanyRole::MONITOR => [
+                'read.dashboard',
                 'read.holidays',
                 'read.risk-matrices',
                 'store.risk-matrices',
@@ -72,6 +73,7 @@ enum CompanyRole: string
                 'read.documents',
             ],
             CompanyRole::MEDICAL => [
+                'read.dashboard',
                 'read.employees',
                 'read.holidays',
                 'read.employee-vulnerabilities',
@@ -79,6 +81,9 @@ enum CompanyRole: string
                 'read.vulnerability-groups',
                 'read.femo',
                 'store.femo',
+                'read.absences',
+                'store.absences',
+                'update.absences',
                 'read.sisat',
                 'update.sisat-medical',
                 'read.sisat-confidential',
