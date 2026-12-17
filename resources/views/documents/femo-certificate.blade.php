@@ -39,9 +39,6 @@
     $evaluationType = EvaluationType::from($value('evaluation_type'));
     $aptitude = WorkAptitude::from($value('aptitude'));
     $laterality = Laterality::tryFrom((string) $value('laterality'));
-    $weight = $value('weight', null);
-    $height = $value('height', null);
-    $bodyMassIndex = $weight && $height ? number_format($weight / (($height / 100) ** 2), 1) : '';
     $age = $employee->birthday ? (int) $employee->birthday->diffInYears($attendedAt) : null;
 
     $evaluationTypes = [

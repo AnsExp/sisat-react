@@ -41,7 +41,7 @@
     $laterality = Laterality::tryFrom((string) $value('laterality'));
     $weight = $value('weight', null);
     $height = $value('height', null);
-    $bodyMassIndex = $weight && $height ? number_format($weight / (($height / 100) ** 2), 1) : '';
+    $bodyMassIndex = $value('body_mass_index', null);
     $age = $employee->birthday ? (int) $employee->birthday->diffInYears($attendedAt) : null;
 
     $evaluationTypes = [
@@ -458,7 +458,7 @@
             <td class="center">{{ $value('oxygen_saturation') }}</td>
             <td class="center">{{ $weight }}</td>
             <td class="center">{{ $height }}</td>
-            <td class="center">{{ $bodyMassIndex }}</td>
+            <td class="center">{{ $bodyMassIndex !== null ? number_format($bodyMassIndex, 1) : '' }}</td>
             <td class="center">{{ $value('abdominal_perimeter') }}</td>
         </tr>
     </table>

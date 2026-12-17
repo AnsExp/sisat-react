@@ -38,6 +38,8 @@ class FemoService
         return DB::transaction(function () use ($employee, $evaluation, $workerSignature) {
 
             $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
+            // Computed, not typed: kept with the evaluation and printed on the PDF.
+            $evaluation['body_mass_index'] = self::bodyMassIndex($evaluation['weight'], $evaluation['height']);
 
             $employee->load(['company.ciiu', 'workspace', 'position', 'ciuo']);
 
@@ -85,5 +87,14 @@ class FemoService
 
             return [$documentCertificate, $documentEvaluation];
         });
+    }
+
+    /**
+     * Body mass index (kg/m²) from the weight in kilograms and the height in
+     * centimeters, with one decimal.
+     */
+    public static function bodyMassIndex(float|int|string $weight, float|int|string $height): float
+    {
+        return round((float) $weight / (((float) $height / 100) ** 2), 1);
     }
 }

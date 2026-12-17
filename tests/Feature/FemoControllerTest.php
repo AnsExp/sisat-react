@@ -296,6 +296,7 @@ test('the femo evaluation and its certificate are saved as documents of the empl
         expect($document->snapshot)->toMatchArray([
             'weight' => '70',
             'height' => '175',
+            'body_mass_index' => 22.9,
             'blood_pressure' => '120/80',
             'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
         ])
@@ -373,6 +374,7 @@ function femoViewData(Employee $employee): array
             'blood_pressure' => '120/80',
             'weight' => '70',
             'height' => '175',
+            'body_mass_index' => 22.9,
             'blood_type' => 'AB-',
             'laterality' => 'left',
             'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
