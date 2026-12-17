@@ -5,6 +5,7 @@ use App\Enums\WorkAptitude;
 use App\Models\CIIU;
 use App\Models\Ciuo;
 use App\Models\Company;
+use App\Models\Doctor;
 use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\User;
@@ -196,6 +197,54 @@ test('the femo form receives the hire date of the employee and the professional 
             ->where('auth.user.name', 'Dra. Ruiz')
             ->where('auth.user.professional_code', 'MSP-7654321')
         );
+});
+
+test('the femo form fills the professional from the doctor of the user, or leaves it to be typed', function () {
+    $doctor = User::factory()->create(['name' => 'Dra. Ruiz']);
+    Doctor::forceCreate(['user_id' => $doctor->id, 'id_card' => '1710000001', 'professional_code' => 'MSP-41001', 'specialty' => 'Medicina ocupacional', 'phone' => '0991234501', 'email' => 'ruiz@sisat.test']);
+    $doctor->forceFill(['is_super_admin' => true])->save();
+    $employee = femoEmployee();
+
+    $this->actingAs($doctor)->get(route('femo.form', $employee))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('professional', ['professional_name' => 'Dra. Ruiz', 'professional_code' => 'MSP-41001'])
+        );
+
+    $this->actingAs(User::factory()->superAdmin()->create())->get(route('femo.form', $employee))
+        ->assertInertia(fn (Assert $page) => $page->where('professional', null));
+});
+
+test('the femo evaluation of a doctor keeps the professional of the doctor, not the typed one', function () {
+    Storage::fake('local');
+    $doctor = User::factory()->superAdmin()->create(['name' => 'Dra. Ruiz']);
+    Doctor::forceCreate(['user_id' => $doctor->id, 'id_card' => '1710000001', 'professional_code' => 'MSP-41001', 'specialty' => 'Medicina ocupacional', 'phone' => '0991234501', 'email' => 'ruiz@sisat.test']);
+    $employee = femoEmployee();
+
+    $this->actingAs($doctor)->post(route('femo.store', $employee), validFemoPayload([
+        'professional_name' => 'Otro nombre',
+        'professional_code' => 'OTRO',
+    ]))->assertOk();
+
+    expect($employee->documents()->first()->snapshot)->toMatchArray([
+        'professional_name' => 'Dra. Ruiz',
+        'professional_code' => 'MSP-41001',
+    ]);
+});
+
+test('the femo evaluation of a user without doctor keeps the typed professional', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+
+    $this->post(route('femo.store', $employee), validFemoPayload([
+        'professional_name' => 'Dr. Tipeado',
+        'professional_code' => 'MSP-9',
+    ]))->assertOk();
+
+    expect($employee->documents()->first()->snapshot)->toMatchArray([
+        'professional_name' => 'Dr. Tipeado',
+        'professional_code' => 'MSP-9',
+    ]);
 });
 
 test('the priority care of the femo form are the vulnerability groups in force today', function () {

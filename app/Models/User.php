@@ -94,6 +94,11 @@ class User extends Authenticatable
             ->exists();
     }
 
+    public function doctor()
+    {
+        return $this->hasOne(Doctor::class);
+    }
+
     /**
      * Whether the user is a super admin: a global role with access to every
      * company.

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\CompanyRole;
 use App\Models\Company;
+use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -75,6 +76,8 @@ class UsersSeeder extends Seeder
             $this->assignRandomly(CompanyRole::from($role), $users, $companies);
         }
 
+        $this->seedDoctors();
+
         setPermissionsTeamId(null);
     }
 
@@ -96,6 +99,27 @@ class UsersSeeder extends Seeder
             setPermissionsTeamId($company->id);
             $user->assignRole($role->value);
             $user->unsetRelation('roles');
+        }
+    }
+
+    /**
+     * Doctor data for the medical staff but the last one, so the FEMO form
+     * shows both cases: the professional filled from the doctor, and typed.
+     */
+    private function seedDoctors(): void
+    {
+        $emails = array_slice(array_keys(self::STAFF['medical']), 0, -1);
+
+        foreach ($emails as $index => $email) {
+            $number = $index + 1;
+
+            Doctor::updateOrCreate(['user_id' => User::where('email', $email)->value('id')], [
+                'id_card' => sprintf('17%08d', 10_000_000 + $number),
+                'professional_code' => sprintf('MSP-%05d', 41_000 + $number),
+                'specialty' => 'Medicina ocupacional',
+                'phone' => sprintf('099%07d', 1_234_500 + $number),
+                'email' => $email,
+            ]);
         }
     }
 }

@@ -35,6 +35,13 @@ type FormProps = {
     currentCompany: Company;
     /** Catalog of vulnerability groups: the priority care options. */
     vulnerabilityGroups: VulnerabilityGroup[];
+    /** Section O when the user is a doctor; null when it is typed. */
+    professional: Professional | null;
+};
+
+type Professional = {
+    professional_name: string;
+    professional_code: string;
 };
 
 type EvaluationType = "income" | "newspaper" | "refound" | "withdrawal";
@@ -141,6 +148,7 @@ export default function FemoFormPage({
     currentCompany: company,
     employee,
     vulnerabilityGroups,
+    professional,
 }: FormProps) {
     const backToList = femoIndex({ query: { company: company.slug } });
 
@@ -168,6 +176,7 @@ export default function FemoFormPage({
                     employee={employee}
                     company={company}
                     vulnerabilityGroups={vulnerabilityGroups}
+                    professional={professional}
                     listHref={backToList.url}
                 />
             </div>
@@ -245,11 +254,13 @@ function FemoForm({
     company,
     employee,
     vulnerabilityGroups,
+    professional,
     listHref,
 }: {
     employee: Employee;
     company: Company;
     vulnerabilityGroups: VulnerabilityGroup[];
+    professional: Professional | null;
     listHref: string;
 }) {
     const [currentStep, setCurrentStep] = useState(0);
@@ -486,7 +497,10 @@ function FemoForm({
                 {stepSection(5, <ExamsAndDiagnosisStep />)}
                 {stepSection(
                     6,
-                    <ClosingStep evaluationType={evaluationType} />,
+                    <ClosingStep
+                        evaluationType={evaluationType}
+                        professional={professional}
+                    />,
                 )}
 
                 <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-between">
@@ -1382,8 +1396,14 @@ function ExamsAndDiagnosisStep() {
     );
 }
 
-function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
-    /** The professional is the user filling the form. */
+function ClosingStep({
+    evaluationType,
+    professional,
+}: {
+    evaluationType?: EvaluationType;
+    /** From the doctor of the user; without it the professional is typed. */
+    professional: Professional | null;
+}) {
     const { user } = usePage<{ auth: Auth }>().props.auth;
 
     return (
@@ -1438,12 +1458,20 @@ function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
                     <FormField
                         label="Nombres y apellidos del profesional"
                         name="professional_name"
-                        defaultValue={user.name}
+                        defaultValue={
+                            professional?.professional_name ?? user.name
+                        }
+                        fromSystem={professional !== null}
                     />
                     <FormField
                         label="Código médico"
                         name="professional_code"
-                        defaultValue={user.professional_code ?? ""}
+                        defaultValue={
+                            professional?.professional_code ??
+                            user.professional_code ??
+                            ""
+                        }
+                        fromSystem={professional !== null}
                     />
                 </div>
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground">

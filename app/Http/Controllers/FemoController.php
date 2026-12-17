@@ -10,6 +10,7 @@ use App\Http\Resources\WorkspaceResource;
 use App\Http\Services\FemoService;
 use App\Http\Services\ZipService;
 use App\Models\Employee;
+use App\Models\User;
 use App\Models\VulnerabilityGroup;
 use App\Support\CurrentCompany;
 use Inertia\Inertia;
@@ -67,6 +68,8 @@ class FemoController extends Controller
             'vulnerabilityGroups' => VulnerabilityGroupResource::collection(
                 VulnerabilityGroup::query()->orderBy('name')->get()
             )->resolve(),
+            // The professional of the evaluation, when the user is a doctor.
+            'professional' => $this->professionalOf(request()->user()),
         ]);
     }
 
@@ -80,10 +83,27 @@ class FemoController extends Controller
 
         $documents = $this->service->store(
             $employee,
-            $request->safe()->except('worker_signature'),
+            [...$request->safe()->except('worker_signature'), ...$this->professionalOf($request->user()) ?? []],
             $request->validated('worker_signature'),
         );
 
         return ZipService::download($documents, "femo-{$employee->id_card}.zip");
+    }
+
+    /**
+     * Section O of the evaluation (data of the professional) of a user who is
+     * a doctor: it is not typed in the form but taken from the doctor. Null
+     * when the user has no doctor, and then the form asks for it.
+     *
+     * @return array{professional_name: string, professional_code: string}|null
+     */
+    private function professionalOf(User $user): ?array
+    {
+        $doctor = $user->doctor;
+
+        return $doctor === null ? null : [
+            'professional_name' => $user->name,
+            'professional_code' => $doctor->professional_code,
+        ];
     }
 }
