@@ -1,17 +1,18 @@
-import { router } from '@inertiajs/react';
-import { Fragment, useState } from 'react';
-import { ListChecks, Paperclip, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { router } from "@inertiajs/react";
+import { Fragment, useState } from "react";
+import type { ReactNode } from "react";
+import { ListChecks, Paperclip, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
     Table,
     TableBody,
@@ -19,10 +20,10 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
-import sisat from '@/routes/sisat';
-import type { SisatActivity, SisatModule } from '@/types';
-import type { ChecklistItem, ChecklistStep } from './types';
+} from "@/components/ui/table";
+import sisat from "@/routes/sisat";
+import type { SisatActivity, SisatModule } from "@/types";
+import type { ChecklistItem, ChecklistStep } from "./types";
 
 type StepChecklistTableProps = {
     module: SisatModule;
@@ -37,11 +38,18 @@ type StepChecklistTableProps = {
     onEvidences: (item: ChecklistItem) => void;
     /** Called with the item to remove; only for items entered here. */
     onDelete?: (item: ChecklistItem) => void;
+    /** Extra column after the steps, for data only one activity has. */
+    extraColumn?: ChecklistExtraColumn;
 };
 
-const reachedAtFormatter = new Intl.DateTimeFormat('es', {
-    dateStyle: 'short',
-    timeStyle: 'short',
+export type ChecklistExtraColumn = {
+    label: string;
+    cell: (item: ChecklistItem) => ReactNode;
+};
+
+const reachedAtFormatter = new Intl.DateTimeFormat("es", {
+    dateStyle: "short",
+    timeStyle: "short",
 });
 
 function isChecked(item: ChecklistItem, step: ChecklistStep): boolean {
@@ -80,9 +88,10 @@ export default function StepChecklistTable({
     emptyDescription,
     onEvidences,
     onDelete,
+    extraColumn,
 }: StepChecklistTableProps) {
     const [savingItemId, setSavingItemId] = useState<number | null>(null);
-    const columnCount = steps.length + 2;
+    const columnCount = steps.length + (extraColumn ? 3 : 2);
 
     const toggle = (
         item: ChecklistItem,
@@ -92,7 +101,7 @@ export default function StepChecklistTable({
         router.post(
             sisat.result({ module, activity }).url,
             {
-                step: 'toggle',
+                step: "toggle",
                 result: { id: item.id },
                 stage: step.value,
                 checked,
@@ -105,8 +114,8 @@ export default function StepChecklistTable({
                 onError: (errors) =>
                     toast.error(
                         errors.stage ??
-                            errors['result.id'] ??
-                            'No se pudo guardar el paso.',
+                            errors["result.id"] ??
+                            "No se pudo guardar el paso.",
                     ),
             },
         );
@@ -149,6 +158,11 @@ export default function StepChecklistTable({
                                         {step.label}
                                     </TableHead>
                                 ))}
+                                {extraColumn && (
+                                    <TableHead className="px-3">
+                                        {extraColumn.label}
+                                    </TableHead>
+                                )}
                                 <TableHead className="px-5">
                                     <span className="sr-only">Acciones</span>
                                 </TableHead>
@@ -219,6 +233,11 @@ export default function StepChecklistTable({
                                                     </TableCell>
                                                 );
                                             })}
+                                            {extraColumn && (
+                                                <TableCell className="px-3">
+                                                    {extraColumn.cell(item)}
+                                                </TableCell>
+                                            )}
                                             <TableCell className="px-5">
                                                 <div className="flex justify-end gap-1">
                                                     <Button
@@ -241,7 +260,7 @@ export default function StepChecklistTable({
                                                             </span>
                                                         )}
                                                         <span className="sr-only">
-                                                            Evidencias de{' '}
+                                                            Evidencias de{" "}
                                                             {item.name}
                                                         </span>
                                                     </Button>

@@ -11,6 +11,8 @@ use App\Models\SisatActivity;
 use App\Models\SisatResult;
 use App\Support\AccidentClosure;
 use App\Support\AccidentNotice;
+use App\Support\PpeReplacement;
+use App\Support\StepChecklist;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -83,7 +85,7 @@ class DashboardService
      *         pending_activities: list<array{name: string, slug: string, module: string, module_slug: string}>,
      *         pending_activities_total: int,
      *     },
-     *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability: int}, femo_months: int, vulnerability_days: int},
+     *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability: int, ppe: int}, femo_months: int, vulnerability_days: int, ppe_days: int},
      * }
      */
     public function build(Company $company): array
@@ -151,6 +153,7 @@ class DashboardService
             'iess_notice' => $this->pendingNotices($company),
             'femo' => $this->pendingFemo($company),
             'vulnerability' => $this->pendingVulnerabilities($company, $today),
+            'ppe' => $this->pendingPpe($company, $today),
         ];
 
         return [
@@ -162,6 +165,7 @@ class DashboardService
             'totals' => array_map(fn (Collection $items) => $items->count(), $groups),
             'femo_months' => Employee::FEMO_EXPIRING_MONTHS,
             'vulnerability_days' => self::EXPIRING_DAYS,
+            'ppe_days' => self::EXPIRING_DAYS,
         ];
     }
 
@@ -264,6 +268,41 @@ class DashboardService
                 due: $vulnerability->valid_to->toDateString(),
                 employeeKey: $vulnerability->employee->key,
             ));
+    }
+
+    /**
+     * PPE whose replacement is overdue or due in the next days (see
+     * PpeReplacement).
+     *
+     * @return Collection<int, array<string, string|null>>
+     */
+    private function pendingPpe(Company $company, CarbonImmutable $today): Collection
+    {
+        $activity = SisatActivity::query()->where('slug', PpeReplacement::ACTIVITY)->with('module')->first();
+
+        if ($activity === null) {
+            return collect();
+        }
+
+        $limit = $today->addDays(self::EXPIRING_DAYS);
+
+        return StepChecklist::enteredItems($activity, $company)
+            ->filter(fn (SisatResult $record) => (new PpeReplacement($record))->dueDate()?->lte($limit) ?? false)
+            ->map(function (SisatResult $record) use ($activity) {
+                $replacement = new PpeReplacement($record);
+                $months = $replacement->months();
+
+                return $this->pendingItem(
+                    kind: 'ppe',
+                    key: "ppe-{$record->id}",
+                    title: "Reposición de {$record->data['item']['name']}",
+                    detail: "Se repone cada {$months} ".($months === 1 ? 'mes' : 'meses'),
+                    due: $replacement->dueDate()->toDateString(),
+                    moduleSlug: $activity->module->slug,
+                    activitySlug: $activity->slug,
+                );
+            })
+            ->values();
     }
 
     /**

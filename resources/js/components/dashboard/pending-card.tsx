@@ -1,6 +1,12 @@
 import { Link } from "@inertiajs/react";
 import type { InertiaLinkProps } from "@inertiajs/react";
-import { HeartPulse, Inbox, ShieldAlert, Stethoscope } from "lucide-react";
+import {
+    HardHat,
+    HeartPulse,
+    Inbox,
+    ShieldAlert,
+    Stethoscope,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -11,6 +17,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { activity as eppActivity } from "@/routes/epp";
 import { show as employeesShow } from "@/routes/employees";
 import { index as femoIndex } from "@/routes/femo";
 import { activity as sisatActivity } from "@/routes/sisat";
@@ -27,6 +34,7 @@ const KINDS: Record<PendingKind, { label: string; icon: LucideIcon }> = {
     iess_notice: { label: "Avisos IESS", icon: ShieldAlert },
     femo: { label: "FEMO", icon: Stethoscope },
     vulnerability: { label: "Vulnerabilidad", icon: HeartPulse },
+    ppe: { label: "EPP", icon: HardHat },
 };
 
 const dateFormatter = new Intl.DateTimeFormat("es", {
@@ -170,7 +178,8 @@ function KindFilter({
 
 /**
  * Pending items sorted by their deadline, the overdue ones first: IESS
- * notices of accidents, FEMO evaluations and vulnerability conditions.
+ * notices of accidents, FEMO evaluations, vulnerability conditions and PPE
+ * replacements.
  */
 export default function PendingCard({
     pending,
@@ -190,6 +199,7 @@ export default function PendingCard({
         iess_notice: notice ? itemHref(notice) : null,
         femo: femoIndex(),
         vulnerability: vulnerabilityGroupsIndex(),
+        ppe: eppActivity(),
     };
 
     return (
@@ -201,9 +211,11 @@ export default function PendingCard({
                 </CardTitle>
                 <CardDescription>
                     Por fecha límite: avisos de accidente al IESS, evaluaciones
-                    FEMO pendientes, vencidas o que vencen en {pending.femo_months} meses y
-                    condiciones de vulnerabilidad que terminan en{" "}
-                    {pending.vulnerability_days} días
+                    FEMO pendientes, vencidas o que vencen en{" "}
+                    {pending.femo_months} meses y condiciones de vulnerabilidad
+                    que terminan en {pending.vulnerability_days} días y
+                    reposiciones de EPP vencidas o que vencen en{" "}
+                    {pending.ppe_days} días
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">

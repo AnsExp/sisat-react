@@ -1,18 +1,19 @@
-import { Deferred } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
-import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
-import ActivityHeader from '@/components/sisat/activity-header';
-import ActivityProgress from '@/components/sisat/activity-progress';
-import TableSkeleton from '@/components/table-skeleton';
-import { Button } from '@/components/ui/button';
-import sisat from '@/routes/sisat';
-import type { Company, SisatActivity, SisatModule } from '@/types';
-import EvidenceDialog from './evidence-dialog';
-import ItemStoreDialog from './item-store-dialog';
-import StepChecklistTable from './step-checklist-table';
-import StepSummary from './step-summary';
-import type { Checklist, ChecklistItem, ChecklistStep } from './types';
+import { Deferred } from "@inertiajs/react";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import ConfirmDeleteDialog from "@/components/confirm-delete-dialog";
+import ActivityHeader from "@/components/sisat/activity-header";
+import ActivityProgress from "@/components/sisat/activity-progress";
+import TableSkeleton from "@/components/table-skeleton";
+import { Button } from "@/components/ui/button";
+import sisat from "@/routes/sisat";
+import type { Company, SisatActivity, SisatModule } from "@/types";
+import EvidenceDialog from "./evidence-dialog";
+import ItemStoreDialog from "./item-store-dialog";
+import StepChecklistTable from "./step-checklist-table";
+import type { ChecklistExtraColumn } from "./step-checklist-table";
+import StepSummary from "./step-summary";
+import type { Checklist, ChecklistItem, ChecklistStep } from "./types";
 
 /** Props the server sends to every step checklist page (StepChecklistData). */
 export type StepChecklistPageProps = {
@@ -41,6 +42,8 @@ type StepChecklistBoardProps = StepChecklistPageProps & {
     emptyDescription: string;
     /** Whether to show the counts of each step above the table. */
     showSummary?: boolean;
+    /** Extra column of the table, for data only this activity has. */
+    extraColumn?: ChecklistExtraColumn;
 };
 
 /**
@@ -59,11 +62,12 @@ export default function StepChecklistBoard({
     description,
     label,
     summaryLabel,
-    addText = 'Agregar',
+    addText = "Agregar",
     fieldLabel = label,
     placeholder,
     emptyDescription,
     showSummary = true,
+    extraColumn,
 }: StepChecklistBoardProps) {
     const [isStoreDialogOpen, setIsStoreDialogOpen] = useState(false);
     const [itemWithEvidences, setItemWithEvidences] =
@@ -124,6 +128,7 @@ export default function StepChecklistBoard({
                             onDelete={
                                 itemsAreEntered ? setItemToDelete : undefined
                             }
+                            extraColumn={extraColumn}
                         />
                     </div>
                 )}
@@ -147,7 +152,7 @@ export default function StepChecklistBoard({
                     open={itemToDelete !== null}
                     onOpenChange={(open) => !open && setItemToDelete(null)}
                     title="Eliminar ítem"
-                    description={`Se eliminará «${itemToDelete?.name ?? ''}» junto con sus pasos marcados. Esta acción no se puede deshacer.`}
+                    description={`Se eliminará «${itemToDelete?.name ?? ""}» junto con sus pasos marcados. Esta acción no se puede deshacer.`}
                 >
                     <input type="hidden" name="step" value="delete" />
                     <input

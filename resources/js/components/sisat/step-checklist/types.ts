@@ -23,6 +23,19 @@ export type ChecklistItem = {
     /** When each step was checked (ISO 8601); null while it is unchecked. */
     stages: Record<string, string | null>;
     evidences: ChecklistEvidence[];
+    /** Replacement of a PPE; only in the PPE efficiency evaluation. */
+    replacement?: PpeReplacement;
+};
+
+/** Every how many months a PPE is delivered again (Y-m-d dates). */
+export type PpeReplacement = {
+    /** Null when the item is not replaced. */
+    months: number | null;
+    last_delivery: string | null;
+    /** Null without months or without a delivery. */
+    due: string | null;
+    /** Registered deliveries, the most recent first. */
+    deliveries: string[];
 };
 
 /** How many items reached each step, cumulatively. */

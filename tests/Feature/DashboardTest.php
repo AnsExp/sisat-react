@@ -96,7 +96,7 @@ test('the dashboard sends the overview of the current company', function () {
                 ->where('stats.attention.absent_today_total', 1)
                 ->where('stats.attention.absent_today.0', ['key' => $ana->key, 'full_name' => 'Ana Pérez', 'cause' => 'Enfermedad común', 'ends_on' => '2026-12-15'])
                 ->missing('stats.attention.expiring_vulnerabilities')
-                ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 2, 'vulnerability' => 1])
+                ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 2, 'vulnerability' => 1, 'ppe' => 0])
                 ->where('stats.pending.items.3', [
                     'kind' => 'vulnerability',
                     'key' => 'vulnerability-'.EmployeeVulnerability::where('employee_id', $ana->id)->value('id'),
@@ -265,7 +265,7 @@ test('the dashboard lists the pending items with a deadline, the most overdue fi
     $this->withSession(['current_company_id' => $company->id])
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
-            ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 3, 'vulnerability' => 1])
+            ->where('stats.pending.totals', ['iess_notice' => 1, 'femo' => 3, 'vulnerability' => 1, 'ppe' => 0])
             ->where('stats.pending.femo_months', 2)
             ->where('stats.pending.vulnerability_days', 30)
             ->where('stats.pending.items', fn ($items) => collect($items)->map(fn ($item) => [$item['kind'], $item['title'], $item['due'], $item['date']])->all() === [

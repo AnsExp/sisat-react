@@ -41,6 +41,16 @@ abstract class StepChecklistData implements ActivityData
         return false;
     }
 
+    /**
+     * Extra fields of an item that only this activity has.
+     *
+     * @return array<string, mixed>
+     */
+    protected function itemExtras(SisatResult $record): array
+    {
+        return [];
+    }
+
     public function data(Company $company, SisatModule $module, SisatActivity $activity): array
     {
         $steps = $this->steps();
@@ -93,6 +103,7 @@ abstract class StepChecklistData implements ActivityData
                 ])
                 ->values()
                 ->all(),
+            ...$this->itemExtras($record),
         ];
     }
 }

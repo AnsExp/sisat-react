@@ -66,10 +66,11 @@ export type DashboardStats = {
         totals: Record<PendingKind, number>;
         femo_months: number;
         vulnerability_days: number;
+        ppe_days: number;
     };
 };
 
-export type PendingKind = "iess_notice" | "femo" | "vulnerability";
+export type PendingKind = "iess_notice" | "femo" | "vulnerability" | "ppe";
 
 export type PendingItem = {
     kind: PendingKind;

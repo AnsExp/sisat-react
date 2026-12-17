@@ -31,10 +31,20 @@ abstract class StepChecklistRules implements SisatRules
         return false;
     }
 
+    /**
+     * Values of "step" the board accepts. An activity that adds its own
+     * actions extends this list and its rules.
+     *
+     * @return list<string>
+     */
+    protected function actions(): array
+    {
+        return $this->itemsAreEntered() ? ['store', 'toggle', 'evidence', 'delete'] : ['toggle', 'evidence'];
+    }
+
     public function rules(Request $request, Company $company, SisatModule $module, SisatActivity $activity): array
     {
-        $actions = $this->itemsAreEntered() ? ['store', 'toggle', 'evidence', 'delete'] : ['toggle', 'evidence'];
-        $rules = ['step' => ['required', 'string', Rule::in($actions), 'bail']];
+        $rules = ['step' => ['required', 'string', Rule::in($this->actions()), 'bail']];
 
         if ($request->input('step') === 'store') {
             $rules['name'] = ['required', 'string', 'max:120', $this->notListedYet($company, $activity)];
@@ -80,7 +90,7 @@ abstract class StepChecklistRules implements SisatRules
     /**
      * The item must be a record of this company in this activity.
      */
-    private function itemOf(Company $company, SisatActivity $activity): Exists
+    protected function itemOf(Company $company, SisatActivity $activity): Exists
     {
         return Rule::exists('sisat_results', 'id')
             ->where('company_id', $company->id)
