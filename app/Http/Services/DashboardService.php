@@ -72,7 +72,7 @@ class DashboardService
      *         types: list<array{key: string, label: string}>,
      *         year: array<string, int>,
      *         months: list<array{from: string, to: string, counts: array<string, int>}>,
-     *         open: int,
+     *         open: array<string, int>,
      *     },
      *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>,
      *     workspaces: list<array{name: string, employees: int}>,
@@ -315,14 +315,14 @@ class DashboardService
     /**
      * Accidents and incidents of the SISAT 5.a cases by type: this year and
      * month by month in the last months. They count by the day they
-     * happened. Also the accidents (not the incidents) still open, of any
-     * date. The erroneous cases do not count.
+     * happened. Also the cases still open by type, of any date. The
+     * erroneous cases do not count.
      *
      * @return array{
      *     types: list<array{key: string, label: string}>,
      *     year: array<string, int>,
      *     months: list<array{from: string, to: string, counts: array<string, int>}>,
-     *     open: int,
+     *     open: array<string, int>,
      * }
      */
     private function accidents(Company $company, CarbonImmutable $today): array
@@ -370,10 +370,9 @@ class DashboardService
             ], $types),
             'year' => $countByType($cases->filter(fn (array $case) => $case['date']->year === $today->year)),
             'months' => $months,
-            'open' => $records
-                ->filter(fn (SisatResult $result) => AccidentInvestigationProcedureType::tryFrom((string) ($result->data['work_incident'] ?? ''))?->isAccident() ?? false)
+            'open' => $countByType($records
                 ->reject(fn (SisatResult $result) => (new AccidentClosure($result))->isClosed())
-                ->count(),
+                ->map(fn (SisatResult $result) => ['type' => AccidentInvestigationProcedureType::tryFrom((string) ($result->data['work_incident'] ?? ''))])),
         ];
     }
 

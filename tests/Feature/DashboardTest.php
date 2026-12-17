@@ -289,7 +289,7 @@ test('the dashboard lists the pending items with a deadline, the most overdue fi
         ));
 });
 
-test('the dashboard counts the accidents still open, of any date, without the incidents', function () {
+test('the dashboard counts the cases still open, of any date, by type', function () {
     $this->travelTo('2026-12-16 12:00');
     $this->actingAs(User::factory()->superAdmin()->create());
     $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
@@ -314,6 +314,6 @@ test('the dashboard counts the accidents still open, of any date, without the in
     $this->withSession(['current_company_id' => $company->id])
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
-            ->where('stats.accidents.open', 2)
+            ->where('stats.accidents.open', ['accident_with_leave' => 1, 'accident_without_leave' => 1, 'incident' => 1])
         ));
 });

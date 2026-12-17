@@ -16,12 +16,19 @@ import { dashboard as absencesDashboard } from '@/routes/absences';
 import { index as employeesIndex } from '@/routes/employees';
 import { activity as sisatActivity, show as sisatShow } from '@/routes/sisat';
 import { accidentsActivity } from './accidents-chart';
-import type { DashboardStats } from '@/types';
+import type { AccidentType, DashboardStats } from '@/types';
 
 const rateFormatter = new Intl.NumberFormat('es', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
 });
+
+/** Short name of each case type in the open accidents card. */
+const openLabels: Record<AccidentType, string> = {
+    accident_with_leave: 'Con baja',
+    accident_without_leave: 'Sin baja',
+    incident: 'Incidentes',
+};
 
 /** Colour of the icon tile of each card. */
 const tones = {
@@ -96,9 +103,10 @@ function KpiCard({
  */
 export default function KpiCards({ stats }: { stats: DashboardStats }) {
     const { employees, sisat, absences, accidents } = stats;
-    const accidentsTotal =
-        accidents.year.accident_with_leave +
-        accidents.year.accident_without_leave;
+    const openTotal = accidents.types.reduce(
+        (total, type) => total + accidents.open[type.key],
+        0,
+    );
 
     return (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -140,8 +148,13 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                 title="Accidentes abiertos"
                 icon={TriangleAlert}
                 tone="rose"
-                value={accidents.open}
-                hint={`${accidentsTotal} en ${absences.year} · ${accidents.year.accident_with_leave} con baja`}
+                value={openTotal}
+                hint={accidents.types
+                    .map(
+                        (type) =>
+                            `${openLabels[type.key]} ${accidents.open[type.key]}`,
+                    )
+                    .join(' · ')}
                 href={sisatActivity(accidentsActivity)}
             />
             <KpiCard
