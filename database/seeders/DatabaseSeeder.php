@@ -33,6 +33,8 @@ class DatabaseSeeder extends Seeder
             SisatSeeder::class,
             // After the companies, their staff and the activities.
             SisatResultSeeder::class,
+            // Last: fictitious trail for the demo, on the records and the staff.
+            AuditLogSeeder::class,
         ]);
     }
 }

@@ -19,6 +19,10 @@ return [
     // Panel principal de la empresa actual.
     'read.dashboard',
 
+    // Auditoría: escrituras en la base de datos de la empresa actual. Por
+    // ahora sin rol: solo el superadministrador.
+    'read.audit-logs',
+
     // Datos y logo de la empresa actual (/info).
     'read.company-info',
     'update.company-info',

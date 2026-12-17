@@ -99,6 +99,11 @@ class User extends Authenticatable
         return $this->hasOne(Doctor::class);
     }
 
+    public function auditLogs()
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     /**
      * Whether the user is a super admin: a global role with access to every
      * company.

@@ -13,6 +13,7 @@ import {
     Users,
     ChartArea,
     CalendarDays,
+    ScrollText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -51,6 +52,7 @@ import epp from '@/routes/epp';
 import training from '@/routes/training';
 import employees from '@/routes/employees';
 import riskMatrices from '@/routes/risk-matrices';
+import auditLogs from '@/routes/audit-logs';
 import holidays from '@/routes/holidays';
 
 const mainNavItems: NavItem[] = [
@@ -131,6 +133,12 @@ const footerNavItems: NavItem[] = [
         href: users.index(),
         icon: User2,
         permission: 'read.users',
+    },
+    {
+        title: 'Auditoría',
+        href: auditLogs.index(),
+        icon: ScrollText,
+        permission: 'read.audit-logs',
     },
 ];
 

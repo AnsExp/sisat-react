@@ -90,7 +90,7 @@ class TrainingService
 
     public function destroy(Training $training): void
     {
-        $training->documents()->delete();
+        $training->documents()->get()->each->delete();
         $training->delete();
     }
 

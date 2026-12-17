@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\AuditTrail;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Date;
@@ -29,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
         // $this->configureDefaults();
         // Null (not false) lets the other users go on to their roles and policies.
         Gate::before(fn (User $user, string $ability) => $user->isSuperAdmin() ? true : null);
+
+        AuditTrail::listen();
     }
 
     /**

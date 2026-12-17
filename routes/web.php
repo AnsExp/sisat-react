@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbsenceController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
@@ -129,6 +130,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::post('/', [UserController::class, 'store'])->name('users.store')->middleware('permission:store.users');
 
     });
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('permission:read.audit-logs');
 
     Route::prefix('/holidays')->group(function () {
 

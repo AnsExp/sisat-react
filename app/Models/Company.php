@@ -85,6 +85,11 @@ class Company extends Model
         return $this->hasMany(Training::class);
     }
 
+    public function auditLogs()
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     public function metadata()
     {
         return $this->hasMany(CompanyMetadata::class);

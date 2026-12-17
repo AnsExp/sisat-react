@@ -64,7 +64,7 @@ class AbsenceService
     public function destroy(Absence $absence): void
     {
         DB::transaction(function () use ($absence) {
-            $absence->documents()->delete();
+            $absence->documents()->get()->each->delete();
             $absence->delete();
         });
     }

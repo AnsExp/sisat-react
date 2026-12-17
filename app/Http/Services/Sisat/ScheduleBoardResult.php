@@ -94,7 +94,7 @@ class ScheduleBoardResult implements StoresActivityResult
         $sha256 = $data['verifications'][$month]['document']['sha256'] ?? null;
 
         if ($sha256 !== null) {
-            $record->documents()->where('sha256', $sha256)->delete();
+            $record->documents()->where('sha256', $sha256)->get()->each->delete();
         }
 
         unset($data['verifications'][$month]);
