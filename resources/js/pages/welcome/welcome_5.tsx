@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,6 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Bienvenido" />
-
             <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-muted/60 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:20px_20px] p-6 text-foreground">
                 <div className="w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-xl">
                     <div className="relative h-44">

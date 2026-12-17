@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard, login } from '@/routes';
@@ -13,8 +13,6 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Bienvenido" />
-
             <div className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-slate-950 p-6 lg:justify-end lg:p-16">
                 <img
                     src="/images/hero.jpg"

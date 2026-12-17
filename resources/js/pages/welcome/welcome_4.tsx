@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard, login } from '@/routes';
@@ -13,8 +13,6 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Bienvenido" />
-
             <div className="grid min-h-dvh bg-slate-950 text-white lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className="relative flex flex-col justify-between overflow-hidden px-8 py-10 sm:px-14">
                     <div

@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,6 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Bienvenido" />
-
             <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-2">
                 <div className="relative isolate hidden overflow-hidden bg-slate-950 lg:block">
                     <img

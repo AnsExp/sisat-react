@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, CalendarX, ClipboardCheck, Stethoscope } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
@@ -17,8 +17,6 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Bienvenido" />
-
             <div className="flex min-h-dvh flex-col bg-background text-foreground">
                 <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-6">
                     <div className="flex items-center gap-2.5">

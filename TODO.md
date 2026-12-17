@@ -8,6 +8,7 @@ Conventions: `[ ]` open, `[x]` done. Notes go under each item. Minutes in parent
 
 Newest first. One line per session: what was done and what comes next.
 
+- **2026-12-17** — Boss decisions recorded (see `CLAUDE.md`): random welcome page on each load, Annual Plan = fill in an existing format, company record gets province and canton/city, next FEMO always +1 year, FEMO signed by employee and physician on the company's signature pad (never stored), SISAT case activities without cases = 100 %, hours worked supplied by each company (probably company metadata), training and PPE get their own tables. Still open: PPE A/B (per type or per worker), annual validity (10), professionals per company (8), vaccination (12).
 - **2026-12-17** — PPE replacement (`App\Support\PpeReplacement`): each PPE of `ppe-efficiency-evaluation` has an optional useful life (`data.item.replacement_months`, 1–120) and deliveries (`data.deliveries[]`); due = last delivery + months, and the day the "delivered" step was checked counts as the first delivery. New actions `replacement` / `deliver` (`StepChecklistRules::actions()` hook), "Reposición" column + dialog (`StepChecklistData::itemExtras()`, table `extraColumn` hooks), dashboard tray kind `ppe` (overdue or due in 30 days). The "Vigente" step is not unchecked by an overdue replacement. Suite 528/528. Annual Plan parked until the user's boss explains it. **Next: FEMO signatures.**
 - **2026-12-17** — Dashboard KPI "Accidentes abiertos": `accidents.open` is now a count per type (`AccidentClosure`: not closed, not erroneous, any date, incidents included); card shows the total and "Con baja · Sin baja · Incidentes". User rule: no other details on the card, the activity panel holds them.
 - **2026-12-17** — Holidays page is now a year calendar (`components/holidays/year-calendar.tsx`: 12 months from Monday, year paginator within ±5 years, global holidays in rose and own in sky, tooltip with the name, click opens `holiday-detail-dialog.tsx` with edit/delete for own ones; click on a free day opens the form with that date). Restyled at the user's request and accepted: fixed-size round days, 6 weeks per month so cards align, holiday count in the header, current month highlighted, list of the month's holidays under each grid (click opens the detail). User rule: one holiday per day counting global + own and repeated ones (`Holiday::overlaps`, checked in `HolidayRequest`; message names the holiday already there).
@@ -52,7 +53,7 @@ Unlike the demo, the system is **not sold**: it belongs to our occupational heal
 ### Core decisions raised by the demo
 - [x] **Tenant model**: decided 2026-12-16, no "center" level; keep roles per company. See `CLAUDE.md`.
 - [ ] **Strict clinical data separation** (deferred to the end of development) (the backbone of the demo): each role sees only what it needs and **the API refuses clinical data** to whoever is not entitled, not just hidden in the UI (15:54). Same as SISAT's "Health data access" item, but system-wide.
-- [ ] **Hours worked**: Segsa does not measure them; it uses **scheduled man-hours = workers × 8 h × working days** (08:00, 12:00). A way out for "Hours worked" and for frequency/severity indexes until there is a biometric clock.
+- [ ] **Hours worked**: decided 2026-12-17: **each company supplies the figure**, we do not compute it (no biometric clock, no scheduled man-hours). Where it is stored is still open, most likely `company_metadata`. Period (monthly or yearly) to confirm. Feeds the frequency/severity indexes and the absenteeism rate.
 
 ### Roles (8 system profiles + custom roles) (13:40–18:41)
 Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.php` and `CompanyRole::permissions()` (see "User ↔ company assignment").
@@ -76,17 +77,17 @@ Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.
 - [ ] **(Low priority) Way for us to register global holidays** (every company) without the seeder, e.g. an artisan command or a super-admin-only screen. Not needed yet: the global ones barely change (Independence, Flag Day, Labour Day, Christmas, New Year) and live in `HolidaySeeder`.
 
 ### Home and navigation
-- [ ] **Choose the welcome page for the launch** (decision of the user's boss, not ours): six candidates, the current `resources/js/pages/welcome.tsx` (split screen) and `welcome.tsx.1` … `.5`. Once chosen, keep it as `welcome.tsx` and delete the rest.
+- [ ] **Random welcome page** (boss decision 2026-12-17: all six were liked): each load shows one of the six at random. Turn `welcome.tsx` (split screen) and `welcome.tsx.1` … `.5` into real components and pick one per request; nothing is deleted.
 - [ ] **"Today" inbox** (partial 2026-12-16: dashboard FEMO card with pending / expiring / up to date counts): 4 KPIs (active workers, evaluation coverage, overdue evaluations, open accidents) and **pending items sorted by legal deadline**: vulnerable-group checkups, overdue or due evaluations, late training, IESS notices, unapproved Annual Plan, overdue PPE replacements, unsigned records, workers without evaluation. Side panel: fitness distribution and signed evaluations per month (02:18–02:48). Partial: pending tray with IESS notices, FEMO and vulnerability conditions; KPIs exist, "open accidents" counts every open case of any date with a per-type breakdown (2026-12-17); PPE replacements added 2026-12-17; missing late training, Annual Plan (waiting for the boss), unsigned records (needs FEMO signatures) and the side panel (fitness distribution, evaluations per month).
 - [x] **Global search with Ctrl+K** (2026-12-16): `QuickSearchController` (`/quick-search`, JSON) + `components/quick-search.tsx` in the sidebar header; employees by name or ID card (fired ones marked) and SISAT activities with a page (accent-insensitive). Pending: sections and quick actions ("Registrar ausencia", "Nuevo empleado"); the header layout (`app-header.tsx`) does not include it.
 - [x] Light/dark theme toggle (17:38).
 
 ### Companies and workers
-- [ ] **Company record with official catalogs**: CIIU 4 (exists), **INEC provinces and cantons**, **IESS employer code** (03:08). List shows RUC, activity, workers (active / declared) and risk.
+- [ ] **Company record with official catalogs**: CIIU 4 (exists), **province and canton/city** (confirmed by the boss 2026-12-17; INEC catalog), **IESS employer code** (03:08, not confirmed). List shows RUC, activity, workers (active / declared) and risk.
 - [x] **ID card (cédula) validation with the official check-digit algorithm** (03:59). Done 2026-12-16: `App\Rules\EcuadorianIdCard` (10 digits, province 01–24 or 30, third digit < 6, module 10) in `EmployeeRequest`. Pending: the CSV import does not use it yet; ID types (passport, other) not supported.
 - [ ] **Worker record**: hire date (done 2026-12-16, `employees.hired_at`), schedule, shift, contract type, job risk level, risk exposures, blood type "only with verifiable card" (04:00). Partial: CIUO-08 search exists.
 - [x] **Dismissed workers** (2026-12-16): "Despedir" / "Readmitir" on the employee page, "Activos / Despedidos" filter; only `fired_at`, no soft delete, see `CLAUDE.md`. Pending: no reason field; exit FEMO not linked; seeders have no dismissed employees; employee import does not offer to readmit an existing dismissed id card.
-- [x] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20). Done 2026-12-16, **needs a deeper review**. Next date is always last + 1 year; the physician cannot set another interval yet (see FEMO "next periodic evaluation date").
+- [x] **Worker list** with current fitness, next evaluation date and an "overdue only" filter (03:20). Done 2026-12-16, **needs a deeper review**. Next date is always last + 1 year, and stays so: decided 2026-12-17 (legal minimum of one year), the physician does not set another interval.
 - [x] **Worker timeline** (2026-12-16, `EmployeeTimelineService`, deferred `timeline` prop, "Historial" card): hire, dismissal, FEMO (type + aptitude, never diagnoses), absences (only with `read.absences`), vulnerability groups, other documents. Pending: training and accidents (they live in SISAT `data`).
 - [ ] **Payroll CSV import** (does not read `hired_at` yet) with a downloadable template and per-row validation before import (16:34). Partial: `employees.import` exists.
 
@@ -99,8 +100,8 @@ Extends the **FEMO** block under "Started modules".
 - [ ] **BMI computed** from weight and height.
 - [ ] Job risks as a matrix by type: physical, mechanical, chemical, biological, ergonomic, psychosocial.
 - [ ] **ICD-10 (CIE-10) diagnosis** search over ~14,000 codes, by code or word; each marked presumptive (PRE) or definitive (DEF). Diagnoses never print on the certificate.
-- [ ] Fitness (fit, fit under observation, fit with limitations, unfit) with notes and the **next periodic evaluation date** (e.g. "in 12 months").
-- [ ] **Worker authorization signed on screen** (finger or mouse) before signing.
+- [ ] Fitness (fit, fit under observation, fit with limitations, unfit) with notes. Next periodic evaluation is always **one year** later (decided 2026-12-17), not chosen by the physician.
+- [ ] **Worker signs** the evaluation on the company's signature pad (decided 2026-12-17). See "Signatures on documents".
 - [ ] **Professional signature**: requires authorization, vital signs, at least one diagnosis and fitness. Then the evaluation is **immutable**.
 - [ ] **Addendum**: correcting a signed evaluation creates an addendum; the original is voided but **never deleted**. Voiding is also possible.
 - [ ] **Numbered HCU081 fitness certificate** (CERT-2026-0037), **no diagnoses**, PDF.
@@ -172,7 +173,7 @@ Extends the **SISAT** block under "Started modules".
 - [ ] **Components auto-checked when evidence already exists** in the system (evaluations, training, drills…). Today each activity is filled separately.
 - [ ] **Mark a component as met without evidence, with a mandatory supporting note.**
 - [ ] **Professional visits** (art. 19): date/time, minutes, workers seen, activities, components. Chart of minutes per month vs the **40 min per worker per month** minimum in categories I–III.
-- [ ] **(Pending the boss's approval: neither the user nor we know how they want it to work; ask before building)** **Annual Occupational Health Plan**: draft generated from the company's real diagnosis, objectives and a **monthly schedule per component**; editable, PDF, **approved by the employer in the last quarter of the prior year** (art. 28). Warning in "Today" while unapproved.
+- [ ] **Annual Occupational Health Plan** (cross requirement T.1, not in Table 1; prototype `references/activities/cross_requirements/annual_health_plan/`). Decided 2026-12-17: **there is a format and we fill it in**. Probably `references/docs/Planes Anuales Salud Trabajo SISAT Categorias I a V AM 00004 2026.docx` with `Cronogramas Maestros ... .xlsx`: confirm with the user and read both before designing. Art. 28: 8 minimum contents, **approved by the employer before 31 Dec of the prior year**; indicators T.1.1 (contents + approved on time) and T.1.2 (execution ≥ 90 %). Input: conclusions of the general diagnosis (1.b). Warning in "Today" while unapproved.
 - [ ] Downloadable **compliance report**. Component states: met, partial, pending.
 
 ### System administration (14:27–15:10)
@@ -198,7 +199,7 @@ Extends the **SISAT** block under "Started modules".
   - [x] Edit and delete absences from the list and the employee's absences page (`update.absences` / `destroy.absences`; delete asks for confirmation and removes the document records, never the files: see `CLAUDE.md`). Editing adds documents (max 5 in all); removing a single document is not possible yet.
   - [ ] Link with return-to-work FEMO (2.2.e) and SISAT work accidents (severity index).
   - [x] Access to absences from the employee page: card with this year's summary and the 5 latest, link to `/absences/{cédula}`; only with `read.absences`.
-- [ ] **Training**: the menu points to SISAT activity `health-safety-training` (`TrainingController`); PPE does the same with its activity. Decide whether it gets its own module.
+- [ ] **Training and PPE get their own tables** (decided 2026-12-17): they stay SISAT activities (`health-safety-training`, `ppe-efficiency-evaluation`) with their sidebar shortcuts (`TrainingController`, `EPPController`), but move out of `sisat_results` into dedicated tables and models. Migrate existing data. The PPE replacement done on 2026-12-17 (`data.item.replacement_months`, `data.deliveries`) moves with it; settle PPE per type vs per worker first.
 - [ ] **Vulnerable groups**
   - [x] Shared catalog, only in `VulnerabilityGroupSeeder` (no CRUD; old CRUD, request and dialog removed).
   - [x] Dashboard `/vulnerability-groups/dashboard`: up to 4 periods, bars per group and period, monthly trend (quarterly/yearly for long ranges), table. An employee counts if the condition is valid at any point in the period.
@@ -212,7 +213,7 @@ Extends the **SISAT** block under "Started modules".
   - Existing: models `VulnerabilityGroup`, `EmployeeVulnerability`, filter in `employees/dashboard`, SISAT page `information-analysis/vulnerable-groups-followup`. Check what to reuse.
 - [ ] **Company-wide indicators**
   - Note: `work_aptitude` defaults to `fit` for employees never evaluated; the UI shows "Sin evaluación" when there is no FEMO, so the default is never displayed.
-  - [ ] **Hours worked** (cumulative and per employee): empty because there is no source. **Undecided.** Most likely an API to the company's biometric clock; alternative: employees log in and clock in. Frequency/severity indexes and the absenteeism rate depend on it. See "scheduled man-hours" above.
+  - [ ] **Hours worked** (cumulative and per employee): empty because there is no source. **Undecided.** Decided 2026-12-17: supplied by each company (see "Hours worked" above); per-employee hours are not available. Frequency/severity indexes and the absenteeism rate depend on it. See "scheduled man-hours" above.
 - [ ] **Signing professionals** (proposal, awaiting approval)
   - Regulation (Agreement 00004-2026, art. 19): 1–99 workers (categories I–III) → periodic documented visits, at least 40 min per worker per month; 100+ (IV–V) → permanent staff, 8 h/day. 1–24 workers with low risk → exempt from SISAT (art. 25).
   - [ ] Table `professionals`: name, ID card, type (physician, psychologist, nursing, OSH technician), ACESS/SENESCYT or MDT registration, optional `user_id`. No `company_id`: an external physician may serve several companies.
@@ -221,14 +222,15 @@ Extends the **SISAT** block under "Started modules".
   - [ ] When issuing a document, choose the signer and snapshot their data and the legal representative's, so old documents don't change.
   - To decide: whether each company sees only its own physicians (recommended) or a shared catalog; handwritten or electronic signature.
   - Later: record visits and check the 40 monthly minutes per worker.
-- [ ] **Drawn signature on document export** (proposal, awaiting approval)
+- [ ] **Signatures on documents** (decided 2026-12-17): the company has a **signature pad** (signing as on paper). Whenever a document needs it, the relevant party signs and the signature is **stamped on the PDF**; signatures are **never stored** in the database nor kept for reuse. FEMO is signed by the **employee (patient) and the physician**. The signed PDF itself is kept as a document (evidence).
+  - [ ] Find out the pad's make and model: if it works as a pen/pointer in the browser, a canvas is enough; otherwise it needs the vendor's SDK.
   - A canvas dialog on PDF export; signed with mouse, finger or pen. Not legally binding: call it "Authorization" or "Acknowledgement", never "electronic signature" (legal validity in Ecuador needs an accredited certificate such as FirmaEC).
   - Flow: canvas → PNG (`toDataURL`) sent with the request; Laravel checks it is a real PNG (`getimagesizefromstring`, ~200 KB max, bounded size); Blade inlines it as `data:image/png;base64` with name, ID card and date; PDF stored with `store_document()`.
   - [ ] React signature component: `devicePixelRatio` scaling, `touch-action: none`, Pointer Events, "Clear" button, no blank signatures, trim whitespace.
-  - [ ] Table `signatures`: `user_id` (user signer), `signer_name` and `signer_id_card` (worker signer), polymorphic `signable`, `image_path`, `document_sha256`, `signed_at`, `ip`, `user_agent`. This record is what gives the authorization value.
+  - [ ] ~~Table `signatures` with `image_path`~~: dropped, signatures are not stored. Open question for the user: keep a record of who signed and when (no image), or nothing beyond the PDF?
   - [ ] Prototype on FEMO export (fitness certificate).
   - [ ] Then: worker consents on tablet (`references/`: confidentiality agreement and health data authorization), report delivery receipts, training, drills.
-  - To decide: `signature_pad` library (new dependency) or own component; in FEMO, physician only or worker too; whether a saved per-user signature is allowed.
+  - To decide: `signature_pad` library (new dependency) or own component (depends on the pad). Decided: FEMO employee and physician; no saved signatures.
   - Later, for legal validity: sign the same PDF with the physician's `.p12` certificate.
 - [ ] **Audit module** (not urgent, future)
   - Who viewed, created, edited, signed or exported each record, when and from which IP, with filters and export. Details under "Access audit (LOPDP)".
@@ -267,8 +269,8 @@ Extends the **SISAT** block under "Started modules".
     - [ ] Deadlines: 7.d.1, 9.h.1, 10.a.1 measure on-time closing but cases have no due date. Recommend an optional due date on the case board (solves all three).
     - [ ] **Health data access** (postponed during development; **resolve before production**): no role checks inside SISAT; `read.sisat-confidential` is defined but never enforced (only a UI badge), so any user with `read.sisat` sees records, clinical findings and vaccines. Also `AbsenceResource` returns `diagnosis_code` to the manager. `DocumentController` already restricts to the current company or SISAT templates, and medical documents (`Document::MEDICAL_KEYS`) require `read.medical-documents`. Permissions exist (`read.sisat-confidential`, `update.sisat-medical`, `read.medical-documents`…); apply them to SISAT routes and data.
     - [ ] `immunization-program` keeps one record per worker (a second vaccine pushes the first to history). Recommend one record per worker and vaccine.
-    - [ ] Annual validity: documents older than 12 months (6.a.1) and previous years' training (6.d.1) still count. Recommend they expire.
-    - [ ] Case activities with no cases (accidents, diseases) show 0 %. Recommend 100 %: having no accidents is not non-compliance.
+    - [ ] Annual validity: documents older than 12 months (6.a.1) and previous years' training (6.d.1) still count. **Kept as is for now** (user 2026-12-17): still to be defined.
+    - [ ] Case activities with no cases (accidents, diseases) show 0 %. **Decided 2026-12-17: 100 %**, having no accidents is not non-compliance. To implement.
 - [ ] **FEMO** — occupational medical evaluation (paused)
   - Page `femo/form` (route `femo.form`), 7 steps following the official form (sections A–P + certificate). `femo-form-dialog.tsx` is unused.
   - System-computed fields (`fromSystem`) have no `name` and are not submitted; CIUO comes from the employee.
