@@ -80,6 +80,11 @@ class Company extends Model
         return $this->hasMany(Holiday::class);
     }
 
+    public function trainings()
+    {
+        return $this->hasMany(Training::class);
+    }
+
     public function metadata()
     {
         return $this->hasMany(CompanyMetadata::class);

@@ -13,7 +13,6 @@ use App\Enums\ControlRiskLevel;
 use App\Enums\DocumentStage;
 use App\Enums\ManagementPlanningStatus;
 use App\Enums\ManagementPlanningType;
-use App\Enums\TrainingModality;
 use App\Enums\VerificationFrequency;
 use App\Enums\VerificationOutcome;
 use App\Enums\WorkIncidentStatus;
@@ -934,7 +933,6 @@ class SisatResultSeeder extends Seeder
     private function programBoard(SisatActivity $activity): void
     {
         $key = str_replace('-', '_', $activity->slug);
-        $isTraining = config("sisat_boards.{$key}.training", false);
         $names = config("sisat_boards.{$key}.suggestions");
         $year = $this->today->year;
         $plan = [];
@@ -976,15 +974,6 @@ class SisatResultSeeder extends Seeder
                     ], $date)
                     : null,
             ];
-
-            if ($isTraining) {
-                $evaluated = (int) round($participants * fake()->randomFloat(2, 0.8, 1));
-                $execution += [
-                    'modality' => fake()->randomElement(TrainingModality::cases())->value,
-                    'evaluated' => $evaluated,
-                    'approved' => (int) round($evaluated * fake()->randomFloat(2, 0.75, 1)),
-                ];
-            }
 
             $this->updateResult($result, [...$result->data, 'execution' => $execution], $date);
         }

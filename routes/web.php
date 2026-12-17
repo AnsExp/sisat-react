@@ -33,7 +33,16 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
     Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware('permission:read.employees|read.sisat');
     Route::get('/epp', EPPController::class)->name('epp.activity')->middleware('permission:read.sisat');
-    Route::get('/training', TrainingController::class)->name('training.activity')->middleware('permission:read.sisat');
+    Route::get('/training', [TrainingController::class, 'index'])->name('training.activity')->middleware('permission:read.sisat');
+
+    Route::prefix('/trainings')->middleware('permission:update.sisat-security|update.sisat-medical')->group(function () {
+
+        Route::post('/', [TrainingController::class, 'store'])->name('trainings.store');
+        Route::put('/{training}', [TrainingController::class, 'update'])->name('trainings.update');
+        Route::post('/{training}/execute', [TrainingController::class, 'execute'])->name('trainings.execute');
+        Route::delete('/{training}', [TrainingController::class, 'destroy'])->name('trainings.destroy');
+
+    });
 
     Route::prefix('/employees')->group(function () {
 

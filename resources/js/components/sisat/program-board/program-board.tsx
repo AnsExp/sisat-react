@@ -1,4 +1,4 @@
-import { Deferred, router } from '@inertiajs/react';
+import { Deferred, router } from "@inertiajs/react";
 import {
     CalendarDays,
     ChevronLeft,
@@ -6,15 +6,15 @@ import {
     FileText,
     Plus,
     Trash2,
-} from 'lucide-react';
-import { useState } from 'react';
-import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
-import ActivityHeader from '@/components/sisat/activity-header';
-import ActivityProgress from '@/components/sisat/activity-progress';
-import TableSkeleton from '@/components/table-skeleton';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { useState } from "react";
+import ConfirmDeleteDialog from "@/components/confirm-delete-dialog";
+import ActivityHeader from "@/components/sisat/activity-header";
+import ActivityProgress from "@/components/sisat/activity-progress";
+import TableSkeleton from "@/components/table-skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Table,
     TableBody,
@@ -22,20 +22,20 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@/components/ui/table';
-import { cn } from '@/lib/utils';
-import { document } from '@/routes';
-import sisat from '@/routes/sisat';
-import type { Company, SisatActivity, SisatModule } from '@/types';
-import { monthName, participation } from './format';
-import ProgramExecutionDialog from './program-execution-dialog';
-import ProgramStoreDialog from './program-store-dialog';
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { document } from "@/routes";
+import sisat from "@/routes/sisat";
+import type { Company, SisatActivity, SisatModule } from "@/types";
+import { monthName, participation } from "./format";
+import ProgramExecutionDialog from "./program-execution-dialog";
+import ProgramStoreDialog from "./program-store-dialog";
 import type {
     Program,
     ProgramBoardConfig,
     ProgramItem,
     ProgramItemState,
-} from './types';
+} from "./types";
 
 /** Props the server sends to every "program" board page (ProgramBoardData). */
 export type ProgramBoardPageProps = {
@@ -55,16 +55,16 @@ type ProgramBoardProps = ProgramBoardPageProps & {
 
 const states: Record<ProgramItemState, { label: string; className: string }> = {
     done: {
-        label: 'Ejecutada',
+        label: "Ejecutada",
         className:
-            'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+            "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
     },
     late: {
-        label: 'Atrasada',
+        label: "Atrasada",
         className:
-            'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400',
+            "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400",
     },
-    planned: { label: 'Programada', className: '' },
+    planned: { label: "Programada", className: "" },
 };
 
 /**
@@ -92,7 +92,7 @@ export default function ProgramBoard({
 
     const changeYear = (nextYear: number) => {
         router.reload({
-            only: ['year', 'program'],
+            only: ["year", "program"],
             data: { year: nextYear },
             onStart: () => setIsChangingYear(true),
             onFinish: () => setIsChangingYear(false),
@@ -120,8 +120,8 @@ export default function ProgramBoard({
 
             <Card
                 className={cn(
-                    'gap-0 py-0 transition-opacity',
-                    isChangingYear && 'opacity-50',
+                    "gap-0 py-0 transition-opacity",
+                    isChangingYear && "opacity-50",
                 )}
                 aria-busy={isChangingYear}
             >
@@ -154,26 +154,26 @@ export default function ProgramBoard({
                         <div className="flex flex-wrap gap-6 text-sm">
                             <div title="Ejecutadas ÷ programadas hasta el mes en curso">
                                 <span className="text-muted-foreground">
-                                    Ejecutadas{' '}
+                                    Ejecutadas{" "}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {totals.executed} de {totals.due}
                                 </span>
                                 {totals.due > 0 && (
                                     <span className="text-xs text-muted-foreground tabular-nums">
-                                        {' '}
+                                        {" "}
                                         (
                                         {Math.round(
                                             (totals.executed / totals.due) *
                                                 100,
-                                        )}{' '}
+                                        )}{" "}
                                         %)
                                     </span>
                                 )}
                             </div>
                             <div>
                                 <span className="text-muted-foreground">
-                                    {board.participation}{' '}
+                                    {board.participation}{" "}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {participation(
@@ -182,19 +182,6 @@ export default function ProgramBoard({
                                     )}
                                 </span>
                             </div>
-                            {board.training && (
-                                <div title="Eficacia: trabajadores que aprueban ÷ trabajadores evaluados">
-                                    <span className="text-muted-foreground">
-                                        Aprobados / evaluados{' '}
-                                    </span>
-                                    <span className="font-semibold tabular-nums">
-                                        {participation(
-                                            totals.approved,
-                                            totals.evaluated,
-                                        )}
-                                    </span>
-                                </div>
-                            )}
                         </div>
                     )}
                 </CardHeader>
@@ -230,16 +217,6 @@ export default function ProgramBoard({
                                             <TableHead>
                                                 {board.participation}
                                             </TableHead>
-                                            {board.training && (
-                                                <>
-                                                    <TableHead>
-                                                        Aprobados / evaluados
-                                                    </TableHead>
-                                                    <TableHead>
-                                                        Modalidad
-                                                    </TableHead>
-                                                </>
-                                            )}
                                             <TableHead className="px-5">
                                                 <span className="sr-only">
                                                     Acciones
@@ -284,30 +261,6 @@ export default function ProgramBoard({
                                                         </span>
                                                     )}
                                                 </TableCell>
-                                                {board.training && (
-                                                    <>
-                                                        <TableCell className="tabular-nums">
-                                                            {item.execution
-                                                                ?.evaluated !=
-                                                            null
-                                                                ? participation(
-                                                                      item
-                                                                          .execution
-                                                                          .approved ??
-                                                                          0,
-                                                                      item
-                                                                          .execution
-                                                                          .evaluated,
-                                                                  )
-                                                                : '—'}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {item.execution
-                                                                ?.modality_label ??
-                                                                '—'}
-                                                        </TableCell>
-                                                    </>
-                                                )}
                                                 <TableCell className="px-5">
                                                     <div className="flex items-center justify-end gap-1">
                                                         {item.execution
@@ -386,7 +339,6 @@ export default function ProgramBoard({
                 module={module}
                 activity={activity}
                 item={executingItem}
-                training={board.training}
                 onClose={() => setExecutingItem(null)}
             />
 
@@ -395,13 +347,13 @@ export default function ProgramBoard({
                 open={deletingItem !== null}
                 onOpenChange={(open) => !open && setDeletingItem(null)}
                 title="Eliminar actividad"
-                description={`¿Eliminar «${deletingItem?.name ?? ''}» del programa? Se pierde también su ejecución.`}
+                description={`¿Eliminar «${deletingItem?.name ?? ""}» del programa? Se pierde también su ejecución.`}
             >
                 <input type="hidden" name="step" value="delete" />
                 <input
                     type="hidden"
                     name="result[id]"
-                    value={deletingItem?.id ?? ''}
+                    value={deletingItem?.id ?? ""}
                 />
             </ConfirmDeleteDialog>
         </div>

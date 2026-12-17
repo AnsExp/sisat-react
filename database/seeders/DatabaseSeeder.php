@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             FemoSeeder::class,
             // After the companies: it uses their areas and positions.
             RiskMatrixSeeder::class,
+            // After the companies: it calls their employees.
+            TrainingSeeder::class,
             // After the roles and the companies: it gives roles in the companies.
             UsersSeeder::class,
             SisatSeeder::class,

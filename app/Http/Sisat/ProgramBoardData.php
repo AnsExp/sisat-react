@@ -2,7 +2,6 @@
 
 namespace App\Http\Sisat;
 
-use App\Enums\TrainingModality;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
@@ -31,7 +30,6 @@ class ProgramBoardData implements ActivityData
             'board' => [
                 'participation' => $config['participation'],
                 'suggestions' => $config['suggestions'] ?? [],
-                'training' => $config['training'] ?? false,
             ],
             'year' => $year,
             'progress' => Inertia::defer(fn () => ActivityCalculator::calculate($company, $activity)),
@@ -43,7 +41,7 @@ class ProgramBoardData implements ActivityData
      * Activities programmed in the year, by month, with the totals of the
      * executed ones.
      *
-     * @return array{items: list<array<string, mixed>>, totals: array{executed: int, due: int, participants: int, invited: int, evaluated: int, approved: int}}
+     * @return array{items: list<array<string, mixed>>, totals: array{executed: int, due: int, participants: int, invited: int}}
      */
     private function program(Company $company, SisatActivity $activity, int $year): array
     {
@@ -64,8 +62,6 @@ class ProgramBoardData implements ActivityData
                 'due' => $items->filter(fn (SisatResult $item) => self::stateOf($item) !== 'planned')->count(),
                 'participants' => (int) $executed->sum('data.execution.participants'),
                 'invited' => (int) $executed->sum('data.execution.invited'),
-                'evaluated' => (int) $executed->sum('data.execution.evaluated'),
-                'approved' => (int) $executed->sum('data.execution.approved'),
             ],
         ];
     }
@@ -103,9 +99,6 @@ class ProgramBoardData implements ActivityData
                 'date' => $execution['date'],
                 'participants' => $execution['participants'],
                 'invited' => $execution['invited'],
-                'modality_label' => TrainingModality::tryFrom($execution['modality'] ?? '')?->label(),
-                'evaluated' => $execution['evaluated'] ?? null,
-                'approved' => $execution['approved'] ?? null,
                 'document' => $document === null ? null : [
                     'filename' => $document['filename'],
                     'sha256' => $document['sha256'],

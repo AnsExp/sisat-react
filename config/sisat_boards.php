@@ -253,21 +253,7 @@ return [
         ],
     ],
 
-    // 3.b · Capacitación interna o externa dirigida al trabajador en materia de seguridad y salud en el trabajo
-    'health_safety_training' => [
-        'pattern' => 'program',
-        'participation' => 'Capacitados / convocados',
-        // La ejecución registra también la modalidad, los evaluados y los aprobados.
-        'training' => true,
-        'suggestions' => [
-            'Inducción en SST',
-            'Uso correcto de EPP',
-            'Manejo manual de cargas',
-            'Riesgo eléctrico',
-            'Prevención de riesgos psicosociales',
-            'Orden y limpieza',
-        ],
-    ],
+    // 3.b · Capacitaciones: tabla propia (trainings), ver TrainingController.
 
     // 4.a · Control de riesgos laborales según la jerarquía de controles
     'hierarchy_risk_controls' => [

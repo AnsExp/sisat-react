@@ -4,21 +4,15 @@ export type ProgramBoardConfig = {
     participation: string;
     /** Names offered when programming an activity. */
     suggestions: string[];
-    /** Trainings: the execution also has its modality and effectiveness. */
-    training: boolean;
 };
 
 /** "done" executed, "late" its month arrived without executing it, "planned". */
-export type ProgramItemState = 'done' | 'late' | 'planned';
+export type ProgramItemState = "done" | "late" | "planned";
 
 export type ProgramExecution = {
     date: string;
     participants: number;
     invited: number;
-    /** Null outside the trainings and in executions without these data. */
-    modality_label: string | null;
-    evaluated: number | null;
-    approved: number | null;
     document: { filename: string; sha256: string } | null;
 };
 
@@ -39,8 +33,6 @@ export type ProgramTotals = {
     due: number;
     participants: number;
     invited: number;
-    evaluated: number;
-    approved: number;
 };
 
 export type Program = {

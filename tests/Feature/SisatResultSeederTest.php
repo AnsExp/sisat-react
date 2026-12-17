@@ -22,6 +22,7 @@ use App\Support\AccidentClosure;
 use App\Support\AccidentNotice;
 use Database\Seeders\SisatResultSeeder;
 use Database\Seeders\SisatSeeder;
+use Database\Seeders\TrainingSeeder;
 use Database\Seeders\VulnerabilityGroupSeeder;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -86,15 +87,19 @@ beforeEach(function () {
 });
 
 test('every activity of the company gets presentation results that its page can show', function () {
-    $this->seed(SisatResultSeeder::class);
+    $this->seed([SisatResultSeeder::class, TrainingSeeder::class]);
     ActivityCalculator::flush();
     ModuleChecker::flush();
 
     $modules = SisatModule::with('activities')->get();
     $diagnoses = ['general-diagnosis', 'physical-diagnosis', 'mental-diagnosis'];
+    // Activities with their own table instead of sisat_results.
+    $ownTables = ['health-safety-training' => fn () => $this->company->trainings()->exists()];
 
     foreach ($modules->flatMap->activities as $activity) {
-        if (! in_array($activity->slug, $diagnoses, true)) {
+        if (isset($ownTables[$activity->slug])) {
+            expect($ownTables[$activity->slug]())->toBeTrue("{$activity->slug} has no results");
+        } elseif (! in_array($activity->slug, $diagnoses, true)) {
             expect($activity->results()->where('company_id', $this->company->id)->exists())->toBeTrue("{$activity->slug} has no results");
         }
 

@@ -67,7 +67,7 @@ class Document extends Model
         $query->where(fn (Builder $query) => $query
             ->whereHasMorph(
                 'documentable',
-                [Employee::class, SisatResult::class],
+                [Employee::class, SisatResult::class, Training::class],
                 fn (Builder $owner) => $owner->where('company_id', $company->id),
             )
             ->orWhereHasMorph(
