@@ -2,6 +2,7 @@
 
 namespace App\Http\Sisat\WorkplaceAccidents;
 
+use App\Enums\AccidentClosureReason;
 use App\Enums\AccidentInvestigationProcedureStep;
 use App\Enums\AccidentInvestigationProcedureType;
 use App\Http\Resources\AccidentCaseResource;
@@ -35,6 +36,11 @@ class AccidentInvestigationProcedure extends IncidentBoardData
     {
         return [
             ...parent::data($company, $module, $activity),
+            'closure_reasons' => array_map(fn (AccidentClosureReason $reason) => [
+                'value' => $reason->value,
+                'label' => $reason->label(),
+                'description' => $reason->description(),
+            ], AccidentClosureReason::cases()),
             'notices' => Inertia::defer(fn () => $this->notices($company, $activity), 'board'),
         ];
     }

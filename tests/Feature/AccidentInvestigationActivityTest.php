@@ -141,3 +141,101 @@ test('the sisat page shows the progress of the accidents module', function () {
             )
         );
 });
+
+test('an accident is closed early with a reason, stops advancing and is reopened keeping its history', function () {
+    $url = route('sisat.result', [$this->module, $this->activity]);
+    $case = createAccidentCase($this->company, $this->activity, $this->employee, 'incident', '2026-06-01');
+
+    $this->post($url, [
+        'step' => 'close', 'result' => ['id' => $case->id], 'reason' => 'not_applicable', 'date' => '2026-06-10', 'details' => 'Incidente sin lesión',
+        'document' => UploadedFile::fake()->createWithContent('cierre.pdf', '%PDF-1.4 cierre'),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $closure = $case->fresh()->data['closure'];
+    expect($closure)->toMatchArray(['reason' => 'not_applicable', 'date' => '2026-06-10', 'details' => 'Incidente sin lesión'])
+        ->and($closure['document']['filename'])->toBe('cierre.pdf')
+        ->and($case->fresh()->data['status'])->toBe('registered');
+
+    $this->post($url, ['step' => 'advance', 'result' => ['id' => $case->id], 'from' => 'registered', 'date' => '2026-06-10', 'details' => 'Detalle'])
+        ->assertInvalid(['from']);
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $case->id], 'reason' => 'erroneous', 'date' => '2026-06-10', 'details' => 'Otra vez'])
+        ->assertInvalid(['result.id']);
+
+    $this->get(route('sisat.activity', [$this->module, $this->activity]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('closure_reasons.1', ['value' => 'iess_qualified', 'label' => 'Calificado por el IESS', 'description' => 'El IESS resolvió el caso. Requiere el aviso presentado.'])
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('registered_cases.data.0.is_closed', true)
+                ->where('registered_cases.data.0.closure.reason_label', 'No aplica')
+                ->where('registered_cases.data.0.reopenings', 0)
+                ->where('progress', 1)
+            )
+        );
+
+    $this->post($url, ['step' => 'reopen', 'result' => ['id' => $case->id], 'details' => 'Hubo lesión'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    $data = $case->fresh()->data;
+    expect($data)->not->toHaveKey('closure')
+        ->and($data['closure_history'])->toHaveCount(1)
+        ->and($data['closure_history'][0])->toMatchArray(['reason' => 'not_applicable', 'details' => 'Incidente sin lesión'])
+        ->and($data['closure_history'][0]['reopened']['details'])->toBe('Hubo lesión');
+
+    $this->post($url, ['step' => 'reopen', 'result' => ['id' => $case->id], 'details' => 'Otra vez'])
+        ->assertInvalid(['result.id']);
+    $this->post($url, ['step' => 'advance', 'result' => ['id' => $case->id], 'from' => 'registered', 'date' => '2026-06-10', 'details' => 'Aviso'])
+        ->assertSessionHasNoErrors();
+});
+
+test('a case closed by its corrective actions is not closed again nor reopened', function () {
+    $url = route('sisat.result', [$this->module, $this->activity]);
+    $case = createAccidentCase($this->company, $this->activity, $this->employee, 'incident', '2026-06-01', 'closed_actions', '2026-06-02');
+
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $case->id], 'reason' => 'erroneous', 'date' => '2026-06-10', 'details' => 'Error'])
+        ->assertInvalid(['result.id']);
+    $this->post($url, ['step' => 'reopen', 'result' => ['id' => $case->id], 'details' => 'Reabrir'])
+        ->assertInvalid(['result.id']);
+});
+
+test('an accident is closed as qualified by the iess only once its notice was presented', function () {
+    $url = route('sisat.result', [$this->module, $this->activity]);
+    $notNotified = createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01');
+    $notified = createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01', 'social_security', '2026-06-05');
+
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $notNotified->id], 'reason' => 'iess_qualified', 'date' => '2026-06-10', 'details' => 'Resuelto'])
+        ->assertInvalid(['reason' => 'primero registra el aviso']);
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $notified->id], 'reason' => 'iess_qualified', 'date' => '2026-06-10', 'details' => 'Resuelto'])
+        ->assertSessionHasNoErrors();
+
+    expect($notified->fresh()->data['closure']['reason'])->toBe('iess_qualified');
+});
+
+test('closing validates the reason, the date and the case of another company', function () {
+    $url = route('sisat.result', [$this->module, $this->activity]);
+    $case = createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01');
+    $other = createAccidentCase($this->otherCompany, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01');
+
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $case->id], 'reason' => 'whatever', 'date' => '2026-05-01', 'details' => ''])
+        ->assertInvalid(['reason', 'date', 'details']);
+    $this->post($url, ['step' => 'close', 'result' => ['id' => $other->id], 'reason' => 'erroneous', 'date' => '2026-06-10', 'details' => 'Error'])
+        ->assertInvalid(['result.id']);
+
+    expect($other->fresh()->data)->not->toHaveKey('closure');
+});
+
+test('a case closed as not applicable or erroneous needs no notice, and an erroneous one does not count', function () {
+    $erroneous = createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-05-04');
+    $erroneous->update(['data' => [...$erroneous->data, 'closure' => ['reason' => 'erroneous', 'date' => '2026-05-05', 'details' => 'Duplicado', 'document' => null]]]);
+    $notApplicable = createAccidentCase($this->company, $this->activity, $this->employee, 'accident_without_leave', '2026-05-04');
+    $notApplicable->update(['data' => [...$notApplicable->data, 'closure' => ['reason' => 'not_applicable', 'date' => '2026-05-05', 'details' => 'Fuera del trabajo', 'document' => null]]]);
+    createAccidentCase($this->company, $this->activity, $this->employee, 'accident_with_leave', '2026-06-01');
+
+    $this->get(route('sisat.activity', [$this->module, $this->activity]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('notices', ['on_time' => 0, 'due' => 0, 'overdue' => 0])
+                // Of the two cases that count, the one not applicable is closed.
+                ->where('progress', 0.5)
+            )
+        );
+});

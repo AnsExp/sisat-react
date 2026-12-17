@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\SisatActivity;
 use App\Models\SisatResult;
+use App\Support\AccidentClosure;
 use App\Support\AccidentNotice;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -71,6 +72,7 @@ class DashboardService
      *         types: list<array{key: string, label: string}>,
      *         year: array<string, int>,
      *         months: list<array{from: string, to: string, counts: array<string, int>}>,
+     *         open: int,
      *     },
      *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>,
      *     workspaces: list<array{name: string, employees: int}>,
@@ -313,12 +315,14 @@ class DashboardService
     /**
      * Accidents and incidents of the SISAT 5.a cases by type: this year and
      * month by month in the last months. They count by the day they
-     * happened.
+     * happened. Also the accidents (not the incidents) still open, of any
+     * date. The erroneous cases do not count.
      *
      * @return array{
      *     types: list<array{key: string, label: string}>,
      *     year: array<string, int>,
      *     months: list<array{from: string, to: string, counts: array<string, int>}>,
+     *     open: int,
      * }
      */
     private function accidents(Company $company, CarbonImmutable $today): array
@@ -328,10 +332,13 @@ class DashboardService
         $since = $firstMonth->min($today->startOfYear());
         $activity = SisatActivity::query()->where('slug', self::ACCIDENTS_ACTIVITY)->first();
 
-        $cases = $activity === null ? collect() : SisatResult::query()
+        $records = $activity === null ? collect() : SisatResult::query()
             ->where('company_id', $company->id)
             ->where('sisat_activity_id', $activity->id)
             ->get()
+            ->filter(fn (SisatResult $result) => (new AccidentClosure($result))->counts());
+
+        $cases = $records
             ->map(fn (SisatResult $result) => [
                 'type' => AccidentInvestigationProcedureType::tryFrom((string) ($result->data['work_incident'] ?? '')),
                 'date' => isset($result->data['date']) ? CarbonImmutable::parse($result->data['date'])->startOfDay() : null,
@@ -363,6 +370,10 @@ class DashboardService
             ], $types),
             'year' => $countByType($cases->filter(fn (array $case) => $case['date']->year === $today->year)),
             'months' => $months,
+            'open' => $records
+                ->filter(fn (SisatResult $result) => AccidentInvestigationProcedureType::tryFrom((string) ($result->data['work_incident'] ?? ''))?->isAccident() ?? false)
+                ->reject(fn (SisatResult $result) => (new AccidentClosure($result))->isClosed())
+                ->count(),
         ];
     }
 

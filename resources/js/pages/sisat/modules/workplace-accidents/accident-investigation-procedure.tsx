@@ -1,15 +1,22 @@
+import { FolderCheck, FolderOpen, Paperclip } from 'lucide-react';
+import { useState } from 'react';
+import {
+    CaseCloseDialog,
+    CaseReopenDialog,
+} from '@/components/sisat/accidents/case-closure-dialogs';
+import type {
+    AccidentCase,
+    ClosureReason,
+} from '@/components/sisat/accidents/types';
 import { formatCaseDate } from '@/components/sisat/case-board/format';
 import IncidentBoard from '@/components/sisat/incident-board/incident-board';
 import type { IncidentBoardPageProps } from '@/components/sisat/incident-board/incident-board';
-import type { WorkIncident } from '@/components/sisat/incident-board/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-
-type AccidentCase = WorkIncident & {
-    /** Null for the incidents and once the notice was presented. */
-    pending_notice: { due: string; is_overdue: boolean } | null;
-};
+import { document } from '@/routes';
 
 type Notices = {
     on_time: number;
@@ -20,41 +27,143 @@ type Notices = {
 };
 
 type AccidentInvestigationProcedureProps =
-    IncidentBoardPageProps<AccidentCase> & { notices?: Notices };
+    IncidentBoardPageProps<AccidentCase> & {
+        notices?: Notices;
+        closure_reasons: ClosureReason[];
+    };
 
 /**
  * Page of the "accident investigation procedure" activity of the "workplace
  * accidents" SISAT module (literal 5.a): registered → notified to the social
- * security → investigated → corrective actions closed.
+ * security → investigated → corrective actions closed. A case can also be
+ * closed early with a reason, and reopened.
  */
 export default function AccidentInvestigationProcedure(
     props: AccidentInvestigationProcedureProps,
 ) {
+    const [caseToClose, setCaseToClose] = useState<AccidentCase | null>(null);
+    const [caseToReopen, setCaseToReopen] = useState<AccidentCase | null>(null);
+
     return (
-        <IncidentBoard
-            page={props}
-            description="Investigación, reporte y datos de los accidentes e incidentes de trabajo."
-            storeTitle="Nuevo evento"
-            storeDescription="Registra el accidente o el incidente de un trabajador."
-            indicators={<NoticesCard notices={props.notices} />}
-            renderExtra={({ pending_notice: notice }) =>
-                notice && (
-                    <p
-                        className={cn(
-                            'mt-1 text-xs',
-                            notice.is_overdue
-                                ? 'font-medium text-red-700 dark:text-red-400'
-                                : 'text-muted-foreground',
-                        )}
+        <>
+            <IncidentBoard
+                page={props}
+                description="Investigación, reporte y datos de los accidentes e incidentes de trabajo."
+                storeTitle="Nuevo evento"
+                storeDescription="Registra el accidente o el incidente de un trabajador."
+                indicators={<NoticesCard notices={props.notices} />}
+                canAdvance={(accident) => !accident.is_closed}
+                renderActions={(accident) =>
+                    accident.closure ? (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setCaseToReopen(accident)}
+                        >
+                            <FolderOpen />
+                            Reabrir
+                        </Button>
+                    ) : (
+                        !accident.is_closed && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-muted-foreground"
+                                onClick={() => setCaseToClose(accident)}
+                            >
+                                <FolderCheck />
+                                Cerrar
+                            </Button>
+                        )
+                    )
+                }
+                renderExtra={(accident) => (
+                    <>
+                        <ClosureNote accident={accident} />
+                        <NoticeDue notice={accident.pending_notice} />
+                    </>
+                )}
+            />
+            <CaseCloseDialog
+                module={props.module}
+                activity={props.activity}
+                accident={caseToClose}
+                reasons={props.closure_reasons}
+                onClose={() => setCaseToClose(null)}
+            />
+            <CaseReopenDialog
+                module={props.module}
+                activity={props.activity}
+                accident={caseToReopen}
+                onClose={() => setCaseToReopen(null)}
+            />
+        </>
+    );
+}
+
+/** Reason, date and details of a case closed early. */
+function ClosureNote({ accident }: { accident: AccidentCase }) {
+    const { closure } = accident;
+
+    if (!closure) {
+        return accident.reopenings > 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+                Reabierto{' '}
+                {accident.reopenings === 1
+                    ? 'una vez'
+                    : `${accident.reopenings} veces`}
+            </p>
+        ) : null;
+    }
+
+    return (
+        <div className="mt-2 grid gap-1 rounded-md border border-dashed p-2 text-xs">
+            <div className="flex items-center gap-2">
+                <Badge variant="secondary">Cerrado</Badge>
+                <span className="font-medium">{closure.reason_label}</span>
+                <span className="text-muted-foreground">
+                    · {formatCaseDate(closure.date)}
+                </span>
+                {closure.document && (
+                    <a
+                        href={document(closure.document).url}
+                        className="ms-auto text-muted-foreground hover:text-foreground"
+                        title={`Evidencia: ${closure.document.filename}`}
                     >
-                        {notice.is_overdue
-                            ? 'Aviso vencido el '
-                            : 'Presentar aviso hasta el '}
-                        {formatCaseDate(notice.due)}
-                    </p>
-                )
-            }
-        />
+                        <Paperclip className="size-3" />
+                        <span className="sr-only">
+                            Descargar evidencia del cierre
+                        </span>
+                    </a>
+                )}
+            </div>
+            {closure.details && (
+                <p className="line-clamp-3 text-muted-foreground">
+                    {closure.details}
+                </p>
+            )}
+        </div>
+    );
+}
+
+/** Deadline of the notice to the social security while it is pending. */
+function NoticeDue({ notice }: { notice: AccidentCase['pending_notice'] }) {
+    return (
+        notice && (
+            <p
+                className={cn(
+                    'mt-1 text-xs',
+                    notice.is_overdue
+                        ? 'font-medium text-red-700 dark:text-red-400'
+                        : 'text-muted-foreground',
+                )}
+            >
+                {notice.is_overdue
+                    ? 'Aviso vencido el '
+                    : 'Presentar aviso hasta el '}
+                {formatCaseDate(notice.due)}
+            </p>
+        )
     );
 }
 

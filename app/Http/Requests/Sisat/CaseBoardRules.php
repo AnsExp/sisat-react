@@ -19,13 +19,41 @@ class CaseBoardRules implements SisatRules
 {
     public function rules(Request $request, Company $company, SisatModule $module, SisatActivity $activity): array
     {
-        $rules = ['step' => ['required', 'string', Rule::in(['store', 'advance']), 'bail']];
+        $rules = ['step' => ['required', 'string', Rule::in($this->steps()), 'bail']];
 
         return match ($request->input('step')) {
             'store' => $rules + $this->storeRules($company, $activity),
             'advance' => $rules + $this->advanceRules($request, $company, $activity),
-            default => $rules,
+            default => $rules + $this->otherStepRules($request, $company, $activity),
         };
+    }
+
+    /**
+     * Steps the board accepts.
+     *
+     * @return list<string>
+     */
+    protected function steps(): array
+    {
+        return ['store', 'advance'];
+    }
+
+    /**
+     * Rules of the steps a board adds to "store" and "advance".
+     *
+     * @return array<string, list<mixed>>
+     */
+    protected function otherStepRules(Request $request, Company $company, SisatActivity $activity): array
+    {
+        return [];
+    }
+
+    /**
+     * Whether the case can still move to its next stage.
+     */
+    protected function canAdvance(SisatResult $case): bool
+    {
+        return true;
     }
 
     /**
@@ -115,7 +143,7 @@ class CaseBoardRules implements SisatRules
         $status = $case?->data['status'] ?? null;
         $advanceable = array_slice($this->stageValues($activity), 0, -1);
 
-        return in_array($status, $advanceable, true) ? [$status] : [];
+        return in_array($status, $advanceable, true) && $this->canAdvance($case) ? [$status] : [];
     }
 
     /**

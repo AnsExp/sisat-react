@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AbsenceCause;
+use App\Enums\AccidentClosureReason;
 use App\Enums\RiskLevel;
 use App\Models\Absence;
 use App\Models\CIIU;
@@ -9,6 +10,7 @@ use App\Models\Document;
 use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\Position;
+use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
 use App\Models\User;
@@ -16,6 +18,8 @@ use App\Models\VulnerabilityGroup;
 use App\Models\Workspace;
 use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
+use App\Support\AccidentClosure;
+use App\Support\AccidentNotice;
 use Database\Seeders\SisatResultSeeder;
 use Database\Seeders\SisatSeeder;
 use Database\Seeders\VulnerabilityGroupSeeder;
@@ -119,5 +123,29 @@ test('the evidences are stored files with their own hash', function () {
 
         expect($content)->toStartWith('%PDF-')
             ->and(hash('sha256', $content))->toBe($document->sha256);
+    }
+});
+
+test('the seeded accident cases closed early have a valid closure', function () {
+    $this->seed(SisatResultSeeder::class);
+
+    $cases = SisatActivity::firstWhere('slug', 'accident-investigation-procedure')
+        ->results()
+        ->where('company_id', $this->company->id)
+        ->get();
+
+    expect($cases)->not->toBeEmpty();
+
+    foreach ($cases->filter(fn (SisatResult $case) => isset($case->data['closure'])) as $case) {
+        $closure = new AccidentClosure($case);
+
+        expect($closure->reason())->not->toBeNull()
+            ->and($closure->reachedLastStage())->toBeFalse()
+            ->and($case->data['closure']['date'])->toBeGreaterThanOrEqual($case->data['date'])
+            ->and($case->data['closure']['date'])->toBeLessThanOrEqual(today()->toDateString());
+
+        if ($closure->reason() === AccidentClosureReason::IESS_QUALIFIED) {
+            expect((new AccidentNotice($case))->presentedOn())->not->toBeNull();
+        }
     }
 });

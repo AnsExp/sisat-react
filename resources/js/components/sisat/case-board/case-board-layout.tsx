@@ -56,6 +56,10 @@ type CaseBoardLayoutProps<TCase extends CaseWithEmployee> = {
     indicators?: ReactNode;
     /** Extra content of a case, under its type and its worker. */
     renderExtra?: (boardCase: TCase) => ReactNode;
+    /** Whether a case can move to its next stage; all can by default. */
+    canAdvance?: (boardCase: TCase) => boolean;
+    /** Other actions of a case, next to the button to advance it. */
+    renderActions?: (boardCase: TCase) => ReactNode;
 };
 
 /** Name of the prop with the cases of a stage (CaseBoardData::columnProp). */
@@ -81,6 +85,8 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
     dateLabel = 'Fecha',
     indicators,
     renderExtra,
+    canAdvance,
+    renderActions,
 }: CaseBoardLayoutProps<TCase>) {
     const { module, activity, stages } = page;
     const [isStoreDialogOpen, setIsStoreDialogOpen] = useState(false);
@@ -148,6 +154,8 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
                                     cases={cases}
                                     propName={columnProp(stage)}
                                     onAdvance={setCaseToAdvance}
+                                    canAdvance={canAdvance}
+                                    renderActions={renderActions}
                                     renderCase={(boardCase) => (
                                         <>
                                             <p className="font-medium">

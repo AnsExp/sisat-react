@@ -137,11 +137,11 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                 href={sisatShow()}
             />
             <KpiCard
-                title={`Accidentes en ${absences.year}`}
+                title="Accidentes abiertos"
                 icon={TriangleAlert}
                 tone="rose"
-                value={accidentsTotal}
-                hint={`${accidents.year.accident_with_leave} con baja · ${accidents.year.incident} incidentes`}
+                value={accidents.open}
+                hint={`${accidentsTotal} en ${absences.year} · ${accidents.year.accident_with_leave} con baja`}
                 href={sisatActivity(accidentsActivity)}
             />
             <KpiCard

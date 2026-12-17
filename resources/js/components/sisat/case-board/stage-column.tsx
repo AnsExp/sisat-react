@@ -24,6 +24,10 @@ type StageColumnProps<TCase extends BoardCase> = {
     renderCase: (boardCase: TCase) => ReactNode;
     /** Called with the case to move to the next stage. */
     onAdvance: (boardCase: TCase) => void;
+    /** Whether the case can move to the next stage; all can by default. */
+    canAdvance?: (boardCase: TCase) => boolean;
+    /** Other actions of a case, next to the button to advance it. */
+    renderActions?: (boardCase: TCase) => ReactNode;
 };
 
 /**
@@ -37,6 +41,8 @@ export default function StageColumn<TCase extends BoardCase>({
     propName,
     renderCase,
     onAdvance,
+    canAdvance = () => true,
+    renderActions,
 }: StageColumnProps<TCase>) {
     const { goToPage, pageUrl, isLoading } = usePaginatedProp(
         propName,
@@ -132,16 +138,20 @@ export default function StageColumn<TCase extends BoardCase>({
                                 })}
                             </ul>
 
-                            {nextStage && (
-                                <div className="flex justify-end">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => onAdvance(boardCase)}
-                                    >
-                                        {nextStage.label}
-                                        <ArrowRight />
-                                    </Button>
+                            {((nextStage && canAdvance(boardCase)) ||
+                                renderActions) && (
+                                <div className="flex flex-wrap justify-end gap-1">
+                                    {renderActions?.(boardCase)}
+                                    {nextStage && canAdvance(boardCase) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => onAdvance(boardCase)}
+                                        >
+                                            {nextStage.label}
+                                            <ArrowRight />
+                                        </Button>
+                                    )}
                                 </div>
                             )}
                         </article>

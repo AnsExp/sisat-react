@@ -32,7 +32,19 @@ class CaseBoardResult implements StoresActivityResult
         return match ($validated['step']) {
             'store' => $this->register($company, $activity, $validated),
             'advance' => $this->advance($company, $activity, $validated),
+            default => $this->storeOtherStep($company, $activity, $validated),
         };
+    }
+
+    /**
+     * Saves a step a board adds to "store" and "advance"; its rules already
+     * accepted it.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    protected function storeOtherStep(Company $company, SisatActivity $activity, array $validated): SisatResult
+    {
+        throw new \LogicException("Unknown step {$validated['step']}.");
     }
 
     /**
@@ -103,7 +115,7 @@ class CaseBoardResult implements StoresActivityResult
      *
      * @return array{filename: string, filepath: string, sha256: string}|null
      */
-    private function storeDocument(SisatResult $case, ?UploadedFile $document): ?array
+    protected function storeDocument(SisatResult $case, ?UploadedFile $document): ?array
     {
         if ($document === null) {
             return null;

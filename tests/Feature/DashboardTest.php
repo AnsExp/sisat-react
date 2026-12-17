@@ -69,6 +69,8 @@ test('the dashboard sends the overview of the current company', function () {
     foreach ([['accident_with_leave', '2026-12-01', $company], ['incident', '2026-12-05', $company], ['incident', '2026-02-10', $company], ['incident', '2025-11-30', $company], ['accident_with_leave', '2026-12-01', $other]] as [$type, $date, $owner]) {
         SisatResult::forceCreate(['company_id' => $owner->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => $type, 'date' => $date, 'status' => 'registered']]);
     }
+    // Registered by mistake: closed as erroneous, it does not count.
+    SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => 'accident_with_leave', 'date' => '2026-12-02', 'status' => 'registered', 'closure' => ['reason' => 'erroneous', 'date' => '2026-12-03', 'details' => 'Duplicado']]]);
 
     $this->get(route('dashboard'))
         ->assertOk()
@@ -284,5 +286,34 @@ test('the dashboard lists the pending items with a deadline, the most overdue fi
                 'module_slug' => 'workplace-accidents',
                 'activity_slug' => 'accident-investigation-procedure',
             ])
+        ));
+});
+
+test('the dashboard counts the accidents still open, of any date, without the incidents', function () {
+    $this->travelTo('2026-12-16 12:00');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $ciiu = CIIU::forceCreate(['code' => 'A0111', 'description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    $company = createDashboardCompany('Alfa', $ciiu);
+    $module = SisatModule::forceCreate(['name' => 'Accidentes de trabajo', 'slug' => 'workplace-accidents']);
+    $accidents = SisatActivity::forceCreate([
+        'name' => 'Investigación de accidentes',
+        'slug' => 'accident-investigation-procedure',
+        'sisat_module_id' => $module->id,
+        'responsable' => WorkStaff::SECURITY_MONITOR,
+        'rules' => [['workers_min' => 0, 'workers_max' => 50, 'levels' => ['low']]],
+    ]);
+    $case = fn (string $type, string $status, array $extra = []) => SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $accidents->id, 'data' => ['work_incident' => $type, 'date' => '2025-06-02', 'status' => $status, ...$extra]]);
+
+    $case('accident_with_leave', 'registered');
+    $case('accident_without_leave', 'investigated');
+    $case('accident_with_leave', 'closed_actions');
+    $case('accident_with_leave', 'social_security', ['closure' => ['reason' => 'iess_qualified', 'date' => '2025-07-01', 'details' => 'Calificado']]);
+    $case('accident_with_leave', 'registered', ['closure' => ['reason' => 'erroneous', 'date' => '2025-06-03', 'details' => 'Duplicado']]);
+    $case('incident', 'registered');
+
+    $this->withSession(['current_company_id' => $company->id])
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('stats.accidents.open', 2)
         ));
 });

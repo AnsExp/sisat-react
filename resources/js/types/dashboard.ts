@@ -29,6 +29,8 @@ export type DashboardStats = {
             to: string;
             counts: Record<AccidentType, number>;
         }[];
+        /** Accidents (not incidents) not closed yet, of any date. */
+        open: number;
     };
     vulnerability_groups: { slug: string; name: string; employees: number }[];
     workspaces: { name: string; employees: number }[];

@@ -2,9 +2,9 @@
 
 namespace App\Http\Sisat\RecordsMaintenance;
 
-use App\Enums\AccidentInvestigationProcedureType;
 use App\Http\Sisat\RegisteredCasesData;
 use App\Models\SisatResult;
+use App\Support\AccidentNotice;
 
 class WorkAccidentsRecords extends RegisteredCasesData
 {
@@ -14,10 +14,11 @@ class WorkAccidentsRecords extends RegisteredCasesData
     }
 
     /**
-     * The incidents are not work accidents.
+     * The incidents are not work accidents, nor the cases closed as not
+     * applicable or erroneous.
      */
     protected function mustBeRegistered(SisatResult $case): bool
     {
-        return AccidentInvestigationProcedureType::tryFrom($case->data['work_incident'] ?? '')?->isAccident() ?? false;
+        return (new AccidentNotice($case))->isRequired();
     }
 }

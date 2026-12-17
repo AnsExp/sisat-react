@@ -21,9 +21,15 @@ final class AccidentNotice
 
     public function __construct(private readonly SisatResult $case) {}
 
+    /**
+     * Only the accidents are notified, unless the case was closed early as
+     * not applicable or erroneous.
+     */
     public function isRequired(): bool
     {
-        return AccidentInvestigationProcedureType::tryFrom($this->case->data['work_incident'] ?? '')?->isAccident() ?? false;
+        $isAccident = AccidentInvestigationProcedureType::tryFrom($this->case->data['work_incident'] ?? '')?->isAccident() ?? false;
+
+        return $isAccident && ((new AccidentClosure($this->case))->reason()?->keepsNotice() ?? true);
     }
 
     /**

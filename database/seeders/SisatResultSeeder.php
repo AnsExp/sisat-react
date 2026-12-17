@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\AbsenceCause;
+use App\Enums\AccidentClosureReason;
 use App\Enums\AccidentInvestigationProcedureStep;
 use App\Enums\AccidentInvestigationProcedureType;
 use App\Enums\Concerns\StepFlow;
@@ -25,6 +26,8 @@ use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
 use App\Modules\ModuleChecker;
+use App\Support\AccidentClosure;
+use App\Support\AccidentNotice;
 use App\Support\ControlSystemSchedule;
 use BackedEnum;
 use Database\Seeders\Concerns\WritesSimplePdf;
@@ -489,7 +492,7 @@ class SisatResultSeeder extends Seeder
                     : $this->dateAfter($previous, 3, 25);
             };
 
-            $this->createCase($activity, 'work_incident', $type->value, $case['employee'], $case['date'], $this->incidentDescription($type->value), AccidentInvestigationProcedureStep::class,
+            $result = $this->createCase($activity, 'work_incident', $type->value, $case['employee'], $case['date'], $this->incidentDescription($type->value), AccidentInvestigationProcedureStep::class,
                 fn (StepFlow $stage) => match ($stage) {
                     AccidentInvestigationProcedureStep::SOCIAL_SECURITY => $type->isAccident()
                         ? 'Aviso de accidente de trabajo presentado al SGRT del IESS, N.º '.fake()->numerify('AT-2026-#####').'.'
@@ -504,7 +507,48 @@ class SisatResultSeeder extends Seeder
                         'Se verificó la implementación de las acciones; no se repitieron eventos similares.',
                     ]),
                 }, $stageDate);
+
+            $this->closeAccidentEarly($result);
         }
+    }
+
+    /**
+     * Closes some of the cases still open with a reason, as AccidentClosure
+     * reads it: most incidents as not applicable, some notified accidents as
+     * qualified by the IESS and a few cases as erroneous.
+     */
+    private function closeAccidentEarly(SisatResult $result): void
+    {
+        if ((new AccidentClosure($result))->isClosed()) {
+            return;
+        }
+
+        $isIncident = $result->data['work_incident'] === AccidentInvestigationProcedureType::INCIDENT->value;
+        $notified = (new AccidentNotice($result))->presentedOn() !== null;
+
+        $reason = match (true) {
+            $isIncident && fake()->boolean(60) => AccidentClosureReason::NOT_APPLICABLE,
+            ! $isIncident && $notified && fake()->boolean(35) => AccidentClosureReason::IESS_QUALIFIED,
+            fake()->boolean(8) => AccidentClosureReason::ERRONEOUS,
+            default => null,
+        };
+
+        if ($reason === null) {
+            return;
+        }
+
+        $lastDate = collect($result->data['stages'])->max(fn (array $stage) => $stage['date'] ?? $result->data['date']);
+        $at = $this->dateAfter(Carbon::parse($lastDate), 1, 20);
+        $details = match ($reason) {
+            AccidentClosureReason::NOT_APPLICABLE => 'Incidente sin lesión ni daño: no requiere aviso ni investigación formal.',
+            AccidentClosureReason::IESS_QUALIFIED => 'El SGRT del IESS calificó el accidente; se archiva el expediente con su resolución.',
+            AccidentClosureReason::ERRONEOUS => 'Registro duplicado por error; el suceso ya consta en otro expediente.',
+        };
+
+        $this->updateResult($result, [
+            ...$result->data,
+            'closure' => [...$this->stamp($at), 'reason' => $reason->value, 'date' => $at->toDateString(), 'details' => $details, 'document' => null],
+        ], $at);
     }
 
     /*
@@ -617,7 +661,7 @@ class SisatResultSeeder extends Seeder
      * @param  callable(StepFlow): string  $details
      * @param  (callable(StepFlow, Carbon): Carbon)|null  $stageDate
      */
-    private function createCase(SisatActivity $activity, string $typeField, string $type, int $employeeId, Carbon $date, string $description, string $stages, callable $details, ?callable $stageDate = null): void
+    private function createCase(SisatActivity $activity, string $typeField, string $type, int $employeeId, Carbon $date, string $description, string $stages, callable $details, ?callable $stageDate = null): SisatResult
     {
         $first = $stages::cases()[0]->value;
         $result = $this->createResult($activity, [
@@ -636,6 +680,8 @@ class SisatResultSeeder extends Seeder
             fn (string $stage) => $details($stages::from($stage)),
             $stageDate ? fn (string $stage, Carbon $previous) => $stageDate($stages::from($stage), $previous) : null,
         );
+
+        return $result;
     }
 
     /**
