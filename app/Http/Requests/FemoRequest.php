@@ -6,6 +6,7 @@ use App\Enums\BloodType;
 use App\Enums\EvaluationType;
 use App\Enums\Laterality;
 use App\Enums\WorkAptitude;
+use App\Rules\SignatureImage;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -154,6 +155,9 @@ class FemoRequest extends FormRequest
             'withdrawal.observation' => $longText,
             'professional_name' => $shortText,
             'professional_code' => ['nullable', 'string', 'max:50'],
+
+            // P. Firma del trabajador: only stamped on the PDF, never saved.
+            'worker_signature' => ['required', 'string', new SignatureImage],
         ];
     }
 
@@ -305,6 +309,7 @@ class FemoRequest extends FormRequest
             'withdrawal.observation' => 'observación del retiro',
             'professional_name' => 'nombre del profesional',
             'professional_code' => 'código médico',
+            'worker_signature' => 'firma del trabajador',
         ];
     }
 

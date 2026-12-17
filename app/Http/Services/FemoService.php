@@ -27,12 +27,15 @@ class FemoService
      * documents of the employee. The priority care are the vulnerability
      * groups of the employee in force on the attention day.
      *
+     * The worker signature (a JPEG data URL, see SignatureImage) is stamped
+     * on both PDF and never saved: it is not part of the snapshot.
+     *
      * @param  array<string, mixed>  $evaluation
      * @return array{0: Document, 1: Document} The certificate and the evaluation.
      */
-    public function store(Employee $employee, array $evaluation): array
+    public function store(Employee $employee, array $evaluation, ?string $workerSignature = null): array
     {
-        return DB::transaction(function () use ($employee, $evaluation) {
+        return DB::transaction(function () use ($employee, $evaluation, $workerSignature) {
 
             $attendedAt = Carbon::parse($evaluation['attended_at'])->toDateString();
 
@@ -49,6 +52,7 @@ class FemoService
                     ->values()
                     ->all(),
                 'issuedAt' => now(),
+                'workerSignature' => $workerSignature,
             ];
 
             $femoEvaluation = Pdf::loadView('documents.femo-evaluation', $params)->setPaper('A4')->output();

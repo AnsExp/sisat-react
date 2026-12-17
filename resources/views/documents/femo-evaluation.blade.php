@@ -721,7 +721,12 @@
             <th>NOMBRES Y APELLIDOS DEL PROFESIONAL</th>
             <th>CÓDIGO MÉDICO</th>
             <th>FIRMA Y SELLO</th>
-            <td rowspan="2" style="width: 25%;"></td>
+            <td rowspan="2" style="width: 25%; text-align: center; vertical-align: middle;">
+                {{-- Stamped from the signature pad; never saved in the database. --}}
+                @if (! empty($workerSignature))
+                    <img src="{{ $workerSignature }}" alt="Firma del trabajador" style="width: 100%;">
+                @endif
+            </td>
         </tr>
         <tr>
             <td class="signature">{{ $value('professional_name') }}</td>

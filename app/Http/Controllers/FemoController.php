@@ -78,7 +78,11 @@ class FemoController extends Controller
     {
         abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
 
-        $documents = $this->service->store($employee, $request->validated());
+        $documents = $this->service->store(
+            $employee,
+            $request->safe()->except('worker_signature'),
+            $request->validated('worker_signature'),
+        );
 
         return ZipService::download($documents, "femo-{$employee->id_card}.zip");
     }

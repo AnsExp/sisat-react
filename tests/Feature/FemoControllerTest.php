@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\User;
 use App\Models\VulnerabilityGroup;
+use App\Rules\SignatureImage;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -88,6 +89,14 @@ test('the employees of the current company are listed with the filters applied',
  *
  * @return array<string, mixed>
  */
+/**
+ * A 1×1 JPEG as a data URL, like the signature pad sends it.
+ */
+function femoSignature(): string
+{
+    return SignatureImage::PREFIX.'/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/APn+iiigD//Z';
+}
+
 function validFemoPayload(array $overrides = []): array
 {
     return [
@@ -96,6 +105,7 @@ function validFemoPayload(array $overrides = []): array
         'aptitude' => 'fit_with_restrictions',
         'weight' => '70',
         'height' => '175',
+        'worker_signature' => femoSignature(),
         ...$overrides,
     ];
 }
@@ -241,6 +251,8 @@ test('the femo evaluation and its certificate are saved as documents of the empl
             'diagnoses' => [['code' => 'Z10.0', 'description' => 'Examen ocupacional', 'type' => 'def']],
         ])
             ->and($document->snapshot)->not->toHaveKey('unknown_field')
+            ->and($document->snapshot)->not->toHaveKey('worker_signature')
+            ->and(Storage::disk('local')->get($document->filepath))->toContain('/Subtype /Image')
             ->and(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
             ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);
     }
@@ -253,6 +265,22 @@ test('the femo evaluation and its certificate are saved as documents of the empl
     ]);
     $zip->close();
 });
+
+test('the worker must sign the femo evaluation with a jpeg image', function (?string $signature, string $message) {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->superAdmin()->create());
+    $employee = femoEmployee();
+
+    $this->post(route('femo.store', $employee), validFemoPayload(['worker_signature' => $signature]))
+        ->assertInvalid(['worker_signature' => $message]);
+
+    expect($employee->documents()->count())->toBe(0);
+})->with([
+    'without signature' => [null, 'El campo firma del trabajador es obligatorio.'],
+    'not a data url' => ['firma', 'La firma no es válida. Vuelve a firmar.'],
+    'a png' => ['data:image/png;base64,'.base64_encode("\x89PNG\r\n\x1a\n"), 'La firma no es válida. Vuelve a firmar.'],
+    'jpeg prefix with other content' => [SignatureImage::PREFIX.base64_encode('no es una imagen'), 'La firma no es válida. Vuelve a firmar.'],
+]);
 
 test('an invalid femo evaluation saves no document', function () {
     Storage::fake('local');
@@ -305,11 +333,13 @@ function femoViewData(Employee $employee): array
         'vulnerabilityGroups' => VulnerabilityGroup::orderBy('name')->get(),
         'priorityCareGroupIds' => [$disability->id],
         'issuedAt' => now(),
+        'workerSignature' => femoSignature(),
     ];
 }
 
 test('the femo evaluation pdf is filled with the evaluation and the priority care of the attention day', function () {
     $this->view('documents.femo-evaluation', femoViewData(femoEmployee()))
+        ->assertSee('src="'.femoSignature().'"', false)
         ->assertSee('Pérez')
         ->assertSee('4110 · Empleado de oficina')
         ->assertSee('2026/12/01')
@@ -327,6 +357,7 @@ test('the femo evaluation pdf is filled with the evaluation and the priority car
 
 test('the femo certificate shows the fitness but never the diagnoses', function () {
     $this->view('documents.femo-certificate', femoViewData(femoEmployee()))
+        ->assertSee('src="'.femoSignature().'"', false)
         ->assertSee('Pérez')
         ->assertSee('Pausas activas cada hora.')
         ->assertSee('Dra. Ruiz')

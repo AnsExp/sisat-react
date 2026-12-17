@@ -1,8 +1,8 @@
-import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, Info } from 'lucide-react';
-import { useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import FemoController from '@/actions/App/Http/Controllers/FemoController';
+import { Head, Link, router, setLayoutProps, usePage } from "@inertiajs/react";
+import { Check, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import FemoController from "@/actions/App/Http/Controllers/FemoController";
 import {
     CheckboxField,
     ChoiceCards,
@@ -15,18 +15,19 @@ import {
     SystemFieldMark,
     TextareaField,
     yesNoOptions,
-} from '@/components/femo/femo-fields';
-import type { Option } from '@/components/femo/femo-fields';
-import FemoPhysicalExam from '@/components/femo/femo-physical-exam';
-import FemoRiskFactors from '@/components/femo/femo-risk-factors';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
-import { ageFrom } from '@/lib/age';
-import { cn } from '@/lib/utils';
-import femo, { index as femoIndex } from '@/routes/femo';
-import type { Auth, Company, Employee, VulnerabilityGroup } from '@/types';
+} from "@/components/femo/femo-fields";
+import type { Option } from "@/components/femo/femo-fields";
+import FemoPhysicalExam from "@/components/femo/femo-physical-exam";
+import FemoRiskFactors from "@/components/femo/femo-risk-factors";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import SignatureDialog from "@/components/signature/signature-dialog";
+import { Spinner } from "@/components/ui/spinner";
+import { ageFrom } from "@/lib/age";
+import { cn } from "@/lib/utils";
+import femo, { index as femoIndex } from "@/routes/femo";
+import type { Auth, Company, Employee, VulnerabilityGroup } from "@/types";
 
 type FormProps = {
     /** With the vulnerabilities in force today. */
@@ -36,42 +37,42 @@ type FormProps = {
     vulnerabilityGroups: VulnerabilityGroup[];
 };
 
-type EvaluationType = 'income' | 'newspaper' | 'refound' | 'withdrawal';
+type EvaluationType = "income" | "newspaper" | "refound" | "withdrawal";
 
 const steps = [
     {
-        title: 'Datos y motivo',
+        title: "Datos y motivo",
         hasSystemFields: true,
         description:
-            'A. Datos del establecimiento y del usuario · B. Motivo de consulta',
+            "A. Datos del establecimiento y del usuario · B. Motivo de consulta",
     },
     {
-        title: 'Antecedentes',
-        description: 'C. Antecedentes personales',
+        title: "Antecedentes",
+        description: "C. Antecedentes personales",
     },
     {
-        title: 'Examen físico',
+        title: "Examen físico",
         description:
-            'D. Enfermedad actual · E. Constantes vitales · F. Examen físico regional',
+            "D. Enfermedad actual · E. Constantes vitales · F. Examen físico regional",
     },
     {
-        title: 'Factores de riesgo',
+        title: "Factores de riesgo",
         hasSystemFields: true,
-        description: 'G. Factores de riesgo del trabajo actual',
+        description: "G. Factores de riesgo del trabajo actual",
     },
     {
-        title: 'Historia laboral',
+        title: "Historia laboral",
         description:
-            'H. Actividad laboral, incidentes, accidentes y enfermedades · I. Actividades extralaborales',
+            "H. Actividad laboral, incidentes, accidentes y enfermedades · I. Actividades extralaborales",
     },
     {
-        title: 'Exámenes y diagnóstico',
-        description: 'J. Resultados de exámenes · K. Diagnóstico',
+        title: "Exámenes y diagnóstico",
+        description: "J. Resultados de exámenes · K. Diagnóstico",
     },
     {
-        title: 'Aptitud y cierre',
+        title: "Aptitud y cierre",
         description:
-            'L. Aptitud médica · M. Recomendaciones · N. Retiro · O. Datos del profesional',
+            "L. Aptitud médica · M. Recomendaciones · N. Retiro · O. Datos del profesional",
     },
 ];
 
@@ -80,60 +81,60 @@ const evaluationTypeOptions: (Option & {
     description: string;
 })[] = [
     {
-        value: 'income',
-        label: 'Ingreso',
-        description: 'Antes de iniciar sus labores.',
+        value: "income",
+        label: "Ingreso",
+        description: "Antes de iniciar sus labores.",
     },
     {
-        value: 'newspaper',
-        label: 'Periódico',
-        description: 'Control durante la relación laboral.',
+        value: "newspaper",
+        label: "Periódico",
+        description: "Control durante la relación laboral.",
     },
     {
-        value: 'refound',
-        label: 'Reintegro',
-        description: 'Al volver tras una ausencia prolongada.',
+        value: "refound",
+        label: "Reintegro",
+        description: "Al volver tras una ausencia prolongada.",
     },
     {
-        value: 'withdrawal',
-        label: 'Retiro',
-        description: 'Al terminar la relación laboral.',
+        value: "withdrawal",
+        label: "Retiro",
+        description: "Al terminar la relación laboral.",
     },
 ];
 
 const aptitudeOptions = [
-    { value: 'fit', label: 'Apto' },
-    { value: 'fit_under_observation', label: 'Apto en observación' },
-    { value: 'fit_with_restrictions', label: 'Apto con limitaciones' },
-    { value: 'unfit', label: 'No apto' },
+    { value: "fit", label: "Apto" },
+    { value: "fit_under_observation", label: "Apto en observación" },
+    { value: "fit_with_restrictions", label: "Apto con limitaciones" },
+    { value: "unfit", label: "No apto" },
 ];
 
 const bloodTypeOptions: Option[] = [
-    'O+',
-    'O-',
-    'A+',
-    'A-',
-    'B+',
-    'B-',
-    'AB+',
-    'AB-',
+    "O+",
+    "O-",
+    "A+",
+    "A-",
+    "B+",
+    "B-",
+    "AB+",
+    "AB-",
 ].map((type) => ({ value: type, label: type }));
 
 const lateralityOptions: Option[] = [
-    { value: 'right', label: 'Diestro' },
-    { value: 'left', label: 'Zurdo' },
-    { value: 'both', label: 'Ambidiestro' },
+    { value: "right", label: "Diestro" },
+    { value: "left", label: "Zurdo" },
+    { value: "both", label: "Ambidiestro" },
 ];
 
 const familyPlanningOptions: Option[] = [
-    { value: 'yes', label: 'Sí' },
-    { value: 'no', label: 'No' },
-    { value: 'no_answer', label: 'No responde' },
+    { value: "yes", label: "Sí" },
+    { value: "no", label: "No" },
+    { value: "no_answer", label: "No responde" },
 ];
 
 const jobPeriodOptions: Option[] = [
-    { value: 'previous', label: 'Anterior' },
-    { value: 'current', label: 'Actual' },
+    { value: "previous", label: "Anterior" },
+    { value: "current", label: "Actual" },
 ];
 
 export default function FemoFormPage({
@@ -145,7 +146,7 @@ export default function FemoFormPage({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'FEMO', href: backToList },
+            { title: "FEMO", href: backToList },
             { title: employee.full_name, href: femo.form(employee) },
         ],
     });
@@ -193,19 +194,19 @@ function PatientSummary({ employee }: { employee: Employee }) {
             <div>
                 <dt className="text-xs text-muted-foreground">Edad</dt>
                 <dd className="font-medium tabular-nums">
-                    {age !== null ? `${age} años` : '—'}
+                    {age !== null ? `${age} años` : "—"}
                 </dd>
             </div>
             <div>
                 <dt className="text-xs text-muted-foreground">Sexo</dt>
-                <dd className="font-medium">{employee.gender_label ?? '—'}</dd>
+                <dd className="font-medium">{employee.gender_label ?? "—"}</dd>
             </div>
             <div>
                 <dt className="text-xs text-muted-foreground">Área y cargo</dt>
                 <dd className="font-medium">
-                    {employee.workspace?.name ?? 'Sin área'}
-                    {' · '}
-                    {employee.position?.name ?? 'Sin cargo'}
+                    {employee.workspace?.name ?? "Sin área"}
+                    {" · "}
+                    {employee.position?.name ?? "Sin cargo"}
                 </dd>
             </div>
         </dl>
@@ -215,15 +216,15 @@ function PatientSummary({ employee }: { employee: Employee }) {
 /** The CSRF token Laravel leaves in the XSRF-TOKEN cookie. */
 function xsrfToken(): string {
     const cookie = document.cookie
-        .split('; ')
-        .find((part) => part.startsWith('XSRF-TOKEN='));
+        .split("; ")
+        .find((part) => part.startsWith("XSRF-TOKEN="));
 
-    return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+    return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
 }
 
 /** File name the server gives in Content-Disposition, if any. */
 function fileNameFrom(response: Response): string | null {
-    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const disposition = response.headers.get("Content-Disposition") ?? "";
     const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
 
     return match ? decodeURIComponent(match[1]) : null;
@@ -231,7 +232,7 @@ function fileNameFrom(response: Response): string | null {
 
 function downloadBlob(blob: Blob, fileName: string) {
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = fileName;
     document.body.append(link);
@@ -254,6 +255,8 @@ function FemoForm({
     const [currentStep, setCurrentStep] = useState(0);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
+    const [isSigning, setIsSigning] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
     const [evaluationType, setEvaluationType] = useState<EvaluationType>();
     const stepsTopRef = useRef<HTMLDivElement>(null);
     const stepRefs = useRef<(HTMLElement | null)[]>([]);
@@ -262,8 +265,8 @@ function FemoForm({
     const goToStep = (step: number) => {
         setCurrentStep(step);
         stepsTopRef.current?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
+            behavior: "smooth",
+            block: "start",
         });
     };
 
@@ -275,7 +278,7 @@ function FemoForm({
     const isCurrentStepValid = (): boolean => {
         const fields = stepRefs.current[currentStep]?.querySelectorAll<
             HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >('input, select, textarea');
+        >("input, select, textarea");
 
         return Array.from(fields ?? []).every((field) =>
             field.reportValidity(),
@@ -293,9 +296,9 @@ function FemoForm({
      * is the field `diagnoses[0][code]` (or a group of fields under it).
      */
     const stepOfError = (errorKey: string): number => {
-        const [first, ...rest] = errorKey.split('.');
+        const [first, ...rest] = errorKey.split(".");
         const name = CSS.escape(
-            first + rest.map((part) => `[${part}]`).join(''),
+            first + rest.map((part) => `[${part}]`).join(""),
         );
 
         return stepRefs.current.findIndex(
@@ -317,13 +320,11 @@ function FemoForm({
     };
 
     /**
-     * Enter in a field before the last step only moves on; the evaluation is
-     * sent from the last step, once its own fields are valid (the previous
-     * steps were checked when leaving them). The answer is the PDF of the
-     * evaluation, so it is sent with fetch (an Inertia visit cannot download
-     * a file): the PDF is saved and the user goes back to the FEMO list.
+     * Enter in a field before the last step only moves on. On the last step,
+     * once its own fields are valid (the previous steps were checked when
+     * leaving them), the worker is asked to sign.
      */
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!isLastStep) {
@@ -332,9 +333,20 @@ function FemoForm({
             return;
         }
 
-        if (processing || !isCurrentStepValid()) {
-            return;
+        if (!processing && isCurrentStepValid()) {
+            setIsSigning(true);
         }
+    };
+
+    /**
+     * Sends the evaluation with the worker signature, which is only stamped
+     * on the PDF. The answer is the zip of the documents, so it is sent with
+     * fetch (an Inertia visit cannot download a file): the zip is saved and
+     * the user goes back to the FEMO list.
+     */
+    const send = async (workerSignature: string) => {
+        const body = new FormData(formRef.current!);
+        body.append("worker_signature", workerSignature);
 
         setProcessing(true);
 
@@ -342,13 +354,13 @@ function FemoForm({
             const response = await fetch(
                 FemoController.store.url(employee.key),
                 {
-                    method: 'POST',
-                    body: new FormData(event.currentTarget),
-                    credentials: 'same-origin',
+                    method: "POST",
+                    body,
+                    credentials: "same-origin",
                     headers: {
-                        Accept: 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-XSRF-TOKEN': xsrfToken(),
+                        Accept: "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-XSRF-TOKEN": xsrfToken(),
                     },
                 },
             );
@@ -364,6 +376,7 @@ function FemoForm({
                 );
 
                 setErrors(firstMessages);
+                setIsSigning(false);
                 handleError(firstMessages);
 
                 return;
@@ -371,23 +384,24 @@ function FemoForm({
 
             if (!response.ok) {
                 setErrors({
-                    form: 'No se pudieron generar los documentos de la evaluación. Inténtalo de nuevo.',
+                    form: "No se pudieron generar los documentos de la evaluación. Inténtalo de nuevo.",
                 });
-                stepsTopRef.current?.scrollIntoView({ block: 'start' });
+                setIsSigning(false);
+                stepsTopRef.current?.scrollIntoView({ block: "start" });
 
                 return;
             }
 
             downloadBlob(
                 await response.blob(),
-                fileNameFrom(response) ??
-                    `femo-${employee.id_card}.zip`,
+                fileNameFrom(response) ?? `femo-${employee.id_card}.zip`,
             );
             router.visit(listHref);
         } catch {
             setErrors({
-                form: 'No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.',
+                form: "No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.",
             });
+            setIsSigning(false);
         } finally {
             setProcessing(false);
         }
@@ -408,6 +422,7 @@ function FemoForm({
 
     return (
         <form
+            ref={formRef}
             onSubmit={handleSubmit}
             noValidate
             className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
@@ -492,7 +507,7 @@ function FemoForm({
                         {isLastStep ? (
                             <Button type="submit" disabled={processing}>
                                 {processing ? <Spinner /> : <Check />}
-                                Generar documentos
+                                Firmar y generar documentos
                             </Button>
                         ) : (
                             <Button type="button" onClick={goToNextStep}>
@@ -503,6 +518,24 @@ function FemoForm({
                     </div>
                 </div>
             </div>
+
+            <SignatureDialog
+                open={isSigning}
+                onOpenChange={setIsSigning}
+                title="Firma del trabajador"
+                description="El trabajador firma en el recuadro para dejar constancia de la evaluación. La firma se estampa en la evaluación y en el certificado, y no se guarda en el sistema."
+                signer={
+                    <>
+                        <p className="font-medium">{employee.full_name}</p>
+                        <p className="text-xs text-muted-foreground">
+                            C.I. {employee.id_card}
+                        </p>
+                    </>
+                }
+                confirmText="Firmar y generar documentos"
+                onSign={send}
+                processing={processing}
+            />
         </form>
     );
 }
@@ -531,20 +564,20 @@ function Stepper({
                                 type="button"
                                 disabled={!isDone}
                                 onClick={() => onStepClick(index)}
-                                aria-current={isCurrent ? 'step' : undefined}
+                                aria-current={isCurrent ? "step" : undefined}
                                 className={cn(
-                                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm',
-                                    isDone && 'hover:bg-accent',
-                                    isCurrent && 'bg-accent font-medium',
-                                    !isCurrent && 'text-muted-foreground',
+                                    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm",
+                                    isDone && "hover:bg-accent",
+                                    isCurrent && "bg-accent font-medium",
+                                    !isCurrent && "text-muted-foreground",
                                 )}
                             >
                                 <span
                                     className={cn(
-                                        'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
+                                        "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
                                         isCurrent &&
-                                            'border-primary bg-primary text-primary-foreground',
-                                        isDone && 'border-primary text-primary',
+                                            "border-primary bg-primary text-primary-foreground",
+                                        isDone && "border-primary text-primary",
                                     )}
                                 >
                                     {isDone ? (
@@ -555,8 +588,8 @@ function Stepper({
                                 </span>
                                 <span
                                     className={cn(
-                                        'whitespace-nowrap',
-                                        !isCurrent && 'hidden lg:inline',
+                                        "whitespace-nowrap",
+                                        !isCurrent && "hidden lg:inline",
                                     )}
                                 >
                                     {step.title}
@@ -611,13 +644,13 @@ function EstablishmentStep({
                         />
                         <FormField
                             label="CIIU"
-                            defaultValue={company.ciiu?.code ?? 'A0111.11'}
+                            defaultValue={company.ciiu?.code ?? "A0111.11"}
                             fromSystem
                         />
                         <FormField
                             label="Establecimiento / centro de trabajo"
                             name="establishment"
-                            defaultValue={employee.workspace?.name ?? ''}
+                            defaultValue={employee.workspace?.name ?? ""}
                         />
                         <FormField
                             label="Número de historia clínica"
@@ -640,7 +673,7 @@ function EstablishmentStep({
                         />
                         <FormField
                             label="Segundo apellido"
-                            defaultValue={employee.second_last_name ?? ''}
+                            defaultValue={employee.second_last_name ?? ""}
                             fromSystem
                         />
                         <FormField
@@ -650,23 +683,23 @@ function EstablishmentStep({
                         />
                         <FormField
                             label="Segundo nombre"
-                            defaultValue={employee.second_first_name ?? ''}
+                            defaultValue={employee.second_first_name ?? ""}
                             fromSystem
                         />
                         <FormField
                             label="Sexo"
-                            defaultValue={employee.gender_label ?? ''}
+                            defaultValue={employee.gender_label ?? ""}
                             fromSystem
                         />
                         <FormField
                             label="Fecha de nacimiento"
                             type="date"
-                            defaultValue={employee.birthday ?? ''}
+                            defaultValue={employee.birthday ?? ""}
                             fromSystem
                         />
                         <FormField
                             label="Edad"
-                            defaultValue={age !== null ? `${age} años` : ''}
+                            defaultValue={age !== null ? `${age} años` : ""}
                             fromSystem
                         />
                         <SelectField
@@ -697,8 +730,8 @@ function EstablishmentStep({
                     </div>
                     <p className="text-xs text-muted-foreground">
                         {priorityCareGroupIds.size === 0
-                            ? 'El empleado no pertenece a ningún grupo vulnerable. '
-                            : 'Grupos vulnerables vigentes hoy. '}
+                            ? "El empleado no pertenece a ningún grupo vulnerable. "
+                            : "Grupos vulnerables vigentes hoy. "}
                         Se registran en la ficha del empleado.
                     </p>
                 </SubSection>
@@ -721,7 +754,7 @@ function EstablishmentStep({
                         defaultValue={
                             employee.ciuo
                                 ? `${employee.ciuo.code} · ${employee.ciuo.title}`
-                                : ''
+                                : ""
                         }
                         placeholder="Sin CIUO asignada"
                         fromSystem
@@ -737,9 +770,9 @@ function EstablishmentStep({
                         label="Fecha de ingreso al trabajo"
                         name="admission_date"
                         type="date"
-                        defaultValue={employee.hired_at ?? ''}
+                        defaultValue={employee.hired_at ?? ""}
                     />
-                    {evaluationType === 'refound' && (
+                    {evaluationType === "refound" && (
                         <FormField
                             label="Fecha de reintegro"
                             name="return_date"
@@ -747,7 +780,7 @@ function EstablishmentStep({
                             required
                         />
                     )}
-                    {evaluationType === 'withdrawal' && (
+                    {evaluationType === "withdrawal" && (
                         <FormField
                             label="Fecha del último día laboral / salida"
                             name="last_work_day"
@@ -766,8 +799,8 @@ function EstablishmentStep({
 function BackgroundStep({ employee }: { employee: Employee }) {
     const [isUnderHormonalTreatment, setIsUnderHormonalTreatment] =
         useState<string>();
-    const showGynecological = employee.gender !== 'male';
-    const showMaleReproductive = employee.gender !== 'female';
+    const showGynecological = employee.gender !== "male";
+    const showMaleReproductive = employee.gender !== "female";
 
     return (
         <FormSection letter="C" title="Antecedentes personales">
@@ -798,7 +831,7 @@ function BackgroundStep({ employee }: { employee: Employee }) {
                         value={isUnderHormonalTreatment}
                         onValueChange={setIsUnderHormonalTreatment}
                     />
-                    {isUnderHormonalTreatment === 'yes' && (
+                    {isUnderHormonalTreatment === "yes" && (
                         <FormField
                             label="¿Cuál?"
                             name="hormonal_treatment_description"
@@ -914,7 +947,7 @@ function FamilyPlanningFields({ prefix }: { prefix: string }) {
                 value={usesFamilyPlanning}
                 onValueChange={setUsesFamilyPlanning}
             />
-            {usesFamilyPlanning === 'yes' && (
+            {usesFamilyPlanning === "yes" && (
                 <FormField
                     label="¿Cuál?"
                     name={`${prefix}[family_planning_method]`}
@@ -961,9 +994,9 @@ function PerformedExams({ prefix }: { prefix: string }) {
 /** Tabaco, alcohol and another substance, as the rows of the state form. */
 function SubstanceUseTable() {
     const substances = [
-        { key: 'tobacco', label: 'Tabaco' },
-        { key: 'alcohol', label: 'Alcohol' },
-        { key: 'other', label: 'Otras' },
+        { key: "tobacco", label: "Tabaco" },
+        { key: "alcohol", label: "Alcohol" },
+        { key: "other", label: "Otras" },
     ];
 
     return (
@@ -995,7 +1028,7 @@ function SubstanceUseTable() {
                                 scope="row"
                                 className="p-2 text-left font-normal"
                             >
-                                {substance.key === 'other' ? (
+                                {substance.key === "other" ? (
                                     <Input
                                         name="substances[other][name]"
                                         placeholder="Otras: ¿cuál?"
@@ -1049,13 +1082,13 @@ function SubstanceUseTable() {
  * often to take them from the employee. The body mass index follows them.
  */
 function PhysicalExamStep() {
-    const [weight, setWeight] = useState('');
-    const [height, setHeight] = useState('');
+    const [weight, setWeight] = useState("");
+    const [height, setHeight] = useState("");
     const heightInMeters = Number(height) / 100;
     const bodyMassIndex =
         Number(weight) > 0 && heightInMeters > 0
             ? (Number(weight) / heightInMeters ** 2).toFixed(1)
-            : '';
+            : "";
 
     return (
         <>
@@ -1154,7 +1187,7 @@ function RiskFactorsStep({ employee }: { employee: Employee }) {
         >
             <FormField
                 label="Puesto de trabajo"
-                defaultValue={employee.position?.name ?? ''}
+                defaultValue={employee.position?.name ?? ""}
                 fromSystem
                 className="sm:max-w-sm"
             />
@@ -1227,22 +1260,22 @@ function WorkHistoryRow({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_10rem]">
                 <FormField
                     label="Centro de trabajo"
-                    name={name('workplace')}
+                    name={name("workplace")}
                     defaultValue={defaultCompany}
                 />
                 <FormField
                     label="Actividades que desempeñaba"
-                    name={name('activities')}
+                    name={name("activities")}
                 />
                 <ChoiceField
                     label="Trabajo"
-                    name={name('period')}
+                    name={name("period")}
                     options={jobPeriodOptions}
-                    defaultValue={defaultCompany ? 'current' : undefined}
+                    defaultValue={defaultCompany ? "current" : undefined}
                 />
                 <FormField
                     label="Tiempo de trabajo"
-                    name={name('duration')}
+                    name={name("duration")}
                     placeholder="2 años"
                 />
             </div>
@@ -1255,28 +1288,28 @@ function WorkHistoryRow({
                     <div className="flex flex-wrap gap-x-4 gap-y-2">
                         <CheckboxField
                             label="Incidente"
-                            name={name('incident')}
+                            name={name("incident")}
                         />
                         <CheckboxField
                             label="Accidente"
-                            name={name('accident')}
+                            name={name("accident")}
                         />
                         <CheckboxField
                             label="Enfermedad profesional"
-                            name={name('occupational_disease')}
+                            name={name("occupational_disease")}
                         />
                     </div>
                 </div>
                 <ChoiceField
                     label="Calificado por el IESS"
-                    name={name('qualified_by_iess')}
+                    name={name("qualified_by_iess")}
                     options={yesNoOptions}
                 />
-                <FormField label="Fecha" name={name('date')} type="date" />
-                <FormField label="Especificar" name={name('specification')} />
+                <FormField label="Fecha" name={name("date")} type="date" />
+                <FormField label="Especificar" name={name("specification")} />
             </div>
 
-            <FormField label="Observaciones" name={name('observations')} />
+            <FormField label="Observaciones" name={name("observations")} />
         </div>
     );
 }
@@ -1337,8 +1370,8 @@ function ExamsAndDiagnosisStep() {
                                 label="Tipo"
                                 name={`diagnoses[${row}][type]`}
                                 options={[
-                                    { value: 'pre', label: 'PRE' },
-                                    { value: 'def', label: 'DEF' },
+                                    { value: "pre", label: "PRE" },
+                                    { value: "def", label: "DEF" },
                                 ]}
                             />
                         </div>
@@ -1375,7 +1408,7 @@ function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
                 />
             </FormSection>
 
-            {evaluationType === 'withdrawal' && (
+            {evaluationType === "withdrawal" && (
                 <FormSection
                     letter="N"
                     title="Retiro (evaluación)"
@@ -1410,7 +1443,7 @@ function ClosingStep({ evaluationType }: { evaluationType?: EvaluationType }) {
                     <FormField
                         label="Código médico"
                         name="professional_code"
-                        defaultValue={user.professional_code ?? ''}
+                        defaultValue={user.professional_code ?? ""}
                     />
                 </div>
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
