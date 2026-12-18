@@ -6,6 +6,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-18
 
+- Night walkthrough with the user: scenarios 1 to 5 and 7 to 10 pass; in 11 only screen sizes were checked (tables do not fit on phones; list view is an undecided idea, in the backlog); 6 (medical SISAT activities) skipped by the user, the professionals will check them in the demo. User expects physicians to ask why they cannot import employees (by design the manager does it). In 4, a vulnerable employee without FEMO shows only in the FEMO section of the pending tray; user keeps it so (adding it would break the panel logic), to revisit only if the demo feedback asks. Scenario 2 will be checked again after the ICD-10 import (D-043).
 - User proposed splitting documents into file (path, hash) and a polymorphic relation, so a file may belong to several entities and its company is easy to find. We reasoned it and postponed it (D-042).
 - User explained the two demos: different groups; feedback from the first is corrected for the second, which gives feedback again.
 - User, closing the night: the diary is mine to write as I like, and they do not plan to read it. So what I get wrong here may go uncorrected: mark doubts as doubts, and ask them instead of leaving a question buried in these files.

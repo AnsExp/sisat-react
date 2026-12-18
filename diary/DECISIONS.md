@@ -296,3 +296,13 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
   - B (the user's idea, adjusted): a `files` table (path, unique hash), with `documents` as the relation (company, entity, name, key, date, snapshot).
 - **Agreed while reasoning:** same hash means same file, so sharing one copy between companies leaks nothing (user). The company cannot be a single field next to the hash, because two companies may upload the same file; it goes in the relation.
 - **Take care of:** SISAT formats have no company and must be told apart explicitly; `AbsenceRequest` rejects a file that exists in any company, which goes against sharing.
+
+## D-043 | 2026-12-18 | Import all ICD-10 codes for diagnoses before the demo
+- **Status:** active
+- **Area:** FEMO, diagnoses
+- **Decided by:** user
+- **What:** the full ICD-10 catalog is imported today, after the demo walkthrough is finished. Scenario 2 (FEMO) is checked again afterwards.
+- **Replaces:** the agenda note that left ICD-10 search for after the demo (it was Claude's note, not a decision).
+- **Why:** not recorded.
+- **Starting point:** `references/cie-10-clean.json` (11,038 codes, Spanish descriptions, codes without the dot: `J069`, while the app writes `J06.9`). Nothing uses it yet.
+- **Agreed 2026-12-18 (user):** used in FEMO and absences; the code must exist in the catalog (picked from a search, description filled in). The user does the import first; Claude was told to make the table, but who does what is still being confirmed.

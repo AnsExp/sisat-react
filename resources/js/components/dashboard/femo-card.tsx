@@ -121,19 +121,19 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                     <FemoState
                         label="Pendientes"
                         count={femo.pending}
-                        href={employeesIndex({ query: { femo: 'pending' } })}
+                        href={femoIndex({ query: { femo: 'pending' } })}
                         className="border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                     />
                     <FemoState
                         label="Vencidas"
                         count={femo.expired}
-                        href={employeesIndex({ query: { femo: 'expired' } })}
+                        href={femoIndex({ query: { femo: 'expired' } })}
                         className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
                     />
                     <FemoState
                         label={`Por vencer en ${femo.expiring_months} meses`}
                         count={femo.expiring}
-                        href={employeesIndex({
+                        href={femoIndex({
                             query: {
                                 femo: 'expiring',
                                 femo_months: femo.expiring_months,
@@ -144,7 +144,7 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                     <FemoState
                         label="Al día"
                         count={femo.up_to_date}
-                        href={employeesIndex({ query: { femo: 'up_to_date' } })}
+                        href={femoIndex({ query: { femo: 'up_to_date' } })}
                         className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
                     />
                 </div>

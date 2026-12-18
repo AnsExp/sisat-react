@@ -18,15 +18,16 @@ Updated: 2026-12-18
 
 The demo is for feedback, not a launch: what matters is that nobody gets stuck.
 
-1. Preparation: on 2026-12-18 this machine had three pending migrations (`trainings`, `doctors`, `audit_logs`). Ask the user whether to run `migrate:fresh --seed` (wipes the local database) or only what is missing.
-2. Full walkthrough with the user, following `DEMO_SCENARIOS.md`, medical scenarios first. Fix what blocks, note the rest there.
-3. If there is time, prepare the code for the cloud (list below).
+1. ~~Preparation: pending migrations.~~ Done by the user on 2026-12-18.
+2. ~~Full walkthrough with the user.~~ Done 2026-12-18: nothing blocks. Scenario 6 skipped by the user; in 11 only screen sizes were checked. Findings in `DEMO_SCENARIOS.md`.
+3. **After the walkthrough, today: import all ICD-10 codes for diagnoses** (user, D-043), then walk scenario 2 again.
+4. If there is time, prepare the code for the cloud (list below).
 
-Not before the demo: new features, corrective actions, ICD-10 search, deeper reviews, full security.
+Not before the demo: new features, corrective actions, deeper reviews, full security.
 
 ## Now (before 23 Dec)
 
-- [ ] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`). On 2026-12-17 they were only checked over HTTP (they load without errors); the screens were not seen in a browser.
+- [x] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`), done with the user on 2026-12-18. Scenario 2 to be walked again after the ICD-10 import (D-043).
 - [ ] **REMIND THE USER, by 2026-12-21 at the latest: upload the demo to Laravel Cloud and check that it works** (D-040). Mention it at the start of every session until it is done.
   - [ ] Files: everything is written to the `local` disk (`storage()` in `app/helpers.php`, `Board.php`). Confirm whether that disk survives a deploy or restart there; if not, use a bucket, or FEMO PDFs and evidence are lost.
   - [ ] ID cards: invalid ones stay accepted during the demo (D-041), but the bypass depends on `APP_ENV=local`, which must not be used on a public site. Move it to its own setting, off by default and on in the demo.
@@ -45,7 +46,6 @@ Not before the demo: new features, corrective actions, ICD-10 search, deeper rev
 
 - [ ] Deeper reviews pending: risk matrix, worker list, real data in the FEMO form.
 - [ ] Corrective actions with owner and deadline in accidents (indicator 5.a.3).
-- [ ] ICD-10 search in the FEMO: `references/cie-10-clean.json` is ready, nothing uses it yet.
 
 ## Waiting for
 

@@ -11,8 +11,8 @@ En cada pantalla, mirar también: textos en inglés, botones que no responden, e
 
 ## 0. Preparación
 
-- [ ] Rama al día con el remoto.
-- [ ] Aplicar las migraciones pendientes. El 2026-12-18 faltaban tres en esta máquina: `trainings`, `doctors` y `audit_logs`. Sin ellas fallarán la FEMO, las capacitaciones y, en general, cualquier guardado.
+- [x] Rama al día con el remoto. (2026-12-18)
+- [x] Aplicar las migraciones pendientes. (2026-12-18, el usuario) El 2026-12-18 faltaban tres en esta máquina: `trainings`, `doctors` y `audit_logs`. Sin ellas fallarán la FEMO, las capacitaciones y, en general, cualquier guardado.
 - [ ] Cargar los datos de prueba nuevos. Decide el usuario: `migrate:fresh --seed` borra la base local; la alternativa es correr solo los seeders que faltan.
 - [ ] Compilar el frontend y abrir la aplicación sin errores en la consola.
 - [ ] Anotar qué empresas le tocaron a cada usuario: el seeder las reparte al azar.
@@ -29,60 +29,66 @@ Las contraseñas están en `UsersSeeder`.
 
 ## 1. Primer contacto (médico)
 
-- [ ] Abrir la página de bienvenida y recargar varias veces: cambia al azar y las seis se ven bien.
-- [ ] Entrar con una contraseña equivocada: mensaje claro, en español.
-- [ ] Entrar bien: llega al dashboard, sin error 403.
-- [ ] El menú muestra solo lo que el médico puede usar.
-- [ ] Cambiar de empresa: cambian los datos de todas las pantallas.
-- [ ] Ctrl+K: buscar un trabajador por nombre, por cédula y una actividad SISAT sin tildes.
-- [ ] Cambiar entre tema claro y oscuro: todo se lee.
+- [x] Abrir la página de bienvenida y recargar varias veces: cambia al azar y las seis se ven bien.
+- [x] Entrar con una contraseña equivocada: mensaje claro, en español.
+- [x] Entrar bien: llega al dashboard, sin error 403.
+- [x] El menú muestra solo lo que el médico puede usar.
+- [x] Cambiar de empresa: cambian los datos de todas las pantallas.
+- [x] Ctrl+K: buscar un trabajador por nombre, por cédula y una actividad SISAT sin tildes.
+- [x] Cambiar entre tema claro y oscuro: todo se lee.
+
+Recorrido por el usuario el 2026-12-18: todo correcto, sin hallazgos.
 
 ## 2. FEMO periódica completa (médico, el escenario principal)
 
-- [ ] Desde el dashboard, abrir "Pendientes": la lista llega ya filtrada.
-- [ ] Elegir un trabajador que diga "Sin evaluación" y abrir su FEMO.
-- [ ] Paso 1: salen precargados sus datos, fecha de ingreso, historia clínica y establecimiento. Motivo: **Periódico**.
-- [ ] Recorrer los 7 pasos con datos normales, yendo también hacia atrás: no se pierde lo escrito.
-- [ ] Peso 70 kg y talla 170 cm: el índice de masa corporal es 24,2, también en el PDF.
-- [ ] Diagnóstico `Z10.0` como PRE, aptitud **Apto** y una recomendación.
-- [ ] El profesional sale de la ficha del doctor y no se puede editar.
-- [ ] "Firmar y generar documentos": firmar, borrar, volver a firmar y confirmar. Probar con ratón y, si se puede, con el dedo o el pad.
-- [ ] Se descarga un ZIP con dos PDF.
-- [ ] **Evaluación:** datos completos, firma en su sitio y tildes correctas.
-- [ ] **Certificado:** aptitud, recomendaciones y firma, **sin ningún diagnóstico**.
-- [ ] El trabajador pasa a estar al día, con la próxima evaluación a un año, y los contadores del dashboard cambian.
-- [ ] Los documentos aparecen en su ficha, se descargan y la evaluación sale en su historial.
+**Estado (2026-12-18):** funciona perfecto con lo que hay hoy. Queda **pendiente de volver a recorrer** cuando se importen los códigos CIE-10 (D-043), porque cambia el diagnóstico.
+
+- [x] Desde el dashboard, abrir "Pendientes": la lista llega ya filtrada.
+- [x] Elegir un trabajador que diga "Sin evaluación" y abrir su FEMO.
+- [x] Paso 1: salen precargados sus datos, fecha de ingreso, historia clínica y establecimiento. Motivo: **Periódico**.
+- [x] Recorrer los 7 pasos con datos normales, yendo también hacia atrás: no se pierde lo escrito.
+- [x] Peso 70 kg y talla 170 cm: el índice de masa corporal es 24,2, también en el PDF.
+- [x] Diagnóstico `Z10.0` como PRE, aptitud **Apto** y una recomendación.
+- [x] El profesional sale de la ficha del doctor y no se puede editar.
+- [x] "Firmar y generar documentos": firmar, borrar, volver a firmar y confirmar. Probar con ratón y, si se puede, con el dedo o el pad.
+- [x] Se descarga un ZIP con dos PDF.
+- [x] **Evaluación:** datos completos, firma en su sitio y tildes correctas.
+- [x] **Certificado:** aptitud, recomendaciones y firma, **sin ningún diagnóstico**.
+- [x] El trabajador pasa a estar al día, con la próxima evaluación a un año, y los contadores del dashboard cambian.
+- [x] Los documentos aparecen en su ficha, se descargan y la evaluación sale en su historial.
 
 ## 3. FEMO con variantes y errores (médico)
 
-- [ ] **Ingreso** de una trabajadora: aparecen los antecedentes gineco-obstétricos. En un trabajador, los masculinos.
-- [ ] **Reintegro**: exige la fecha de reintegro.
-- [ ] **Retiro**: exige el último día laboral y muestra la sección de retiro.
-- [ ] **Apto con limitaciones** y **No apto**: la aptitud correcta sale en el certificado y en la lista.
-- [ ] Sin peso, sin motivo o sin aptitud: el error se entiende y lleva al paso correcto.
-- [ ] Presión `120-80` y diagnóstico `gripe`: explica el formato esperado.
-- [ ] Intentar confirmar sin firmar: no deja.
-- [ ] Salir a mitad del formulario: observar si se pierde todo sin avisar (pendiente conocido).
-- [ ] Con `medico6`: puede escribir su nombre y código, y salen en el PDF.
-- [ ] Segunda FEMO al mismo trabajador: se conservan las dos.
+- [x] **Ingreso** de una trabajadora: aparecen los antecedentes gineco-obstétricos. En un trabajador, los masculinos.
+- [x] **Reintegro**: exige la fecha de reintegro.
+- [x] **Retiro**: exige el último día laboral y muestra la sección de retiro.
+- [x] **Apto con limitaciones** y **No apto**: la aptitud correcta sale en el certificado y en la lista.
+- [x] Sin peso, sin motivo o sin aptitud: el error se entiende y lleva al paso correcto.
+- [x] Presión `120-80` y diagnóstico `gripe`: explica el formato esperado.
+- [x] Intentar confirmar sin firmar: no deja.
+- [x] Salir a mitad del formulario: observar si se pierde todo sin avisar (pendiente conocido).
+- [x] Con `medico6`: puede escribir su nombre y código, y salen en el PDF.
+- [x] Segunda FEMO al mismo trabajador: se conservan las dos.
 
 ## 4. Seguimiento de un trabajador (médico)
 
-- [ ] Ficha del trabajador: datos, aptitud, ausencias, documentos e historial se entienden.
-- [ ] Asignarle un grupo vulnerable con fecha de fin próxima: aparece en su ficha, en el grupo, en la bandeja de pendientes y en la atención prioritaria de la FEMO.
-- [ ] Cambiarlo de grupo y luego quitárselo.
-- [ ] Dashboard de grupos vulnerables: comparar dos periodos.
+- [x] Ficha del trabajador: datos, aptitud, ausencias, documentos e historial se entienden.
+- [x] Asignarle un grupo vulnerable con fecha de fin próxima: aparece en su ficha, en el grupo, en la bandeja de pendientes y en la atención prioritaria de la FEMO.
+- [x] Cambiarlo de grupo y luego quitárselo.
+- [x] Dashboard de grupos vulnerables: comparar dos periodos.
 
 ## 5. Ausentismo (médico y gerente)
 
-- [ ] Registrar una ausencia de 3 días por enfermedad común, con código `J06.9` y un PDF adjunto.
-- [ ] Registrar otra que se cruce: la rechaza e indica las fechas.
-- [ ] Adjuntar el mismo archivo a otra ausencia: hoy lo rechaza. Observar si el mensaje se entiende.
-- [ ] Editarla: cambian los días.
-- [ ] Dashboard de ausentismo: días por causa y comparación de periodos.
-- [ ] El médico no ve la opción de eliminar; el gerente sí, y pide confirmación.
+- [x] Registrar una ausencia de 3 días por enfermedad común, con código `J06.9` y un PDF adjunto.
+- [x] Registrar otra que se cruce: la rechaza e indica las fechas.
+- [x] Adjuntar el mismo archivo a otra ausencia: hoy lo rechaza. Observar si el mensaje se entiende.
+- [x] Editarla: cambian los días.
+- [x] Dashboard de ausentismo: días por causa y comparación de periodos.
+- [x] El médico no ve la opción de eliminar; el gerente sí, y pide confirmación.
 
 ## 6. Actividades médicas del SISAT (médico)
+
+**Omitido (2026-12-18, decisión del usuario):** no se recorre antes de la demo; serán los profesionales quienes comprueben que todo funciona.
 
 En cada una: abre, se entiende qué pide, se puede guardar un registro, adjuntar el documento si lo pide, volver a verlo al recargar, y el avance cambia. Si una no aplica por el tamaño o riesgo de la empresa, probarla en otra.
 
@@ -148,43 +154,47 @@ Además:
 
 ## 7. Gerente
 
-- [ ] Crear un trabajador con cédula inventada: la acepta (D-041).
-- [ ] Editarlo, despedirlo y readmitirlo: sale y vuelve a las listas de personal activo.
-- [ ] Importar trabajadores desde un CSV con una fila mala: se entiende cuál falló.
-- [ ] Crear un área y un cargo.
-- [ ] Editar la información y el logo de la empresa.
-- [ ] Días festivos: crear uno propio, intentar otro el mismo día y comprobar que los nacionales no se editan.
-- [ ] No puede abrir la FEMO ni descargar una evaluación médica.
+- [x] Crear un trabajador con cédula inventada: la acepta (D-041).
+- [x] Editarlo, despedirlo y readmitirlo: sale y vuelve a las listas de personal activo.
+- [x] Importar trabajadores desde un CSV con una fila mala: se entiende cuál falló.
+- [x] Crear un área y un cargo.
+- [x] Editar la información y el logo de la empresa.
+- [x] Días festivos: crear uno propio, intentar otro el mismo día y comprobar que los nacionales no se editan.
+- [x] No puede abrir la FEMO ni descargar una evaluación médica.
 
 ## 8. Monitor de seguridad (menos prioridad para el 23)
 
-- [ ] Registrar un accidente con fecha 18/12/2026: el aviso al IESS vence el 05/01/2027, salvo que la empresa tenga feriados propios.
-- [ ] Presentar el aviso y cerrar el caso con motivo; luego reabrirlo.
-- [ ] Cambia la tarjeta "Accidentes abiertos" del dashboard.
-- [ ] Matriz de riesgos: agregar un peligro y ver el mapa de calor.
-- [ ] Capacitaciones: programar una, ejecutarla con evidencia y corregirla.
-- [ ] EPP: indicar vida útil, registrar una entrega y ver la próxima reposición.
+- [x] Registrar un accidente con fecha 18/12/2026: el aviso al IESS vence el 05/01/2027, salvo que la empresa tenga feriados propios.
+- [x] Presentar el aviso y cerrar el caso con motivo; luego reabrirlo.
+- [x] Cambia la tarjeta "Accidentes abiertos" del dashboard.
+- [x] Matriz de riesgos: agregar un peligro y ver el mapa de calor.
+- [x] Capacitaciones: programar una, ejecutarla con evidencia y corregirla.
+- [x] EPP: indicar vida útil, registrar una entrega y ver la próxima reposición.
 
 ## 9. Super admin
 
-- [ ] Crear un usuario médico con una empresa y entrar con él: así se crearán las cuentas de los profesionales.
-- [ ] Crear una empresa vacía y recorrerla: ninguna pantalla falla sin trabajadores. Es como se cargarán las empresas reales.
-- [ ] Auditoría: aparece lo que hicimos en los escenarios anteriores, con los filtros.
+- [x] Crear un usuario médico con una empresa y entrar con él: así se crearán las cuentas de los profesionales.
+- [x] Crear una empresa vacía y recorrerla: ninguna pantalla falla sin trabajadores. Es como se cargarán las empresas reales.
+- [x] Auditoría: aparece lo que hicimos en los escenarios anteriores, con los filtros.
 
 ## 10. Accesos cruzados
 
-- [ ] Copiar el enlace de un trabajador, cambiar a otra empresa y abrirlo: no encontrado.
-- [ ] Copiar el enlace de una evaluación FEMO y abrirlo como gerente: no encontrado.
-- [ ] Abrir `/users` como médico: no permitido, con una página clara.
+- [x] Copiar el enlace de un trabajador, cambiar a otra empresa y abrirlo: no encontrado.
+- [x] Copiar el enlace de una evaluación FEMO y abrirlo como gerente: no encontrado.
+- [x] Abrir `/users` como médico: no permitido, con una página clara.
 
 **Ya conocido, no es una falla de la demo:** el gerente y el monitor pueden abrir las actividades médicas del SISAT, y el gerente ve el código de diagnóstico de las ausencias. Es la seguridad aplazada (D-007).
 
 ## 11. Cómo lo usarán de verdad
 
-- [ ] En una laptop pequeña y en una tablet: menú, tablas y formulario FEMO se pueden usar.
+- [x] En una laptop pequeña y en una tablet: menú, tablas y formulario FEMO se pueden usar.
 - [ ] Dos usuarios a la vez generando una FEMO.
 - [ ] Alguien que no conoce el sistema hace el escenario 2 sin ayuda. Anotar dónde duda.
 
 ## Hallazgos
 
 Fecha, escenario, qué pasó, gravedad y qué se hizo.
+- 2026-12-18 · Escenario 4 · Un trabajador de un grupo vulnerable y sin FEMO no aparece en la sección de vulnerabilidad de la bandeja de pendientes. Hoy esa sección solo muestra condiciones que terminan en los próximos 30 días ("revisar si sigue vigente"); el trabajador sin FEMO sale en la sección FEMO, sin señal de que es vulnerable. Decisión del usuario: se deja así; incluirlo rompería la lógica del panel. Se corrige solo si los profesionales lo señalan en la demo.
+- 2026-12-18 · Escenario 7 · Cumplido. Nota del usuario para la demo: los médicos no pueden importar empleados. No es un error: lo correcto es que lo haga el gerente. Pero es probable que los médicos pregunten si pueden subirlos; tener la respuesta preparada.
+- 2026-12-18 · Escenario 7 · El usuario vio la plantilla de importación sin la columna `fecha_ingreso`. El código actual (servido por Vite) sí la genera, después de `fecha_nacimiento`. El archivo en Descargas tiene otro orden (la columna al final, con fechas de hoy), así que parece de una versión anterior o editado a mano. Pendiente: que el usuario la descargue de nuevo y confirme.
+- 2026-12-18 · Escenario 11 · En móviles las tablas no se ven completas. Idea del usuario, sin decidir: mostrarlas como lista en pantallas pequeñas. No se sabe si es un problema; lo decidirán los profesionales. Anotado en `BACKLOG.md` (Home and navigation). Los puntos de dos usuarios a la vez y de alguien que no conoce el sistema no se recorrieron.
