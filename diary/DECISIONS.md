@@ -316,3 +316,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Left out:** legal representatives (not needed by the system) and the professionals' ID cards and phones (they type their professional data in the FEMO form, as `medico6` does).
 - **Replaces:** the agenda note "real companies loaded by the user, without staff or progress".
 
+## D-045 | 2026-12-18 | Faker in the normal dependencies while the demo lasts
+- **Status:** active, temporary: undo before production
+- **Area:** dependencies, deploy
+- **Decided by:** user
+- **Why:** Laravel Cloud installs with `composer install --no-dev`, so `db:seed` failed with `fake()` undefined; the demo seeders need Faker for the random staff.
+- **Discarded:** changing the build command on Laravel Cloud to install the dev dependencies (installs Pest, Pint and the rest on the server, and depends on a setting to remember).
+- **Undo:** move `fakerphp/faker` back to `require-dev` when going to production (user's reminder).
+- **Note:** `composer require` runs `boost:update`, which rewrote `CLAUDE.md`; it was reverted and the move was made by hand with `composer update fakerphp/faker --no-scripts`.
+

@@ -32,7 +32,7 @@ Not before the demo: new features, corrective actions, deeper reviews, full secu
 - [ ] **REMIND THE USER, by 2026-12-21 at the latest: upload the demo to Laravel Cloud and check that it works** (D-040). Mention it at the start of every session until it is done.
   - [ ] Files: everything is written to the `local` disk (`storage()` in `app/helpers.php`, `Board.php`). Confirm whether that disk survives a deploy or restart there; if not, use a bucket, or FEMO PDFs and evidence are lost.
   - [ ] ID cards: invalid ones stay accepted during the demo (D-041), but the bypass depends on `APP_ENV=local`, which must not be used on a public site. Move it to its own setting, off by default and on in the demo.
-  - [ ] Seeders use Faker, a dev dependency: they fail if the server installs with `--no-dev`.
+  - [x] Seeders use Faker, a dev dependency: `db:seed` failed on Laravel Cloud (`fake()` undefined). Faker moved to `require` (D-045).
   - [ ] Change the passwords of `UsersSeeder`: they are short and written in the repository, and the site will be public. `APP_DEBUG=false`.
   - [ ] Fictitious people only: security is still deferred (D-007).
   - [ ] Create one user per professional; run `RoleSeeder`.
@@ -74,6 +74,7 @@ Not before the demo: new features, corrective actions, deeper reviews, full secu
 - [ ] Clinical data separation enforced by the server (D-007).
 - [ ] Remove the bypass of `EcuadorianIdCard` (at the official launch, D-041).
 - [ ] Remove or skip `AuditLogSeeder`.
+- [ ] **Move `fakerphp/faker` back to `require-dev`** (user, 2026-12-18, D-045): it was moved to `require` only so the demo seeders run on Laravel Cloud.
 - [ ] Migrate documents with the old key `femo_document`.
 - [ ] Medical and legal review.
 
