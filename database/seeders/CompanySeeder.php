@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\AbsenceCause;
 use App\Enums\Gender;
-use App\Enums\RiskLevel;
 use App\Models\Absence;
 use App\Models\Ciiu;
 use App\Models\Ciuo;
@@ -69,6 +68,29 @@ class CompanySeeder extends Seeder
     ];
 
     /**
+     * Client companies that will use the system (references/empresas_clientes.xlsx,
+     * 2026-12-18): name, RUC, main CIIU activity and address. Their staff is
+     * still random until each company hands over its real data.
+     *
+     * @var list<array{name: string, ruc: string, ciiu: string, address: string|null}>
+     */
+    public const COMPANIES = [
+        ['name' => 'YILPORT TERMINAL OPERATIONS (YILPORTECU) S.A.', 'ruc' => '0992982047001', 'ciiu' => 'H5222.00', 'address' => 'Av. Bolívar Madero Vargas S/N, Terminal Portuaria de Puerto Bolívar, Cdla. Puerto Bolívar, Machala, El Oro'],
+        ['name' => 'CIDICSA S.A.', 'ruc' => '0992638672001', 'ciiu' => 'C1709.24', 'address' => 'Vía a Daule S/N, Edificio Soyoda, junto a Plapasa - Osram, Guayaquil, Guayas'],
+        ['name' => 'INDUSTRIA DACAR CIA. LTDA.', 'ruc' => '0990271712001', 'ciiu' => 'C2720.02', 'address' => 'Calle Cobre, Solar 8 y Rosavín, Parque Industrial Pascuales, junto a Petrocomercial, Guayaquil, Guayas'],
+        ['name' => 'ECUAPAR ECUATORIANA DE PARTES S.A.', 'ruc' => '0990389225001', 'ciiu' => 'C2432.01', 'address' => 'Honorato Vásquez (Km 10 Vía a Daule) N° 10 y Quinquelias, Parque Industrial Inmaconsa, diagonal a bodegas de Artefacta, Guayaquil, Guayas'],
+        ['name' => 'PREDICTIVO Y MANTENIMIENTO INDUSTRIAL PMI S.A.', 'ruc' => '0992899115001', 'ciiu' => 'C2812.01', 'address' => 'Vía a Naranjito Km 2½, Lotización San Carlos, Cdla. Nuevo Milagro, junto a Complejo Turístico El Bosque, Milagro, Guayas'],
+        ['name' => 'JW ASOCIADOS "JIWA" S.A.', 'ruc' => '0992644915001', 'ciiu' => 'G4669.12', 'address' => 'Km 12,5 Vía a Daule, Parque California 2, Bloque G, local G-29, diagonal a la estación de la Metrovía, Guayaquil, Guayas'],
+        ['name' => 'SAFEGUARD-WORKS SOLUTIONS S.A.S.', 'ruc' => '0993398174001', 'ciiu' => 'M7020.03', 'address' => 'Av. Oscar Posada Alcívar N° 13, Coop. Vivienda Aguirre Abad, Mz 120, ref. Banco de Sangre SOLCA, Guayaquil, Guayas'],
+        ['name' => 'INFEHOMAQ C.A.', 'ruc' => '0993075418001', 'ciiu' => 'G4610.05', 'address' => 'Calle S/N, junto a Plapasa, Guayaquil, Guayas'],
+        ['name' => 'REDECOMEX S.A.', 'ruc' => '0992737514001', 'ciiu' => 'M7110.22', 'address' => 'Vía a Daule S/N, Edificio Soyoda, junto a Plapasa - Osram, Guayaquil, Guayas'],
+        ['name' => 'MAQUINARIAS & GENERADORES XPRESS S.A. MAGXPRESS', 'ruc' => '0992731419001', 'ciiu' => 'G4663.21', 'address' => 'Vía a Daule S/N, Edificio Soyoda, junto a Plapasa - Osram, Guayaquil, Guayas'],
+        ['name' => 'NADEU S.A.', 'ruc' => '0992633980001', 'ciiu' => 'G4653.01', 'address' => 'Vía a Daule S/N, Edificio Soyoda, junto a Plapasa - Osram, Guayaquil, Guayas'],
+        ['name' => 'RECIPLASTICOS', 'ruc' => '0992513357001', 'ciiu' => 'E3830.01', 'address' => null],
+        ['name' => 'IMPORPARIS S.A.', 'ruc' => '0992638125001', 'ciiu' => 'G4663.21', 'address' => 'Vía a Daule S/N, Edificio Soyoda, junto a Plapasa - Osram, Guayaquil, Guayas'],
+    ];
+
+    /**
      * Ejecuta las semillas en la base de datos.
      */
     public function run(): void
@@ -76,73 +98,59 @@ class CompanySeeder extends Seeder
         $genders = [Gender::MALE->value, Gender::FEMALE->value];
         $vulnerabilityGroups = VulnerabilityGroup::pluck('id', 'slug');
 
-        foreach (RiskLevel::cases() as $riskLevel) {
-            foreach ([rand(1, 24), rand(25, 49), rand(50, 99), rand(100, 199), rand(200, 350)] as $employeesCount) {
-                $ciiuId = Ciiu::where('level', $riskLevel->value)->inRandomOrder()->value('id');
+        foreach (self::COMPANIES as $data) {
+            $employeesCount = rand(15, 150);
 
-                $name = fake()->company();
+            $company = Company::updateOrCreate(['ruc' => $data['ruc']], [
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
+                'address' => $data['address'],
+                'ciiu_id' => Ciiu::where('code', $data['ciiu'])->value('id'),
+            ]);
 
-                $company = Company::create(
-                    [
-                        'name' => $name,
-                        'slug' => Str::slug($name),
-                        'ruc' => fake()->numerify('###########'),
-                        'address' => fake()->address(),
-                        'email' => fake()->companyEmail(),
-                        'ciiu_id' => $ciiuId,
-                    ]
-                );
-                $company->metadata()->create([
-                    'key' => Company::CEO_KEY,
-                    'value' => [
-                        'full_name' => fake()->name(),
-                        'id_card' => fake()->numerify('17########'),
-                        'position' => fake()->randomElement(['Gerente general', 'Presidente ejecutivo', 'Representante legal']),
-                        'email' => fake()->safeEmail(),
-                        'phone' => fake()->numerify('09########'),
-                        'appointed_at' => fake()->dateTimeBetween('-8 years', '-1 month')->format('Y-m-d'),
-                    ],
+            if ($company->employees()->exists()) {
+                continue;
+            }
+
+            $positionsIndex = [];
+            foreach ($this->departments as $department => $positions) {
+                $workspace = Workspace::create([
+                    'name' => $department,
+                    'company_id' => $company->id,
                 ]);
-                $positionsIndex = [];
-                foreach ($this->departments as $department => $positions) {
-                    $workspace = Workspace::create([
-                        'name' => $department,
-                        'company_id' => $company->id,
+                foreach ($positions as $position) {
+                    $position = Position::create([
+                        'name' => $position,
+                        'workspace_id' => $workspace->id,
                     ]);
-                    foreach ($positions as $position) {
-                        $position = Position::create([
-                            'name' => $position,
-                            'workspace_id' => $workspace->id,
-                        ]);
-                        $positionsIndex[] = $position;
-                    }
+                    $positionsIndex[] = $position;
                 }
-                $ciuoIds = Ciuo::where('level', 4)->pluck('id');
-                for ($i = 0; $i < $employeesCount; $i++) {
-                    $gender = fake()->randomElement($genders);
-                    $currentPosition = fake()->randomElement($positionsIndex);
-                    $birthday = Carbon::instance(fake()->dateTimeBetween('1980-01-01', '2000-01-01'));
-                    $employee = Employee::create([
-                        'key' => Employee::generateKey(),
-                        'first_name' => fake()->firstName($gender),
-                        'second_first_name' => fake()->optional()->firstName($gender),
-                        'last_name' => fake()->lastName($gender),
-                        'second_last_name' => fake()->optional()->lastName($gender),
-                        'gender' => $gender,
-                        'email' => fake()->email(),
-                        'phone' => fake()->phoneNumber(),
-                        'birthday' => $birthday->toDateString(),
-                        'hired_at' => fake()->dateTimeBetween(max($birthday->copy()->addYears(18), Carbon::parse('2010-01-01')), 'now')->format('Y-m-d'),
-                        'id_card' => fake()->numerify('##########'),
-                        'position_id' => $currentPosition->id,
-                        'workspace_id' => $currentPosition->workspace->id,
-                        'company_id' => $currentPosition->workspace->company->id,
-                        'ciuo_id' => $ciuoIds->random(),
-                    ]);
+            }
+            $ciuoIds = Ciuo::where('level', 4)->pluck('id');
+            for ($i = 0; $i < $employeesCount; $i++) {
+                $gender = fake()->randomElement($genders);
+                $currentPosition = fake()->randomElement($positionsIndex);
+                $birthday = Carbon::instance(fake()->dateTimeBetween('1980-01-01', '2000-01-01'));
+                $employee = Employee::create([
+                    'key' => Employee::generateKey(),
+                    'first_name' => fake()->firstName($gender),
+                    'second_first_name' => fake()->optional()->firstName($gender),
+                    'last_name' => fake()->lastName($gender),
+                    'second_last_name' => fake()->optional()->lastName($gender),
+                    'gender' => $gender,
+                    'email' => fake()->email(),
+                    'phone' => fake()->phoneNumber(),
+                    'birthday' => $birthday->toDateString(),
+                    'hired_at' => fake()->dateTimeBetween(max($birthday->copy()->addYears(18), Carbon::parse('2010-01-01')), 'now')->format('Y-m-d'),
+                    'id_card' => fake()->numerify('##########'),
+                    'position_id' => $currentPosition->id,
+                    'workspace_id' => $currentPosition->workspace->id,
+                    'company_id' => $currentPosition->workspace->company->id,
+                    'ciuo_id' => $ciuoIds->random(),
+                ]);
 
-                    $this->assignVulnerability($employee, $vulnerabilityGroups);
-                    $this->assignAbsences($employee);
-                }
+                $this->assignVulnerability($employee, $vulnerabilityGroups);
+                $this->assignAbsences($employee);
             }
         }
     }

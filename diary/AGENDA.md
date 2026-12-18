@@ -20,14 +20,15 @@ The demo is for feedback, not a launch: what matters is that nobody gets stuck.
 
 1. ~~Preparation: pending migrations.~~ Done by the user on 2026-12-18.
 2. ~~Full walkthrough with the user.~~ Done 2026-12-18: nothing blocks. Scenario 6 skipped by the user; in 11 only screen sizes were checked. Findings in `DEMO_SCENARIOS.md`.
-3. ~~Import all ICD-10 codes~~ Done 2026-12-18 (D-043), pushed in def651e. **Walk scenario 2 again** (and the absence form) with the new diagnosis search.
-4. If there is time, prepare the code for the cloud (list below).
+3. ~~Import all ICD-10 codes~~ Done 2026-12-18 (D-043), pushed in def651e. Scenario 2 and the absence form walked again by the user: pass.
+4. Speech and feedback form (below). Survey, manual and script drafted; waiting for the user's review.
+5. Cloud preparation (list below). 2026-12-18: the user declared the code ready for the first trial deploy on Laravel Cloud. The open items below are still unsolved in code: check them during the trial (files disk, ID card bypass on `APP_ENV=local`, Faker needs dev dependencies). Still due by 2026-12-21.
 
 Not before the demo: new features, corrective actions, deeper reviews, full security.
 
 ## Now (before 23 Dec)
 
-- [x] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`), done with the user on 2026-12-18. Scenario 2 to be walked again after the ICD-10 import (D-043).
+- [x] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`), done with the user on 2026-12-18, scenario 2 again after the ICD-10 import (D-043).
 - [ ] **REMIND THE USER, by 2026-12-21 at the latest: upload the demo to Laravel Cloud and check that it works** (D-040). Mention it at the start of every session until it is done.
   - [ ] Files: everything is written to the `local` disk (`storage()` in `app/helpers.php`, `Board.php`). Confirm whether that disk survives a deploy or restart there; if not, use a bucket, or FEMO PDFs and evidence are lost.
   - [ ] ID cards: invalid ones stay accepted during the demo (D-041), but the bypass depends on `APP_ENV=local`, which must not be used on a public site. Move it to its own setting, off by default and on in the demo.
@@ -37,10 +38,11 @@ Not before the demo: new features, corrective actions, deeper reviews, full secu
   - [ ] Create one user per professional; run `RoleSeeder`.
   - [ ] Try the whole path there: login, FEMO with signature, download of both PDFs.
   - [ ] Back up the database so it can be restored before the 30 Dec demo.
-- [ ] **Prepare the speech for the presentation.** No slides: the system itself is presented, with no managerial or administrative information. It can follow scenario 2 of `DEMO_SCENARIOS.md` (a whole FEMO) and end with the questions for the professionals.
-- [ ] **Way to collect the feedback**, the same for both groups so it can be compared.
+- [ ] **User manual for the attendees**, drafted 2026-12-18 as a Claude Doc ("Manual de uso del sistema SISAT", https://claude.ai/artifact/5BaeyJLRwcE7wgRmLrJknQ): what the system does, profiles, modules, a guided FEMO test, short tests, demo limitations, glossary. Waiting for the user's review; the demo URL is a blank to fill once it is on Laravel Cloud.
+- [ ] **Prepare the speech for the presentation.** No slides: the system itself is presented, with no managerial or administrative information. It can follow scenario 2 of `DEMO_SCENARIOS.md` (a whole FEMO) and end with the questions for the professionals. Script drafted 2026-12-18 as a Claude Doc ("Guion de la presentación del sistema SISAT", https://claude.ai/artifact/QYyvrD2Ekb5HwSoj8SMKo8): 45 min in 9 blocks, say/do lines, prepared answers, plan B. Waiting for the user's review.
+- [ ] **Way to collect the feedback**, the same for both groups so it can be compared. Draft survey made 2026-12-18 as a Claude Doc ("Encuesta de satisfacción del sistema SISAT", https://claude.ai/artifact/EdRVaTpGXkL2Ms5xJhLFif): CSAT, NPS, SUS, per-module rating, discrepancies, the open questions (who imports employees, vulnerable without FEMO, mobile tables, vaccination, FEMO fields, vital sign ranges). Waiting for the user's review; remove the organizer section before handing it out.
 - [ ] **After the feedback of the second demo: take the demo down** from Laravel Cloud, database and files included.
-- [ ] **Real companies** loaded by the user, without staff or progress.
+- [x] **Real companies** (2026-12-18): `CompanySeeder` now seeds the 13 client companies of `references/empresas_clientes.xlsx` (name, RUC, CIIU, address) with random staff (D-044). `UsersSeeder` adds the 3 real professionals (`@segsasas.test`) with the medical role in their companies and fixed random passwords written in the seeder. Local DB not reseeded yet (needs `migrate:fresh --seed`, ask first). `references/empresas_clientes.xlsx` holds ID cards and phones: do not commit it.
 
 ## Next
 

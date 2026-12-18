@@ -41,7 +41,7 @@ Recorrido por el usuario el 2026-12-18: todo correcto, sin hallazgos.
 
 ## 2. FEMO periódica completa (médico, el escenario principal)
 
-**Estado (2026-12-18):** funciona perfecto con lo que hay hoy. Queda **pendiente de volver a recorrer** cuando se importen los códigos CIE-10 (D-043), porque cambia el diagnóstico.
+**Estado (2026-12-18):** funciona perfecto. Vuelto a recorrer por el usuario después de importar los códigos CIE-10 (D-043), junto con el formulario de ausencias: pasa.
 
 - [x] Desde el dashboard, abrir "Pendientes": la lista llega ya filtrada.
 - [x] Elegir un trabajador que diga "Sin evaluación" y abrir su FEMO.

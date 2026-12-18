@@ -34,7 +34,7 @@ test('every company gets one user of each role and every staff user works for a 
     seedStaffCompanies(15);
     $this->seed([RoleSeeder::class, UsersSeeder::class]);
 
-    $staff = User::where('is_super_admin', false)->get();
+    $staff = User::where('is_super_admin', false)->whereNotIn('email', array_keys(UsersSeeder::PROFESSIONALS))->get();
 
     expect($staff)->toHaveCount(16);
 
@@ -57,4 +57,22 @@ test('a staff user can sign in with the password of the seeder', function () {
         ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticated();
+});
+
+test('the real professionals get the medical role in their companies and the password of the seeder', function () {
+    seedStaffCompanies(1);
+    $ciiu = CIIU::sole();
+    $ecuapar = Company::forceCreate(['name' => 'ECUAPAR', 'slug' => 'ecuapar', 'ruc' => '0990389225001', 'ciiu_id' => $ciiu->id]);
+    $imporparis = Company::forceCreate(['name' => 'IMPORPARIS', 'slug' => 'imporparis', 'ruc' => '0992638125001', 'ciiu_id' => $ciiu->id]);
+
+    $this->seed([RoleSeeder::class, UsersSeeder::class]);
+
+    $galo = User::where('email', 'galo.coronel@segsasas.test')->sole();
+
+    expect($galo->isMedical($ecuapar))->toBeTrue()
+        ->and($galo->isMedical($imporparis))->toBeFalse()
+        ->and(User::where('email', 'anggie.barreto@segsasas.test')->sole()->isMedical($imporparis))->toBeTrue();
+
+    $this->post(route('login.store'), ['email' => 'galo.coronel@segsasas.test', 'password' => UsersSeeder::PROFESSIONALS['galo.coronel@segsasas.test']['password']])
+        ->assertRedirect(route('dashboard'));
 });

@@ -49,6 +49,21 @@ class UsersSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Real professionals of the demo (references/empresas_clientes.xlsx) with
+     * the medical role in the client companies they serve, by RUC. The
+     * password is written here so it can be handed to each of them; it is
+     * not their ID card, which is not kept: they type their professional
+     * data in the FEMO form.
+     *
+     * @var array<string, array{name: string, password: string, companies: list<string>}>
+     */
+    public const PROFESSIONALS = [
+        'carmen.rodriguez@segsasas.test' => ['name' => 'Carmen Mercedes Rodríguez Robalino', 'password' => 'ftKXyIhb3xdK', 'companies' => ['0992513357001']],
+        'galo.coronel@segsasas.test' => ['name' => 'Galo Enrique Coronel Calle', 'password' => '9ZIKSMsxfeQq', 'companies' => ['0990389225001', '0990271712001', '0992513357001']],
+        'anggie.barreto@segsasas.test' => ['name' => 'Anggie Andreina Barreto Morales', 'password' => 'GwxUlV3gWkn7', 'companies' => ['0992638125001']],
+    ];
+
     public function run(): void
     {
         $user = User::updateOrCreate([
@@ -77,6 +92,7 @@ class UsersSeeder extends Seeder
         }
 
         $this->seedDoctors();
+        $this->seedProfessionals();
 
         setPermissionsTeamId(null);
     }
@@ -120,6 +136,27 @@ class UsersSeeder extends Seeder
                 'phone' => sprintf('099%07d', 1_234_500 + $number),
                 'email' => $email,
             ]);
+        }
+    }
+
+    /**
+     * Creates or updates the real professionals with the password written
+     * above and the medical role in their companies.
+     */
+    private function seedProfessionals(): void
+    {
+        foreach (self::PROFESSIONALS as $email => $professional) {
+            $user = User::updateOrCreate(['email' => $email], [
+                'name' => $professional['name'],
+                'password' => Hash::make($professional['password']),
+                'email_verified_at' => now(),
+            ]);
+
+            foreach (Company::whereIn('ruc', $professional['companies'])->get() as $company) {
+                setPermissionsTeamId($company->id);
+                $user->assignRole(CompanyRole::MEDICAL->value);
+                $user->unsetRelation('roles');
+            }
         }
     }
 }

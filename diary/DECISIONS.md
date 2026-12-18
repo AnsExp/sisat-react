@@ -306,3 +306,13 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** not recorded.
 - **Starting point:** `references/cie-10-clean.json` (11,038 codes, Spanish descriptions, codes without the dot: `J069`, while the app writes `J06.9`). Nothing uses it yet.
 - **Agreed 2026-12-18 (user):** used in FEMO and absences; the code must exist in the catalog (picked from a search, description filled in). The user made the model, migration and seeder (`cies`); Claude did the search and the forms. Claude changed the seeder to store codes with the dot (`J06.9`, as the app writes them) and to skip the 60 chapter ranges (`C00-C14`), which are not diagnoses.
+
+## D-044 | 2026-12-18 | Real client companies with random staff for the demo
+- **Status:** active
+- **Area:** seeders, demo
+- **Decided by:** user
+- **What:** the demo uses the 13 real client companies (name, RUC, CIIU, address); their employees stay random until each company trusts us with its data after seeing the system. The 3 real professionals get accounts with the medical role in the companies they serve.
+- **Passwords:** the user first asked for each professional's ID card as password, written in the seeder. Claude pointed out that it would put ID cards and working credentials in Git for a public site. The user chose random passwords, then asked for them to be written in the seeder (fixed, not the ID card) so they can be copied and handed out; a password printed once by the seeder could not be shared. Emails use the `segsasas.test` domain (user). Accepted risk: anyone with access to the repository has these accesses while the demo is online.
+- **Left out:** legal representatives (not needed by the system) and the professionals' ID cards and phones (they type their professional data in the FEMO form, as `medico6` does).
+- **Replaces:** the agenda note "real companies loaded by the user, without staff or progress".
+
