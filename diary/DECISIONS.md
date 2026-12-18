@@ -305,4 +305,4 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Replaces:** the agenda note that left ICD-10 search for after the demo (it was Claude's note, not a decision).
 - **Why:** not recorded.
 - **Starting point:** `references/cie-10-clean.json` (11,038 codes, Spanish descriptions, codes without the dot: `J069`, while the app writes `J06.9`). Nothing uses it yet.
-- **Agreed 2026-12-18 (user):** used in FEMO and absences; the code must exist in the catalog (picked from a search, description filled in). The user does the import first; Claude was told to make the table, but who does what is still being confirmed.
+- **Agreed 2026-12-18 (user):** used in FEMO and absences; the code must exist in the catalog (picked from a search, description filled in). The user made the model, migration and seeder (`cies`); Claude did the search and the forms. Claude changed the seeder to store codes with the dot (`J06.9`, as the app writes them) and to skip the 60 chapter ranges (`C00-C14`), which are not diagnoses.

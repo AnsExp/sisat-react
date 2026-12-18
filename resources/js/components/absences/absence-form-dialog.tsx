@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import AbsenceController from '@/actions/App/Http/Controllers/AbsenceController';
+import CieSearchField from '@/components/cie-search-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -173,26 +174,19 @@ export default function AbsenceFormDialog({
                     <input type="hidden" name="cause" value={cause} />
                     <InputError message={errors.cause} />
                 </Field>
-                <Field>
-                    <FieldLabel htmlFor="absence-diagnosis-code">
-                        Diagnóstico CIE-10 (opcional)
-                    </FieldLabel>
-                    <Input
-                        id="absence-diagnosis-code"
-                        name="diagnosis_code"
-                        maxLength={10}
-                        placeholder="p. ej. J06.9"
-                        defaultValue={absence?.diagnosis_code ?? ''}
-                        className="uppercase placeholder:normal-case"
-                        aria-invalid={!!errors.diagnosis_code || undefined}
-                    />
+                <CieSearchField
+                    label="Diagnóstico CIE-10 (opcional)"
+                    name="diagnosis_code"
+                    defaultCode={absence?.diagnosis_code}
+                    invalid={!!errors.diagnosis_code}
+                >
                     {isMedical && (
                         <FieldDescription>
                             Sirve para el análisis de morbilidad.
                         </FieldDescription>
                     )}
                     <InputError message={errors.diagnosis_code} />
-                </Field>
+                </CieSearchField>
             </div>
 
             <Field>
@@ -278,9 +272,9 @@ export default function AbsenceFormDialog({
                             key={target.key}
                             {...(absence
                                 ? AbsenceController.update.form({
-                                      employee: target.key,
-                                      absence: absence.id,
-                                  })
+                                    employee: target.key,
+                                    absence: absence.id,
+                                })
                                 : AbsenceController.store.form(target.key))}
                             options={{ preserveScroll: true }}
                             onSuccess={() => handleOpenChange(false)}

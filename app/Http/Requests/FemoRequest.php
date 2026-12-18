@@ -6,6 +6,7 @@ use App\Enums\BloodType;
 use App\Enums\EvaluationType;
 use App\Enums\Laterality;
 use App\Enums\WorkAptitude;
+use App\Models\Cie;
 use App\Rules\SignatureImage;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -141,7 +142,7 @@ class FemoRequest extends FormRequest
             'exams.*.result' => $shortText,
             'exams_observation' => $longText,
             'diagnoses' => ['nullable', 'array', 'max:6'],
-            'diagnoses.*.code' => ['nullable', 'string', 'regex:/^[A-Z]\d{2}(\.\d{1,2})?$/'],
+            'diagnoses.*.code' => ['nullable', 'string', Rule::exists(Cie::class, 'code')],
             'diagnoses.*.description' => $shortText,
             'diagnoses.*.type' => ['nullable', Rule::in(['pre', 'def'])],
 
@@ -192,7 +193,7 @@ class FemoRequest extends FormRequest
             'laterality.enum' => 'La lateralidad seleccionada no es válida.',
 
             'blood_pressure.regex' => 'La presión arterial debe tener el formato 120/80.',
-            'diagnoses.*.code.regex' => 'El código CIE-10 debe tener el formato Z10 o Z10.0.',
+            'diagnoses.*.code.exists' => 'Elige el diagnóstico de la lista CIE-10.',
             'evaluation_type.required' => 'Selecciona el motivo de consulta.',
             'aptitude.required' => 'Selecciona la aptitud médica.',
             'weight.required' => 'Ingresa el peso del empleado.',

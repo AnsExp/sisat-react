@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import FemoController from "@/actions/App/Http/Controllers/FemoController";
+import CieSearchField from "@/components/cie-search-field";
 import {
     CheckboxField,
     ChoiceCards,
@@ -1369,16 +1370,11 @@ function ExamsAndDiagnosisStep() {
                     max={6}
                     addLabel="Agregar diagnóstico"
                     renderRow={(row) => (
-                        <div className="grid gap-3 sm:grid-cols-[8rem_1fr_auto]">
-                            <FormField
-                                label="CIE-10"
+                        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                            <CieSearchField
+                                label="Diagnóstico CIE-10"
                                 name={`diagnoses[${row}][code]`}
-                                placeholder="Z10.0"
-                            />
-                            <FormField
-                                label="Descripción"
-                                name={`diagnoses[${row}][description]`}
-                                placeholder="Examen de salud ocupacional"
+                                descriptionName={`diagnoses[${row}][description]`}
                             />
                             <ChoiceField
                                 label="Tipo"

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CiiuSeeder::class,
             CiuoSeeder::class,
+            CieSeeder::class,
             VulnerabilityGroupSeeder::class,
             CompanySeeder::class,
             // National holidays, for every company.

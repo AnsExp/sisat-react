@@ -2,6 +2,7 @@
 
 use App\Enums\RiskLevel;
 use App\Models\Absence;
+use App\Models\Cie;
 use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\Document;
@@ -21,6 +22,7 @@ use Spatie\Permission\Models\Role;
 function createAbsenceCompany(string $slug, string $name): Company
 {
     $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
+    Cie::firstOrCreate(['code' => 'J06.9'], ['description' => 'Infección aguda de las vías respiratorias superiores, no especificada']);
 
     return Company::forceCreate([
         'name' => $name,
@@ -242,7 +244,7 @@ test('an absence needs valid dates, cause and diagnosis code', function () {
     ]))->assertSessionHasErrors([
         'ends_on' => 'La fecha de fin no puede ser anterior a la de inicio.',
         'cause' => 'La causa seleccionada no es válida.',
-        'diagnosis_code' => 'El código CIE-10 no es válido, p. ej. J06.9.',
+        'diagnosis_code' => 'Elige el diagnóstico de la lista CIE-10.',
         'documents.0' => 'Los documentos deben ser PDF, JPG o PNG.',
     ]);
 

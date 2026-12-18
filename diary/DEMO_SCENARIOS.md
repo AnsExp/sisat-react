@@ -64,7 +64,7 @@ Recorrido por el usuario el 2026-12-18: todo correcto, sin hallazgos.
 - [x] **Retiro**: exige el último día laboral y muestra la sección de retiro.
 - [x] **Apto con limitaciones** y **No apto**: la aptitud correcta sale en el certificado y en la lista.
 - [x] Sin peso, sin motivo o sin aptitud: el error se entiende y lleva al paso correcto.
-- [x] Presión `120-80` y diagnóstico `gripe`: explica el formato esperado.
+- [x] Presión `120-80` y diagnóstico `gripe`: explica el formato esperado. (Desde el 2026-12-18 el diagnóstico se elige de la lista CIE-10: ya no se puede escribir `gripe`.)
 - [x] Intentar confirmar sin firmar: no deja.
 - [x] Salir a mitad del formulario: observar si se pierde todo sin avisar (pendiente conocido).
 - [x] Con `medico6`: puede escribir su nombre y código, y salen en el PDF.

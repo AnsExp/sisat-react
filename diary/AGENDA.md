@@ -20,7 +20,7 @@ The demo is for feedback, not a launch: what matters is that nobody gets stuck.
 
 1. ~~Preparation: pending migrations.~~ Done by the user on 2026-12-18.
 2. ~~Full walkthrough with the user.~~ Done 2026-12-18: nothing blocks. Scenario 6 skipped by the user; in 11 only screen sizes were checked. Findings in `DEMO_SCENARIOS.md`.
-3. **After the walkthrough, today: import all ICD-10 codes for diagnoses** (user, D-043), then walk scenario 2 again.
+3. ~~Import all ICD-10 codes~~ Done 2026-12-18 (D-043), not committed yet. **Walk scenario 2 again** (and the absence form) with the new diagnosis search.
 4. If there is time, prepare the code for the cloud (list below).
 
 Not before the demo: new features, corrective actions, deeper reviews, full security.

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CieController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
     Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware('permission:read.employees|read.sisat');
+    Route::get('/cies', CieController::class)->name('cies.search')->middleware('permission:store.femo|store.absences|update.absences');
     Route::get('/epp', EPPController::class)->name('epp.activity')->middleware('permission:read.sisat');
     Route::get('/training', [TrainingController::class, 'index'])->name('training.activity')->middleware('permission:read.sisat');
 

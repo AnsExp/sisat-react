@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\AbsenceCause;
 use App\Models\Absence;
+use App\Models\Cie;
 use App\Models\Document;
 use App\Models\Employee;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -42,7 +43,7 @@ class AbsenceRequest extends FormRequest
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'cause' => ['required', Rule::enum(AbsenceCause::class)],
-            'diagnosis_code' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z]\d{2}(\.[0-9A-Za-z]{1,4})?$/'],
+            'diagnosis_code' => ['nullable', 'string', Rule::exists(Cie::class, 'code')],
             'notes' => ['nullable', 'string', 'max:1000'],
             'documents' => ['nullable', 'array', 'max:'.(self::MAX_DOCUMENTS - $this->attachedDocuments())],
             'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
@@ -135,8 +136,7 @@ class AbsenceRequest extends FormRequest
             'ends_on.after_or_equal' => 'La fecha de fin no puede ser anterior a la de inicio.',
             'cause.required' => 'Selecciona la causa de la ausencia.',
             'cause.enum' => 'La causa seleccionada no es válida.',
-            'diagnosis_code.max' => 'El código CIE-10 no es válido, p. ej. J06.9.',
-            'diagnosis_code.regex' => 'El código CIE-10 no es válido, p. ej. J06.9.',
+            'diagnosis_code.exists' => 'Elige el diagnóstico de la lista CIE-10.',
             'notes.max' => 'Las notas no deben exceder los :max caracteres.',
             'documents.array' => 'Los documentos no son válidos.',
             'documents.max' => $this->attachedDocuments() > 0

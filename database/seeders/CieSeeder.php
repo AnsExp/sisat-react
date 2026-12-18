@@ -1,6 +1,25 @@
 <?php
 
-return [
+namespace Database\Seeders;
+
+use App\Models\Cie;
+use Illuminate\Database\Seeder;
+
+class CieSeeder extends Seeder
+{
+    /**
+     * Rows inserted per query.
+     */
+    private const CHUNK = 1000;
+
+    /**
+     * ICD-10 (CIE-10) catalog in Spanish, from references/cie-10-clean.json.
+     * Codes come without the dot (J069) and include chapter ranges
+     * (C00-C14), which are not diagnoses.
+     *
+     * @var list<array{code: string, description: string}>
+     */
+    private $Cies = [
     [
         "code"=> "A00",
         "description"=> "Cólera"
@@ -44154,3 +44173,32 @@ return [
         "description"=> "Dependencia de máquina y dispositivo capacitante, no especificada"
     ]
 ];
+
+    /**
+     * Stores the codes as the system writes them (J06.9) and skips the
+     * chapter ranges. Running it again updates the descriptions.
+     */
+    public function run(): void
+    {
+        $now = now();
+
+        collect($this->Cies)
+            ->reject(fn (array $cie) => str_contains($cie['code'], '-'))
+            ->map(fn (array $cie) => [
+                'code' => self::withDot($cie['code']),
+                'description' => $cie['description'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])
+            ->chunk(self::CHUNK)
+            ->each(fn ($chunk) => Cie::upsert($chunk->values()->all(), ['code'], ['description', 'updated_at']));
+    }
+
+    /**
+     * J069 becomes J06.9; three-character codes stay as they are.
+     */
+    private static function withDot(string $code): string
+    {
+        return strlen($code) > 3 ? substr($code, 0, 3).'.'.substr($code, 3) : $code;
+    }
+}

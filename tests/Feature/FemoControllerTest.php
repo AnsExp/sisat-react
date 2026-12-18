@@ -2,6 +2,7 @@
 
 use App\Enums\RiskLevel;
 use App\Enums\WorkAptitude;
+use App\Models\Cie;
 use App\Models\CIIU;
 use App\Models\Ciuo;
 use App\Models\Company;
@@ -23,6 +24,7 @@ function createFemoCompany(string $slug, string $name, array $firstNames): Compa
 {
     $ciiu = CIIU::firstOrCreate(['code' => 'A0111'], ['description' => 'Cultivo', 'level' => RiskLevel::LOW]);
     $ciuo = Ciuo::firstOrCreate(['code' => '4110'], ['level' => 4, 'title' => 'Empleado de oficina', 'definition' => 'Tareas de oficina.']);
+    Cie::firstOrCreate(['code' => 'Z10.0'], ['description' => 'Examen de salud ocupacional']);
 
     $company = Company::forceCreate([
         'name' => $name,
@@ -167,7 +169,7 @@ test('invalid femo values are rejected', function (array $input, string $field, 
     'height out of range' => [['height' => '400'], 'height', 'El campo talla debe estar entre 30 y 250.'],
     'unknown blood type' => [['blood_type' => 'C+'], 'blood_type', 'El grupo sanguíneo seleccionado no es válido.'],
     'unknown laterality' => [['laterality' => 'up'], 'laterality', 'La lateralidad seleccionada no es válida.'],
-    'malformed cie-10 code' => [['diagnoses' => [['code' => '10Z']]], 'diagnoses.0.code', 'El código CIE-10 debe tener el formato Z10 o Z10.0.'],
+    'cie-10 code not in the catalog' => [['diagnoses' => [['code' => 'J06.9']]], 'diagnoses.0.code', 'Elige el diagnóstico de la lista CIE-10.'],
     'more than six diagnoses' => [['diagnoses' => array_fill(0, 7, ['type' => 'pre'])], 'diagnoses', 'No se pueden registrar más de 6 elementos en diagnósticos.'],
 ]);
 
