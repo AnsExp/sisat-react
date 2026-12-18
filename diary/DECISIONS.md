@@ -1,0 +1,286 @@
+# Decisions
+
+Why things are the way they are. One entry per decision, oldest first, with fixed fields so it can be searched by date, area, person or status.
+
+- Never delete an entry. When a decision changes, set its status to `superseded by D-0XX` and add a new one.
+- **Decided by**: `user`, `boss` or `claude` (mine, open to question). `not recorded` when the source does not say.
+- **Why**: only reasons that were actually given. Otherwise `not recorded`; never guess.
+- Entries D-001 to D-037 were rebuilt on 2026-12-18 from the old `TODO.md`, the git history and past conversations.
+
+## D-001 | 2026-12-14 | Roles and permissions are per company
+- **Status:** active
+- **Area:** permissions
+- **Decided by:** not recorded (commit 77f006c)
+- **Why:** not recorded
+- **Notes:** Spatie teams with `company_id`. Led to D-013.
+
+## D-002 | 2026-12-15 | No `femo_evaluations` table; the evaluation lives in `documents.snapshot`
+- **Status:** active
+- **Area:** femo
+- **Decided by:** not recorded
+- **Why:** not recorded
+- **Notes:** preload, addenda, coverage and pending lists must build on the snapshot.
+
+## D-003 | 2026-12-15 | Vital signs belong to each FEMO evaluation, not to the employee
+- **Status:** active
+- **Area:** femo
+- **Decided by:** not recorded
+- **Why:** not recorded
+- **Notes:** blood type and laterality are asked each time on purpose.
+
+## D-004 | 2026-12-15 | `documents.sha256` is not unique
+- **Status:** active
+- **Area:** documents
+- **Decided by:** not recorded
+- **Why:** the same file may belong to several owners, with one copy on disk.
+
+## D-005 | 2026-12-16 | The system is not sold; it belongs to our occupational health company
+- **Status:** active
+- **Area:** product
+- **Decided by:** not recorded
+- **Why:** our company loads and follows up the data of its client companies, unlike the Segsa demo, which is a product for sale.
+- **Notes:** no public sign-up, plans or subscriptions. At contract end the data is exported and deleted, and its users lose access. The date is when it was written down; it may be older.
+
+## D-006 | 2026-12-16 | No "center" tenant above the company
+- **Status:** active
+- **Area:** product, permissions
+- **Decided by:** not recorded
+- **Why:** not recorded
+
+## D-007 | 2026-12-16 | Security is deferred to the end of development
+- **Status:** active
+- **Area:** security
+- **Decided by:** user
+- **Why:** build a product that looks functional first.
+- **Notes:** must be done before production. Known gaps: `read.sisat-confidential` is never enforced; `AbsenceResource` returns `diagnosis_code` to the manager.
+
+## D-008 | 2026-12-16 | Document files are never physically deleted, only their records
+- **Status:** active
+- **Area:** documents
+- **Decided by:** user
+- **Why:** the files are evidence.
+
+## D-009 | 2026-12-16 | Dismissed employees are marked only with `fired_at`
+- **Status:** active
+- **Area:** employees
+- **Decided by:** user
+- **Why:** not recorded
+- **Discarded:** soft deletes, used for a few hours the same day.
+
+## D-010 | 2026-12-16 | The FEMO produces two PDFs: evaluation and certificate
+- **Status:** active
+- **Area:** femo
+- **Decided by:** user
+- **Why:** not recorded
+- **Notes:** the evaluation is a medical document and the certificate is not. The certificate never shows diagnoses.
+
+## D-011 | 2026-12-16 | An employee never evaluated is "pending", not "expired"
+- **Status:** active
+- **Area:** femo, dashboard
+- **Decided by:** user
+- **Why:** something that never existed cannot have expired.
+
+## D-012 | 2026-12-16 | Accident cases can be closed early, with a reason, and reopened
+- **Status:** active
+- **Area:** accidents
+- **Decided by:** user, choosing option B of three
+- **Why:** cases that do not need the whole path (e.g. an incident without injury) could not be closed, and the reason was not recorded.
+- **Discarded:** A, treating the last stage as the only closure (still no reason); C, replacing the stages with the demo's states (much rework for a similar result).
+- **Notes:** "qualified by the IESS" needs the notice presented. Corrective actions with owner and deadline were left as a separate step.
+
+## D-013 | 2026-12-16 | The super admin stays as the `users.is_super_admin` flag
+- **Status:** active
+- **Area:** permissions
+- **Decided by:** user, who first questioned the column as redundant with a role and asked for options
+- **Why:** roles are per company (D-001), and being super admin is a condition of the user in the whole system.
+- **Discarded:** a global role with null company (fights Spatie teams: pivot primary key, nulls in Postgres, `hasRole` filters by current company); a "system" company (contradicts D-006); the role in every company (multiplies the data).
+
+## D-014 | 2026-12-16 | Holidays may be global or of one company, one-off or yearly
+- **Status:** active
+- **Area:** holidays
+- **Decided by:** user, who designed the model
+- **Why:** companies have their own days (anniversary, internal events), and some dates repeat every year while others are passing.
+- **Discarded:** my proposal of a single calendar for the whole system.
+- **Notes:** the calendar matters because without it legal deadlines fell earlier than they should. D-014 to D-016 were made late at night; the journal lists them under 2026-12-17.
+
+## D-015 | 2026-12-16 | Global holidays are reserved to us and loaded only by `HolidaySeeder`
+- **Status:** active
+- **Area:** holidays
+- **Decided by:** user
+- **Why:** those dates barely change, so a screen for them is not useful yet.
+- **Notes:** not even the super admin edits them from the page. Another way to register them is a low-priority item in the backlog.
+
+## D-016 | 2026-12-16 | Only one holiday per day, counting global and own ones
+- **Status:** active
+- **Area:** holidays
+- **Decided by:** user
+- **Why:** not recorded (given as a business rule)
+
+## D-017 | 2026-12-17 | The welcome page is one of six at random on each load
+- **Status:** active
+- **Area:** ui
+- **Decided by:** boss
+- **Why:** all six proposals were liked.
+- **Discarded:** choosing one and deleting the rest, the previous plan.
+
+## D-018 | 2026-12-17 | The Annual Occupational Health Plan fills in existing formats, and waits
+- **Status:** active
+- **Area:** annual plan
+- **Decided by:** boss (formats), user (wait for instructions)
+- **Why:** the formats already exist; the user will give specific instructions first.
+
+## D-019 | 2026-12-17 | The company record gets province and canton/city
+- **Status:** active, not implemented
+- **Area:** companies
+- **Decided by:** boss
+- **Why:** not recorded
+- **Notes:** the IESS employer code is not confirmed.
+
+## D-020 | 2026-12-17 | The next FEMO is always one year after the last
+- **Status:** active
+- **Area:** femo
+- **Decided by:** boss
+- **Why:** legal minimum of one year.
+- **Discarded:** letting the physician set another interval, as in the demo.
+
+## D-021 | 2026-12-17 | Signatures are drawn on the company's pad, stamped on the PDF and never stored
+- **Status:** active, amended by D-037 for the physician
+- **Area:** signatures
+- **Decided by:** boss
+- **Why:** signing works as on paper; the signed PDF is the evidence.
+- **Notes:** the FEMO is signed by employee and physician. The pad works as a mouse, so no vendor SDK. A drawn signature is not legally an "electronic signature".
+
+## D-022 | 2026-12-17 | No `signatures` table and no signature log
+- **Status:** active
+- **Area:** signatures
+- **Decided by:** not recorded (same-day follow-up of D-021)
+- **Why:** who signed and when is deduced from the document, its date, the employee and the professional.
+- **Discarded:** my proposal of a `signatures` table with hash, IP and date.
+
+## D-023 | 2026-12-17 | SISAT event activities without cases count as 100 %
+- **Status:** active
+- **Area:** sisat
+- **Decided by:** boss
+- **Why:** having no accidents or diseases is not non-compliance.
+- **Notes:** work-to-do boards (8.c, 10.a, 10.f) stay at 0 % when empty.
+
+## D-024 | 2026-12-17 | Each company supplies its hours worked, per year
+- **Status:** active, not implemented
+- **Area:** indicators
+- **Decided by:** boss
+- **Why:** not recorded
+- **Discarded:** a biometric clock; computing scheduled hours (workers × 8 h × working days), as the demo does.
+- **Notes:** where to store it is open, most likely `company_metadata`.
+
+## D-025 | 2026-12-17 | Training and PPE get their own tables; the user designs the migrations
+- **Status:** active (training done, PPE waits for the migration)
+- **Area:** training, ppe
+- **Decided by:** boss (tables), user (writes the migrations)
+- **Why:** not recorded
+
+## D-026 | 2026-12-17 | Professionals are not a shared catalog
+- **Status:** active
+- **Area:** professionals
+- **Decided by:** not recorded
+- **Why:** each company hires its own physician, who may also happen to serve others. Each company sees only those linked to it.
+
+## D-027 | 2026-12-17 | Annual validity of documents and training stays as it is for now
+- **Status:** active, provisional
+- **Area:** sisat
+- **Decided by:** user
+- **Why:** still to be defined.
+- **Notes:** I recommended that documents over 12 months (6.a.1) and training of previous years (6.d.1) expire.
+
+## D-028 | 2026-12-17 | The "open accidents" card shows only the total and the count per type
+- **Status:** active
+- **Area:** dashboard
+- **Decided by:** user
+- **Why:** the activity panel holds the other details.
+
+## D-029 | 2026-12-17 | For the December demos, medical activities go first and security ones later
+- **Status:** active
+- **Area:** planning
+- **Decided by:** not recorded
+- **Why:** not recorded
+- **Notes:** demos on 2026-12-23 and 2026-12-30, each with a group of professionals who will give feedback.
+
+## D-030 | 2026-12-17 | Every role sees the dashboard
+- **Status:** active
+- **Area:** permissions
+- **Decided by:** user
+- **Why:** login leads to the dashboard, and physicians and monitors got a 403.
+
+## D-031 | 2026-12-17 | The `medical` role reads, registers and edits absences; only the manager deletes them
+- **Status:** active
+- **Area:** permissions, absences
+- **Decided by:** not recorded
+- **Why:** not recorded
+
+## D-032 | 2026-12-17 | Own signature canvas, sent as JPEG
+- **Status:** active
+- **Area:** signatures
+- **Decided by:** claude
+- **Why:** no new dependency; DomPDF needs the GD extension for transparent PNG, and GD is not installed.
+- **Discarded:** the `signature_pad` library; PNG.
+
+## D-033 | 2026-12-17 | Old training rows in `sisat_results` are not migrated
+- **Status:** active
+- **Area:** training
+- **Decided by:** not recorded
+- **Why:** there is no production yet.
+
+## D-034 | 2026-12-17 | In the demo each professional gets a user and may do anything
+- **Status:** active, only for the demos
+- **Area:** demo
+- **Decided by:** user
+- **Why:** it is test data.
+- **Notes:** the user will load the real companies, without their staff or progress.
+
+## D-035 | 2026-12-17 | The FEMO takes the professional from the signed-in user's doctor record
+- **Status:** active
+- **Area:** femo, professionals
+- **Decided by:** user (created `doctors`)
+- **Why:** not recorded
+- **Notes:** users without one type their data by hand, an accepted risk. The user postponed the screen that links doctors and users.
+
+## D-036 | 2026-12-17 | Only super admins see the audit log
+- **Status:** active, to review
+- **Area:** audit
+- **Decided by:** not recorded
+- **Why:** not recorded
+- **Notes:** open question: may managers see their company's log? It shows clinical values.
+
+## D-037 | 2026-12-17 | The physician will sign digitally later (`.p12`)
+- **Status:** active, not implemented
+- **Area:** signatures, femo
+- **Decided by:** not recorded
+- **Why:** not recorded
+- **Notes:** amends D-021. For now only the worker signs on the pad.
+
+## D-038 | 2026-12-18 | `CLAUDE.md` goes into Git
+- **Status:** active
+- **Area:** process
+- **Decided by:** user, who removed it from `.gitignore`
+- **Why:** I recommended it because the user works on more than one machine and the original file was missing on this one.
+
+## D-039 | 2026-12-18 | The diary is Claude's and is split into four Markdown files
+- **Status:** active
+- **Area:** process
+- **Decided by:** user (ownership and purpose), claude (format, approved by the user)
+- **Why:** the user wants to be able to ask when and why something was decided. `TODO.md` mixed current work, decisions and history.
+- **Discarded:** a single file; JSONL, better for programs than for reasoning read as text.
+
+## D-040 | 2026-12-18 | The demo is hosted on the user's personal Laravel Cloud account
+- **Status:** active, temporary: it is taken down after the feedback
+- **Area:** demo
+- **Decided by:** user
+- **Why:** so the professionals can try it themselves.
+- **Discarded:** running it on a local PC through a Cloudflare tunnel, the plan of 2026-12-17 (with Laravel Herd to serve several people at once).
+- **Notes:** personal account, not the company's.
+
+## D-041 | 2026-12-18 | Invalid ID cards are accepted until the official launch
+- **Status:** active, temporary
+- **Area:** employees, demo
+- **Decided by:** user
+- **Why:** the demo works with made-up people; it is for feedback, not a launch.
+- **Discarded:** my proposal of making the seeders generate valid ID cards before the demo.

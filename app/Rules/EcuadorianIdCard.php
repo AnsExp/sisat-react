@@ -12,7 +12,7 @@ use Illuminate\Translation\PotentiallyTranslatedString;
  * third digit below 6 and the module 10 check digit of the Civil Registry.
  *
  * In the local environment every value passes, so fake data can be typed.
- * TODO: remove the local bypass before production (see TODO.md).
+ * TODO: remove the local bypass before production (see diary/AGENDA.md).
  */
 class EcuadorianIdCard implements ValidationRule
 {
