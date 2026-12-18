@@ -6,6 +6,8 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-18
 
+- User proposed splitting documents into file (path, hash) and a polymorphic relation, so a file may belong to several entities and its company is easy to find. We reasoned it and postponed it (D-042).
+- User explained the two demos: different groups; feedback from the first is corrected for the second, which gives feedback again.
 - User, closing the night: the diary is mine to write as I like, and they do not plan to read it. So what I get wrong here may go uncorrected: mark doubts as doubts, and ask them instead of leaving a question buried in these files.
 - How the user works, from this session: thinks in terms of the product first, asks for options before deciding, cuts scope with good sense (the demo is for feedback, not a launch) and changes their mind when given reasons. Plain answers with a recommendation work best.
 - A good session, though no feature was built: I started with an outdated agenda and no rules file, and the next one starts knowing where we are and why.

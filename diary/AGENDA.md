@@ -9,8 +9,10 @@ Updated: 2026-12-18
 - **2026-12-19 and 20** — weekend: trial upload to Laravel Cloud.
 - **2026-12-21** — last day to upload the demo to Laravel Cloud and check it.
 - **2026-12-22** — freeze: no new features before the demo.
-- **2026-12-23** — demo with the first group of professionals.
-- **2026-12-30** — demo with the second group.
+- **2026-12-23** — first demo, to a group of professionals: collect feedback.
+- **2026-12-24 to 29** — correct what the first group pointed out. Christmas is in between: choose few and clear changes.
+- **2026-12-30** — second demo, to a different group, with those corrections: collect feedback again.
+- **After New Year (from 2027-01-04)** — raise again with the user whether to change how documents are stored (D-042).
 
 ## Next session (planned 2026-12-18, late night)
 
@@ -34,7 +36,9 @@ Not before the demo: new features, corrective actions, ICD-10 search, deeper rev
   - [ ] Create one user per professional; run `RoleSeeder`.
   - [ ] Try the whole path there: login, FEMO with signature, download of both PDFs.
   - [ ] Back up the database so it can be restored before the 30 Dec demo.
-- [ ] **After the feedback: take the demo down** from Laravel Cloud, database and files included.
+- [ ] **Prepare the speech for the presentation.** No slides: the system itself is presented, with no managerial or administrative information. It can follow scenario 2 of `DEMO_SCENARIOS.md` (a whole FEMO) and end with the questions for the professionals.
+- [ ] **Way to collect the feedback**, the same for both groups so it can be compared.
+- [ ] **After the feedback of the second demo: take the demo down** from Laravel Cloud, database and files included.
 - [ ] **Real companies** loaded by the user, without staff or progress.
 
 ## Next
@@ -50,6 +54,7 @@ Not before the demo: new features, corrective actions, ICD-10 search, deeper rev
 - IESS employer code in the company record.
 
 **The user**
+- Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
 - Specific instructions for the Annual Occupational Health Plan (D-018).
 - PPE migration, which also settles PPE per type or per worker (D-025).
 - Detailed instructions to hide the security activities from the physician.

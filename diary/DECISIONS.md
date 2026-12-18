@@ -284,3 +284,15 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Decided by:** user
 - **Why:** the demo works with made-up people; it is for feedback, not a launch.
 - **Discarded:** my proposal of making the seeders generate valid ID cards before the demo.
+
+## D-042 | 2026-12-18 | Document storage stays as it is; review after New Year
+- **Status:** active, to review from 2027-01-04: decide whether to take it up at all
+- **Area:** documents
+- **Decided by:** user
+- **Why:** there is no time to change it before the demos.
+- **The problem:** `Document::visibleIn` finds the company by asking model by model; every new owner model must be added there or its documents cannot be downloaded.
+- **Options on the table:**
+  - A (my preference): add `company_id` to `documents`. Small, solves today's problem, helps exporting a client's data.
+  - B (the user's idea, adjusted): a `files` table (path, unique hash), with `documents` as the relation (company, entity, name, key, date, snapshot).
+- **Agreed while reasoning:** same hash means same file, so sharing one copy between companies leaks nothing (user). The company cannot be a single field next to the hash, because two companies may upload the same file; it goes in the relation.
+- **Take care of:** SISAT formats have no company and must be told apart explicitly; `AbsenceRequest` rejects a file that exists in any company, which goes against sharing.
