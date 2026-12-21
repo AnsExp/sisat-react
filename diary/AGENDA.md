@@ -16,8 +16,7 @@ Updated: 2026-12-21
 
 ## Next session (2026-12-22, freeze day)
 
-1. **Make the satisfaction form in Google Forms with the user** (user's request, 2026-12-21), from the survey the user prepared. Same form for both groups; a link or QR to show at the end of the presentation.
-2. If there is time, pick the first block of the development plan below.
+1. Pick the first block of the development plan below, on its own branch, not deployed until the demos are over.
 
 The user walked the live site again on 2026-12-21: no problems. Not before the demo: new features.
 
@@ -25,12 +24,13 @@ The user walked the live site again on 2026-12-21: no problems. Not before the d
 
 - [x] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`), done with the user on 2026-12-18, scenario 2 again after the ICD-10 import (D-043).
 - [x] **Demo on Laravel Cloud** (D-040): deployed by the user on 2026-12-18, users created, own domain (reported 2026-12-21). Not confirmed with the user:
-  - [ ] Files: everything is written to the `local` disk. Does it survive a redeploy or restart there? If not, FEMO PDFs and evidence made during the demo are lost.
-  - [ ] ID cards: the bypass depends on `APP_ENV=local` (D-041). How was it handled on the public site?
-  - [ ] `UsersSeeder` passwords changed and `APP_DEBUG=false`.
+  - [x] Files: confirmed by the user (2026-12-21): a redeploy wipes the `local` disk and the database keeps pointing to the lost files. No problem for the demo (do not redeploy between creating evidence and showing it); production needs our own separate bucket (D-047).
+  - [x] ID cards: checked by the user on the live site (2026-12-21): an invalid ID card is rejected by the form; acceptable for the demo.
+  - [x] `UsersSeeder` passwords: kept as they are for the demo (user, 2026-12-21: it is a trial, and real users will have other emails).
+  - [ ] `APP_DEBUG=false` on the live site: not answered yet.
   - [ ] Back up the database so it can be restored before the 30 Dec demo.
 - [x] **Speech, user manual and satisfaction form**: prepared by the user (reported 2026-12-21). Claude drafts from 2026-12-18 as Claude Docs: manual https://claude.ai/artifact/5BaeyJLRwcE7wgRmLrJknQ, script https://claude.ai/artifact/QYyvrD2Ekb5HwSoj8SMKo8, survey https://claude.ai/artifact/EdRVaTpGXkL2Ms5xJhLFif.
-- [ ] **2026-12-22: upload the satisfaction form to Google Forms** (user). The same form for both groups so they can be compared.
+- [x] **Satisfaction form in Google Forms**: built with `references/encuesta-google-forms.gs`; the user closed it on 2026-12-21. The same form for both groups so they can be compared.
 - [ ] **After the feedback of the second demo: take the demo down** from Laravel Cloud, database and files included.
 - [x] **Real companies** (2026-12-18): `CompanySeeder` now seeds the 13 client companies of `references/empresas_clientes.xlsx` (name, RUC, CIIU, address) with random staff (D-044). `UsersSeeder` adds the 3 real professionals (`@segsasas.test`) with the medical role in their companies and fixed random passwords written in the seeder. Local DB not reseeded yet (needs `migrate:fresh --seed`, ask first). `references/empresas_clientes.xlsx` holds ID cards and phones: do not commit it.
 
@@ -38,7 +38,7 @@ The user walked the live site again on 2026-12-21: no problems. Not before the d
 
 User, 2026-12-21: development goes on whatever the demos say. Order proposed by Claude the same day, approved by the user; demo corrections go first between 24 and 29 Dec. Details per item in `BACKLOG.md`.
 
-1. **Documents, by 2027-01-10** (D-042 option C, D-046): `company_id` and UUID on `documents`, one folder per company, files named by hash, encrypted; move the existing files; drop `visibleIn`. Clears the `sha256` leftovers in the debt list.
+1. **Documents, by 2027-01-10** (D-042 option C, D-046, D-047): own bucket apart from the app, `company_id` and UUID on `documents`, one folder per company, files named by hash, encrypted; move the existing files; drop `visibleIn`. Clears the `sha256` leftovers in the debt list.
 2. **Small debt that FEMO needs**: diagnosis description taken from the catalog on the server; `FemoCatalog` and the blood type / laterality lists sent from the backend; errors next to each field.
 3. **FEMO complete**: evaluation type (pre-employment, periodic, return, exit), states draft / signed / voided, physician signature that makes it immutable, addendum instead of editing, numbered certificate, preload from the last evaluation. Then AUDIT and Fagerström screenings.
 4. **Accidents and indicators**: full accident record (injuries, lost days), corrective actions with owner and deadline (5.a.3), optional due date on case boards (7.d.1, 9.h.1, 10.a.1), where hours worked are stored, IESS frequency and severity indexes with the formula shown.
@@ -58,6 +58,8 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 **The user**
 - Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
 - Specific instructions for the Annual Occupational Health Plan (D-018).
+- How to encrypt documents (D-046), left pending by the user on 2026-12-21: Claude recommends app encryption with its own key (`DOCUMENTS_KEY`, not `APP_KEY`), every document, key version per document, downloads only through the app; and who keeps the key backup (user or boss).
+- `APP_DEBUG=false` on the live site and a database backup before the 30 Dec demo.
 - PPE migration, which also settles PPE per type or per worker (D-025).
 - Detailed instructions to hide the security activities from the physician.
 - Who sees the risk matrices: today monitor all, manager read-only, physician nothing.
@@ -74,6 +76,7 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 - [ ] Clinical data separation enforced by the server (D-007).
 - [ ] Remove the bypass of `EcuadorianIdCard` (at the official launch, D-041).
 - [ ] Remove or skip `AuditLogSeeder`.
+- [ ] **Document files in our own bucket**, apart from the app (D-047): the server disk is wiped on redeploy.
 - [ ] **Move `fakerphp/faker` back to `require-dev`** (user, 2026-12-18, D-045): it was moved to `require` only so the demo seeders run on Laravel Cloud.
 - [ ] Migrate documents with the old key `femo_document`.
 - [ ] Medical and legal review.

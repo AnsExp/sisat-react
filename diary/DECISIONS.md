@@ -334,4 +334,15 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** document files are encrypted at rest. Settled together with the rest of the final structure (D-042 option C: UUID per document, one folder per company, file named by hash without extension).
 - **Why:** security (user). Naming files by hash only hides them; it does not protect the content.
 - **When:** after the first or second demo, by 2027-01-10 at the latest (user).
+- **2026-12-21 (user):** confirmed that files will be encrypted; the user does not know how yet and asked Claude. Claude proposed encrypting in the app with a key of its own, apart from `APP_KEY` (see the journal of that day). Waiting for the user's choice.
 - **Open:** whether the storage provider's encryption is enough or the content is encrypted in the app (Laravel `Crypt`, no dependency; key backed up apart from the bucket); which documents (all or medical only); what the LOPDP requires.
+
+## D-047 | 2026-12-21 | Production files live in our own bucket, apart from the app
+- **Status:** active, not implemented: part of the final document storage (D-042, D-046)
+- **Area:** documents, deploy
+- **Decided by:** user
+- **What:** in production, document files go to a bucket of our own, kept well apart from the application, never to the app server's disk.
+- **Why:** confirmed by the user on Laravel Cloud: a redeploy wipes the `local` disk while the database stays, so `documents` rows point to files that no longer exist. Files are evidence (`CLAUDE.md`), so losing them is not acceptable.
+- **For the demo:** left as it is (user): losing files there does no harm.
+- **Open:** provider and region (where the health data may be stored, LOPDP), who owns the account, backups and versioning of the bucket.
+- **2026-12-21 (user):** the bucket is already bought; it is connected after the demos.

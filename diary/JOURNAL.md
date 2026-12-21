@@ -8,6 +8,9 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 - User reports (said today, done in another session): the trial deploy on Laravel Cloud worked on Friday 2026-12-18, users were created and the site has its own domain. Everything ready for the 23 Dec demo. User prepared the speech, the user manual and the satisfaction form; uploading the form to Google Forms is left for Tuesday 2026-12-22 (nothing to test). Not confirmed: whether the files disk survives a redeploy, how the ID card bypass was handled, seeder passwords, `APP_DEBUG`, database backup. Later the user walked the live site again: no problems.
 - User proposed per-company folders and UUID download links (D-042 option C) and decided files will be encrypted (D-046), by 2027-01-10. User: development continues whatever the demos say; Claude wrote a development plan in the agenda; the user approved the order. Tomorrow: build the Google Form together.
+- User confirmed that a redeploy on Laravel Cloud wipes the files while the database keeps their records. Fine for the demo; production files go to our own bucket apart from the app (D-047). The Google Form is moved up to today.
+- Wrote `references/encuesta-google-forms.gs` (Apps Script) that builds the satisfaction form from the user's survey, with a linked responses sheet. Adapted to Forms: module ratings as two grids (utility, ease), discrepancies as up to 3 branching pages, E1 moved before them, F7 "No" gets a follow-up text field. Only the syntax was checked; the user runs it. User closed the satisfaction form task the same day.
+- User: an invalid ID card is rejected on the live site, which is acceptable for the demo; seeder passwords stay as they are (it is a trial); the bucket is bought and gets connected after the demos. Claude explained the ways to encrypt (provider vs app) and recommended app encryption with its own key, every document, key backed up apart from the bucket and the app.
 
 ## 2026-12-18
 
