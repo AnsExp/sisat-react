@@ -4,6 +4,11 @@ What was done, what the user said and what I noticed, newest day first. Read it 
 
 Keep entries to two or three lines. Say whose opinion it is. No health data, passwords or personal data. Entries before 2026-12-18 were moved as they were from `TODO.md`, so they may mention things that changed later.
 
+## 2026-12-21
+
+- User reports (said today, done in another session): the trial deploy on Laravel Cloud worked on Friday 2026-12-18, users were created and the site has its own domain. Everything ready for the 23 Dec demo. User prepared the speech, the user manual and the satisfaction form; uploading the form to Google Forms is left for Tuesday 2026-12-22 (nothing to test). Not confirmed: whether the files disk survives a redeploy, how the ID card bypass was handled, seeder passwords, `APP_DEBUG`, database backup. Later the user walked the live site again: no problems.
+- User proposed per-company folders and UUID download links (D-042 option C) and decided files will be encrypted (D-046), by 2027-01-10. User: development continues whatever the demos say; Claude wrote a development plan in the agenda; the user approved the order. Tomorrow: build the Google Form together.
+
 ## 2026-12-18
 
 - Real client companies and professionals in the seeders (D-044); `CompanySeederTest`, professional cases in `UsersSeederTest`. Suite 575/575.

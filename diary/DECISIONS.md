@@ -296,6 +296,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
   - B (the user's idea, adjusted): a `files` table (path, unique hash), with `documents` as the relation (company, entity, name, key, date, snapshot).
 - **Agreed while reasoning:** same hash means same file, so sharing one copy between companies leaks nothing (user). The company cannot be a single field next to the hash, because two companies may upload the same file; it goes in the relation.
 - **Take care of:** SISAT formats have no company and must be told apart explicitly; `AbsenceRequest` rejects a file that exists in any company, which goes against sharing.
+- **2026-12-21, option C (user's idea, "only a possible solution"):** drop `visibleIn`; each document gets a UUID used in the download link; files are stored in one folder per company; a download is allowed only if the file is in the current company's folder. Claude's opinion: yes to the UUID and the per-company folder (they make exporting and deleting a client's data at contract end easy, and copies are no longer shared between companies); but authorize with a `company_id` column on `documents` (option A) instead of checking the path, and let the folder follow from that column. The medical-key filter stays, and SISAT formats still need their own folder and rule. Still for after the demos.
 
 ## D-043 | 2026-12-18 | Import all ICD-10 codes for diagnoses before the demo
 - **Status:** active
@@ -325,3 +326,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Undo:** move `fakerphp/faker` back to `require-dev` when going to production (user's reminder).
 - **Note:** `composer require` runs `boost:update`, which rewrote `CLAUDE.md`; it was reverted and the move was made by hand with `composer update fakerphp/faker --no-scripts`.
 
+
+## D-046 | 2026-12-21 | Document files will be encrypted
+- **Status:** active, not implemented: part of defining the final document storage (D-042)
+- **Area:** documents, security
+- **Decided by:** user
+- **What:** document files are encrypted at rest. Settled together with the rest of the final structure (D-042 option C: UUID per document, one folder per company, file named by hash without extension).
+- **Why:** security (user). Naming files by hash only hides them; it does not protect the content.
+- **When:** after the first or second demo, by 2027-01-10 at the latest (user).
+- **Open:** whether the storage provider's encryption is enough or the content is encrypted in the app (Laravel `Crypt`, no dependency; key backed up apart from the bucket); which documents (all or medical only); what the LOPDP requires.
