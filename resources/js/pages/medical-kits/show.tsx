@@ -51,6 +51,7 @@ export default function Show({ kit, movements }: ShowProps) {
 
     setLayoutProps({
         breadcrumbs: [
+            { title: 'Dispensario', href: medicalKitsIndex() },
             { title: 'Botiquín', href: medicalKitsIndex() },
             { title: name, href: show(kit.id) },
         ],

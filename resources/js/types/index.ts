@@ -20,3 +20,4 @@ export type * from './absence';
 export type * from './risk-matrix';
 export type * from './holiday';
 export type * from './medical-kit';
+export type * from './dispensary-care';

@@ -2,6 +2,7 @@ import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import { PackagePlus, Pencil, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DataPagination from '@/components/data-pagination';
+import DispensaryTabs from '@/components/dispensary/dispensary-tabs';
 import Heading from '@/components/heading';
 import MedicalKitFormDialog from '@/components/medical-kits/medical-kit-form-dialog';
 import MovementDialog from '@/components/medical-kits/movement-dialog';
@@ -45,7 +46,10 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
     const hasFilters = filters.search !== null || filters.low_stock;
 
     setLayoutProps({
-        breadcrumbs: [{ title: 'Botiquín', href: medicalKitsIndex() }],
+        breadcrumbs: [
+            { title: 'Dispensario', href: medicalKitsIndex() },
+            { title: 'Botiquín', href: medicalKitsIndex() },
+        ],
     });
 
     const applyFilters = (next: MedicalKitFilters) =>
@@ -84,7 +88,7 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <Heading
-                        title="Botiquín"
+                        title="Dispensario"
                         description="Medicamentos de la empresa, su stock y su kardex."
                     />
                     {can('store.medical-kits') && (
@@ -94,6 +98,8 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
                         </Button>
                     )}
                 </div>
+
+                <DispensaryTabs />
 
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-full sm:w-64">

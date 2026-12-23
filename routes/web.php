@@ -6,6 +6,7 @@ use App\Http\Controllers\CieController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CurrentCompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DispensaryCareController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EPPController;
@@ -35,7 +36,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
     Route::get('/quick-search', QuickSearchController::class)->name('quick-search')->middleware('permission:read.employees|read.sisat');
-    Route::get('/cies', CieController::class)->name('cies.search')->middleware('permission:store.femo|store.absences|update.absences');
+    Route::get('/cies', CieController::class)->name('cies.search')->middleware('permission:store.femo|store.absences|update.absences|store.dispensary-cares|update.dispensary-cares');
     Route::get('/epp', EPPController::class)->name('epp.activity')->middleware('permission:read.sisat');
     Route::get('/training', [TrainingController::class, 'index'])->name('training.activity')->middleware('permission:read.sisat');
 
@@ -153,6 +154,15 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store')->middleware('permission:store.absences');
         Route::put('/{employee:key}/{absence}', [AbsenceController::class, 'update'])->name('absences.update')->middleware('permission:update.absences');
         Route::delete('/{employee:key}/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy')->middleware('permission:destroy.absences');
+
+    });
+
+    Route::prefix('/dispensary')->group(function () {
+
+        Route::get('/', [DispensaryCareController::class, 'index'])->name('dispensary.index')->middleware('permission:read.dispensary-cares');
+        Route::post('/{employee:key}', [DispensaryCareController::class, 'store'])->name('dispensary.store')->middleware('permission:store.dispensary-cares');
+        Route::put('/{dispensaryCare}', [DispensaryCareController::class, 'update'])->name('dispensary.update')->middleware('permission:update.dispensary-cares');
+        Route::delete('/{dispensaryCare}', [DispensaryCareController::class, 'destroy'])->name('dispensary.destroy')->middleware('permission:destroy.dispensary-cares');
 
     });
 

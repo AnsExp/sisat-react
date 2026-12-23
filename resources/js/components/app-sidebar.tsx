@@ -14,9 +14,10 @@ import {
     ChartArea,
     CalendarDays,
     ScrollText,
-    BriefcaseMedical,
+    Stethoscope,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { dispensaryViews } from '@/components/dispensary/dispensary-tabs';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -39,6 +40,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useCan } from '@/hooks/use-can';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { dashboard } from '@/routes';
 import currentCompanyRoutes from '@/routes/current-company';
 import type { NavItem } from '@/types';
@@ -55,7 +57,13 @@ import employees from '@/routes/employees';
 import riskMatrices from '@/routes/risk-matrices';
 import auditLogs from '@/routes/audit-logs';
 import holidays from '@/routes/holidays';
-import medicalKits from '@/routes/medical-kits';
+
+/** One entry for all the views of the panel; see AppSidebar. */
+const dispensaryNavItem: NavItem = {
+    title: 'Dispensario',
+    href: dispensaryViews[0].href,
+    icon: Stethoscope,
+};
 
 const mainNavItems: NavItem[] = [
     {
@@ -82,12 +90,7 @@ const mainNavItems: NavItem[] = [
         icon: CalendarX,
         permission: 'read.absences',
     },
-    {
-        title: 'Botiquín',
-        href: medicalKits.index(),
-        icon: BriefcaseMedical,
-        permission: 'read.medical-kits',
-    },
+    dispensaryNavItem,
     {
         title: 'Grupos Vulnerables',
         href: vulnerabilityGroups.index(),
@@ -156,9 +159,26 @@ export function AppSidebar() {
     const visibleFooterNavItems = footerNavItems.filter(
         (item) => !item.permission || can(item.permission),
     );
-    const visibleMainNavItems = mainNavItems.filter(
-        (item) => !item.permission || can(item.permission),
-    );
+    const { isCurrentOrParentUrl } = useCurrentUrl();
+    // The entry of the dispensary opens the first view the user can see.
+    const allowedViews = dispensaryViews.filter((view) => can(view.permission));
+    const visibleMainNavItems = mainNavItems.flatMap((item) => {
+        if (item !== dispensaryNavItem) {
+            return !item.permission || can(item.permission) ? [item] : [];
+        }
+
+        return allowedViews.length === 0
+            ? []
+            : [
+                  {
+                      ...item,
+                      href: allowedViews[0].href,
+                      isActive: allowedViews.some((view) =>
+                          isCurrentOrParentUrl(view.href),
+                      ),
+                  },
+              ];
+    });
     const [switching, setSwitching] = useState(false);
 
     const switchCompany = (slug: string) => {

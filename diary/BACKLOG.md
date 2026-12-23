@@ -71,7 +71,7 @@ Extends the **FEMO** block under "Started modules".
 - [ ] Evaluation states: draft, signed, voided. Each marked "Confidential".
 
 ### Dispensary (07:05–07:59)
-- [ ] **Morbidity care**: worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
+- [ ] **Morbidity care** (CRUD done 2026-12-23; missing: medicines handed out, treatment, work-relatedness, the visits in the employee timeline): worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
 - [ ] **Medication handed out from the kit** automatically **decrements stock** (quantity, dose, frequency).
 - [ ] **Sick leave automatically becomes an absence.**
 - [ ] **Medicine kit**: inventory with batches, expiry, low-stock and near-expiry alerts. Partial 2026-12-23 (D-050): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Missing: batches, expiry, and the discharge from a visit.

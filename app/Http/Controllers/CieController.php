@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Search of the ICD-10 (CIE-10) catalog, for the diagnosis fields of the
- * FEMO evaluation and the absences.
+ * FEMO evaluation, the absences and the dispensary.
  */
 class CieController extends Controller
 {

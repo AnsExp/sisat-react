@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\DispensaryCareDisposition;
+use App\Enums\DispensaryCareType;
+use App\Http\Requests\DispensaryCareFiltersRequest;
+use App\Http\Requests\DispensaryCareRequest;
+use App\Http\Resources\DispensaryCareResource;
+use App\Http\Resources\EmployeeResource;
+use App\Http\Services\DispensaryCareService;
+use App\Models\Company;
+use App\Models\DispensaryCare;
+use App\Models\Employee;
+use App\Support\CurrentCompany;
+use BackedEnum;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\OptionalProp;
+use Inertia\Response;
+
+/**
+ * Cares given in the dispensary to the employees of the current company.
+ */
+class DispensaryCareController extends Controller
+{
+    /**
+     * Most employees offered by the search of the register form.
+     */
+    private const EMPLOYEE_OPTIONS_LIMIT = 20;
+
+    public function __construct(private DispensaryCareService $service) {}
+
+    /**
+     * Cares of the company, the latest first, with the filters applied.
+     */
+    public function index(DispensaryCareFiltersRequest $request): Response
+    {
+        $company = CurrentCompany::get($request);
+        $filters = $request->filters();
+
+        return Inertia::render('dispensary/index', [
+            'filters' => $filters,
+            'types' => $this->options(DispensaryCareType::cases()),
+            'dispositions' => $this->options(DispensaryCareDisposition::cases()),
+            'employeeOptions' => $this->employeeOptions($request, $company),
+            'cares' => DispensaryCareResource::collection(
+                DispensaryCare::query()
+                    ->whereHas('employee', fn (Builder $query) => $query
+                        ->where('company_id', $company->id)
+                        ->search($filters['search']))
+                    ->when($filters['type'], fn (Builder $query, string $type) => $query->where('type', $type))
+                    ->when($filters['from'], fn (Builder $query, string $from) => $query->whereDate('date', '>=', $from))
+                    ->when($filters['to'], fn (Builder $query, string $to) => $query->whereDate('date', '<=', $to))
+                    ->with(['employee.workspace', 'employee.position', 'cie', 'vitalSigns'])
+                    ->orderByDesc('date')
+                    ->orderByDesc('id')
+                    ->paginate(config('app.page_limit'))
+                    ->withQueryString()
+            ),
+        ]);
+    }
+
+    public function store(DispensaryCareRequest $request, Employee $employee): RedirectResponse
+    {
+        $this->ensureCurrentCompany($request, $employee);
+        $this->service->store($employee, $request->careAttributes(), $request->vitalSigns());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención registrada.']);
+
+        return back();
+    }
+
+    public function update(DispensaryCareRequest $request, DispensaryCare $dispensaryCare): RedirectResponse
+    {
+        $this->ensureCurrentCompany($request, $dispensaryCare->employee);
+        $this->service->update($dispensaryCare, $request->careAttributes(), $request->vitalSigns());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención actualizada.']);
+
+        return back();
+    }
+
+    public function destroy(Request $request, DispensaryCare $dispensaryCare): RedirectResponse
+    {
+        $this->ensureCurrentCompany($request, $dispensaryCare->employee);
+        $this->service->destroy($dispensaryCare);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención eliminada.']);
+
+        return back();
+    }
+
+    /**
+     * @param  list<DispensaryCareType|DispensaryCareDisposition>  $cases
+     * @return list<array{value: string, label: string}>
+     */
+    private function options(array $cases): array
+    {
+        return array_map(fn (BackedEnum $case) => ['value' => $case->value, 'label' => $case->label()], $cases);
+    }
+
+    /**
+     * Working employees of the company matching the `employee` query, for the
+     * register form; only sent when the form asks for them.
+     */
+    private function employeeOptions(Request $request, Company $company): OptionalProp
+    {
+        return Inertia::optional(function () use ($request, $company) {
+            $term = $request->string('employee')->trim()->value();
+
+            return $term === '' ? [] : EmployeeResource::collection(
+                $company->employees()
+                    ->working()
+                    ->search($term)
+                    ->with(['workspace', 'position'])
+                    ->orderBy('first_name')
+                    ->orderBy('last_name')
+                    ->limit(self::EMPLOYEE_OPTIONS_LIMIT)
+                    ->get()
+            )->resolve();
+        });
+    }
+
+    /**
+     * The employees of other companies, and their cares, are not found.
+     */
+    private function ensureCurrentCompany(Request $request, Employee $employee): void
+    {
+        abort_unless($employee->company_id === CurrentCompany::get($request)?->id, 404);
+    }
+}

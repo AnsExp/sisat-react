@@ -71,6 +71,12 @@ return [
     'update.absences',
     'destroy.absences',
 
+    // Dispensario: atenciones médicas, con diagnóstico (datos de salud).
+    'read.dispensary-cares',
+    'store.dispensary-cares',
+    'update.dispensary-cares',
+    'destroy.dispensary-cares',
+
     // Botiquín: medicamentos, su stock y su kardex. update también registra
     // los movimientos (ingresos, salidas y ajustes).
     'read.medical-kits',

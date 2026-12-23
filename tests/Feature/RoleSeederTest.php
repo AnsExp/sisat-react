@@ -51,7 +51,7 @@ test('every role gets exactly its permissions, all of them from the dictionary',
 })->with(CompanyRole::cases());
 
 test('the confidential sisat and the medical data are only for the medical role', function () {
-    $medicalOnly = ['read.sisat-confidential', 'read.femo', 'store.femo', 'read.medical-documents', 'read.employee-vulnerabilities', 'update.employee-vulnerabilities'];
+    $medicalOnly = ['read.sisat-confidential', 'read.femo', 'store.femo', 'read.medical-documents', 'read.employee-vulnerabilities', 'update.employee-vulnerabilities', 'read.dispensary-cares', 'store.dispensary-cares', 'update.dispensary-cares', 'destroy.dispensary-cares'];
 
     foreach ($medicalOnly as $permission) {
         expect(CompanyRole::MEDICAL->permissions())->toContain($permission)
