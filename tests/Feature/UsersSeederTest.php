@@ -76,3 +76,28 @@ test('the real professionals get the medical role in their companies and the pas
     $this->post(route('login.store'), ['email' => 'galo.coronel@segsasas.test', 'password' => UsersSeeder::PROFESSIONALS['galo.coronel@segsasas.test']['password']])
         ->assertRedirect(route('dashboard'));
 });
+
+test('the guests of the first demo get only the medical role in Yilport and can sign in', function (string $email) {
+    seedStaffCompanies(1);
+    $yilport = Company::forceCreate(['name' => 'YILPORT', 'slug' => 'yilport', 'ruc' => '0992982047001', 'ciiu_id' => CIIU::sole()->id]);
+
+    $this->seed([RoleSeeder::class, UsersSeeder::class]);
+
+    $guest = User::where('email', $email)->sole();
+
+    expect($guest->isMedical($yilport))->toBeTrue()
+        ->and($guest->isManager($yilport))->toBeFalse()
+        ->and($guest->isMonitor($yilport))->toBeFalse()
+        ->and($guest->isMedical(Company::where('slug', 'empresa-1')->sole()))->toBeFalse();
+
+    $this->post(route('login.store'), ['email' => $email, 'password' => UsersSeeder::PROFESSIONALS[$email]['password']])
+        ->assertRedirect(route('dashboard'));
+
+    $this->assertAuthenticatedAs($guest);
+})->with([
+    'jorge.ullauri@segsasas.test',
+    'joel.chuva@segsasas.test',
+    'aldo.ramon@segsasas.test',
+    'fabricio.gomez@segsasas.test',
+    'kelvin.intriago@segsasas.test',
+]);

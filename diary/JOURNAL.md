@@ -4,6 +4,11 @@ What was done, what the user said and what I noticed, newest day first. Read it 
 
 Keep entries to two or three lines. Say whose opinion it is. No health data, passwords or personal data. Entries before 2026-12-18 were moved as they were from `TODO.md`, so they may mention things that changed later.
 
+## 2026-12-23
+
+- Day of the first demo (14:00). The user reports that `APP_DEBUG`, the database backup and the material were checked. The boss invited five more professionals at the last minute: Claude added them to `UsersSeeder::PROFESSIONALS` with the medical role in Yilport, with tests.
+- User decided to redeploy and seed from zero before the demo, knowing the uploaded files are lost. Claude had recommended creating them from the Users page, without a redeploy.
+
 ## 2026-12-21
 
 - User reports (said today, done in another session): the trial deploy on Laravel Cloud worked on Friday 2026-12-18, users were created and the site has its own domain. Everything ready for the 23 Dec demo. User prepared the speech, the user manual and the satisfaction form; uploading the form to Google Forms is left for Tuesday 2026-12-22 (nothing to test). Not confirmed: whether the files disk survives a redeploy, how the ID card bypass was handled, seeder passwords, `APP_DEBUG`, database backup. Later the user walked the live site again: no problems.

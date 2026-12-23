@@ -2,7 +2,7 @@
 
 What matters now. Read in full at the start of every session, so keep it short: details go to `BACKLOG.md`, reasons to `DECISIONS.md`, history to `JOURNAL.md`.
 
-Updated: 2026-12-21
+Updated: 2026-12-23
 
 ## Dates
 
@@ -27,8 +27,8 @@ The user walked the live site again on 2026-12-21: no problems. Not before the d
   - [x] Files: confirmed by the user (2026-12-21): a redeploy wipes the `local` disk and the database keeps pointing to the lost files. No problem for the demo (do not redeploy between creating evidence and showing it); production needs our own separate bucket (D-047).
   - [x] ID cards: checked by the user on the live site (2026-12-21): an invalid ID card is rejected by the form; acceptable for the demo.
   - [x] `UsersSeeder` passwords: kept as they are for the demo (user, 2026-12-21: it is a trial, and real users will have other emails).
-  - [ ] `APP_DEBUG=false` on the live site: not answered yet.
-  - [ ] Back up the database so it can be restored before the 30 Dec demo.
+  - [x] `APP_DEBUG=false` on the live site: checked by the user (2026-12-23).
+  - [x] Database backup: checked by the user (2026-12-23). It predates the five guests added that day: back up again after the new seed.
 - [x] **Speech, user manual and satisfaction form**: prepared by the user (reported 2026-12-21). Claude drafts from 2026-12-18 as Claude Docs: manual https://claude.ai/artifact/5BaeyJLRwcE7wgRmLrJknQ, script https://claude.ai/artifact/QYyvrD2Ekb5HwSoj8SMKo8, survey https://claude.ai/artifact/EdRVaTpGXkL2Ms5xJhLFif.
 - [x] **Satisfaction form in Google Forms**: built with `references/encuesta-google-forms.gs`; the user closed it on 2026-12-21. The same form for both groups so they can be compared.
 - [ ] **After the feedback of the second demo: take the demo down** from Laravel Cloud, database and files included.
@@ -59,7 +59,6 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 - Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
 - Specific instructions for the Annual Occupational Health Plan (D-018).
 - How to encrypt documents (D-046), left pending by the user on 2026-12-21: Claude recommends app encryption with its own key (`DOCUMENTS_KEY`, not `APP_KEY`), every document, key version per document, downloads only through the app; and who keeps the key backup (user or boss).
-- `APP_DEBUG=false` on the live site and a database backup before the 30 Dec demo.
 - PPE migration, which also settles PPE per type or per worker (D-025).
 - Detailed instructions to hide the security activities from the physician.
 - Who sees the risk matrices: today monitor all, manager read-only, physician nothing.

@@ -62,6 +62,11 @@ class UsersSeeder extends Seeder
         'carmen.rodriguez@segsasas.test' => ['name' => 'Carmen Mercedes Rodríguez Robalino', 'password' => 'ftKXyIhb3xdK', 'companies' => ['0992513357001']],
         'galo.coronel@segsasas.test' => ['name' => 'Galo Enrique Coronel Calle', 'password' => '9ZIKSMsxfeQq', 'companies' => ['0990389225001', '0990271712001', '0992513357001']],
         'anggie.barreto@segsasas.test' => ['name' => 'Anggie Andreina Barreto Morales', 'password' => 'GwxUlV3gWkn7', 'companies' => ['0992638125001']],
+        'jorge.ullauri@segsasas.test' => ['name' => 'Jorge Eduardo Ullauri Sanchez', 'password' => 'LmrCUCK4Pwht', 'companies' => ['0992982047001']],
+        'joel.chuva@segsasas.test' => ['name' => 'Joel David Chuva Sagbay', 'password' => 'ErtkVxuLFEcQ', 'companies' => ['0992982047001']],
+        'aldo.ramon@segsasas.test' => ['name' => 'Aldo Javier Ramon Caraguay', 'password' => 'tgiKwjZH497q', 'companies' => ['0992982047001']],
+        'fabricio.gomez@segsasas.test' => ['name' => 'Fabricio Rafael Gomez Alvarado', 'password' => 'a8iVpVAsLjdC', 'companies' => ['0992982047001']],
+        'kelvin.intriago@segsasas.test' => ['name' => 'Kelvin Dario Intriago Moreira', 'password' => 'yvxszGvhBR28', 'companies' => ['0992982047001']],
     ];
 
     public function run(): void
