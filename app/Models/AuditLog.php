@@ -39,6 +39,8 @@ class AuditLog extends Model
         'employee_vulnerabilities' => 'Vulnerabilidades del empleado',
         'hazards' => 'Peligros',
         'holidays' => 'Días festivos',
+        'medical_kits' => 'Botiquín',
+        'medical_kit_movements' => 'Movimientos del botiquín',
         'positions' => 'Puestos',
         'risk_matrices' => 'Matrices de riesgo',
         'sisat_activities' => 'Actividades SISAT',

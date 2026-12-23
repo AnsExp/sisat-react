@@ -8,6 +8,11 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 - Day of the first demo (14:00). The user reports that `APP_DEBUG`, the database backup and the material were checked. The boss invited five more professionals at the last minute: Claude added them to `UsersSeeder::PROFESSIONALS` with the medical role in Yilport, with tests.
 - User decided to redeploy and seed from zero before the demo, knowing the uploaded files are lost. Claude had recommended creating them from the Users page, without a redeploy.
+- User: the first demo was a complete success. It brought new requirements for the second one (30 Dec).
+- New requirement for 30 Dec: dispensary module. A professional works at a high-risk company and sees a hurt or ill employee every day; those visits must be recorded. That professional and the user also saw the need to record the medicines of the storeroom; how is still open. User asked to define it first, not to build it. Claude proposed visits + medicines with batches and a movement ledger; nothing decided yet. Later the same day the user added: a dashboard to follow the morbidity of the employees, exportable as a report.
+- User: the morbidity report is a printed sheet for the manager, FEMO diagnoses do not count (D-049), and the manager becomes read-only (D-048).
+- User: security comes later, what is urgent is an MVP for the 30th; so D-048 is not applied yet. User designed `MedicalKit` and `MedicalKitMovement`; Claude completed them and built the module (D-050): `/medical-kits` list and kardex, `MedicalKitService`, permissions `*.medical-kits` (medical all, manager read), `MedicalKitSeeder`, tests. Suite 597/597, local DB seeded. Not looked at in a browser.
+- Tests run in parallel: `php artisan test --parallel --processes=4`, 1 min 40 s.
 
 ## 2026-12-21
 

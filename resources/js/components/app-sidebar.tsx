@@ -14,6 +14,7 @@ import {
     ChartArea,
     CalendarDays,
     ScrollText,
+    BriefcaseMedical,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -54,6 +55,7 @@ import employees from '@/routes/employees';
 import riskMatrices from '@/routes/risk-matrices';
 import auditLogs from '@/routes/audit-logs';
 import holidays from '@/routes/holidays';
+import medicalKits from '@/routes/medical-kits';
 
 const mainNavItems: NavItem[] = [
     {
@@ -79,6 +81,12 @@ const mainNavItems: NavItem[] = [
         href: absences.index(),
         icon: CalendarX,
         permission: 'read.absences',
+    },
+    {
+        title: 'Botiquín',
+        href: medicalKits.index(),
+        icon: BriefcaseMedical,
+        permission: 'read.medical-kits',
     },
     {
         title: 'Grupos Vulnerables',

@@ -85,6 +85,11 @@ class Company extends Model
         return $this->hasMany(Training::class);
     }
 
+    public function medicalKits()
+    {
+        return $this->hasMany(MedicalKit::class);
+    }
+
     public function auditLogs()
     {
         return $this->hasMany(AuditLog::class);

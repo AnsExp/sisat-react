@@ -12,6 +12,7 @@ use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\InfoController;
+use App\Http\Controllers\MedicalKitController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\QuickSearchController;
 use App\Http\Controllers\RiskMatrixController;
@@ -152,6 +153,16 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::post('/{employee:key}', [AbsenceController::class, 'store'])->name('absences.store')->middleware('permission:store.absences');
         Route::put('/{employee:key}/{absence}', [AbsenceController::class, 'update'])->name('absences.update')->middleware('permission:update.absences');
         Route::delete('/{employee:key}/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy')->middleware('permission:destroy.absences');
+
+    });
+
+    Route::prefix('/medical-kits')->group(function () {
+
+        Route::get('/', [MedicalKitController::class, 'index'])->name('medical-kits.index')->middleware('permission:read.medical-kits');
+        Route::post('/', [MedicalKitController::class, 'store'])->name('medical-kits.store')->middleware('permission:store.medical-kits');
+        Route::get('/{medicalKit}', [MedicalKitController::class, 'show'])->name('medical-kits.show')->middleware('permission:read.medical-kits');
+        Route::put('/{medicalKit}', [MedicalKitController::class, 'update'])->name('medical-kits.update')->middleware('permission:update.medical-kits');
+        Route::post('/{medicalKit}/movements', [MedicalKitController::class, 'storeMovement'])->name('medical-kits.movements.store')->middleware('permission:update.medical-kits');
 
     });
 

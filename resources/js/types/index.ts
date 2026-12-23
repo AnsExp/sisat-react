@@ -19,3 +19,4 @@ export type * from './vulnerability-dashboard';
 export type * from './absence';
 export type * from './risk-matrix';
 export type * from './holiday';
+export type * from './medical-kit';

@@ -9,16 +9,17 @@ Updated: 2026-12-23
 - **2026-12-19 and 20** — weekend: trial upload to Laravel Cloud.
 - **2026-12-21** — last day to upload the demo to Laravel Cloud and check it.
 - **2026-12-22** — freeze: no new features before the demo.
-- **2026-12-23** — first demo, to a group of professionals: collect feedback.
+- **2026-12-23** — first demo, to a group of professionals: done, a complete success (user). New requirements came out of it for the second demo.
 - **2026-12-24 to 29** — correct what the first group pointed out. Christmas is in between: choose few and clear changes.
 - **2026-12-30** — second demo, to a different group, with those corrections: collect feedback again.
 - **After the first or second demo, by 2027-01-10 at the latest** — define the final document storage: UUID links, one folder per company, files named by hash, encrypted (D-042 option C, D-046).
 
-## Next session (2026-12-22, freeze day)
+## Next: second demo (30 Dec)
 
-1. Pick the first block of the development plan below, on its own branch, not deployed until the demos are over.
-
-The user walked the live site again on 2026-12-21: no problems. Not before the demo: new features.
+1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. Being defined with the user, nothing decided yet; do not build before that. See "Dispensary" in `BACKLOG.md`, D-049.
+   - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
+   - Medicines: done 2026-12-23 (D-050). Next: visits, then the morbidity dashboard and its printed sheet. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
+2. The development plan below waits until those are done.
 
 ## Now (before 23 Dec)
 

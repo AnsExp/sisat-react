@@ -71,6 +71,12 @@ return [
     'update.absences',
     'destroy.absences',
 
+    // Botiquín: medicamentos, su stock y su kardex. update también registra
+    // los movimientos (ingresos, salidas y ajustes).
+    'read.medical-kits',
+    'store.medical-kits',
+    'update.medical-kits',
+
     // Matriz de riesgos (método general del INSHT), por versiones.
     'read.risk-matrices',
     'store.risk-matrices',

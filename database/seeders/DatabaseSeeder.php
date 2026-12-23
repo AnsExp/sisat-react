@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
             RiskMatrixSeeder::class,
             // After the companies: it calls their employees.
             TrainingSeeder::class,
+            // After the companies: the medications each one keeps.
+            MedicalKitSeeder::class,
             // After the roles and the companies: it gives roles in the companies.
             UsersSeeder::class,
             SisatSeeder::class,

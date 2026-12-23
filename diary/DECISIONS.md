@@ -346,3 +346,27 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **For the demo:** left as it is (user): losing files there does no harm.
 - **Open:** provider and region (where the health data may be stored, LOPDP), who owns the account, backups and versioning of the bucket.
 - **2026-12-21 (user):** the bucket is already bought; it is connected after the demos.
+
+## D-048 | 2026-12-23 | The manager role is read-only: sees everything, registers nothing
+- **Status:** active, not implemented
+- **Area:** permissions
+- **Decided by:** user (whether it comes from the boss: not recorded)
+- **Why:** not recorded
+- **What:** the manager cannot change anything of the company, only view it.
+- **Consequence:** company info, workspaces, positions, employees (create, edit, dismiss, import), holidays and deleting absences were granted only to the manager, so without a new owner only the super admin can do them. Changes the second half of D-031 (only the manager deletes absences).
+- **Open:** who takes over those tasks; whether "everything" includes health data (diagnoses, FEMO, dispensary visits). Claude recommends that it does not.
+
+## D-049 | 2026-12-23 | Morbidity comes only from the dispensary; its report is one printed sheet for the manager
+- **Status:** active, not implemented
+- **Area:** dispensary
+- **Decided by:** user
+- **Why:** the sheet is printed to be handed to the manager. Reason for leaving FEMO diagnoses out: not recorded.
+- **What:** FEMO diagnoses do not count as morbidity.
+
+## D-050 | 2026-12-23 | Medicines: one kit per medication and presentation, with its kardex
+- **Status:** active, implemented
+- **Area:** dispensary
+- **Decided by:** user (models, incomes, adjustments for counting mistakes, kardex)
+- **Why:** record the medicines of the storeroom, needed next to the visits.
+- **What Claude added to the user's models:** `company_id` (company isolation), `user_id`, `balance`, type `adjustment`, signed `quantity`; stock starts at 0; foreign key cascades instead of `nullOnDelete` on a required column. Movements are never edited or deleted.
+- **Left out:** batches and expiry dates (Claude had proposed them; the user's models do not have them).
