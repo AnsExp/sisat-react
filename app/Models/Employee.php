@@ -323,6 +323,16 @@ class Employee extends Model
         return $this->hasMany(Absence::class);
     }
 
+    public function dispensaryCares()
+    {
+        return $this->hasMany(DispensaryCare::class);
+    }
+
+    public function vitalSigns()
+    {
+        return $this->hasMany(VitalSign::class);
+    }
+
     public function display_name(bool $lastnamesFirst = false)
     {
         if ($lastnamesFirst) {

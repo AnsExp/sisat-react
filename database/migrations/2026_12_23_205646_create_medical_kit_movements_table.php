@@ -16,9 +16,7 @@ return new class extends Migration
             $table->foreignId('medical_kit_id')->constrained('medical_kits')->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('type');
-            // Signed: positive comes in, negative goes out.
             $table->integer('quantity');
-            // Stock left after the movement.
             $table->unsignedInteger('balance');
             $table->text('notes')->nullable(true);
             $table->timestamps();

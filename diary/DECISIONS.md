@@ -370,3 +370,10 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** record the medicines of the storeroom, needed next to the visits.
 - **What Claude added to the user's models:** `company_id` (company isolation), `user_id`, `balance`, type `adjustment`, signed `quantity`; stock starts at 0; foreign key cascades instead of `nullOnDelete` on a required column. Movements are never edited or deleted.
 - **Left out:** batches and expiry dates (Claude had proposed them; the user's models do not have them).
+
+## D-051 | 2026-12-23 | Dispensary cares do not store who attended
+- **Status:** active
+- **Area:** dispensary
+- **Decided by:** user
+- **Why:** it does not matter who attends, everything adds up to the company; to know who did it there is the audit module.
+- **Discarded:** a `user_id` in `dispensary_cares` (proposed by Claude).

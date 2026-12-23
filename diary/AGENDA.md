@@ -18,7 +18,7 @@ Updated: 2026-12-23
 
 1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. Being defined with the user, nothing decided yet; do not build before that. See "Dispensary" in `BACKLOG.md`, D-049.
    - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
-   - Medicines: done 2026-12-23 (D-050). Next: visits, then the morbidity dashboard and its printed sheet. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
+   - Medicines: done 2026-12-23 (D-050). Next: visits (models ready; waiting for the user to say which of these to add before migrating: link to the medicines handed out, treatment, optional vital signs, time of the visit), then the morbidity dashboard and its printed sheet. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
 2. The development plan below waits until those are done.
 
 ## Now (before 23 Dec)

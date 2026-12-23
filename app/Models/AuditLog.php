@@ -34,6 +34,7 @@ class AuditLog extends Model
         'companies' => 'Empresas',
         'company_metadata' => 'Datos de la empresa',
         'doctors' => 'Médicos',
+        'dispensary_cares' => 'Atenciones médicas',
         'documents' => 'Documentos',
         'employees' => 'Empleados',
         'employee_vulnerabilities' => 'Vulnerabilidades del empleado',
@@ -48,6 +49,7 @@ class AuditLog extends Model
         'sisat_results' => 'Resultados SISAT',
         'trainings' => 'Capacitaciones',
         'users' => 'Usuarios',
+        'vital_signs' => 'Signos vitales',
         'vulnerability_groups' => 'Grupos vulnerables',
         'workspaces' => 'Áreas de trabajo',
     ];
