@@ -263,8 +263,10 @@ Extends the **SISAT** block under "Started modules".
 - [ ] Search fields made by hand (diagnosis, CIUO, CIIU, employee, medications, quick search): one shared component. The catalog's one is `command`, which needs `cmdk`: ask the user.
 - [ ] Dates: about 40 native `type="date"` fields. The catalog's `calendar` needs `react-day-picker`: ask the user.
 - [ ] Plain `<button>` (about 25), and plain `<label>` and `<table>` in the FEMO form.
-- [ ] Fixed colors (`bg-green-600`, `text-amber-700`...) in about 25 files: theme colors for success, warning and danger.
+- [ ] Fixed colors (`bg-green-600`, `text-amber-700`...) in about 35 files: theme colors for success, warning and danger.
 - [ ] Repeated pieces: empty lists with `Empty`, the `StatTile` of four dashboards, the search box of the lists with `InputGroup`.
+- [ ] Charts do not follow the theme: their colors are written as hex (`accidents-chart`, `count-list`, `module-compliance-chart` and the bar charts) and their bar corners are a fixed 4. Use `--chart-1` to `--chart-5` and a shared radius.
+- [ ] The PDFs have their own colors: decide with the user whether they should follow the theme.
 - Left out: the test pages `welcome_1` to `welcome_6`.
 
 ### File system

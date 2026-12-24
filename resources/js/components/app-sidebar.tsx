@@ -215,10 +215,17 @@ export function AppSidebar() {
                         onValueChange={switchCompany}
                         disabled={switching || allowedCompanies.length < 2}
                     >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger
+                            title={currentCompany.name}
+                            className="w-full *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate"
+                        >
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        {/* Long names wrap instead of leaving the screen. */}
+                        <SelectContent
+                            align="start"
+                            className="max-w-[min(24rem,var(--radix-select-content-available-width))]"
+                        >
                             {allowedCompanies.map((company) => (
                                 <SelectItem
                                     key={company.id}

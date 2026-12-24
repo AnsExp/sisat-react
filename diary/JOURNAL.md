@@ -26,6 +26,9 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 - User wants every view built with shadcn, to restyle the system from one place (D-056). Claude tied all the radii to `--radius`, added nine components and moved the first pieces. The rest is in the backlog. The npm package `cn` is legitimate (shadcn's own), the new components import it.
 - Found while testing: `config/app.php` uses UTC, so from 19:00 in Ecuador the server's "today" is already tomorrow. Not changed; in the backlog.
 - Tests run in parallel: `php artisan test --parallel --processes=4`, 1 min 40 s. Never build at the same time: the build replaces the manifest and Inertia tests fail with "Unexpected Inertia asset version".
+- User found that long company names pushed the company selector off the screen. Every `Select` list is now limited to the space available; in the company one, long names wrap and the chosen one ends in an ellipsis.
+- Commit `8c49ce1` also carries changes by the user that its message does not mention: the new theme in `app.css` (blue primary, neutral grays, `--radius: 0`) and `module-card.tsx` without "Ver detalles".
+- That theme was the user's test, in case they are asked to change the look of the system. Claude restored the previous theme afterwards. Surfaces, buttons and corners followed; what did not is in the backlog (D-056).
 
 ## 2026-12-21
 
