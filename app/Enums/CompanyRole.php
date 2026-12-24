@@ -50,6 +50,7 @@ enum CompanyRole: string
                 'destroy.employees',
                 'import.employees',
                 'dashboard.employees',
+                'store.employee-documents',
                 'read.absences',
                 'store.absences',
                 'update.absences',
@@ -76,6 +77,7 @@ enum CompanyRole: string
             CompanyRole::MEDICAL => [
                 'read.dashboard',
                 'read.employees',
+                'store.employee-documents',
                 'read.holidays',
                 'read.employee-vulnerabilities',
                 'update.employee-vulnerabilities',

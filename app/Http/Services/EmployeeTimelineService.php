@@ -2,19 +2,22 @@
 
 namespace App\Http\Services;
 
+use App\Enums\EmployeeDocumentType;
 use App\Enums\EvaluationType;
 use App\Enums\WorkAptitude;
 use App\Models\Absence;
 use App\Models\Document;
 use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
  * The history of an employee in the company, the latest first: hire and
  * dismissal, FEMO evaluations (type and aptitude, never diagnoses),
- * absences, vulnerability groups and uploaded documents.
+ * absences, vulnerability groups and uploaded documents, with only what the
+ * user can read.
  *
  * @phpstan-type TimelineDocument array{id: int, filename: string}
  * @phpstan-type TimelineEvent array{date: string, type: string, title: string, detail: string|null, documents: list<TimelineDocument>}
@@ -29,9 +32,9 @@ class EmployeeTimelineService
     /**
      * @return list<TimelineEvent>
      */
-    public function build(Employee $employee, bool $withAbsences): array
+    public function build(Employee $employee, User $user): array
     {
-        $documents = $employee->documents()->orderBy('created_at')->get();
+        $documents = $employee->documents()->visibleIn($employee->company, $user)->orderBy('created_at')->get();
         $femoDocuments = $documents->whereIn('key', [FemoService::EVALUATION_KEY, FemoService::CERTIFICATE_KEY]);
 
         return collect([
@@ -39,9 +42,13 @@ class EmployeeTimelineService
             $employee->fired_at ? $this->event($employee->fired_at, 'fired', 'Despido') : null,
             ...$this->femoEvents($femoDocuments),
             ...$documents->diff($femoDocuments)->map(fn (Document $document) => $this->event(
-                $document->created_at, 'document', 'Documento subido', $document->filename, [$document],
+                $document->date(),
+                'document',
+                EmployeeDocumentType::tryFrom((string) $document->key)?->label() ?? 'Documento subido',
+                null,
+                [$document],
             )),
-            ...($withAbsences ? $this->absenceEvents($employee) : []),
+            ...($user->can('read.absences') ? $this->absenceEvents($employee) : []),
             ...$this->vulnerabilityEvents($employee),
         ])
             ->filter()

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EmployeeDocumentType;
 use App\Http\Requests\DismissEmployeeRequest;
 use App\Http\Requests\EmployeeImportRequest;
 use App\Http\Requests\EmployeeListRequest;
@@ -146,7 +147,7 @@ class EmployeeController extends Controller
 
         return Inertia::render('employees/show', [
             'employee' => EmployeeResource::make(
-                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'documents' => fn ($query) => $query->latest()])->loadLastFemo()
+                $employee->load(['workspace', 'position', 'ciuo', 'currentVulnerability', 'documents' => fn ($query) => $query->visibleIn($employee->company, $request->user())->latest()])->loadLastFemo()
             )->resolve(),
             'workspaces' => WorkspaceResource::collection(
                 $employee->company->workspaces()
@@ -166,7 +167,8 @@ class EmployeeController extends Controller
                         ->get()
                 )->resolve(),
             ] : null,
-            'timeline' => Inertia::defer(fn () => $timeline->build($employee, $request->user()->can('read.absences'))),
+            'timeline' => Inertia::defer(fn () => $timeline->build($employee, $request->user())),
+            'documentTypes' => EmployeeDocumentType::options($request->user()),
         ]);
     }
 

@@ -6,6 +6,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- Upload form on the employee's page, with type and date (D-062), asked by the user. The three earlier commits of the day are already in `origin/main`, not pushed by Claude. Check that the demo of the 30th still works: it is not known whether Laravel Cloud deploys `main` by itself.
 - User: does not like several migrations for one table. Merged from 36 to 29 files, same schema (D-061).
 - Seeders share one sample file per company (D-060), asked by the user.
 - User: the FEMO evaluation is a normal document with the key `femo`. Changed before recreating the local database.

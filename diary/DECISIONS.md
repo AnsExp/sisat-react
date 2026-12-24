@@ -463,3 +463,11 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** a change to a table goes in the migration that creates it, and the database is recreated. Seven migrations were merged or removed; the schema was compared before and after on Postgres and is the same.
 - **Removed too:** the conversion of the timestamps to the time of Ecuador (D-057), which does nothing on a new database. It is in Git, commit `f92e5b0`.
 - **Limit (Claude):** once there is real data, changes need new migrations again: an edited one does not run where it already ran.
+
+## D-062 | 2026-12-24 | Documents uploaded from the page of the employee, with a type
+- **Status:** active; the points marked as Claude's are open to change
+- **Area:** employees, documents
+- **Decided by:** user (a form on the employee's page that asks for the type: external FEMO, evidence of absence, etc.)
+- **What:** `EmployeeDocumentType` is the key of the document; the date written on it goes in `snapshot.date`. Permission `store.employee-documents` (manager and medical).
+- **Claude's choices:** the list of types; medical types need `read.medical-documents`, except the evidence of an absence, which follows `store.absences` as its form does; the employee's page and history no longer list the documents the user cannot open, because a file name can reveal health data.
+- **Open (user or boss):** an external FEMO is only filed. It has its own key and does not count as the yearly evaluation nor change the aptitude. The evidence of absence is attached to the employee, not to one absence.

@@ -2,10 +2,13 @@
 
 namespace App\Http\Services;
 
+use App\Enums\EmployeeDocumentType;
 use App\Models\Ciuo;
 use App\Models\Company;
+use App\Models\Document;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -116,5 +119,18 @@ class EmployeeService
     public function readmit(Employee $employee): void
     {
         $employee->update(['fired_at' => null]);
+    }
+
+    /**
+     * Saves a file in the record of the employee, with the date written on it.
+     */
+    public function storeDocument(Employee $employee, EmployeeDocumentType $type, string $date, UploadedFile $file): Document
+    {
+        return DB::transaction(function () use ($employee, $type, $date, $file) {
+            $document = put_document($file->getContent(), $file->getClientOriginalName(), $employee->company, $type->value, ['date' => $date]);
+            $employee->documents()->attach($document);
+
+            return $document;
+        });
     }
 }

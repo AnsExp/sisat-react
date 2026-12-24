@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DispensaryCareController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\EPPController;
 use App\Http\Controllers\FemoController;
 use App\Http\Controllers\HolidayController;
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
         Route::put('/{employee:key}', [EmployeeController::class, 'update'])->name('employees.update')->middleware('permission:update.employees');
         Route::post('/{employee:key}/dismiss', [EmployeeController::class, 'dismiss'])->name('employees.dismiss')->middleware('permission:destroy.employees');
         Route::post('/{employee:key}/readmit', [EmployeeController::class, 'readmit'])->name('employees.readmit')->middleware('permission:destroy.employees');
+        Route::post('/{employee:key}/documents', [EmployeeDocumentController::class, 'store'])->name('employees.documents.store')->middleware('permission:store.employee-documents');
         Route::put('/{employee:key}/vulnerability', [EmployeeController::class, 'vulnerability'])->name('employees.vulnerability')->middleware('permission:update.employee-vulnerabilities');
         Route::post('/import', [EmployeeController::class, 'import'])->name('employees.import')->middleware('permission:import.employees');
         Route::get('/dashboard', [EmployeeController::class, 'dashboard'])->name('employees.dashboard')->middleware('permission:dashboard.employees');

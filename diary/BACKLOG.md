@@ -287,7 +287,11 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [ ] To research: accepted format in Ecuador (PAdES, validation with FirmaEC), time stamp, and whether it needs a new dependency (ask first).
 
 ### Uploads to the employee's record
-- [ ] Upload files from the employee's page, with a type and medical or not, so `read.medical-documents` applies. After the file system.
+- [x] Upload files from the employee's page, with a type and medical or not, so `read.medical-documents` applies (D-062, 2026-12-24).
+- [ ] To decide (user or boss): whether an external FEMO counts as the yearly evaluation; it would need its aptitude.
+- [ ] To decide (user): choose the absence an evidence belongs to.
+- [ ] Correct the type or the date of an uploaded document: there is no way yet.
+- [ ] PHP limits uploads to 2 MB by default (`upload_max_filesize`), below the 5 MB the forms accept: raise it on every machine and check it on the server.
 
 ### Logos on the generated documents
 - [ ] Stamp the logo of the company (`Company::logo`) on the FEMO, the certificate and the dispensary report. DomPDF needs GD for PNG with transparency and WebP: loaded on the user's machine on 2026-12-23, to check on the server.

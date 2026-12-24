@@ -115,6 +115,7 @@ companies
 ```
 
 - **`documents`** pertenece a una empresa y guarda nombre, clave (`key`, que indica el tipo) y ruta del archivo.
+- Los documentos que se suben desde la ficha del empleado usan como clave un tipo de `EmployeeDocumentType` (D-062). Para agregar un tipo, basta con añadirlo ahí e indicar si es médico.
 - **`document_relationships`** dice a qué registros pertenece cada documento: trabajadores, ausencias, capacitaciones o resultados del SISAT. Puede tener varios dueños (D-059).
 - **La evaluación FEMO vive en `documents.snapshot`**, no en una tabla propia (D-002).
 - **Catálogos:** `ciius`, `ciuos` y `cies`.

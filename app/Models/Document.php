@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EmployeeDocumentType;
 use App\Http\Services\FemoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,8 +27,13 @@ class Document extends Model
     /**
      * Keys of the documents with health data: they need the
      * read.medical-documents permission.
+     *
+     * @return list<string>
      */
-    public const MEDICAL_KEYS = [FemoService::EVALUATION_KEY, Absence::DOCUMENT_KEY];
+    public static function medicalKeys(): array
+    {
+        return [FemoService::EVALUATION_KEY, ...EmployeeDocumentType::medicalKeys()];
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -63,7 +69,7 @@ class Document extends Model
                 $user->can('read.medical-documents'),
                 fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->whereNull('key')
-                    ->orWhereNotIn('key', self::MEDICAL_KEYS)),
+                    ->orWhereNotIn('key', self::medicalKeys())),
             );
     }
 
@@ -88,6 +94,14 @@ class Document extends Model
         if ($this->relationships()->doesntExist()) {
             $this->delete();
         }
+    }
+
+    /**
+     * The date written on the document; without one, the day it was uploaded.
+     */
+    public function date(): Carbon
+    {
+        return isset($this->snapshot['date']) ? Carbon::parse($this->snapshot['date']) : $this->created_at;
     }
 
     public function company()

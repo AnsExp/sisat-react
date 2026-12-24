@@ -49,6 +49,9 @@ return [
     'destroy.employees',
     'import.employees',
     'dashboard.employees',
+    // Subir documentos a la ficha. Los tipos médicos piden además
+    // read.medical-documents, y la evidencia de ausentismo, store.absences.
+    'store.employee-documents',
 
     // Datos de salud del empleado. Las constantes vitales (peso, talla, etc.)
     // se registran en cada FEMO, no en la ficha.

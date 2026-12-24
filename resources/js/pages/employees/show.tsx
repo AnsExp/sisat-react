@@ -40,6 +40,8 @@ import {
 import type { Company, Employee, VulnerabilityGroup, Workspace } from '@/types';
 import { Button } from '@/components/ui/button';
 import DismissEmployeeDialog from '@/components/employees/dismiss-employee-dialog';
+import EmployeeDocumentDialog from '@/components/employees/employee-document-dialog';
+import type { EmployeeDocumentType } from '@/components/employees/employee-document-dialog';
 import EmployeeFormDialog from '@/components/employees/employee-form-dialog';
 import EmployeeTimelineCard from '@/components/employees/employee-timeline-card';
 import type { TimelineEvent } from '@/components/employees/employee-timeline-card';
@@ -60,6 +62,8 @@ type ShowProps = {
     absences: EmployeeAbsences | null;
     /** Deferred: loads after the page. */
     timeline?: TimelineEvent[];
+    /** The types the user can upload. */
+    documentTypes: EmployeeDocumentType[];
 };
 
 const longDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
@@ -130,6 +134,7 @@ export default function Show({
     vulnerabilityGroups,
     absences,
     timeline,
+    documentTypes,
 }: ShowProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
     setLayoutProps({
@@ -345,11 +350,19 @@ export default function Show({
                         <EmployeeTimelineCard events={timeline} />
 
                         <Card>
-                            <CardHeader>
-                                <CardTitle>Documentos</CardTitle>
-                                <CardDescription>
-                                    Archivos asociados al empleado
-                                </CardDescription>
+                            <CardHeader className="flex-row items-center justify-between gap-4">
+                                <div className="flex flex-col gap-1.5">
+                                    <CardTitle>Documentos</CardTitle>
+                                    <CardDescription>
+                                        Archivos asociados al empleado
+                                    </CardDescription>
+                                </div>
+                                {can('store.employee-documents') && (
+                                    <EmployeeDocumentDialog
+                                        employee={employee}
+                                        types={documentTypes}
+                                    />
+                                )}
                             </CardHeader>
                             <CardContent>
                                 {documents.length === 0 ? (
@@ -381,9 +394,14 @@ export default function Show({
                                                 >
                                                     {document.filename}
                                                 </a>
+                                                {document.type_label && (
+                                                    <Badge variant="secondary">
+                                                        {document.type_label}
+                                                    </Badge>
+                                                )}
                                                 <span className="shrink-0 text-xs text-muted-foreground">
                                                     {formatDate(
-                                                        document.created_at,
+                                                        document.date,
                                                         shortDateFormatter,
                                                     )}
                                                 </span>

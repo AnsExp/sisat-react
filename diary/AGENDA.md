@@ -21,8 +21,8 @@ User, 2026-12-23 (D-055). Goes before the rest of the development plan.
 
 0. **Unify the views with shadcn** (D-056): done in general on 2026-12-24; small leftovers in `BACKLOG.md`. Next is the file system.
 1. **File system** ("the heart of the system": evidence and reports need rigor and care): D-042 option C, D-046, D-047, by 2027-01-10. See "File system" in `BACKLOG.md`. Encryption with `DOCUMENT_KEY` done 2026-12-24 (D-058). **Set `DOCUMENT_KEY` on Laravel Cloud before the next deploy**, or nothing can be uploaded. `company_id` and the relations done the same day (D-059). Next: the bucket, and one key per company.
-2. **Electronic signature**, as important as the first: the important documents signed electronically, with legal validity (certificate `.p12`, D-037). To define with the user: which documents, who signs, where the certificate is kept.
-3. **Upload files directly to the employee's record** (less important).
+2. **Electronic signature**, as important as the first (2026-12-24: the user says there is a conflict with it and will explain; do not start before): the important documents signed electronically, with legal validity (certificate `.p12`, D-037). To define with the user: which documents, who signs, where the certificate is kept.
+3. **Upload files directly to the employee's record**: done 2026-12-24 (D-062), questions open in `BACKLOG.md`.
 4. **Logos of the companies on the generated documents.**
 
 ## Development plan after the demos
