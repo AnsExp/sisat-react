@@ -128,6 +128,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Area:** annual plan
 - **Decided by:** boss (formats), user (wait for instructions)
 - **Why:** the formats already exist; the user will give specific instructions first.
+- **Notes:** the wait is over, the plan was built on 2026-12-24 (D-067). Filling in the formats still holds.
 
 ## D-019 | 2026-12-17 | The company record gets province and canton/city
 - **Status:** active, not implemented
@@ -506,3 +507,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Decided by:** user
 - **Why:** not recorded
 - **Open:** the SISAT activity (3.b) still names the safety monitor as the person in charge, who keeps the access too.
+
+## D-067 | 2026-12-24 | The annual plan is a PDF filled in from the system
+- **Status:** active
+- **Area:** annual plan
+- **Decided by:** not recorded (rebuilt from the code; the session that built it left no notes)
+- **What:** `/info/annual-plan` fills in the format of the category of the company (`config/annual_plan.php`). What the system does not know is left blank. From October on it is the plan of the next year (art. 28).
+- **Privacy:** it names no employee, and health figures of groups with less than 3 people are not shown.
+- **Category:** high risk companies with less than 50 workers follow category III (Acuerdo 00004-2026, art. 16, as cited in the code). Only the annual plan uses `CompanyCategory::fromCompany`. Confirmed by the user on 2026-12-24.
+- **Why:** not recorded

@@ -13,6 +13,7 @@ Updated: 2026-12-24
 ## Now
 
 - **Documents, new tables** (D-059): done 2026-12-24; the user recreated the local database. The demo keeps the old code and tables. Any other machine needs `DOCUMENT_KEY` in its `.env` and `migrate:fresh --seed`.
+- **Annual Occupational Health Plan**: the PDF download works (user, 2026-12-24, D-067).
 - **Electronic signature: paused** until further notice (user, 2026-12-24).
 - **Handbook** (`HANDBOOK.md`): the user still has to fill in who holds each account.
 
@@ -36,7 +37,7 @@ User, 2026-12-21: development goes on whatever the demos say. Order proposed by 
 4. **Accidents and indicators**: full accident record (injuries, lost days), corrective actions with owner and deadline (5.a.3), optional due date on case boards (7.d.1, 9.h.1, 10.a.1), where hours worked are stored, IESS frequency and severity indexes with the formula shown.
 5. **Company and professionals**: province and canton (confirmed by the boss), `professionals` + `company_professional`, choosing the signer of a document, worker record fields (shift, contract type), payroll import with `hired_at` and ID card check.
 6. **Medical care**: dispensary (care, medicine kit with stock, sick leave becomes an absence), vulnerable group checkups and the disability quota, occupational disease deadlines with a working-day traffic light.
-7. **Waiting on others, slot in when they answer**: PPE own table (user's migration), vaccination per vaccine (boss), IESS employer code (boss), Annual Plan (user's instructions).
+7. **Waiting on others, slot in when they answer**: PPE own table (user's migration), vaccination per vaccine (boss), IESS employer code (boss).
 8. **Hardening before production** (see "Required before production"): clinical data separation on the server, LOPDP read audit, confidentiality agreement and data authorization, client data export.
 
 Also pending: deeper reviews of the risk matrix, the worker list and the real data in the FEMO form.
@@ -55,7 +56,6 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 - Dispensary: for the professional, one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
 - Delete `components/femo/femo-form-dialog.tsx`, which nothing uses?
 - Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
-- Specific instructions for the Annual Occupational Health Plan (D-018).
 - Who keeps the copies of the production `DOCUMENT_KEY` (user or boss), outside the server (D-046, D-058).
 - PPE migration, which also settles PPE per type or per worker (D-025).
 - Detailed instructions to hide the security activities from the physician.

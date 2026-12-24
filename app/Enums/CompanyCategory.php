@@ -37,7 +37,13 @@ enum CompanyCategory
         };
     }
 
-    public static function fromCompany(Company $company)
+    /**
+     * The category of the company, from its working employees and the risk of
+     * its CIIU. High risk companies with less than 50 workers follow category
+     * III (Acuerdo 00004-2026, art. 16). Null without employees, or with less
+     * than 50 and low risk: the regulation gives them no category.
+     */
+    public static function fromCompany(Company $company): ?self
     {
         $employeesCount = $company->employees()->working()->count();
         $riskLevel = $company->ciiu?->level;
@@ -45,6 +51,7 @@ enum CompanyCategory
         $isMediumOrHigh = \in_array($riskLevel, [RiskLevel::MEDIUM, RiskLevel::HIGH], true);
 
         return match (true) {
+            $employeesCount >= 1 && $employeesCount <= 49 && $riskLevel === RiskLevel::HIGH => self::CATEGORY_III,
             $employeesCount >= 1 && $employeesCount <= 24 && $isMediumOrHigh => self::CATEGORY_I,
             $employeesCount >= 25 && $employeesCount <= 49 && $isMediumOrHigh => self::CATEGORY_II,
             $employeesCount >= 50 && $employeesCount <= 99 => self::CATEGORY_III,

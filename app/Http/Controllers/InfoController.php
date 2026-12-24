@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyCategory;
 use App\Http\Requests\CompanyLogoRequest;
 use App\Http\Requests\CompanyRequest;
 use App\Http\Resources\CiiuResource;
@@ -9,6 +10,7 @@ use App\Http\Resources\CompanyResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\PositionResource;
 use App\Http\Resources\WorkspaceResource;
+use App\Http\Services\AnnualPlanService;
 use App\Http\Services\CompanyService;
 use App\Models\Ciiu;
 use App\Models\Company;
@@ -33,6 +35,10 @@ class InfoController extends Controller
                 $company->load(['ciiu', 'metadata' => fn ($metadata) => $metadata->where('key', Company::CEO_KEY)])->loadCount(['workspaces', 'employees', 'sisatResults'])
             )->resolve(),
             'logo_url' => $this->logoUrl($company),
+            'annual_plan' => [
+                'year' => AnnualPlanService::year(),
+                'category' => CompanyCategory::fromCompany($company)?->label(),
+            ],
             'ciius' => Inertia::optional(function () use ($code) {
                 return $this->ciiusResults($code);
             }),

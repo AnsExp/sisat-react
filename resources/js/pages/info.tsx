@@ -4,6 +4,7 @@ import {
     CalendarClock,
     CalendarPlus,
     ClipboardList,
+    Download,
     Factory,
     Hash,
     Mail,
@@ -40,6 +41,8 @@ import info from '@/routes/info';
 type ShowProps = {
     company: Company;
     logo_url: string | null;
+    /** Without category the regulation gives no plan to the company. */
+    annual_plan: { year: number; category: string | null };
 };
 
 const riskLevelColors: Record<RiskLevel, string> = {
@@ -142,7 +145,7 @@ function EmptyValue() {
     );
 }
 
-export default function Info({ company, logo_url }: ShowProps) {
+export default function Info({ company, logo_url, annual_plan }: ShowProps) {
     const can = useCan();
     const canUpdate = can('update.company-info');
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -190,24 +193,37 @@ export default function Info({ company, logo_url }: ShowProps) {
                                 </div>
                             </div>
                         </div>
-                        {canUpdate && (
-                            <CompanyFormDialog
-                                open={isEditDialogOpen}
-                                onOpenChange={setIsEditDialogOpen}
-                                company={company}
-                                form={InfoController.update.form()}
-                                title={company.name}
-                                trigger={
-                                    <Button
-                                        variant="outline"
-                                        className="sm:self-end"
-                                    >
-                                        <Pen />
-                                        Editar
-                                    </Button>
-                                }
-                            />
-                        )}
+                        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                            {annual_plan.category ? (
+                                <Button asChild variant="outline">
+                                    <a href={info.annualPlan.url()} download>
+                                        <Download />
+                                        Descargar plan anual {annual_plan.year}
+                                    </a>
+                                </Button>
+                            ) : (
+                                <p className="max-w-64 text-xs text-muted-foreground">
+                                    Sin plan anual: la norma no asigna categoría
+                                    a esta empresa por su número de empleados y
+                                    su nivel de riesgo.
+                                </p>
+                            )}
+                            {canUpdate && (
+                                <CompanyFormDialog
+                                    open={isEditDialogOpen}
+                                    onOpenChange={setIsEditDialogOpen}
+                                    company={company}
+                                    form={InfoController.update.form()}
+                                    title={company.name}
+                                    trigger={
+                                        <Button variant="outline">
+                                            <Pen />
+                                            Editar
+                                        </Button>
+                                    }
+                                />
+                            )}
+                        </div>
                     </div>
                 </Card>
 

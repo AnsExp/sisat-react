@@ -6,6 +6,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- Annual Occupational Health Plan as a PDF, downloaded from the company page (D-067). User: it downloads perfectly. The session that built it left no notes, so this was written afterwards from the code. Suite 723/723, Pint and types pass; `npm run check` still fails on formatting (114 files).
 - User: who cannot do an action must not see its button. Claude reviewed every write action and link: SISAT boards (`useCanRecordActivity`), trainings, dashboard cards, breadcrumbs and certificates of absences. Fixed a slip of the same day: hiding the pencil of the employee had taken the vulnerability form away from the physician. Checked in a headless browser with the three roles, only reading: 59 activities, no 403 or 404 behind a visible link. Suite 702/702; there are no automatic tests of the buttons.
 - User: only they and the boss are super admins; the data of the employees arrive as CSV.
 - User, from the boss: only we handle the data of the employees, because of the data protection law; more work, but safer (D-065). `CLAUDE.md` updated: it said that client users could get write access.

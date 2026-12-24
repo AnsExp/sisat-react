@@ -9,7 +9,6 @@ Occupational health and safety system for Ecuador (Laravel 13, Inertia 3, React 
 - The user designs models and migrations for the main tables. Build on them; if one has a mistake, fix it and say what and why.
 - Business, medical and legal questions are decided by the user or their boss. Offer options with a recommendation; do not settle them silently.
 - Do not reopen a decision recorded here unless the user does.
-- Do not start the Annual Occupational Health Plan until the user gives specific instructions.
 
 ## Diary (`diary/`)
 

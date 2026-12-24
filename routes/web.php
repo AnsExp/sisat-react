@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbsenceController;
+use App\Http\Controllers\AnnualPlanController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\CieController;
 use App\Http\Controllers\CompanyController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::get('/info', [InfoController::class, 'show'])->name('info.show')->middleware('permission:read.company-info');
     Route::put('/info', [InfoController::class, 'update'])->name('info.update')->middleware('permission:update.company-info');
     Route::post('/company-logo', [InfoController::class, 'updateLogo'])->name('info.logo')->middleware('permission:update.company-info');
+    Route::get('/info/annual-plan', AnnualPlanController::class)->name('info.annual-plan')->middleware('permission:read.company-info');
     Route::get('/dashboard', DashboardController::class)->name('dashboard')->middleware('permission:read.dashboard');
 
     Route::put('/current-company/{company:slug}', CurrentCompanyController::class)->name('current-company.update');
