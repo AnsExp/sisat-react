@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             TrainingSeeder::class,
             // After the companies: the medications each one keeps.
             MedicalKitSeeder::class,
+            // After the medications and the diagnoses: the cares use both.
+            DispensaryCareSeeder::class,
             // After the roles and the companies: it gives roles in the companies.
             UsersSeeder::class,
             SisatSeeder::class,

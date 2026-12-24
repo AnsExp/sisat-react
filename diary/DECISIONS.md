@@ -386,3 +386,11 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What Claude added:** each item is `medical_kit_id`, `medication`, `presentation`, `unit`, `quantity`, copied by the server. Editing a care moves only the difference; what is removed, or a deleted care, goes back to the stock as an adjustment, not an income (confirmed by the user the same day). The kardex notes carry the care number and never the employee, because the manager reads the kardex.
 - **Migration:** the user had added the columns to the original migration; Claude moved them to a new one, because the original was already pushed and run, so `migrate` would have skipped them.
 - **Discarded:** a table linking cares and medications.
+
+## D-053 | 2026-12-23 | The dispensary PDF never names the employees
+- **Status:** active, implemented
+- **Area:** dispensary
+- **Decided by:** user (proposed by Claude)
+- **Why:** the sheet is handed to the manager (D-049), and diagnoses are health data.
+- **What:** only totals; the ranking of employees with more cares stays on the screen, for the medical role.
+- **Known limit:** in a small company a diagnosis with a single employee may still point to someone.

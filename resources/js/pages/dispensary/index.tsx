@@ -1,5 +1,13 @@
-import { Head, router, setLayoutProps } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import {
+    Eye,
+    LayoutDashboard,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DispensaryCareController from '@/actions/App/Http/Controllers/DispensaryCareController';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
@@ -28,7 +36,10 @@ import {
 import { formatDate } from '@/components/vulnerability-groups/date-range';
 import { useCan } from '@/hooks/use-can';
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
-import { index as dispensaryIndex } from '@/routes/dispensary';
+import {
+    dashboard as dispensaryDashboard,
+    index as dispensaryIndex,
+} from '@/routes/dispensary';
 import type {
     DispensaryCare,
     DispensaryCareDisposition,
@@ -115,12 +126,20 @@ export default function Index({
                         title="Dispensario"
                         description="Atenciones médicas de los empleados de la empresa."
                     />
-                    {can('store.dispensary-cares') && (
-                        <Button onClick={() => setIsCreating(true)}>
-                            <Plus />
-                            Registrar atención
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={dispensaryDashboard()}>
+                                <LayoutDashboard />
+                                Dashboard
+                            </Link>
                         </Button>
-                    )}
+                        {can('store.dispensary-cares') && (
+                            <Button onClick={() => setIsCreating(true)}>
+                                <Plus />
+                                Registrar atención
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <DispensaryTabs />

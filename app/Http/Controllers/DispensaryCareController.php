@@ -10,6 +10,7 @@ use App\Http\Resources\DispensaryCareResource;
 use App\Http\Resources\EmployeeResource;
 use App\Http\Resources\MedicalKitResource;
 use App\Http\Services\DispensaryCareService;
+use App\Http\Services\DispensaryDashboardService;
 use App\Models\Company;
 use App\Models\DispensaryCare;
 use App\Models\Employee;
@@ -18,9 +19,11 @@ use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Cares given in the dispensary to the employees of the current company.
@@ -65,6 +68,41 @@ class DispensaryCareController extends Controller
                     ->withQueryString()
             ),
         ]);
+    }
+
+    /**
+     * What the dispensary attended in a period (?from=&to=).
+     */
+    public function dashboard(DispensaryCareFiltersRequest $request, DispensaryDashboardService $dashboard): Response
+    {
+        $company = CurrentCompany::get($request);
+        $period = $request->period();
+
+        return Inertia::render('dispensary/dashboard', [
+            'period' => [
+                'from' => $period['from']->toDateString(),
+                'to' => $period['to']->toDateString(),
+            ],
+            'stats' => Inertia::defer(fn () => $dashboard->build($company, $period['from'], $period['to'])),
+        ]);
+    }
+
+    /**
+     * The dashboard of a period (?from=&to=) as a PDF, without the names of
+     * the employees.
+     */
+    public function dashboardPdf(DispensaryCareFiltersRequest $request, DispensaryDashboardService $dashboard): StreamedResponse
+    {
+        $company = CurrentCompany::get($request)->loadMissing('ciiu');
+        $period = $request->period();
+
+        return download_pdf('documents.dispensary-dashboard', [
+            'company' => $company,
+            'period' => $period,
+            'stats' => Arr::except($dashboard->build($company, $period['from'], $period['to']), 'employees'),
+            'issuedBy' => $request->user()->name,
+            'issuedAt' => now('America/Guayaquil'),
+        ], "dispensario-{$company->slug}-{$period['from']->toDateString()}-{$period['to']->toDateString()}.pdf");
     }
 
     public function store(DispensaryCareRequest $request, Employee $employee): RedirectResponse

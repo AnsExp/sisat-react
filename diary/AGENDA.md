@@ -18,7 +18,7 @@ Updated: 2026-12-23
 
 1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. Being defined with the user, nothing decided yet; do not build before that. See "Dispensary" in `BACKLOG.md`, D-049.
    - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
-   - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). Not looked at in a browser. A corrected or deleted visit gives the units back to the stock (confirmed). Next: the morbidity dashboard and its printed sheet. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
+   - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). A corrected or deleted visit gives the units back to the stock (confirmed). Dashboard by period done the same day. Its PDF too, only totals and without names (D-053). `DispensaryCareSeeder` fills them for the 30th: run it on the server after `migrate`, `RoleSeeder` and `MedicalKitSeeder`. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
 2. The development plan below waits until those are done.
 
 ## Now (before 23 Dec)

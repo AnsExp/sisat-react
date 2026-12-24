@@ -160,6 +160,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
     Route::prefix('/dispensary')->group(function () {
 
         Route::get('/', [DispensaryCareController::class, 'index'])->name('dispensary.index')->middleware('permission:read.dispensary-cares');
+        Route::get('/dashboard', [DispensaryCareController::class, 'dashboard'])->name('dispensary.dashboard')->middleware('permission:read.dispensary-cares');
+        Route::get('/dashboard/pdf', [DispensaryCareController::class, 'dashboardPdf'])->name('dispensary.dashboard.pdf')->middleware('permission:read.dispensary-cares');
         Route::post('/{employee:key}', [DispensaryCareController::class, 'store'])->name('dispensary.store')->middleware('permission:store.dispensary-cares');
         Route::put('/{dispensaryCare}', [DispensaryCareController::class, 'update'])->name('dispensary.update')->middleware('permission:update.dispensary-cares');
         Route::delete('/{dispensaryCare}', [DispensaryCareController::class, 'destroy'])->name('dispensary.destroy')->middleware('permission:destroy.dispensary-cares');
