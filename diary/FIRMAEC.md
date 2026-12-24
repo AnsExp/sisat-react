@@ -70,6 +70,7 @@ En los artículos leídos (13 a 20, 29 y 53) no se exige un programa determinado
 
 - Comprobado con certificados de prueba: el verificador pyHanko da las firmas por válidas.
 - **Falta lo decisivo:** firmar con un certificado real y verificarlo en FirmaEC.
+- **Sello visible** (formato pedido por el usuario, el habitual en Ecuador): QR a la izquierda; a la derecha, en Courier, «Validar únicamente en FirmaEC.», «Firmado electrónicamente por:» y el nombre grande en negrita. El QR lleva las mismas líneas que el de FirmaEC, salvo la última, que dice «Firmado digitalmente con SISAT» porque FirmaEC no es quien firma (Claude). Usa la librería `qrcode-generator`.
 - Rechaza los certificados caducados, según la fecha de la computadora. No detecta los revocados: eso exige consultar a la entidad emisora.
 - Límites: una sola firma por PDF, solo certificados RSA en archivo y sin sello de tiempo.
 - **Guardar el certificado** (pregunta del usuario): los artículos leídos no lo prohíben, pero guardar también la clave rompería el control exclusivo del art. 15. Alternativas: recordarlo mientras la página esté abierta (recomendada por Claude) o guardar solo el `.p12` cifrado, sin la clave. Sin decidir.

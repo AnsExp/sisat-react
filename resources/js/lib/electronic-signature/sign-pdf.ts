@@ -6,21 +6,12 @@ import {
     PDFName,
     PDFNumber,
     PDFString,
-    StandardFonts,
-    beginText,
-    endText,
-    moveText,
-    rectangle,
-    setFontAndSize,
-    setLineWidth,
-    setStrokingGrayscaleColor,
-    showText,
-    stroke,
 } from 'pdf-lib';
-import type { PDFFont, PDFPage, PDFRef } from 'pdf-lib';
+import type { PDFPage } from 'pdf-lib';
 import { SignatureError } from './certificate';
 import type { SigningCertificate } from './certificate';
 import { createSignature } from './cms';
+import { drawStamp, STAMP } from './stamp';
 
 export const stampPositions = {
     'bottom-left': 'Abajo a la izquierda',
@@ -36,6 +27,7 @@ export type SignOptions = {
     page?: number;
     position: StampPosition;
     reason?: string;
+    location?: string;
 };
 
 /** Bytes reserved in the PDF for the signature and its certificates. */
@@ -44,7 +36,8 @@ const SIGNATURE_BYTES = 16_384;
 /** Placeholder of the ranges, as wide as the largest value they can take. */
 const RANGE_PLACEHOLDER = 9_999_999_999;
 
-const STAMP = { width: 210, height: 52, margin: 36, padding: 8, fontSize: 8 };
+/** Distance from the stamp to the edges of the page. */
+const MARGIN = 36;
 
 /** A date as PDF writes it, with the time zone: D:20261224120000-05'00' */
 function pdfDate(date: Date): string {
@@ -65,64 +58,14 @@ function isSigned(document: PDFDocument): boolean {
         );
 }
 
-/** The text without what the font of the stamp cannot write, cut to fit. */
-function fitText(text: string, font: PDFFont): string {
-    const supported = new Set(font.getCharacterSet());
-    let line = Array.from(text.normalize('NFC'))
-        .filter((char) => supported.has(char.codePointAt(0)!))
-        .join('');
-
-    while (
-        font.widthOfTextAtSize(line, STAMP.fontSize) >
-        STAMP.width - STAMP.padding * 2
-    ) {
-        line = line.slice(0, -1);
-    }
-
-    return line;
-}
-
-function drawStamp(
-    document: PDFDocument,
-    font: PDFFont,
-    lines: string[],
-): PDFRef {
-    const lineHeight = STAMP.fontSize + 4;
-
-    return document.context.register(
-        document.context.formXObject(
-            [
-                setStrokingGrayscaleColor(0.6),
-                setLineWidth(0.5),
-                rectangle(0.5, 0.5, STAMP.width - 1, STAMP.height - 1),
-                stroke(),
-                ...lines.flatMap((line, index) => [
-                    beginText(),
-                    setFontAndSize('F1', STAMP.fontSize),
-                    moveText(
-                        STAMP.padding,
-                        STAMP.height - 14 - index * lineHeight,
-                    ),
-                    showText(font.encodeText(fitText(line, font))),
-                    endText(),
-                ]),
-            ],
-            {
-                BBox: [0, 0, STAMP.width, STAMP.height],
-                Resources: { Font: { F1: font.ref } },
-            },
-        ),
-    );
-}
-
 function stampRectangle(page: PDFPage, position: StampPosition): number[] {
     const box = page.getCropBox();
     const x = position.endsWith('left')
-        ? box.x + STAMP.margin
-        : box.x + box.width - STAMP.margin - STAMP.width;
+        ? box.x + MARGIN
+        : box.x + box.width - MARGIN - STAMP.width;
     const y = position.startsWith('bottom')
-        ? box.y + STAMP.margin
-        : box.y + box.height - STAMP.margin - STAMP.height;
+        ? box.y + MARGIN
+        : box.y + box.height - MARGIN - STAMP.height;
 
     return [x, y, x + STAMP.width, y + STAMP.height];
 }
@@ -147,7 +90,7 @@ function lastIndexOf(bytes: Uint8Array, text: string): number {
 export async function signPdf(
     file: Uint8Array,
     signer: SigningCertificate,
-    { page: pageNumber, position, reason }: SignOptions,
+    { page: pageNumber, position, reason, location }: SignOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
     let document: PDFDocument;
 
@@ -177,12 +120,12 @@ export async function signPdf(
 
     const { context } = document;
     const now = new Date();
-    const font = await document.embedFont(StandardFonts.Helvetica);
-    const stamp = drawStamp(document, font, [
-        'Firmado electrónicamente por:',
-        signer.holder,
-        `Fecha: ${now.toLocaleString('es-EC')}`,
-    ]);
+    const stamp = await drawStamp(document, {
+        holder: signer.holder,
+        reason,
+        location,
+        date: now,
+    });
 
     const signature = context.obj({
         Type: 'Sig',
@@ -196,6 +139,10 @@ export async function signPdf(
 
     if (reason) {
         signature.set(PDFName.of('Reason'), PDFHexString.fromText(reason));
+    }
+
+    if (location) {
+        signature.set(PDFName.of('Location'), PDFHexString.fromText(location));
     }
 
     const field = context.register(

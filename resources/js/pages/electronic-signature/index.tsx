@@ -83,6 +83,7 @@ export default function Index() {
             page: page || undefined,
             position,
             reason: (data.get('reason') as string).trim() || undefined,
+            location: (data.get('location') as string).trim() || undefined,
         });
 
         setSigned({
@@ -233,6 +234,16 @@ export default function Index() {
                                         id="signature-reason"
                                         name="reason"
                                         maxLength={150}
+                                    />
+                                </Field>
+                                <Field>
+                                    <FieldLabel htmlFor="signature-location">
+                                        Localización (opcional)
+                                    </FieldLabel>
+                                    <Input
+                                        id="signature-location"
+                                        name="location"
+                                        maxLength={100}
                                     />
                                 </Field>
                                 <Button type="submit" disabled={isSigning}>
