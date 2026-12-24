@@ -140,7 +140,11 @@ export default function Show({
     setLayoutProps({
         breadcrumbs: [
             { title: 'Empleados', href: employeesIndex() },
-            { title: company.name, href: info.show() },
+            {
+                title: company.name,
+                href: info.show(),
+                permission: 'read.company-info',
+            },
             {
                 title: employee.full_name,
                 href: employeesShow({
@@ -169,24 +173,35 @@ export default function Show({
                         <div className="flex flex-col gap-1.5">
                             <h1 className="text-2xl font-semibold tracking-tight">
                                 {employee.full_name}
-                                <EmployeeFormDialog
-                                    employee={employee}
-                                    workspaces={workspaces}
-                                    vulnerabilityGroups={vulnerabilityGroups}
-                                    open={dialogOpen}
-                                    onOpenChange={setDialogOpen}
-                                    title={employee.full_name}
-                                    trigger={
-                                        <Button
-                                            type="button"
-                                            className="ms-2"
-                                            variant="ghost"
-                                            size="sm"
-                                        >
-                                            <Pencil />
-                                        </Button>
-                                    }
-                                />
+                                {(can('update.employees') ||
+                                    can('update.employee-vulnerabilities')) && (
+                                    <EmployeeFormDialog
+                                        employee={employee}
+                                        workspaces={workspaces}
+                                        vulnerabilityGroups={
+                                            vulnerabilityGroups
+                                        }
+                                        open={dialogOpen}
+                                        onOpenChange={setDialogOpen}
+                                        title={employee.full_name}
+                                        description={
+                                            can('update.employees')
+                                                ? 'Edita los datos del empleado.'
+                                                : 'Registra el grupo vulnerable del empleado.'
+                                        }
+                                        trigger={
+                                            <Button
+                                                type="button"
+                                                aria-label={`Editar a ${employee.full_name}`}
+                                                className="ms-2"
+                                                variant="ghost"
+                                                size="sm"
+                                            >
+                                                <Pencil />
+                                            </Button>
+                                        }
+                                    />
+                                )}
                             </h1>
                             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                                 <span className="tabular-nums">

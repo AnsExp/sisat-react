@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { CalendarDays, Check, Trash2, TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,6 +74,8 @@ export default function ScheduleTable({
     onOpen,
     onDelete,
 }: ScheduleTableProps) {
+    const canRecord = useCanRecordActivity();
+
     if (items.length === 0) {
         return (
             <Empty>
@@ -81,10 +84,12 @@ export default function ScheduleTable({
                         <CalendarDays />
                     </EmptyMedia>
                     <EmptyTitle>El cronograma está vacío</EmptyTitle>
-                    <EmptyDescription>
-                        Usa «Agregar {itemLabel.toLowerCase()}» para crear el
-                        primer ítem.
-                    </EmptyDescription>
+                    {canRecord && (
+                        <EmptyDescription>
+                            Usa «Agregar {itemLabel.toLowerCase()}» para crear
+                            el primer ítem.
+                        </EmptyDescription>
+                    )}
                 </EmptyHeader>
             </Empty>
         );
@@ -130,19 +135,24 @@ export default function ScheduleTable({
                                     <MonthMark
                                         item={item}
                                         month={month}
+                                        canOpen={
+                                            canRecord || !!month.verification
+                                        }
                                         onOpen={() => onOpen(item, month)}
                                     />
                                 </TableCell>
                             ))}
                             <TableCell className="px-5 text-right">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => onDelete(item)}
-                                    aria-label={`Eliminar ${item.name}`}
-                                >
-                                    <Trash2 />
-                                </Button>
+                                {canRecord && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onDelete(item)}
+                                        aria-label={`Eliminar ${item.name}`}
+                                    >
+                                        <Trash2 />
+                                    </Button>
+                                )}
                             </TableCell>
                         </TableRow>
                     ))}
@@ -162,8 +172,9 @@ export default function ScheduleTable({
                     ))}
                 </ul>
                 <p>
-                    Haz clic en un mes programado que ya llegó para registrar o
-                    ver su verificación.
+                    {canRecord
+                        ? 'Haz clic en un mes programado que ya llegó para registrar o ver su verificación.'
+                        : 'Haz clic en un mes verificado para ver su verificación.'}
                 </p>
             </div>
         </>
@@ -173,11 +184,13 @@ export default function ScheduleTable({
 type MonthMarkProps = {
     item: ScheduleItem;
     month: ScheduleMonth;
+    /** Whether there is a verification to see or to record. */
+    canOpen: boolean;
     onOpen: () => void;
 };
 
-/** Mark of a month: a button once the month arrives. */
-function MonthMark({ item, month, onOpen }: MonthMarkProps) {
+/** Mark of a month: a button once the month arrives, if it can be opened. */
+function MonthMark({ item, month, canOpen, onOpen }: MonthMarkProps) {
     const mark = markOf(month);
 
     if (mark === null) {
@@ -186,7 +199,7 @@ function MonthMark({ item, month, onOpen }: MonthMarkProps) {
 
     const label = `${item.name}, ${longMonth(month.month)}: ${mark.label}`;
 
-    if (month.state === 'future') {
+    if (month.state === 'future' || !canOpen) {
         return (
             <span
                 role="img"

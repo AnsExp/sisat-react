@@ -19,6 +19,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import NameFormDialog from '@/components/workspaces/name-form-dialog';
+import { useCan } from '@/hooks/use-can';
 import type { Company, Position, Workspace } from '@/types';
 
 type WorkspaceCardProps = {
@@ -105,6 +106,7 @@ export default function WorkspaceCard({
     workspace,
     companyEmployeesCount,
 }: WorkspaceCardProps) {
+    const can = useCan();
     const [isPositionDialogOpen, setIsPositionDialogOpen] = useState(false);
     const [isDeleteWorkspaceOpen, setIsDeleteWorkspaceOpen] = useState(false);
     const [isEditWorkspaceOpen, setIsEditWorkspaceOpen] = useState(false);
@@ -166,19 +168,23 @@ export default function WorkspaceCard({
                         <Users />
                         {workspaceEmployees}
                     </Badge>
-                    <EditButton
-                        label={`Editar el área ${workspace.name}`}
-                        onClick={() => setIsEditWorkspaceOpen(true)}
-                    />
-                    <DeleteButton
-                        label={`Eliminar el área ${workspace.name}`}
-                        disabledReason={
-                            workspaceEmployees > 0
-                                ? 'No se puede eliminar un área con empleados'
-                                : undefined
-                        }
-                        onClick={() => setIsDeleteWorkspaceOpen(true)}
-                    />
+                    {can('update.workspaces') && (
+                        <EditButton
+                            label={`Editar el área ${workspace.name}`}
+                            onClick={() => setIsEditWorkspaceOpen(true)}
+                        />
+                    )}
+                    {can('destroy.workspaces') && (
+                        <DeleteButton
+                            label={`Eliminar el área ${workspace.name}`}
+                            disabledReason={
+                                workspaceEmployees > 0
+                                    ? 'No se puede eliminar un área con empleados'
+                                    : undefined
+                            }
+                            onClick={() => setIsDeleteWorkspaceOpen(true)}
+                        />
+                    )}
                 </div>
             </CardHeader>
             <CardContent>
@@ -216,31 +222,33 @@ export default function WorkspaceCard({
                                             <span className="ml-0.5 text-xs text-muted-foreground">
                                                 {share}%
                                             </span>
-                                            {row.position && (
-                                                <EditButton
-                                                    label={`Editar el cargo ${row.name}`}
-                                                    onClick={() =>
-                                                        setPositionToEdit(
-                                                            row.position,
-                                                        )
-                                                    }
-                                                />
-                                            )}
-                                            {row.position && (
-                                                <DeleteButton
-                                                    label={`Eliminar el cargo ${row.name}`}
-                                                    disabledReason={
-                                                        row.employees > 0
-                                                            ? 'No se puede eliminar un cargo con empleados'
-                                                            : undefined
-                                                    }
-                                                    onClick={() =>
-                                                        setPositionToDelete(
-                                                            row.position,
-                                                        )
-                                                    }
-                                                />
-                                            )}
+                                            {row.position &&
+                                                can('update.positions') && (
+                                                    <EditButton
+                                                        label={`Editar el cargo ${row.name}`}
+                                                        onClick={() =>
+                                                            setPositionToEdit(
+                                                                row.position,
+                                                            )
+                                                        }
+                                                    />
+                                                )}
+                                            {row.position &&
+                                                can('destroy.positions') && (
+                                                    <DeleteButton
+                                                        label={`Eliminar el cargo ${row.name}`}
+                                                        disabledReason={
+                                                            row.employees > 0
+                                                                ? 'No se puede eliminar un cargo con empleados'
+                                                                : undefined
+                                                        }
+                                                        onClick={() =>
+                                                            setPositionToDelete(
+                                                                row.position,
+                                                            )
+                                                        }
+                                                    />
+                                                )}
                                         </span>
                                     </div>
                                     <div
@@ -266,26 +274,28 @@ export default function WorkspaceCard({
                     </ul>
                 )}
 
-                <NameFormDialog
-                    form={PositionController.store.form({ workspace })}
-                    open={isPositionDialogOpen}
-                    onOpenChange={setIsPositionDialogOpen}
-                    title="Nuevo cargo"
-                    description={`Agrega un cargo al área ${workspace.name}.`}
-                    label="Nombre del cargo"
-                    placeholder="Operario de producción"
-                    trigger={
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="mt-4 w-full border-dashed"
-                        >
-                            <Plus />
-                            Nuevo cargo
-                        </Button>
-                    }
-                />
+                {can('store.positions') && (
+                    <NameFormDialog
+                        form={PositionController.store.form({ workspace })}
+                        open={isPositionDialogOpen}
+                        onOpenChange={setIsPositionDialogOpen}
+                        title="Nuevo cargo"
+                        description={`Agrega un cargo al área ${workspace.name}.`}
+                        label="Nombre del cargo"
+                        placeholder="Operario de producción"
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="mt-4 w-full border-dashed"
+                            >
+                                <Plus />
+                                Nuevo cargo
+                            </Button>
+                        }
+                    />
+                )}
             </CardContent>
 
             <NameFormDialog

@@ -22,6 +22,7 @@ import {
 import WorkspaceCard from '@/components/workspaces/workspace-card';
 import WorkspaceEmployeesChart from '@/components/workspaces/workspace-employees-chart';
 import NameFormDialog from '@/components/workspaces/name-form-dialog';
+import { useCan } from '@/hooks/use-can';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { Company, Workspace } from '@/types';
 import employees from '@/routes/employees';
@@ -67,6 +68,8 @@ export default function Index({
     employeesCount,
     unassignedEmployeesCount,
 }: IndexProps) {
+    const can = useCan();
+    const canStore = can('store.workspaces');
     const [isWorkspaceDialogOpen, setIsWorkspaceDialogOpen] = useState(false);
 
     setLayoutProps({
@@ -90,21 +93,23 @@ export default function Index({
                         title="Áreas de trabajo"
                         description={`Estructura organizacional de ${company.name}`}
                     />
-                    <NameFormDialog
-                        form={WorkspaceController.store.form()}
-                        open={isWorkspaceDialogOpen}
-                        onOpenChange={setIsWorkspaceDialogOpen}
-                        title="Nueva área de trabajo"
-                        description={`Agrega un área de trabajo a ${company.name}.`}
-                        label="Nombre del área"
-                        placeholder="Producción"
-                        trigger={
-                            <Button>
-                                <Plus />
-                                Nueva área
-                            </Button>
-                        }
-                    />
+                    {canStore && (
+                        <NameFormDialog
+                            form={WorkspaceController.store.form()}
+                            open={isWorkspaceDialogOpen}
+                            onOpenChange={setIsWorkspaceDialogOpen}
+                            title="Nueva área de trabajo"
+                            description={`Agrega un área de trabajo a ${company.name}.`}
+                            label="Nombre del área"
+                            placeholder="Producción"
+                            trigger={
+                                <Button>
+                                    <Plus />
+                                    Nueva área
+                                </Button>
+                            }
+                        />
+                    )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -150,16 +155,20 @@ export default function Index({
                                 estructura.
                             </EmptyDescription>
                         </EmptyHeader>
-                        <EmptyContent>
-                            <Button
-                                variant="outline"
+                        {canStore && (
+                            <EmptyContent>
+                                <Button
+                                    variant="outline"
 
-                                onClick={() => setIsWorkspaceDialogOpen(true)}
-                            >
-                                <Plus />
-                                Crear la primera área
-                            </Button>
-                        </EmptyContent>
+                                    onClick={() =>
+                                        setIsWorkspaceDialogOpen(true)
+                                    }
+                                >
+                                    <Plus />
+                                    Crear la primera área
+                                </Button>
+                            </EmptyContent>
+                        )}
                     </Empty>
                 ) : (
                     <>

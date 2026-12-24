@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { router } from '@inertiajs/react';
 import { ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -61,6 +62,7 @@ export default function MeasuresTable({
     measures,
     onDelete,
 }: MeasuresTableProps) {
+    const canRecord = useCanRecordActivity();
     const [savingId, setSavingId] = useState<number | null>(null);
 
     const changeState = (measure: ControlMeasure, state: string) => {
@@ -90,9 +92,11 @@ export default function MeasuresTable({
                         <ShieldCheck className="size-5" />
                     </div>
                     <p className="font-medium">Aún no hay medidas de control</p>
-                    <p className="text-sm text-muted-foreground">
-                        Usa «Nueva medida» para registrar la primera.
-                    </p>
+                    {canRecord && (
+                        <p className="text-sm text-muted-foreground">
+                            Usa «Nueva medida» para registrar la primera.
+                        </p>
+                    )}
                 </CardContent>
             </Card>
         );
@@ -160,7 +164,10 @@ export default function MeasuresTable({
                                 <TableCell>
                                     <Select
                                         value={measure.state}
-                                        disabled={savingId === measure.id}
+                                        disabled={
+                                            savingId === measure.id ||
+                                            !canRecord
+                                        }
                                         onValueChange={(state) =>
                                             changeState(measure, state)
                                         }
@@ -186,14 +193,16 @@ export default function MeasuresTable({
                                     </Select>
                                 </TableCell>
                                 <TableCell className="px-5 text-right">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => onDelete(measure)}
-                                        aria-label={`Eliminar ${measure.measure}`}
-                                    >
-                                        <Trash2 />
-                                    </Button>
+                                    {canRecord && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => onDelete(measure)}
+                                            aria-label={`Eliminar ${measure.measure}`}
+                                        >
+                                            <Trash2 />
+                                        </Button>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         ))}

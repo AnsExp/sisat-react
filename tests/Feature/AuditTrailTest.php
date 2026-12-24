@@ -15,7 +15,8 @@ beforeEach(function () {
 });
 
 test('creating, updating and deleting a record through the app is audited with its values', function () {
-    $this->actingAs($this->manager)
+    $admin = User::factory()->superAdmin()->create();
+    $this->actingAs($admin)
         ->post(route('holidays.store'), ['name' => 'Aniversario', 'date' => '2026-03-10', 'once' => '0']);
     $holiday = Holiday::sole();
 
@@ -27,7 +28,7 @@ test('creating, updating and deleting a record through the app is audited with i
     expect($logs->pluck('action')->all())->toBe(['created', 'updated', 'deleted'])
         ->and($logs->pluck('table')->unique()->all())->toBe(['holidays'])
         ->and($logs->pluck('record_id')->unique()->all())->toBe([$holiday->id])
-        ->and($logs->pluck('user_id')->unique()->all())->toBe([$this->manager->id])
+        ->and($logs->pluck('user_id')->unique()->all())->toBe([$admin->id])
         ->and($logs->pluck('company_id')->unique()->all())->toBe([$this->company->id])
         ->and($logs[0]->old_data)->toBeNull()
         ->and($logs[0]->new_data)->toMatchArray(['name' => 'Aniversario'])

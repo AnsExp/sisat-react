@@ -8,6 +8,7 @@ import Heading from '@/components/heading';
 import TableSkeleton from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useCan } from '@/hooks/use-can';
 import {
     employee as absencesOfEmployee,
     index as absencesIndex,
@@ -54,6 +55,7 @@ export default function Employee({
     summary,
     data,
 }: EmployeeProps) {
+    const can = useCan();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     setLayoutProps({
@@ -75,18 +77,20 @@ export default function Employee({
                         title={employee.full_name}
                         description={`Cédula ${employee.id_card} · ${employee.workspace?.name ?? 'Sin área'} · ${employee.position?.name ?? 'Sin puesto'}`}
                     />
-                    <AbsenceFormDialog
-                        causes={causes}
-                        employee={employee}
-                        open={isCreateDialogOpen}
-                        onOpenChange={setIsCreateDialogOpen}
-                        trigger={
-                            <Button>
-                                <Plus />
-                                Registrar ausencia
-                            </Button>
-                        }
-                    />
+                    {can('store.absences') && (
+                        <AbsenceFormDialog
+                            causes={causes}
+                            employee={employee}
+                            open={isCreateDialogOpen}
+                            onOpenChange={setIsCreateDialogOpen}
+                            trigger={
+                                <Button>
+                                    <Plus />
+                                    Registrar ausencia
+                                </Button>
+                            }
+                        />
+                    )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">

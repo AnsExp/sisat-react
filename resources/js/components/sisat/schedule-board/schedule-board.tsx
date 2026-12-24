@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred, router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -54,6 +55,7 @@ export default function ScheduleBoard({
     schedule,
     description,
 }: ScheduleBoardProps) {
+    const canRecord = useCanRecordActivity();
     const [isStoreOpen, setIsStoreOpen] = useState(false);
     const [opened, setOpened] = useState<{
         item: ScheduleItem;
@@ -81,10 +83,12 @@ export default function ScheduleBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => setIsStoreOpen(true)}>
-                        <Plus />
-                        Agregar {board.item.toLowerCase()}
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => setIsStoreOpen(true)}>
+                            <Plus />
+                            Agregar {board.item.toLowerCase()}
+                        </Button>
+                    )
                 }
             />
 

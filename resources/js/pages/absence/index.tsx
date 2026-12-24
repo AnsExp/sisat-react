@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useCan } from '@/hooks/use-can';
 import {
     dashboard as absencesDashboard,
     index as absencesIndex,
@@ -68,6 +69,7 @@ export default function Index({
     causes,
     data,
 }: IndexProps) {
+    const can = useCan();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [filters, setFilters] = useState<AbsenceFilters>(appliedFilters);
     const [search, setSearch] = useState(appliedFilters.search ?? '');
@@ -122,17 +124,19 @@ export default function Index({
                                 Dashboard
                             </Link>
                         </Button>
-                        <AbsenceFormDialog
-                            causes={causes}
-                            open={isCreateDialogOpen}
-                            onOpenChange={setIsCreateDialogOpen}
-                            trigger={
-                                <Button>
-                                    <Plus />
-                                    Registrar ausencia
-                                </Button>
-                            }
-                        />
+                        {can('store.absences') && (
+                            <AbsenceFormDialog
+                                causes={causes}
+                                open={isCreateDialogOpen}
+                                onOpenChange={setIsCreateDialogOpen}
+                                trigger={
+                                    <Button>
+                                        <Plus />
+                                        Registrar ausencia
+                                    </Button>
+                                }
+                            />
+                        )}
                     </div>
                 </div>
 

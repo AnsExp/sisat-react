@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Link } from '@inertiajs/react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,7 @@ export default function AccidentsChart({
     accidents,
     className,
 }: AccidentsChartProps) {
+    const can = useCan();
     const config = Object.fromEntries(
         accidents.types.map((type) => [
             type.key,
@@ -93,13 +95,17 @@ export default function AccidentsChart({
                             .join(' · ')}
                     </CardDescription>
                 </div>
-                <div className="shrink-0">
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={sisatActivity(accidentsActivity)}>
-                            Registrar
-                        </Link>
-                    </Button>
-                </div>
+                {can('read.sisat') && (
+                    <div className="shrink-0">
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={sisatActivity(accidentsActivity)}>
+                                {can('update.sisat-security')
+                                    ? 'Registrar'
+                                    : 'Ver'}
+                            </Link>
+                        </Button>
+                    </div>
+                )}
             </CardHeader>
             <CardContent>
                 {total === 0 ? (

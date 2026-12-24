@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { FileUp, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export default function EmployeesTable({
     onShowDocuments,
     onUploadDiagnosis,
 }: EmployeesTableProps) {
+    const canRecord = useCanRecordActivity();
     return (
         <div className="flex flex-col gap-4">
             <Card className="py-0">
@@ -98,19 +100,21 @@ export default function EmployeesTable({
                                                     >
                                                         <History />
                                                     </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        title="Subir diagnóstico"
-                                                        aria-label={`Subir diagnóstico de ${employee.full_name}`}
-                                                        onClick={() =>
-                                                            onUploadDiagnosis(
-                                                                employee,
-                                                            )
-                                                        }
-                                                    >
-                                                        <FileUp />
-                                                    </Button>
+                                                    {canRecord && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            title="Subir diagnóstico"
+                                                            aria-label={`Subir diagnóstico de ${employee.full_name}`}
+                                                            onClick={() =>
+                                                                onUploadDiagnosis(
+                                                                    employee,
+                                                                )
+                                                            }
+                                                        >
+                                                            <FileUp />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </TableCell>
                                         </TableRow>

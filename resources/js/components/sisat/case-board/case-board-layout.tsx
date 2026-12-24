@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -89,6 +90,7 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
     renderActions,
 }: CaseBoardLayoutProps<TCase>) {
     const { module, activity, stages } = page;
+    const canRecord = useCanRecordActivity();
     const [isStoreDialogOpen, setIsStoreDialogOpen] = useState(false);
     const [caseToAdvance, setCaseToAdvance] = useState<TCase | null>(null);
 
@@ -100,27 +102,29 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
                 activity={activity}
                 description={description}
                 actions={
-                    <CaseStoreDialog
-                        module={module}
-                        activity={activity}
-                        title={storeTitle}
-                        description={storeDescription}
-                        types={types}
-                        typeField={typeField}
-                        typeLabel={typeLabel}
-                        dateLabel={dateLabel}
-                        hasEmployee={hasEmployee}
-                        employeeLabel={employeeLabel}
-                        employees={page.employees}
-                        open={isStoreDialogOpen}
-                        onOpenChange={setIsStoreDialogOpen}
-                        trigger={
-                            <Button>
-                                <Plus />
-                                {storeTitle}
-                            </Button>
-                        }
-                    />
+                    canRecord && (
+                        <CaseStoreDialog
+                            module={module}
+                            activity={activity}
+                            title={storeTitle}
+                            description={storeDescription}
+                            types={types}
+                            typeField={typeField}
+                            typeLabel={typeLabel}
+                            dateLabel={dateLabel}
+                            hasEmployee={hasEmployee}
+                            employeeLabel={employeeLabel}
+                            employees={page.employees}
+                            open={isStoreDialogOpen}
+                            onOpenChange={setIsStoreDialogOpen}
+                            trigger={
+                                <Button>
+                                    <Plus />
+                                    {storeTitle}
+                                </Button>
+                            }
+                        />
+                    )
                 }
             />
 
@@ -154,8 +158,12 @@ export default function CaseBoardLayout<TCase extends CaseWithEmployee>({
                                     cases={cases}
                                     propName={columnProp(stage)}
                                     onAdvance={setCaseToAdvance}
-                                    canAdvance={canAdvance}
-                                    renderActions={renderActions}
+                                    canAdvance={
+                                        canRecord ? canAdvance : () => false
+                                    }
+                                    renderActions={
+                                        canRecord ? renderActions : undefined
+                                    }
                                     renderCase={(boardCase) => (
                                         <>
                                             <p className="font-medium">

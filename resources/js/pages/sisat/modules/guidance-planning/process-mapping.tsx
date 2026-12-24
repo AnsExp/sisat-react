@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import ActivityHeader from '@/components/sisat/activity-header';
@@ -33,6 +34,7 @@ export default function ProcessMapping({
     progress,
     can_export,
 }: ProcessMappingProps) {
+    const canRecord = useCanRecordActivity();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [processToMap, setProcessToMap] = useState<MappedProcess | null>(
         null,
@@ -55,19 +57,21 @@ export default function ProcessMapping({
                                 Exportar
                             </Button>
                         )}
-                        <ProcessFormDialog
-                            open={isFormOpen}
-                            company={company}
-                            module={module}
-                            activity={activity}
-                            onOpenChange={setIsFormOpen}
-                            trigger={
-                                <Button>
-                                    <Plus />
-                                    Nuevo proceso
-                                </Button>
-                            }
-                        />
+                        {canRecord && (
+                            <ProcessFormDialog
+                                open={isFormOpen}
+                                company={company}
+                                module={module}
+                                activity={activity}
+                                onOpenChange={setIsFormOpen}
+                                trigger={
+                                    <Button>
+                                        <Plus />
+                                        Nuevo proceso
+                                    </Button>
+                                }
+                            />
+                        )}
                     </>
                 }
             />

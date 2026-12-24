@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred, router } from '@inertiajs/react';
 import { FileText, Lock, Plus, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -92,6 +93,7 @@ export default function WorkersBoard({
     description,
     notice,
 }: WorkersBoardProps) {
+    const canRecord = useCanRecordActivity();
     const [search, setSearch] = useState(filters.search);
     const [isFiltering, setIsFiltering] = useState(false);
     const [dialogRow, setDialogRow] = useState<WorkerRow | null>(null);
@@ -148,10 +150,12 @@ export default function WorkersBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => openDialog(null)}>
-                        <Plus />
-                        {board.action}
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => openDialog(null)}>
+                            <Plus />
+                            {board.action}
+                        </Button>
+                    )
                 }
             />
 
@@ -381,19 +385,21 @@ export default function WorkersBoard({
                                                                     </a>
                                                                 </Button>
                                                             )}
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    openDialog(
-                                                                        row,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {row.record
-                                                                    ? 'Actualizar'
-                                                                    : 'Registrar'}
-                                                            </Button>
+                                                            {canRecord && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        openDialog(
+                                                                            row,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {row.record
+                                                                        ? 'Actualizar'
+                                                                        : 'Registrar'}
+                                                                </Button>
+                                                            )}
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>

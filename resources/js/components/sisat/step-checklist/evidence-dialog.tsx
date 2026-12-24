@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Form } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -46,6 +47,7 @@ export default function EvidenceDialog({
     item,
     onClose,
 }: EvidenceDialogProps) {
+    const canRecord = useCanRecordActivity();
     const stepLabel = (value: string): string =>
         steps.find((step) => step.value === value)?.label ?? value;
 
@@ -82,7 +84,7 @@ export default function EvidenceDialog({
                     </ul>
                 )}
 
-                {item && (
+                {canRecord && item && (
                     <Form
                         action={sisat.result({ module, activity })}
                         options={{ preserveScroll: true }}

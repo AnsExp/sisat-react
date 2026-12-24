@@ -7,6 +7,8 @@ type CompanyLogoProps = {
     name: string;
     /** URL of the uploaded logo, or null to show the initials. */
     url: string | null;
+    /** Whether the user can change it. */
+    canUpload: boolean;
 };
 
 function initialsOf(name: string): string {
@@ -20,10 +22,14 @@ function initialsOf(name: string): string {
 }
 
 /**
- * Logo of the company. Clicking it reveals the button that opens the
- * upload dialog.
+ * Logo of the company. For who can change it, clicking it reveals the
+ * button that opens the upload dialog.
  */
-export default function CompanyLogo({ name, url }: CompanyLogoProps) {
+export default function CompanyLogo({
+    name,
+    url,
+    canUpload,
+}: CompanyLogoProps) {
     const [isUploadVisible, setIsUploadVisible] = useState(false);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -35,6 +41,24 @@ export default function CompanyLogo({ name, url }: CompanyLogoProps) {
         }
     };
 
+    const image = url ? (
+        <img
+            src={url}
+            alt={`Logo de ${name}`}
+            className="size-full bg-white object-contain"
+        />
+    ) : (
+        initialsOf(name) || <Building2 className="size-8" />
+    );
+
+    if (!canUpload) {
+        return (
+            <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-primary text-2xl font-semibold text-primary-foreground shadow-sm">
+                {image}
+            </div>
+        );
+    }
+
     return (
         <div className="relative size-20 shrink-0">
             <Button
@@ -45,15 +69,7 @@ export default function CompanyLogo({ name, url }: CompanyLogoProps) {
                 aria-label="Logo de la empresa"
                 className="flex size-full h-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-primary p-0 text-2xl font-semibold text-primary-foreground shadow-sm outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-                {url ? (
-                    <img
-                        src={url}
-                        alt={`Logo de ${name}`}
-                        className="size-full bg-white object-contain"
-                    />
-                ) : (
-                    initialsOf(name) || <Building2 className="size-8" />
-                )}
+                {image}
             </Button>
 
             {isUploadVisible && (

@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Link } from '@inertiajs/react';
 import { Fragment } from 'react';
 import {
@@ -15,6 +16,8 @@ export function Breadcrumbs({
 }: {
     breadcrumbs: BreadcrumbItemType[];
 }) {
+    const can = useCan();
+
     return (
         <>
             {breadcrumbs.length > 0 && (
@@ -30,6 +33,9 @@ export function Breadcrumbs({
                                             <BreadcrumbPage>
                                                 {item.title}
                                             </BreadcrumbPage>
+                                        ) : item.permission &&
+                                          !can(item.permission) ? (
+                                            <span>{item.title}</span>
                                         ) : (
                                             <BreadcrumbLink asChild>
                                                 <Link href={item.href}>

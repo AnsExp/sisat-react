@@ -103,6 +103,7 @@ const mainNavItems: NavItem[] = [
         title: 'EPP',
         href: epp.activity(),
         icon: HardHat,
+        permission: 'read.sisat',
     },
     {
         title: 'Matriz de Riesgos',
@@ -114,11 +115,13 @@ const mainNavItems: NavItem[] = [
         title: 'Capacitaciones',
         href: training.activity(),
         icon: GraduationCap,
+        permission: 'read.sisat',
     },
     {
         title: 'SISAT y Plan Anual',
         href: sisat.show(),
         icon: Landmark,
+        permission: 'read.sisat',
     },
 ];
 

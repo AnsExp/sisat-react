@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred, router } from '@inertiajs/react';
 import {
     CalendarDays,
@@ -88,6 +89,7 @@ export default function ProgramBoard({
     program,
     description,
 }: ProgramBoardProps) {
+    const canRecord = useCanRecordActivity();
     const [isStoreOpen, setIsStoreOpen] = useState(false);
     const [executingItem, setExecutingItem] = useState<ProgramItem | null>(
         null,
@@ -114,10 +116,12 @@ export default function ProgramBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => setIsStoreOpen(true)}>
-                        <Plus />
-                        Programar actividad
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => setIsStoreOpen(true)}>
+                            <Plus />
+                            Programar actividad
+                        </Button>
+                    )
                 }
             />
 
@@ -205,10 +209,12 @@ export default function ProgramBoard({
                                     <EmptyTitle>
                                         No hay actividades programadas en {year}
                                     </EmptyTitle>
-                                    <EmptyDescription>
-                                        Usa «Programar actividad» para
-                                        planificar la primera.
-                                    </EmptyDescription>
+                                    {canRecord && (
+                                        <EmptyDescription>
+                                            Usa «Programar actividad» para
+                                            planificar la primera.
+                                        </EmptyDescription>
+                                    )}
                                 </EmptyHeader>
                             </Empty>
                         ) : (
@@ -295,32 +301,35 @@ export default function ProgramBoard({
                                                                 </a>
                                                             </Button>
                                                         )}
-                                                        {!item.execution && (
+                                                        {canRecord &&
+                                                            !item.execution && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        setExecutingItem(
+                                                                            item,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Registrar
+                                                                    ejecución
+                                                                </Button>
+                                                            )}
+                                                        {canRecord && (
                                                             <Button
-                                                                variant="outline"
+                                                                variant="ghost"
                                                                 size="sm"
                                                                 onClick={() =>
-                                                                    setExecutingItem(
+                                                                    setDeletingItem(
                                                                         item,
                                                                     )
                                                                 }
+                                                                aria-label={`Eliminar ${item.name}`}
                                                             >
-                                                                Registrar
-                                                                ejecución
+                                                                <Trash2 />
                                                             </Button>
                                                         )}
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                setDeletingItem(
-                                                                    item,
-                                                                )
-                                                            }
-                                                            aria-label={`Eliminar ${item.name}`}
-                                                        >
-                                                            <Trash2 />
-                                                        </Button>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>

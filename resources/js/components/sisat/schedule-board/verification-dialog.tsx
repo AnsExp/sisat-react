@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Form } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
@@ -246,6 +247,7 @@ function VerificationDetails({
     verification,
     onClose,
 }: VerificationFormProps & { verification: Verification }) {
+    const canRecord = useCanRecordActivity();
     const [isConfirming, setIsConfirming] = useState(false);
 
     return (
@@ -313,26 +315,27 @@ function VerificationDetails({
                                 Cerrar
                             </Button>
                         </DialogClose>
-                        {isConfirming ? (
-                            <Button
-                                key="confirm"
-                                type="submit"
-                                variant="destructive"
-                                disabled={processing}
-                            >
-                                {processing && <Spinner />}
-                                Confirmar eliminación
-                            </Button>
-                        ) : (
-                            <Button
-                                key="ask"
-                                type="button"
-                                variant="outline"
-                                onClick={() => setIsConfirming(true)}
-                            >
-                                Eliminar verificación
-                            </Button>
-                        )}
+                        {canRecord &&
+                            (isConfirming ? (
+                                <Button
+                                    key="confirm"
+                                    type="submit"
+                                    variant="destructive"
+                                    disabled={processing}
+                                >
+                                    {processing && <Spinner />}
+                                    Confirmar eliminación
+                                </Button>
+                            ) : (
+                                <Button
+                                    key="ask"
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setIsConfirming(true)}
+                                >
+                                    Eliminar verificación
+                                </Button>
+                            ))}
                     </DialogFooter>
                 </>
             )}

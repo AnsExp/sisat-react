@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Link } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
@@ -98,20 +99,29 @@ function DueBadge({ due }: { due: string }) {
     );
 }
 
-function itemHref(item: PendingItem): InertiaLinkProps['href'] | null {
+/** Page of the item; null when it has none or the user cannot open it. */
+function itemHref(
+    item: PendingItem,
+    can: (permission: string) => boolean,
+): InertiaLinkProps['href'] | null {
     if (item.module_slug && item.activity_slug) {
-        return sisatActivity({
-            module: item.module_slug,
-            activity: item.activity_slug,
-        });
+        return !can('read.sisat')
+            ? null
+            : sisatActivity({
+                  module: item.module_slug,
+                  activity: item.activity_slug,
+              });
     }
 
-    return item.employee_key ? employeesShow(item.employee_key) : null;
+    return item.employee_key && can('read.employees')
+        ? employeesShow(item.employee_key)
+        : null;
 }
 
 function PendingRow({ item }: { item: PendingItem }) {
+    const can = useCan();
     const { icon: Icon } = KINDS[item.kind];
-    const href = itemHref(item);
+    const href = itemHref(item, can);
     const content = (
         <>
             <Icon className="size-4 shrink-0 text-muted-foreground" />
@@ -187,6 +197,7 @@ export default function PendingCard({
     pending: DashboardStats['pending'];
     className?: string;
 }) {
+    const can = useCan();
     const [kind, setKind] = useState<PendingKind | null>(null);
     const total = Object.values(pending.totals).reduce((a, b) => a + b, 0);
     const items = pending.items
@@ -195,10 +206,12 @@ export default function PendingCard({
     const shownTotal = kind === null ? total : pending.totals[kind];
     const notice = pending.items.find((item) => item.kind === 'iess_notice');
     const listHref: Record<PendingKind, InertiaLinkProps['href'] | null> = {
-        iess_notice: notice ? itemHref(notice) : null,
-        femo: femoIndex(),
-        vulnerability: vulnerabilityGroupsIndex(),
-        ppe: eppActivity(),
+        iess_notice: notice ? itemHref(notice, can) : null,
+        femo: can('read.femo') ? femoIndex() : null,
+        vulnerability: can('read.vulnerability-groups')
+            ? vulnerabilityGroupsIndex()
+            : null,
+        ppe: can('read.sisat') ? eppActivity() : null,
     };
 
     return (

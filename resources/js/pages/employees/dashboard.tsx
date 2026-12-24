@@ -90,7 +90,11 @@ export default function Dashboard({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info.show() },
+            {
+                title: company.name,
+                href: info.show(),
+                permission: 'read.company-info',
+            },
             { title: 'Empleados', href: employeesIndex() },
             { title: 'Dashboard', href: employeesDashboard() },
         ],

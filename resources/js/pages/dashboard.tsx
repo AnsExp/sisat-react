@@ -1,19 +1,20 @@
-import { Deferred, Head, Link } from "@inertiajs/react";
-import TrendChart from "@/components/absences/dashboard/trend-chart";
-import AccidentsChart from "@/components/dashboard/accidents-chart";
-import AttentionCard from "@/components/dashboard/attention-card";
-import CountList from "@/components/dashboard/count-list";
-import DashboardHeader from "@/components/dashboard/dashboard-header";
-import FemoCard from "@/components/dashboard/femo-card";
-import KpiCards from "@/components/dashboard/kpi-cards";
-import ModuleComplianceChart from "@/components/dashboard/module-compliance-chart";
-import PendingCard from "@/components/dashboard/pending-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { dashboard } from "@/routes";
-import { dashboard as absencesDashboard } from "@/routes/absences";
-import { dashboard as employeesDashboard } from "@/routes/employees";
-import { dashboard as vulnerabilityGroupsDashboard } from "@/routes/vulnerability-groups";
-import type { Company, DashboardStats } from "@/types";
+import { useCan } from '@/hooks/use-can';
+import { Deferred, Head, Link } from '@inertiajs/react';
+import TrendChart from '@/components/absences/dashboard/trend-chart';
+import AccidentsChart from '@/components/dashboard/accidents-chart';
+import AttentionCard from '@/components/dashboard/attention-card';
+import CountList from '@/components/dashboard/count-list';
+import DashboardHeader from '@/components/dashboard/dashboard-header';
+import FemoCard from '@/components/dashboard/femo-card';
+import KpiCards from '@/components/dashboard/kpi-cards';
+import ModuleComplianceChart from '@/components/dashboard/module-compliance-chart';
+import PendingCard from '@/components/dashboard/pending-card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { dashboard } from '@/routes';
+import { dashboard as absencesDashboard } from '@/routes/absences';
+import { dashboard as employeesDashboard } from '@/routes/employees';
+import { dashboard as vulnerabilityGroupsDashboard } from '@/routes/vulnerability-groups';
+import type { Company, DashboardStats } from '@/types';
 
 type DashboardProps = {
     currentCompany: Company;
@@ -57,6 +58,7 @@ export default function Dashboard({
     stats,
     currentCompany: company,
 }: DashboardProps) {
+    const can = useCan();
     return (
         <>
             <Head title="Dashboard" />
@@ -96,12 +98,14 @@ export default function Dashboard({
                             <div className="grid gap-4 lg:grid-cols-2">
                                 <div className="flex flex-col gap-2">
                                     <TrendChart trend={stats.absences.trend} />
-                                    <Link
-                                        href={absencesDashboard()}
-                                        className="self-end text-xs text-muted-foreground underline-offset-4 hover:underline"
-                                    >
-                                        Ver el dashboard de ausentismo
-                                    </Link>
+                                    {can('read.absences') && (
+                                        <Link
+                                            href={absencesDashboard()}
+                                            className="self-end text-xs text-muted-foreground underline-offset-4 hover:underline"
+                                        >
+                                            Ver el dashboard de ausentismo
+                                        </Link>
+                                    )}
                                 </div>
                                 <div className="grid gap-4">
                                     <CountList
@@ -114,12 +118,16 @@ export default function Dashboard({
                                                 count: workspace.employees,
                                             }),
                                         )}
-                                        unit={["empleado", "empleados"]}
+                                        unit={['empleado', 'empleados']}
                                         emptyMessage="La empresa no tiene áreas de trabajo."
-                                        link={{
-                                            label: "Ver empleados",
-                                            href: employeesDashboard(),
-                                        }}
+                                        link={
+                                            can('dashboard.employees')
+                                                ? {
+                                                      label: 'Ver empleados',
+                                                      href: employeesDashboard(),
+                                                  }
+                                                : undefined
+                                        }
                                     />
                                     <CountList
                                         title="Grupos vulnerables"
@@ -131,12 +139,16 @@ export default function Dashboard({
                                                 count: group.employees,
                                             }),
                                         )}
-                                        unit={["empleado", "empleados"]}
+                                        unit={['empleado', 'empleados']}
                                         emptyMessage="Ningún empleado tiene una condición de vulnerabilidad vigente."
-                                        link={{
-                                            label: "Ver grupos",
-                                            href: vulnerabilityGroupsDashboard(),
-                                        }}
+                                        link={
+                                            can('read.vulnerability-groups')
+                                                ? {
+                                                      label: 'Ver grupos',
+                                                      href: vulnerabilityGroupsDashboard(),
+                                                  }
+                                                : undefined
+                                        }
                                     />
                                 </div>
                             </div>
@@ -151,7 +163,7 @@ export default function Dashboard({
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: "Dashboard",
+            title: 'Dashboard',
             href: dashboard(),
         },
     ],

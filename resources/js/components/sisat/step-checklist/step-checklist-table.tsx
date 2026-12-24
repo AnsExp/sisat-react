@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { router } from '@inertiajs/react';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -97,6 +98,7 @@ export default function StepChecklistTable({
     onDelete,
     extraColumn,
 }: StepChecklistTableProps) {
+    const canRecord = useCanRecordActivity();
     const [savingItemId, setSavingItemId] = useState<number | null>(null);
     const columnCount = steps.length + (extraColumn ? 3 : 2);
 
@@ -134,8 +136,9 @@ export default function StepChecklistTable({
                 <div className="flex flex-col gap-1">
                     <CardTitle>Pasos por {label.toLowerCase()}</CardTitle>
                     <CardDescription>
-                        Los pasos se marcan en orden y se desmarcan desde el
-                        último.
+                        {canRecord
+                            ? 'Los pasos se marcan en orden y se desmarcan desde el último.'
+                            : 'Avance de cada paso.'}
                     </CardDescription>
                 </div>
                 <Badge variant="secondary">Lista</Badge>
@@ -214,6 +217,7 @@ export default function StepChecklistTable({
                                                                 step,
                                                             )}
                                                             disabled={
+                                                                !canRecord ||
                                                                 savingItemId ===
                                                                     item.id ||
                                                                 !canToggle(
@@ -249,30 +253,36 @@ export default function StepChecklistTable({
                                             )}
                                             <TableCell className="px-5">
                                                 <div className="flex justify-end gap-1">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            onEvidences(item)
-                                                        }
-                                                        title="Evidencias"
-                                                    >
-                                                        <Paperclip />
-                                                        {item.evidences.length >
-                                                            0 && (
-                                                            <span className="tabular-nums">
-                                                                {
-                                                                    item
-                                                                        .evidences
-                                                                        .length
-                                                                }
+                                                    {(canRecord ||
+                                                        item.evidences.length >
+                                                            0) && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                onEvidences(
+                                                                    item,
+                                                                )
+                                                            }
+                                                            title="Evidencias"
+                                                        >
+                                                            <Paperclip />
+                                                            {item.evidences
+                                                                .length > 0 && (
+                                                                <span className="tabular-nums">
+                                                                    {
+                                                                        item
+                                                                            .evidences
+                                                                            .length
+                                                                    }
+                                                                </span>
+                                                            )}
+                                                            <span className="sr-only">
+                                                                Evidencias de{' '}
+                                                                {item.name}
                                                             </span>
-                                                        )}
-                                                        <span className="sr-only">
-                                                            Evidencias de{' '}
-                                                            {item.name}
-                                                        </span>
-                                                    </Button>
+                                                        </Button>
+                                                    )}
                                                     {onDelete && (
                                                         <Button
                                                             variant="ghost"

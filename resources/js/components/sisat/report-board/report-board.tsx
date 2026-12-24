@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred } from '@inertiajs/react';
 import { CalendarDays, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -46,6 +47,7 @@ export default function ReportBoard({
     reports,
     description,
 }: ReportBoardProps) {
+    const canRecord = useCanRecordActivity();
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [isStoreOpen, setIsStoreOpen] = useState(false);
     const [isIssueOpen, setIsIssueOpen] = useState(false);
@@ -64,10 +66,12 @@ export default function ReportBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => setIsStoreOpen(true)}>
-                        <Plus />
-                        Agregar período
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => setIsStoreOpen(true)}>
+                            <Plus />
+                            Agregar período
+                        </Button>
+                    )
                 }
             />
 
@@ -127,10 +131,12 @@ export default function ReportBoard({
                                 <CalendarDays className="size-5" />
                             </div>
                             <p className="font-medium">Aún no hay períodos</p>
-                            <p className="text-sm text-muted-foreground">
-                                Usa «Agregar período» para empezar el primer
-                                informe.
-                            </p>
+                            {canRecord && (
+                                <p className="text-sm text-muted-foreground">
+                                    Usa «Agregar período» para empezar el primer
+                                    informe.
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
                 )}

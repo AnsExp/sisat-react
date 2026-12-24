@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -42,6 +43,7 @@ export default function HierarchyRiskControls({
     progress,
     plan,
 }: HierarchyRiskControlsProps) {
+    const canRecord = useCanRecordActivity();
     const [isStoreOpen, setIsStoreOpen] = useState(false);
     const [measureToDelete, setMeasureToDelete] =
         useState<ControlMeasure | null>(null);
@@ -54,10 +56,12 @@ export default function HierarchyRiskControls({
                 activity={activity}
                 description="Control de riesgos laborales según la jerarquía de controles."
                 actions={
-                    <Button onClick={() => setIsStoreOpen(true)}>
-                        <Plus />
-                        Nueva medida
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => setIsStoreOpen(true)}>
+                            <Plus />
+                            Nueva medida
+                        </Button>
+                    )
                 }
             />
 

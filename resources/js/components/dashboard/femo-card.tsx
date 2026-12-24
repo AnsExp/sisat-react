@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Link } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
@@ -57,6 +58,8 @@ function FemoState({
  * groups do not overlap.
  */
 export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
+    const can = useCan();
+    const canOpen = can('read.femo');
     const total = femo.pending + femo.expired + femo.expiring + femo.up_to_date;
     const share = (count: number) => (total > 0 ? (count / total) * 100 : 0);
     const segments = [
@@ -83,13 +86,15 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                         Estado de la evaluación médica de los empleados a hoy
                     </CardDescription>
                 </div>
-                <Link
-                    href={femoIndex()}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                    Ir a FEMO
-                    <ArrowRight className="size-3" />
-                </Link>
+                {canOpen && (
+                    <Link
+                        href={femoIndex()}
+                        className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        Ir a FEMO
+                        <ArrowRight className="size-3" />
+                    </Link>
+                )}
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 {total > 0 && (
@@ -125,30 +130,46 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                     <FemoState
                         label="Pendientes"
                         count={femo.pending}
-                        href={femoIndex({ query: { femo: 'pending' } })}
+                        href={
+                            canOpen
+                                ? femoIndex({ query: { femo: 'pending' } })
+                                : undefined
+                        }
                         className="bg-muted text-muted-foreground"
                     />
                     <FemoState
                         label="Vencidas"
                         count={femo.expired}
-                        href={femoIndex({ query: { femo: 'expired' } })}
+                        href={
+                            canOpen
+                                ? femoIndex({ query: { femo: 'expired' } })
+                                : undefined
+                        }
                         className="border-destructive/40 bg-destructive/10 text-destructive"
                     />
                     <FemoState
                         label={`Por vencer en ${femo.expiring_months} meses`}
                         count={femo.expiring}
-                        href={femoIndex({
-                            query: {
-                                femo: 'expiring',
-                                femo_months: femo.expiring_months,
-                            },
-                        })}
+                        href={
+                            canOpen
+                                ? femoIndex({
+                                      query: {
+                                          femo: 'expiring',
+                                          femo_months: femo.expiring_months,
+                                      },
+                                  })
+                                : undefined
+                        }
                         className="border-warning/40 bg-warning/10 text-warning"
                     />
                     <FemoState
                         label="Al día"
                         count={femo.up_to_date}
-                        href={femoIndex({ query: { femo: 'up_to_date' } })}
+                        href={
+                            canOpen
+                                ? femoIndex({ query: { femo: 'up_to_date' } })
+                                : undefined
+                        }
                         className="border-success/40 bg-success/10 text-success"
                     />
                 </div>

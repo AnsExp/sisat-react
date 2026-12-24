@@ -1,26 +1,27 @@
-import { Link } from "@inertiajs/react";
-import type { InertiaLinkProps } from "@inertiajs/react";
-import { CalendarX, ClipboardList } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useCan } from '@/hooks/use-can';
+import { Link } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
+import { CalendarX, ClipboardList } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import {
     employee as absencesEmployee,
     index as absencesIndex,
-} from "@/routes/absences";
-import { activity as sisatActivity, show as sisatShow } from "@/routes/sisat";
-import type { DashboardStats } from "@/types";
+} from '@/routes/absences';
+import { activity as sisatActivity, show as sisatShow } from '@/routes/sisat';
+import type { DashboardStats } from '@/types';
 
-const dateFormatter = new Intl.DateTimeFormat("es", {
-    day: "numeric",
-    month: "short",
+const dateFormatter = new Intl.DateTimeFormat('es', {
+    day: 'numeric',
+    month: 'short',
 });
 
 /** Formats a Y-m-d date without moving it to another day by the time zone. */
@@ -42,7 +43,8 @@ function AttentionSection({
     total: number;
     shown: number;
     emptyMessage: string;
-    moreHref: InertiaLinkProps["href"];
+    /** Page with all of them, if the user can open it. */
+    moreHref?: InertiaLinkProps['href'];
     children: ReactNode;
 }) {
     return (
@@ -59,7 +61,7 @@ function AttentionSection({
             ) : (
                 <>
                     <ul className="grid gap-1">{children}</ul>
-                    {total > shown && (
+                    {moreHref && total > shown && (
                         <Link
                             href={moreHref}
                             className="text-xs text-muted-foreground underline-offset-4 hover:underline"
@@ -78,21 +80,31 @@ function AttentionRow({
     title,
     detail,
 }: {
-    href: InertiaLinkProps["href"];
+    href?: InertiaLinkProps['href'];
     title: string;
     detail: string;
 }) {
+    const content = (
+        <>
+            <span className="line-clamp-1 text-sm">{title}</span>
+            <span className="line-clamp-1 text-xs text-muted-foreground">
+                {detail}
+            </span>
+        </>
+    );
+
     return (
         <li>
-            <Link
-                href={href}
-                className="grid rounded-md px-2 py-1 hover:bg-muted/50"
-            >
-                <span className="line-clamp-1 text-sm">{title}</span>
-                <span className="line-clamp-1 text-xs text-muted-foreground">
-                    {detail}
-                </span>
-            </Link>
+            {href ? (
+                <Link
+                    href={href}
+                    className="grid rounded-md px-2 py-1 hover:bg-muted/50"
+                >
+                    {content}
+                </Link>
+            ) : (
+                <div className="grid px-2 py-1">{content}</div>
+            )}
         </li>
     );
 }
@@ -105,9 +117,13 @@ export default function AttentionCard({
     attention,
     className,
 }: {
-    attention: DashboardStats["attention"];
+    attention: DashboardStats['attention'];
     className?: string;
 }) {
+    const can = useCan();
+    const canReadAbsences = can('read.absences');
+    const canReadSisat = can('read.sisat');
+
     return (
         <Card className={cn(className)}>
             <CardHeader>
@@ -123,12 +139,16 @@ export default function AttentionCard({
                     total={attention.absent_today_total}
                     shown={attention.absent_today.length}
                     emptyMessage="Nadie está ausente hoy."
-                    moreHref={absencesIndex()}
+                    moreHref={canReadAbsences ? absencesIndex() : undefined}
                 >
                     {attention.absent_today.map((absence) => (
                         <AttentionRow
                             key={absence.key}
-                            href={absencesEmployee(absence.key)}
+                            href={
+                                canReadAbsences
+                                    ? absencesEmployee(absence.key)
+                                    : undefined
+                            }
                             title={absence.full_name}
                             detail={`${absence.cause} · hasta el ${formatDate(absence.ends_on)}`}
                         />
@@ -140,15 +160,19 @@ export default function AttentionCard({
                     total={attention.pending_activities_total}
                     shown={attention.pending_activities.length}
                     emptyMessage="Todas las actividades SISAT tienen avance."
-                    moreHref={sisatShow()}
+                    moreHref={canReadSisat ? sisatShow() : undefined}
                 >
                     {attention.pending_activities.map((activity) => (
                         <AttentionRow
                             key={activity.slug}
-                            href={sisatActivity({
-                                module: activity.module_slug,
-                                activity: activity.slug,
-                            })}
+                            href={
+                                canReadSisat
+                                    ? sisatActivity({
+                                          module: activity.module_slug,
+                                          activity: activity.slug,
+                                      })
+                                    : undefined
+                            }
                             title={activity.name}
                             detail={activity.module}
                         />

@@ -4,6 +4,8 @@ import type { LucideIcon } from 'lucide-react';
 export type BreadcrumbItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
+    /** Permission to open it; without it, only the title is shown. */
+    permission?: string;
 };
 
 export type NavItem = {

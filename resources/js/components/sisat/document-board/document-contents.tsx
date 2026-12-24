@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -26,6 +27,7 @@ export default function DocumentContents({
     activity,
     lifecycle: { contents },
 }: DocumentContentsProps) {
+    const canRecord = useCanRecordActivity();
     const [isSaving, setIsSaving] = useState(false);
     const checkedCount = contents.filter((item) => item.is_checked).length;
 
@@ -51,8 +53,9 @@ export default function DocumentContents({
             <CardHeader className="px-5">
                 <CardTitle>Contenidos mínimos</CardTitle>
                 <CardDescription>
-                    {checkedCount} de {contents.length} · marca cada contenido
-                    cuando esté incluido en el documento.
+                    {checkedCount} de {contents.length}
+                    {canRecord &&
+                        ' · marca cada contenido cuando esté incluido en el documento.'}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 px-5">
@@ -61,7 +64,7 @@ export default function DocumentContents({
                         <Checkbox
                             id={`content-${item.key}`}
                             checked={item.is_checked}
-                            disabled={isSaving}
+                            disabled={isSaving || !canRecord}
                             onCheckedChange={(checked) =>
                                 toggle(item.key, checked === true)
                             }

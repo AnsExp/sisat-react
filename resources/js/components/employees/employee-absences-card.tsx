@@ -122,7 +122,7 @@ export default function EmployeeAbsencesCard({
                     href={absencesOfEmployee(employee.key)}
                     className="inline-flex items-center gap-1 self-end text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
-                    Ver y gestionar sus ausencias
+                    Ver sus ausencias
                     <ArrowRight className="size-3" />
                 </Link>
             </CardContent>

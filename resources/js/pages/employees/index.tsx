@@ -8,6 +8,7 @@ import EmployeesTable from '@/components/employees/employees-table';
 import Heading from '@/components/heading';
 import CompaniesTableSkeleton from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
+import { useCan } from '@/hooks/use-can';
 import employees, { index as employeesIndex } from '@/routes/employees';
 import type {
     Company,
@@ -74,6 +75,7 @@ export default function Index({
     vulnerabilityGroups,
     data,
 }: IndexProps) {
+    const can = useCan();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
     const [filters, setFilters] = useState<EmployeeFilters>(appliedFilters);
@@ -81,7 +83,11 @@ export default function Index({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: company.name, href: info.show() },
+            {
+                title: company.name,
+                href: info.show(),
+                permission: 'read.company-info',
+            },
             { title: 'Empleados', href: employeesIndex() },
         ],
     });
@@ -124,35 +130,41 @@ export default function Index({
                         description={`Empleados registrados en ${company.name}`}
                     />
                     <div className="flex gap-2">
-                        <EmployeeImportDialog
-                            company={company}
-                            open={isImportDialogOpen}
-                            onOpenChange={setIsImportDialogOpen}
-                            trigger={
-                                <Button variant="outline">
-                                    <Upload />
-                                    Importar
-                                </Button>
-                            }
-                        />
-                        <Button variant={'outline'} asChild>
-                            <Link href={employees.dashboard()}>
-                                <LayoutDashboard />
-                                Dashboard
-                            </Link>
-                        </Button>
-                        <EmployeeFormDialog
-                            workspaces={workspaces}
-                            vulnerabilityGroups={vulnerabilityGroups}
-                            open={isCreateDialogOpen}
-                            onOpenChange={setIsCreateDialogOpen}
-                            trigger={
-                                <Button>
-                                    <Plus />
-                                    Nuevo empleado
-                                </Button>
-                            }
-                        />
+                        {can('import.employees') && (
+                            <EmployeeImportDialog
+                                company={company}
+                                open={isImportDialogOpen}
+                                onOpenChange={setIsImportDialogOpen}
+                                trigger={
+                                    <Button variant="outline">
+                                        <Upload />
+                                        Importar
+                                    </Button>
+                                }
+                            />
+                        )}
+                        {can('dashboard.employees') && (
+                            <Button variant={'outline'} asChild>
+                                <Link href={employees.dashboard()}>
+                                    <LayoutDashboard />
+                                    Dashboard
+                                </Link>
+                            </Button>
+                        )}
+                        {can('store.employees') && (
+                            <EmployeeFormDialog
+                                workspaces={workspaces}
+                                vulnerabilityGroups={vulnerabilityGroups}
+                                open={isCreateDialogOpen}
+                                onOpenChange={setIsCreateDialogOpen}
+                                trigger={
+                                    <Button>
+                                        <Plus />
+                                        Nuevo empleado
+                                    </Button>
+                                }
+                            />
+                        )}
                     </div>
                 </div>
 

@@ -10,6 +10,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -88,8 +89,10 @@ test('the record shows the document with its type, on its own date in the histor
                 ->where('timeline.0.date', '2026-03-10')));
 });
 
-test('the manager uploads what is not medical and the evidence of absences', function (string $type, bool $allowed) {
-    actingAsRole('manager');
+test('who uploads without access to the medical documents only uploads the others', function (string $type, bool $allowed) {
+    // No role is in this case today, so the permissions are given by hand.
+    Role::findByName('monitor', 'web')->givePermissionTo('read.employees', 'store.employee-documents', 'store.absences');
+    actingAsRole('monitor');
 
     $response = uploadToRecord($this->employee, ['type' => $type]);
 
@@ -121,11 +124,12 @@ test('who cannot open the medical documents does not see their names', function 
     }
 });
 
-test('a role without the permission cannot upload', function () {
-    actingAsRole('monitor');
+test('a role without the permission cannot upload', function (string $role) {
+    actingAsRole($role);
 
     uploadToRecord($this->employee, ['type' => 'other'])->assertForbidden();
-});
+    expect(Document::count())->toBe(0);
+})->with(['manager', 'monitor']);
 
 test('an employee of another company is not found', function () {
     actingAsRole('medical');

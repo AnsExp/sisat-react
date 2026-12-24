@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Deferred, router } from '@inertiajs/react';
 import {
     CalendarDays,
@@ -94,6 +95,10 @@ export default function TrainingBoard({
     program,
     description,
 }: TrainingBoardProps) {
+    const can = useCan();
+    // Their routes accept any of the two permissions.
+    const canRecord =
+        can('update.sisat-security') || can('update.sisat-medical');
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editing, setEditing] = useState<Training | null>(null);
     const [executing, setExecuting] = useState<Training | null>(null);
@@ -124,10 +129,12 @@ export default function TrainingBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => openForm(null)}>
-                        <Plus />
-                        Programar capacitación
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => openForm(null)}>
+                            <Plus />
+                            Programar capacitación
+                        </Button>
+                    )
                 }
             />
 
@@ -216,10 +223,12 @@ export default function TrainingBoard({
                                         No hay capacitaciones programadas en{' '}
                                         {year}
                                     </EmptyTitle>
-                                    <EmptyDescription>
-                                        Usa «Programar capacitación» para
-                                        planificar la primera.
-                                    </EmptyDescription>
+                                    {canRecord && (
+                                        <EmptyDescription>
+                                            Usa «Programar capacitación» para
+                                            planificar la primera.
+                                        </EmptyDescription>
+                                    )}
                                 </EmptyHeader>
                             </Empty>
                         ) : (
@@ -251,6 +260,7 @@ export default function TrainingBoard({
                                             <TrainingRow
                                                 key={training.id}
                                                 training={training}
+                                                canRecord={canRecord}
                                                 onEdit={openForm}
                                                 onExecute={setExecuting}
                                                 onDelete={setDeleting}
@@ -292,11 +302,13 @@ export default function TrainingBoard({
 
 function TrainingRow({
     training,
+    canRecord,
     onEdit,
     onExecute,
     onDelete,
 }: {
     training: Training;
+    canRecord: boolean;
     onEdit: (training: Training) => void;
     onExecute: (training: Training) => void;
     onDelete: (training: Training) => void;
@@ -350,38 +362,48 @@ function TrainingRow({
                             </a>
                         </Button>
                     )}
-                    <Button
-                        variant={isExecuted ? 'ghost' : 'outline'}
-                        size="sm"
-                        onClick={() => onExecute(training)}
-                        title={isExecuted ? 'Corregir ejecución' : undefined}
-                    >
-                        <ClipboardCheck />
-                        {isExecuted ? (
-                            <span className="sr-only">Corregir ejecución</span>
-                        ) : (
-                            'Registrar ejecución'
-                        )}
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit(training)}
-                        title="Editar"
-                        aria-label={`Editar ${training.activity}`}
-                    >
-                        <Pencil />
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => onDelete(training)}
-                        title="Eliminar"
-                        aria-label={`Eliminar ${training.activity}`}
-                    >
-                        <Trash2 />
-                    </Button>
+                    {canRecord && (
+                        <>
+                            <Button
+                                variant={isExecuted ? 'ghost' : 'outline'}
+                                size="sm"
+                                onClick={() => onExecute(training)}
+                                title={
+                                    isExecuted
+                                        ? 'Corregir ejecución'
+                                        : undefined
+                                }
+                            >
+                                <ClipboardCheck />
+                                {isExecuted ? (
+                                    <span className="sr-only">
+                                        Corregir ejecución
+                                    </span>
+                                ) : (
+                                    'Registrar ejecución'
+                                )}
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => onEdit(training)}
+                                title="Editar"
+                                aria-label={`Editar ${training.activity}`}
+                            >
+                                <Pencil />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => onDelete(training)}
+                                title="Eliminar"
+                                aria-label={`Eliminar ${training.activity}`}
+                            >
+                                <Trash2 />
+                            </Button>
+                        </>
+                    )}
                 </div>
             </TableCell>
         </TableRow>

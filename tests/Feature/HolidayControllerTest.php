@@ -12,12 +12,10 @@ beforeEach(function () {
     $this->other = createRoleCompany('Zeta');
 });
 
-function holidayManager(): User
+function holidayAdmin(): User
 {
-    $user = User::factory()->create();
-    assignCompanyRole($user, test()->company, 'manager');
-
-    return $user;
+    // Only the super admin writes them; Acme is their first company by name.
+    return User::factory()->superAdmin()->create();
 }
 
 function createHoliday(string $date, string $name, ?int $companyId = null, bool $once = false): Holiday
@@ -33,7 +31,7 @@ test('the list shows the holidays of every company and the own ones that fall in
     createHoliday('2027-01-15', 'Evento futuro', $this->company->id);
     createHoliday('2026-04-01', 'Aniversario Zeta', $this->other->id);
 
-    $this->actingAs(holidayManager())
+    $this->actingAs(holidayAdmin())
         ->get(route('holidays.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -49,7 +47,7 @@ test('the list shows the holidays of every company and the own ones that fall in
             ->where('holidays.1.id', $anniversary->id)
         );
 
-    $this->actingAs(holidayManager())
+    $this->actingAs(holidayAdmin())
         ->get(route('holidays.index', ['year' => 2027]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('year', 2027)
@@ -58,13 +56,13 @@ test('the list shows the holidays of every company and the own ones that fall in
 });
 
 test('a year too far shows the current one', function () {
-    $this->actingAs(holidayManager())
+    $this->actingAs(holidayAdmin())
         ->get(route('holidays.index', ['year' => 1990]))
         ->assertInertia(fn (Assert $page) => $page->where('year', 2026));
 });
 
 test('a company registers, edits and deletes its own holidays', function () {
-    $user = holidayManager();
+    $user = holidayAdmin();
 
     $this->actingAs($user)
         ->post(route('holidays.store'), ['name' => '  Aniversario   Acme ', 'date' => '2026-03-10', 'once' => '0'])
@@ -87,7 +85,7 @@ test('a company registers, edits and deletes its own holidays', function () {
 });
 
 test('a company can not register, edit or delete the holidays of every company nor of another company', function () {
-    $user = holidayManager();
+    $user = holidayAdmin();
     $national = createHoliday('2020-12-25', 'Navidad');
     $foreign = createHoliday('2026-04-01', 'Aniversario Zeta', $this->other->id);
 
@@ -136,7 +134,7 @@ test('there can not be two holidays on the same day, counting those of every com
     createHoliday('2026-04-01', 'Aniversario Zeta', $this->other->id);
     createHoliday('2027-06-15', 'Jornada interna', $this->company->id, once: true);
 
-    $response = $this->actingAs(holidayManager())
+    $response = $this->actingAs(holidayAdmin())
         ->post(route('holidays.store'), ['name' => 'Nuevo', 'date' => $date, 'once' => $once ? '1' : '0']);
 
     $taken ? $response->assertInvalid(['date']) : $response->assertSessionHasNoErrors();
@@ -155,7 +153,7 @@ test('there can not be two holidays on the same day, counting those of every com
 ]);
 
 test('the message names the holiday already on that day, and a holiday keeps its own day when edited', function () {
-    $user = holidayManager();
+    $user = holidayAdmin();
     createHoliday('2020-12-25', 'Navidad');
     $anniversary = createHoliday('2026-03-10', 'Aniversario', $this->company->id);
 
@@ -178,7 +176,7 @@ test('the holidays follow the permissions of each role', function (string $role,
     $this->actingAs($user)->get(route('holidays.index'))->assertStatus($read);
     $this->actingAs($user)->post(route('holidays.store'), ['name' => 'Feriado', 'date' => '2026-03-10'])->assertStatus($store);
 })->with([
-    'manager' => ['manager', 200, 302],
+    'manager' => ['manager', 200, 403],
     'monitor' => ['monitor', 200, 403],
     'medical' => ['medical', 200, 403],
 ]);

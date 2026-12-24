@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { router } from '@inertiajs/react';
 import { CircleCheck, FileText, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -34,6 +35,7 @@ export default function ReportDetail({
     onIssue,
     onDelete,
 }: ReportDetailProps) {
+    const canRecord = useCanRecordActivity();
     const [isSaving, setIsSaving] = useState(false);
     const { sections, issued } = report;
     const doneCount = sections.filter((section) => section.is_done).length;
@@ -66,10 +68,12 @@ export default function ReportDetail({
                     </CardTitle>
                     <CardDescription>
                         {doneCount} de {sections.length} secciones
-                        {!issued && ' · con todas listas se puede emitir'}
+                        {canRecord &&
+                            !issued &&
+                            ' · con todas listas se puede emitir'}
                     </CardDescription>
                 </div>
-                {!issued && (
+                {canRecord && !issued && (
                     <div className="flex items-center gap-2">
                         <Button
                             variant="ghost"
@@ -102,7 +106,9 @@ export default function ReportDetail({
                             <Checkbox
                                 id={id}
                                 checked={section.is_done}
-                                disabled={isSaving || issued !== null}
+                                disabled={
+                                    isSaving || issued !== null || !canRecord
+                                }
                                 onCheckedChange={(checked) =>
                                     toggle(section.key, checked === true)
                                 }

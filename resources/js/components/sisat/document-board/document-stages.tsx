@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Form } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { formatReachedAt } from '@/components/sisat/case-board/format';
@@ -28,6 +29,7 @@ export default function DocumentStages({
     activity,
     lifecycle: { stage, stages, next },
 }: DocumentStagesProps) {
+    const canRecord = useCanRecordActivity();
     const currentIndex = stages.findIndex(({ value }) => value === stage);
 
     return (
@@ -36,32 +38,36 @@ export default function DocumentStages({
                 <div className="flex flex-col gap-1">
                     <CardTitle>Estado del documento</CardTitle>
                     <CardDescription>
-                        {next && !next.is_allowed
+                        {canRecord && next && !next.is_allowed
                             ? 'Marca todos los contenidos mínimos para poder continuar.'
                             : 'Un documento aprobado vuelve a revisión si se desmarca un contenido.'}
                     </CardDescription>
                 </div>
 
                 {next ? (
-                    <Form
-                        action={sisat.result({ module, activity })}
-                        transform={() => ({ step: 'advance', from: stage })}
-                        options={{ preserveScroll: true }}
-                        className="flex flex-col gap-1 md:items-end"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <Button
-                                    type="submit"
-                                    disabled={processing || !next.is_allowed}
-                                >
-                                    {processing && <Spinner />}
-                                    {next.label}
-                                </Button>
-                                <InputError message={errors.from} />
-                            </>
-                        )}
-                    </Form>
+                    canRecord && (
+                        <Form
+                            action={sisat.result({ module, activity })}
+                            transform={() => ({ step: 'advance', from: stage })}
+                            options={{ preserveScroll: true }}
+                            className="flex flex-col gap-1 md:items-end"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <Button
+                                        type="submit"
+                                        disabled={
+                                            processing || !next.is_allowed
+                                        }
+                                    >
+                                        {processing && <Spinner />}
+                                        {next.label}
+                                    </Button>
+                                    <InputError message={errors.from} />
+                                </>
+                            )}
+                        </Form>
+                    )
                 ) : (
                     <Badge
                         variant="outline"

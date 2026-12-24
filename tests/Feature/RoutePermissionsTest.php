@@ -1,11 +1,14 @@
 <?php
 
+use App\Enums\CompanyRole;
 use App\Enums\WorkStaff;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
 use App\Models\SisatResult;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Routing\Route as RouteDefinition;
+use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     $this->seed(RoleSeeder::class);
@@ -64,6 +67,39 @@ test('each role opens only the pages its permissions allow', function (string $r
     'medical on the vulnerability groups' => ['medical', 'vulnerability-groups.index', 200],
     'medical on the workspaces' => ['medical', 'workspaces.index', 403],
     'medical on the company info' => ['medical', 'info.show', 403],
+]);
+
+test('the manager is read-only: no route that writes accepts any of their permissions', function () {
+    $writes = collect(Route::getRoutes()->getRoutes())
+        ->reject(fn (RouteDefinition $route) => in_array('GET', $route->methods(), true))
+        ->mapWithKeys(fn (RouteDefinition $route) => [
+            $route->getName() ?? $route->uri() => collect($route->gatherMiddleware())
+                ->filter(fn (mixed $middleware) => is_string($middleware) && str_starts_with($middleware, 'permission:'))
+                ->flatMap(fn (string $middleware) => explode('|', substr($middleware, strlen('permission:'))))
+                ->all(),
+        ])
+        ->filter();
+
+    expect($writes->keys()->all())->toContain('employees.store', 'absences.store', 'info.logo', 'sisat.result');
+
+    foreach ($writes as $route => $permissions) {
+        expect(array_intersect($permissions, CompanyRole::MANAGER->permissions()))->toBeEmpty("The manager can use {$route}.");
+    }
+});
+
+test('the manager gets a 403 when writing', function (string $method, string $route) {
+    $this->actingAs(userWithRole('manager'))
+        ->{$method}(route($route))
+        ->assertForbidden();
+})->with([
+    'company info' => ['put', 'info.update'],
+    'company logo' => ['post', 'info.logo'],
+    'employees' => ['post', 'employees.store'],
+    'import of employees' => ['post', 'employees.import'],
+    'workspaces' => ['post', 'workspaces.store'],
+    'holidays' => ['post', 'holidays.store'],
+    'trainings' => ['post', 'trainings.store'],
+    'risk matrices' => ['post', 'risk-matrices.store'],
 ]);
 
 test('the super admin opens every page', function (string $route) {

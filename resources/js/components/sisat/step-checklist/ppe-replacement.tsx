@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Form } from '@inertiajs/react';
 import { CalendarClock } from 'lucide-react';
 import DatePicker from '@/components/date-picker';
@@ -64,8 +65,9 @@ export function PpeReplacementCell({
     item: ChecklistItem;
     onOpen: (item: ChecklistItem) => void;
 }) {
+    const canRecord = useCanRecordActivity();
     const replacement = item.replacement;
-    let label = 'Definir';
+    let label = canRecord ? 'Definir' : 'Sin definir';
     let tone = 'text-muted-foreground';
 
     if (replacement?.months && !replacement.last_delivery) {
@@ -116,6 +118,7 @@ export function PpeReplacementDialog({
     item: ChecklistItem | null;
     onClose: () => void;
 }) {
+    const canRecord = useCanRecordActivity();
     const replacement = item?.replacement;
     const action = sisat.result({ module, activity });
     const deliveries = replacement?.deliveries ?? [];
@@ -131,106 +134,121 @@ export function PpeReplacementDialog({
                     <DialogDescription>
                         {replacement?.due
                             ? `Próxima entrega: ${formatDate(replacement.due)}.`
-                            : 'Define cada cuántos meses se entrega de nuevo y registra las entregas.'}
+                            : !canRecord
+                              ? 'Sin próxima entrega definida.'
+                              : 'Define cada cuántos meses se entrega de nuevo y registra las entregas.'}
                     </DialogDescription>
                 </DialogHeader>
 
-                <Form
-                    action={action}
-                    options={{ preserveScroll: true }}
-                    className="grid gap-3"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <input
-                                type="hidden"
-                                name="step"
-                                value="replacement"
-                            />
-                            <input
-                                type="hidden"
-                                name="result[id]"
-                                value={item?.id}
-                            />
-                            <Field>
-                                <FieldLabel htmlFor="ppe-replacement-months">
-                                    Vida útil (meses)
-                                </FieldLabel>
-                                <div className="flex gap-2">
-                                    <Input
-                                        key={`${item?.id}-${replacement?.months}`}
-                                        id="ppe-replacement-months"
-                                        name="replacement_months"
-                                        type="number"
-                                        min={1}
-                                        max={120}
-                                        defaultValue={replacement?.months ?? ''}
-                                        placeholder="No se repone"
-                                        aria-invalid={
-                                            !!errors.replacement_months ||
-                                            undefined
-                                        }
+                {canRecord && (
+                    <>
+                        <Form
+                            action={action}
+                            options={{ preserveScroll: true }}
+                            className="grid gap-3"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="step"
+                                        value="replacement"
                                     />
-                                    <Button
-                                        type="submit"
-                                        variant="outline"
-                                        disabled={processing}
-                                    >
-                                        {processing && <Spinner />}
-                                        Guardar
-                                    </Button>
-                                </div>
-                                <FieldDescription>
-                                    Vacío si este ítem no se repone.
-                                </FieldDescription>
-                                <InputError
-                                    message={errors.replacement_months}
-                                />
-                            </Field>
-                        </>
-                    )}
-                </Form>
-
-                <Separator />
-
-                <Form
-                    action={action}
-                    options={{ preserveScroll: true }}
-                    className="grid gap-3"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <input type="hidden" name="step" value="deliver" />
-                            <input
-                                type="hidden"
-                                name="result[id]"
-                                value={item?.id}
-                            />
-                            <Field>
-                                <FieldLabel htmlFor="ppe-delivery-date">
-                                    Registrar entrega
-                                </FieldLabel>
-                                <div className="flex gap-2">
-                                    <DatePicker
-                                        id="ppe-delivery-date"
-                                        name="date"
-                                        required
-                                        defaultValue={today()}
-                                        max={today()}
-                                        aria-invalid={
-                                            !!errors.date || undefined
-                                        }
+                                    <input
+                                        type="hidden"
+                                        name="result[id]"
+                                        value={item?.id}
                                     />
-                                    <Button type="submit" disabled={processing}>
-                                        {processing && <Spinner />}
-                                        Registrar
-                                    </Button>
-                                </div>
-                                <InputError message={errors.date} />
-                            </Field>
-                        </>
-                    )}
-                </Form>
+                                    <Field>
+                                        <FieldLabel htmlFor="ppe-replacement-months">
+                                            Vida útil (meses)
+                                        </FieldLabel>
+                                        <div className="flex gap-2">
+                                            <Input
+                                                key={`${item?.id}-${replacement?.months}`}
+                                                id="ppe-replacement-months"
+                                                name="replacement_months"
+                                                type="number"
+                                                min={1}
+                                                max={120}
+                                                defaultValue={
+                                                    replacement?.months ?? ''
+                                                }
+                                                placeholder="No se repone"
+                                                aria-invalid={
+                                                    !!errors.replacement_months ||
+                                                    undefined
+                                                }
+                                            />
+                                            <Button
+                                                type="submit"
+                                                variant="outline"
+                                                disabled={processing}
+                                            >
+                                                {processing && <Spinner />}
+                                                Guardar
+                                            </Button>
+                                        </div>
+                                        <FieldDescription>
+                                            Vacío si este ítem no se repone.
+                                        </FieldDescription>
+                                        <InputError
+                                            message={errors.replacement_months}
+                                        />
+                                    </Field>
+                                </>
+                            )}
+                        </Form>
+
+                        <Separator />
+
+                        <Form
+                            action={action}
+                            options={{ preserveScroll: true }}
+                            className="grid gap-3"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="step"
+                                        value="deliver"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="result[id]"
+                                        value={item?.id}
+                                    />
+                                    <Field>
+                                        <FieldLabel htmlFor="ppe-delivery-date">
+                                            Registrar entrega
+                                        </FieldLabel>
+                                        <div className="flex gap-2">
+                                            <DatePicker
+                                                id="ppe-delivery-date"
+                                                name="date"
+                                                required
+                                                defaultValue={today()}
+                                                max={today()}
+                                                aria-invalid={
+                                                    !!errors.date || undefined
+                                                }
+                                            />
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {processing && <Spinner />}
+                                                Registrar
+                                            </Button>
+                                        </div>
+                                        <InputError message={errors.date} />
+                                    </Field>
+                                </>
+                            )}
+                        </Form>
+                    </>
+                )}
 
                 <div className="grid gap-1 text-sm">
                     <p className="font-medium">Entregas</p>

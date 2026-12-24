@@ -36,7 +36,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 
 ## Product decisions
 
-- **Data ownership**: the system is not sold. It belongs to our occupational health company, which loads and follows up the data of its client companies. Client users may get read or write access on request. No public sign-up, plans or subscriptions. When a contract ends, the client's data is exported and deleted, and its users lose access.
+- **Data ownership**: the system is not sold. It belongs to our occupational health company, which loads and follows up the data of its client companies. The manager (client) is read-only (D-048), and only our company loads the data of the employees (D-065). No public sign-up, plans or subscriptions. When a contract ends, the client's data is exported and deleted, and its users lose access.
 - **No "center" tenant**: the company is the only tenant level, and roles are per company.
 - **Super admin** is the `users.is_super_admin` flag, not a role.
 - **Functional first**: security hardening is deferred to the end of development, but must be done before production. Record the gaps found in `diary/BACKLOG.md`.
@@ -73,7 +73,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 - Controllers stay thin: validation in Form Requests, logic in `app/Http/Services`, output through Resources, shared domain helpers in `app/Support`.
 - **One migration per table** while there is no production (D-061): change the one that creates the table instead of adding another. With real data, always a new one.
 - Fixed values are enums with a Spanish `label()`.
-- Every new route in `web.php` carries its `permission:action.resource`, defined in `config/segsa_permission.php` and assigned in `CompanyRole`. The UI hides what the user cannot do with `useCan`, but the server is what enforces it.
+- Every new route in `web.php` carries its `permission:action.resource`, defined in `config/segsa_permission.php` and assigned in `CompanyRole`. The UI never shows a button or link the user cannot use (`useCan`; in SISAT activities, `useCanRecordActivity`), but the server is what enforces it.
 - SISAT activities reuse the generic boards (`components/sisat/`, `*Data`, `*Rules`, `*Result`) before creating new ones.
 - **Always build the interface with shadcn components** (`resources/js/components/ui/`). If one is missing, add it from the catalog (`npx shadcn@latest add <name>`, never overwriting the existing ones) instead of making it by hand. Corners, colors and spacing come from the theme in `resources/css/app.css`: use `rounded-sm` to `rounded-3xl`, never fixed values like `rounded-[6px]`, so one parameter restyles everything (D-056).
 - Dates use `DatePicker`, searches `SearchField`, list filters `SearchInput`, dashboard figures `StatTile` and empty lists `Empty`. Colors come from the theme (`success`, `warning`, `info`, `destructive`, `risk-*`, `--series-*`), never `red-600` or hex.

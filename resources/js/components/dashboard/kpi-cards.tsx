@@ -1,3 +1,4 @@
+import { useCan } from '@/hooks/use-can';
 import { Link } from '@inertiajs/react';
 import {
     ArrowUpRight,
@@ -47,6 +48,7 @@ function KpiCard({
     hint,
     progress,
     href,
+    permission,
 }: {
     title: string;
     icon: LucideIcon;
@@ -56,44 +58,56 @@ function KpiCard({
     /** Optional 0–100 bar under the value. */
     progress?: number;
     href: InertiaLinkProps['href'];
+    /** Permission to open its page; without it, the card is not a link. */
+    permission: string;
 }) {
+    const can = useCan();
+
+    const card = (
+        <Card className="h-full gap-3 px-5 py-5 transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
+            <div className="flex items-start justify-between">
+                <span
+                    className={cn(
+                        'flex size-10 items-center justify-center rounded-lg',
+                        tones[tone],
+                    )}
+                >
+                    <Icon className="size-5" />
+                </span>
+                {can(permission) && (
+                    <ArrowUpRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                )}
+            </div>
+            <div className="flex flex-col gap-0.5">
+                <span className="text-sm text-muted-foreground">{title}</span>
+                <span className="text-3xl font-semibold tracking-tight tabular-nums">
+                    {value}
+                </span>
+            </div>
+            {progress !== undefined && (
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                        className="h-full rounded-full bg-primary"
+                        style={{
+                            width: `${Math.min(100, Math.max(0, progress))}%`,
+                        }}
+                    />
+                </div>
+            )}
+            <p className="text-xs text-muted-foreground">{hint}</p>
+        </Card>
+    );
+
+    if (!can(permission)) {
+        return card;
+    }
+
     return (
         <Link
             href={href}
             className="group rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-            <Card className="h-full gap-3 px-5 py-5 transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
-                <div className="flex items-start justify-between">
-                    <span
-                        className={cn(
-                            'flex size-10 items-center justify-center rounded-lg',
-                            tones[tone],
-                        )}
-                    >
-                        <Icon className="size-5" />
-                    </span>
-                    <ArrowUpRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                    <span className="text-sm text-muted-foreground">
-                        {title}
-                    </span>
-                    <span className="text-3xl font-semibold tracking-tight tabular-nums">
-                        {value}
-                    </span>
-                </div>
-                {progress !== undefined && (
-                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                            className="h-full rounded-full bg-primary"
-                            style={{
-                                width: `${Math.min(100, Math.max(0, progress))}%`,
-                            }}
-                        />
-                    </div>
-                )}
-                <p className="text-xs text-muted-foreground">{hint}</p>
-            </Card>
+            {card}
         </Link>
     );
 }
@@ -121,6 +135,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                         : `+${employees.new_this_month} este mes`
                 }
                 href={employeesIndex()}
+                permission="read.employees"
             />
             <KpiCard
                 title="Cumplimiento SISAT"
@@ -130,6 +145,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                 progress={sisat.progress}
                 hint={`${sisat.completed_modules} de ${sisat.modules} módulos completos`}
                 href={sisatShow()}
+                permission="read.sisat"
             />
             <KpiCard
                 title="Actividades completadas"
@@ -143,6 +159,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                 }
                 hint={`${sisat.in_progress} en curso · ${sisat.pending} sin empezar`}
                 href={sisatShow()}
+                permission="read.sisat"
             />
             <KpiCard
                 title="Accidentes abiertos"
@@ -156,6 +173,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                     )
                     .join(' · ')}
                 href={sisatActivity(accidentsActivity)}
+                permission="read.sisat"
             />
             <KpiCard
                 title={`Ausentismo en ${absences.year}`}
@@ -168,6 +186,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
                         : `Tasa médica ${rateFormatter.format(absences.medical_rate)} %`
                 }
                 href={absencesDashboard()}
+                permission="read.absences"
             />
         </div>
     );

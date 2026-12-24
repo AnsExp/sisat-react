@@ -29,6 +29,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
 import type { Company, RiskLevel } from '@/types';
 import employees from '@/routes/employees';
@@ -142,6 +143,8 @@ function EmptyValue() {
 }
 
 export default function Info({ company, logo_url }: ShowProps) {
+    const can = useCan();
+    const canUpdate = can('update.company-info');
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     setLayoutProps({
@@ -162,6 +165,7 @@ export default function Info({ company, logo_url }: ShowProps) {
                                 key={company.id}
                                 name={company.name}
                                 url={logo_url}
+                                canUpload={canUpdate}
                             />
                             <div className="flex flex-col gap-1.5">
                                 <h1 className="text-2xl font-semibold tracking-tight">
@@ -186,22 +190,24 @@ export default function Info({ company, logo_url }: ShowProps) {
                                 </div>
                             </div>
                         </div>
-                        <CompanyFormDialog
-                            open={isEditDialogOpen}
-                            onOpenChange={setIsEditDialogOpen}
-                            company={company}
-                            form={InfoController.update.form()}
-                            title={company.name}
-                            trigger={
-                                <Button
-                                    variant="outline"
-                                    className="sm:self-end"
-                                >
-                                    <Pen />
-                                    Editar
-                                </Button>
-                            }
-                        />
+                        {canUpdate && (
+                            <CompanyFormDialog
+                                open={isEditDialogOpen}
+                                onOpenChange={setIsEditDialogOpen}
+                                company={company}
+                                form={InfoController.update.form()}
+                                title={company.name}
+                                trigger={
+                                    <Button
+                                        variant="outline"
+                                        className="sm:self-end"
+                                    >
+                                        <Pen />
+                                        Editar
+                                    </Button>
+                                }
+                            />
+                        )}
                     </div>
                 </Card>
 
@@ -360,10 +366,7 @@ export default function Info({ company, logo_url }: ShowProps) {
                         <CardContent>
                             {company.ceo ? (
                                 <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                    <DetailItem
-                                        icon={UserRound}
-                                        label="Nombre"
-                                    >
+                                    <DetailItem icon={UserRound} label="Nombre">
                                         {company.ceo.full_name}
                                         <span className="block text-xs font-normal text-muted-foreground">
                                             {company.ceo.position}
@@ -393,7 +396,8 @@ export default function Info({ company, logo_url }: ShowProps) {
                             ) : (
                                 <p className="text-sm text-muted-foreground">
                                     No hay un representante legal registrado.
-                                    Edita la empresa para agregarlo.
+                                    {canUpdate &&
+                                        ' Edita la empresa para agregarlo.'}
                                 </p>
                             )}
                         </CardContent>

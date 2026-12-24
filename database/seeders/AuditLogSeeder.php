@@ -48,7 +48,8 @@ class AuditLogSeeder extends Seeder
 
             for ($i = 0; $i < self::ENTRIES_PER_COMPANY; $i++) {
                 $role = fake()->randomElement([CompanyRole::MANAGER, CompanyRole::MEDICAL, CompanyRole::MEDICAL, CompanyRole::MONITOR]);
-                $user = fake()->boolean(10) ? $admin : ($staff[$role->value] ?? null);
+                // The manager is read-only (D-048): the super admin does those writes.
+                $user = $role === CompanyRole::MANAGER || fake()->boolean(10) ? $admin : ($staff[$role->value] ?? null);
                 $entry = $user ? $this->entryFor($role, $company) : null;
 
                 if ($entry !== null) {

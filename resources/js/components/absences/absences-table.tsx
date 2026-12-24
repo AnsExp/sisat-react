@@ -54,6 +54,7 @@ export default function AbsencesTable({
     const [editing, setEditing] = useState<Absence | null>(null);
     const [deleting, setDeleting] = useState<Absence | null>(null);
     const canUpdate = !!causes && can('update.absences');
+    const canOpenDocuments = can('read.medical-documents');
     const canDestroy = !!causes && can('destroy.absences');
     const hasActions = canUpdate || canDestroy;
     const isBusy = isLoading || isRefreshing;
@@ -158,7 +159,14 @@ export default function AbsencesTable({
                                         )}
                                     </TableCell>
                                     <TableCell className="px-4">
-                                        {absence.documents?.length ? (
+                                        {absence.documents?.length &&
+                                        !canOpenDocuments ? (
+                                            <span className="text-sm text-muted-foreground">
+                                                {absence.documents.length === 1
+                                                    ? '1 documento'
+                                                    : `${absence.documents.length} documentos`}
+                                            </span>
+                                        ) : absence.documents?.length ? (
                                             <ul className="flex flex-col gap-1">
                                                 {absence.documents.map(
                                                     (file) => (

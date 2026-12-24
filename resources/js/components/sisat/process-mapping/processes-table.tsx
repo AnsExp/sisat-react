@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import {
     Download,
     FileText,
@@ -49,6 +50,8 @@ type ProcessesTableProps = {
 };
 
 function EmptyProcesses() {
+    const canRecord = useCanRecordActivity();
+
     return (
         <Empty>
             <EmptyHeader>
@@ -56,9 +59,11 @@ function EmptyProcesses() {
                     <LayoutGrid />
                 </EmptyMedia>
                 <EmptyTitle>Aún no hay procesos</EmptyTitle>
-                <EmptyDescription>
-                    Usa «Nuevo proceso» para comenzar el mapeo.
-                </EmptyDescription>
+                {canRecord && (
+                    <EmptyDescription>
+                        Usa «Nuevo proceso» para comenzar el mapeo.
+                    </EmptyDescription>
+                )}
             </EmptyHeader>
         </Empty>
     );
@@ -76,12 +81,11 @@ export default function ProcessesTable({
     propName = 'pagination',
     pageName = 'page',
 }: ProcessesTableProps) {
+    const canRecord = useCanRecordActivity();
     const { goToPage, pageUrl, isLoading } = usePaginatedProp(
         propName,
         pageName,
     );
-
-    console.log(processes);
 
     return (
         <Card
@@ -176,29 +180,33 @@ export default function ProcessesTable({
                                                     </a>
                                                 </Button>
                                             ) : (
+                                                canRecord && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            onUploadMap(process)
+                                                        }
+                                                    >
+                                                        <Upload />
+                                                        Subir mapa
+                                                    </Button>
+                                                )
+                                            )}
+                                            {canRecord && (
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
+                                                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                    aria-label={`Eliminar ${process.name}`}
+                                                    title="Eliminar"
                                                     onClick={() =>
-                                                        onUploadMap(process)
+                                                        onDelete(process)
                                                     }
                                                 >
-                                                    <Upload />
-                                                    Subir mapa
+                                                    <Trash2 />
                                                 </Button>
                                             )}
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                                aria-label={`Eliminar ${process.name}`}
-                                                title="Eliminar"
-                                                onClick={() =>
-                                                    onDelete(process)
-                                                }
-                                            >
-                                                <Trash2 />
-                                            </Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>

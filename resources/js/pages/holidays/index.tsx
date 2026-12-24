@@ -61,7 +61,13 @@ export default function Index({ year, years, holidays }: IndexProps) {
     setLayoutProps({
         breadcrumbs: [
             ...(currentCompany
-                ? [{ title: currentCompany.name, href: info.show() }]
+                ? [
+                      {
+                          title: currentCompany.name,
+                          href: info.show(),
+                          permission: 'read.company-info',
+                      },
+                  ]
                 : []),
             { title: 'Días festivos', href: holidaysIndex() },
         ],

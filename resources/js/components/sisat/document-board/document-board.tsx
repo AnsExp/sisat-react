@@ -1,3 +1,4 @@
+import { useCanRecordActivity } from '@/hooks/use-can-record-activity';
 import { Deferred } from '@inertiajs/react';
 import { Upload } from 'lucide-react';
 import { useState } from 'react';
@@ -41,6 +42,7 @@ export default function DocumentBoard({
     lifecycle,
     description,
 }: DocumentBoardProps) {
+    const canRecord = useCanRecordActivity();
     const [isUploadOpen, setIsUploadOpen] = useState(false);
 
     return (
@@ -51,10 +53,12 @@ export default function DocumentBoard({
                 activity={activity}
                 description={description}
                 actions={
-                    <Button onClick={() => setIsUploadOpen(true)}>
-                        <Upload />
-                        Subir versión
-                    </Button>
+                    canRecord && (
+                        <Button onClick={() => setIsUploadOpen(true)}>
+                            <Upload />
+                            Subir versión
+                        </Button>
+                    )
                 }
             />
 
