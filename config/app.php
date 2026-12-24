@@ -67,7 +67,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Not an env variable on purpose: the timestamps have no time zone, so
+    // changing this also requires converting the ones already stored.
+    'timezone' => 'America/Guayaquil',
 
     /*
     |--------------------------------------------------------------------------

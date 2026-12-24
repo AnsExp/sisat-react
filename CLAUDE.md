@@ -46,6 +46,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 - **Files are evidence**: never physically delete a document's file. Only its database record may be deleted.
 - **Dismissed employees** are marked with `fired_at`, without soft deletes. Lists and counts of current staff use the `working()` scope.
 - **Company isolation**: resolve the company with `CurrentCompany`, never from a submitted id. A record of another company answers 404.
+- **Time zone** is `America/Guayaquil`, fixed in `config/app.php` (D-057). In the frontend, get today with `isoDate(new Date())`, never `toISOString()`, which is UTC.
 - **Legal deadlines** in working days use `App\Support\WorkingDays`.
 
 ### FEMO

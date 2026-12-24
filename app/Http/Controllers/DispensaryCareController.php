@@ -101,7 +101,7 @@ class DispensaryCareController extends Controller
             'period' => $period,
             'stats' => Arr::except($dashboard->build($company, $period['from'], $period['to']), 'employees'),
             'issuedBy' => $request->user()->name,
-            'issuedAt' => now('America/Guayaquil'),
+            'issuedAt' => now(),
         ], "dispensario-{$company->slug}-{$period['from']->toDateString()}-{$period['to']->toDateString()}.pdf");
     }
 

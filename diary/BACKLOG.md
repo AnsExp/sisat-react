@@ -77,7 +77,7 @@ Extends the **FEMO** block under "Started modules".
 - [x] **Medicine kit** (D-050, 2026-12-23): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Batches and expiry are not wanted (D-054).
 - [ ] **Morbidity dashboard**, exportable as a report (requested 2026-12-23, after the first demo). Dashboard done the same day (`/dispensary/dashboard`); PDF done the same day, only totals and without names. Names left out by decision (D-053). Missing: the company logo.
 - [ ] **Alert for a repeated diagnosis** (asked in the survey of the first demo, 2026-12-23): an employee with the same diagnosis more than twice in a short time. To define with the user: how many times, in how many days, and who sees it.
-- [ ] **Time zone**: the app runs in UTC, so from 19:00 in Ecuador `today()` is tomorrow (default periods, "not in the future" validations, deadlines). Affects the whole system; decide with the user, checking the timestamps already stored.
+- [x] **Time zone**: the app runs in the time of Ecuador since 2026-12-24 (D-057).
 - [ ] Use `PeriodBuckets` in the absences and vulnerability dashboards, which have their own copy of that logic.
 - [ ] **Vaccination**: each dose with batch and next dose date. Ties to the pending `immunization-program` decision (one record per worker and vaccine).
 

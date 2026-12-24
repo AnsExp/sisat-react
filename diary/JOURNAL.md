@@ -4,6 +4,11 @@ What was done, what the user said and what I noticed, newest day first. Read it 
 
 Keep entries to two or three lines. Say whose opinion it is. No health data, passwords or personal data. Entries before 2026-12-18 were moved as they were from `TODO.md`, so they may mention things that changed later.
 
+## 2026-12-24
+
+- Time zone fixed (D-057), asked by the user: Ecuador instead of UTC, with a reversible migration for the stored timestamps. Rehearsed on Postgres inside a transaction, then run on the local DB of this machine, where the migration of `instructions` and `medications` was also pending. The FEMO form took its "today" in UTC too: fixed. Suite: 642 of 643, the one failure was the new test itself, corrected and passing on its own.
+- `npm run check` already fails on formatting in 141 files. Not touched.
+
 ## 2026-12-23
 
 - Day of the first demo (14:00). The user reports that `APP_DEBUG`, the database backup and the material were checked. The boss invited five more professionals at the last minute: Claude added them to `UsersSeeder::PROFESSIONALS` with the medical role in Yilport, with tests.

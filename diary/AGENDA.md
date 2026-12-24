@@ -2,7 +2,7 @@
 
 What matters now. Read in full at the start of every session, so keep it short: details go to `BACKLOG.md`, reasons to `DECISIONS.md`, history to `JOURNAL.md`.
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Dates
 
@@ -28,7 +28,7 @@ User, 2026-12-23 (D-055). Goes before the rest of the development plan.
 
 1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. First version complete on 2026-12-23. See "Dispensary" in `BACKLOG.md`, D-049.
    - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
-   - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). A corrected or deleted visit gives the units back to the stock (confirmed). Dashboard by period done the same day. Its PDF too, only totals and without names (D-053). `DispensaryCareSeeder` fills them for the 30th: run it on the server after `migrate`, `RoleSeeder` and `MedicalKitSeeder`. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
+   - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). A corrected or deleted visit gives the units back to the stock (confirmed). Dashboard by period done the same day. Its PDF too, only totals and without names (D-053). `DispensaryCareSeeder` fills them for the 30th: run it on the server after `migrate`, `RoleSeeder` and `MedicalKitSeeder`. Before the redeploy: back up, then `migrate` and `RoleSeeder` (new permissions). `migrate` also converts the stored timestamps to the time of Ecuador (D-057): deploy the code and migrate together.
 2. Survey of the first demo (6 answers, see `JOURNAL.md` 2026-12-23): very good; what is left of what they asked is the repeated diagnosis alert and the electronic signature.
 
 ## Now (before 23 Dec)

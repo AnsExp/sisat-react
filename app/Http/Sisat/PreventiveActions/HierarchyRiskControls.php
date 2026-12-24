@@ -107,7 +107,8 @@ class HierarchyRiskControls implements ActivityData
 
         return $this->isImplemented($record)
             && $implementedAt !== null
-            && Carbon::parse($implementedAt)->toDateString() <= $record->data['measure']['due'];
+            // Older records carry the UTC offset: compare the day in Ecuador.
+            && Carbon::parse($implementedAt)->setTimezone(config('app.timezone'))->toDateString() <= $record->data['measure']['due'];
     }
 
     private function hierarchyOf(SisatResult $record): ControlHierarchy

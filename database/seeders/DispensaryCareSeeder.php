@@ -54,9 +54,8 @@ class DispensaryCareSeeder extends Seeder
             return;
         }
 
-        // The day in Ecuador: the application runs in UTC, where it can already be tomorrow.
         $now = CarbonImmutable::now();
-        $today = CarbonImmutable::parse($now->setTimezone('America/Guayaquil')->toDateString());
+        $today = $now->startOfDay();
 
         try {
             Company::all()->each(function (Company $company) use ($service, $cases, $cieIds, $now, $today) {

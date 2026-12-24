@@ -417,3 +417,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** it makes restyling easy: to have straight corners tomorrow it must be enough to change one parameter, and every view stays coherent.
 - **What:** components from the shadcn catalog, adding the missing ones; nothing made by hand when the catalog has it. The style lives in the theme (`app.css`).
 - **Limit:** `rounded-full` (avatars, badges, progress bars) does not depend on `--radius`, as in shadcn itself.
+
+## D-057 | 2026-12-24 | The application runs in the time zone of Ecuador
+- **Status:** active
+- **Area:** whole system
+- **Decided by:** user (asked to fix it first); the approach is Claude's
+- **Why:** in UTC, from 19:00 in Ecuador `today()` was already tomorrow: default periods, "not in the future" validations, deadlines and dates printed on documents.
+- **What:** `config/app.php` uses `America/Guayaquil`, fixed and not from `.env`, because the stored timestamps depend on it. A migration converts the moments already stored (minus five hours). `hired_at`, `fired_at` and any timestamp at exactly 00:00:00 are plain dates and are not touched.
+- **Discarded:** keeping UTC and converting on each use: about 60 places, easy to forget one.
+- **Limit:** the Galapagos (UTC-6) use the mainland time.
