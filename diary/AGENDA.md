@@ -14,12 +14,21 @@ Updated: 2026-12-23
 - **2026-12-30** — second demo, to a different group, with those corrections: collect feedback again.
 - **After the first or second demo, by 2027-01-10 at the latest** — define the final document storage: UUID links, one folder per company, files named by hash, encrypted (D-042 option C, D-046).
 
-## Next: second demo (30 Dec)
+## Next work, in order of importance
 
-1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. Being defined with the user, nothing decided yet; do not build before that. See "Dispensary" in `BACKLOG.md`, D-049.
+User, 2026-12-23 (D-055). Goes before the rest of the development plan.
+
+1. **File system** ("the heart of the system": evidence and reports need rigor and care): D-042 option C, D-046, D-047, by 2027-01-10. See "File system" in `BACKLOG.md`. **First step: settle with the user how to encrypt and who keeps the key.**
+2. **Electronic signature**, as important as the first: the important documents signed electronically, with legal validity (certificate `.p12`, D-037). To define with the user: which documents, who signs, where the certificate is kept.
+3. **Upload files directly to the employee's record** (less important).
+4. **Logos of the companies on the generated documents.**
+
+## Second demo (30 Dec)
+
+1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. First version complete on 2026-12-23. See "Dispensary" in `BACKLOG.md`, D-049.
    - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
    - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). A corrected or deleted visit gives the units back to the stock (confirmed). Dashboard by period done the same day. Its PDF too, only totals and without names (D-053). `DispensaryCareSeeder` fills them for the 30th: run it on the server after `migrate`, `RoleSeeder` and `MedicalKitSeeder`. Before the redeploy: `migrate` and `RoleSeeder` (new permissions).
-2. The development plan below waits until those are done.
+2. Survey of the first demo (6 answers, see `JOURNAL.md` 2026-12-23): very good; what is left of what they asked is the repeated diagnosis alert and the electronic signature.
 
 ## Now (before 23 Dec)
 
@@ -39,9 +48,9 @@ Updated: 2026-12-23
 
 User, 2026-12-21: development goes on whatever the demos say. Order proposed by Claude the same day, approved by the user; demo corrections go first between 24 and 29 Dec. Details per item in `BACKLOG.md`.
 
-1. **Documents, by 2027-01-10** (D-042 option C, D-046, D-047): own bucket apart from the app, `company_id` and UUID on `documents`, one folder per company, files named by hash, encrypted; move the existing files; drop `visibleIn`. Clears the `sha256` leftovers in the debt list.
+1. **"Next work" above** (D-055): file system, electronic signature, uploads to the employee's record, logos.
 2. **Small debt that FEMO needs**: diagnosis description taken from the catalog on the server; `FemoCatalog` and the blood type / laterality lists sent from the backend; errors next to each field.
-3. **FEMO complete**: evaluation type (pre-employment, periodic, return, exit), states draft / signed / voided, physician signature that makes it immutable, addendum instead of editing, numbered certificate, preload from the last evaluation. Then AUDIT and Fagerström screenings.
+3. **FEMO complete**: evaluation type (pre-employment, periodic, return, exit), states draft / signed / voided, physician signature (from "Next work") that makes it immutable, addendum instead of editing, numbered certificate, preload from the last evaluation. Then AUDIT and Fagerström screenings.
 4. **Accidents and indicators**: full accident record (injuries, lost days), corrective actions with owner and deadline (5.a.3), optional due date on case boards (7.d.1, 9.h.1, 10.a.1), where hours worked are stored, IESS frequency and severity indexes with the formula shown.
 5. **Company and professionals**: province and canton (confirmed by the boss), `professionals` + `company_professional`, choosing the signer of a document, worker record fields (shift, contract type), payroll import with `hired_at` and ID card check.
 6. **Medical care**: dispensary (care, medicine kit with stock, sick leave becomes an absence), vulnerable group checkups and the disability quota, occupational disease deadlines with a working-day traffic light.
@@ -53,7 +62,7 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 ## Waiting for
 
 **The boss**
-- Vaccination: one record per worker, or per worker and vaccine.
+- Vaccination: one record per worker, or per worker and vaccine. In the first survey, 4 of 6 professionals prefer one per worker.
 - IESS employer code in the company record.
 
 **The user**

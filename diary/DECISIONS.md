@@ -401,3 +401,11 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Decided by:** user
 - **Why:** it only matters to know how much is available.
 - **Notes:** confirms what D-050 left out. A wrong quantity is corrected with an adjustment, which stays in the kardex.
+
+## D-055 | 2026-12-23 | Next work: file system, electronic signature, employee uploads, logos
+- **Status:** active
+- **Area:** process, documents, signatures
+- **Decided by:** user
+- **Why:** files are the heart of the system and still have many gaps; evidence and reports must be treated with rigor and care. The electronic signature is equally important.
+- **What:** in this order of importance: 1) file system, 2) electronic signature of the important documents, 3) uploading files directly to the employee's record, 4) company logos on the generated documents. Goes before the rest of the development plan of 2026-12-21.
+- **Notes:** the user wrote that the system must "print electronically" the important documents; Claude understood "sign".

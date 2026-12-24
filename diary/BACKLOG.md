@@ -76,6 +76,7 @@ Extends the **FEMO** block under "Started modules".
 - [ ] **Sick leave automatically becomes an absence.**
 - [x] **Medicine kit** (D-050, 2026-12-23): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Batches and expiry are not wanted (D-054).
 - [ ] **Morbidity dashboard**, exportable as a report (requested 2026-12-23, after the first demo). Dashboard done the same day (`/dispensary/dashboard`); PDF done the same day, only totals and without names. Names left out by decision (D-053). Missing: the company logo.
+- [ ] **Alert for a repeated diagnosis** (asked in the survey of the first demo, 2026-12-23): an employee with the same diagnosis more than twice in a short time. To define with the user: how many times, in how many days, and who sees it.
 - [ ] **Time zone**: the app runs in UTC, so from 19:00 in Ecuador `today()` is tomorrow (default periods, "not in the future" validations, deadlines). Affects the whole system; decide with the user, checking the timestamps already stored.
 - [ ] Use `PeriodBuckets` in the absences and vulnerability dashboards, which have their own copy of that logic.
 - [ ] **Vaccination**: each dose with batch and next dose date. Ties to the pending `immunization-program` decision (one record per worker and vaccine).
@@ -252,6 +253,28 @@ Extends the **SISAT** block under "Started modules".
   - [x] Certificate generated from the evaluation (`documents/femo-certificate.blade.php`, no diagnoses). Saving returns a zip with both PDFs.
   - [ ] File names are in English (`certification-femo-…`, `evaluation-femo-…`) while the UI is Spanish: confirm with the user.
   - [ ] Existing databases may still hold documents with the old key `femo_document`, which is no longer in `Document::MEDICAL_KEYS` (security, deferred): migrate them to `femo_evaluation` before production.
+
+## Next work (D-055)
+
+### File system
+Reasons and options in D-042 (option C), D-046 and D-047.
+- [ ] Settle with the user: encryption in the app with its own key, which documents, who keeps the key backup; provider region, bucket versioning and backups.
+- [ ] `company_id` and UUID on `documents`; authorize by company, drop `Document::visibleIn`; download links by UUID instead of `/documents/{sha256}`. SISAT formats, which have no company, need their own rule.
+- [ ] One folder per company, files named by hash without extension, encrypted, in our own bucket. Move the existing files and check each hash after moving.
+- [ ] One single service to write and read files. Today they are written by `store_document()` and directly by `FemoService`, and `ZipService` reads them with `storage()->path()`, which only works with local, unencrypted files.
+- [ ] Check the integrity of a file against its `sha256` when it is read, and report the documents whose file is missing.
+- [ ] Clears "Files at rest", "Files lost on redeploy" and the `sha256` leftovers below.
+
+### Electronic signature
+- [ ] Sign the important documents with a certificate (`.p12`) so they are legally valid (D-037). Not the drawn signature of the pad, which stays as it is (D-021).
+- [ ] To define with the user: which documents and who signs each; whether the certificate is uploaded each time or kept (Claude recommends never keeping it nor its password); what happens to a document after signing (immutable, addendum).
+- [ ] To research: accepted format in Ecuador (PAdES, validation with FirmaEC), time stamp, and whether it needs a new dependency (ask first).
+
+### Uploads to the employee's record
+- [ ] Upload files from the employee's page, with a type and medical or not, so `read.medical-documents` applies. After the file system.
+
+### Logos on the generated documents
+- [ ] Stamp the logo of the company (`Company::logo`) on the FEMO, the certificate and the dispensary report. DomPDF needs GD for PNG with transparency and WebP: loaded on the user's machine on 2026-12-23, to check on the server.
 
 ## Known bugs and debt
 
