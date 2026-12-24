@@ -16,11 +16,14 @@ Unlike the demo, the system is **not sold**: it belongs to our occupational heal
 - [ ] **Hours worked**: decided 2026-12-17: **each company supplies the figure**, we do not compute it (no biometric clock, no scheduled man-hours). Reported **per year**. Where it is stored is still open, most likely `company_metadata`. Feeds the frequency/severity indexes and the absenteeism rate.
 
 ### Roles (8 system profiles + custom roles) (13:40–18:41)
+- [x] **No button or link the user cannot use** (asked by the user, done 2026-12-24): every page and the 59 SISAT activities checked in a browser with the three roles.
+- [ ] **Health data still sent to the manager** (seen 2026-12-24, goes with the strict separation above): the page of the employee carries the vulnerability in force and the absences carry the names of their certificates, though the page no longer shows them.
+- [ ] **"Exportar" of the process mapping does nothing** (seen 2026-12-24): give it a function or remove it.
 Today: `manager`, `monitor`, `medical`, permissions in `config/segsa_permission.php` and `CompanyRole::permissions()` (see "User ↔ company assignment").
 - [ ] **Occupational physician**: FEMO, certificate signing, dispensary, surveillance, SISAT.
 - [ ] **Medical director**: administers the system and also has clinical access.
 - [ ] **Safety and hygiene**: accidents, risk matrix, PPE, training, indicators. **No clinical records** (09:24).
-- [ ] **Client company (HR)**: portal with its payroll, coverage and overdue evaluations. Certificates show fitness, limitations and recommendations, **never diagnoses** (15:19). Per `CLAUDE.md`, client users may get read or write access on request.
+- [ ] **Client company (HR)**: portal with its payroll, coverage and overdue evaluations. Certificates show fitness, limitations and recommendations, **never diagnoses** (15:19). The client is read-only (D-048) and does not load employees (D-065).
 - [ ] **Nursing**: dispensary and vaccination; **does not sign evaluations** (16:08).
 - [ ] **Reception**: imports payroll, delivers certificates, issues invoices, no diagnoses (16:34).
 - [ ] **Administrator**: manages everything **without clinical access**; sees the evaluation list and certificates, not diagnoses (17:22).
@@ -310,7 +313,7 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [ ] **Files at rest** (security, 2026-12-21; user decided they will be encrypted, D-046, by 2027-01-10): the user wants files named by their hash, without extension, in one folder per company, so a leaked bucket shows nothing recognizable. Claude's view: fine as an extra layer, but the type is read from the first bytes and an opened PDF shows everything. Real protection to decide before production: private bucket, short signed links or downloads only through the app, credentials limited to that bucket, encryption by the storage provider, and, if the health data calls for it, encrypting the content in the app with Laravel's `Crypt` (built in, no dependency; the key must be backed up apart from the bucket). Whether Ecuador's personal data law (LOPDP) requires encryption for health data: question for the user or the boss. Goes with D-042 option C.
 - [ ] **Files lost on redeploy** (confirmed by the user on Laravel Cloud, 2026-12-21): the `local` disk is wiped, the database is not, so documents point to missing files. Production: our own bucket apart from the app (D-047); point the document disk there, move the existing files, and decide provider, region, backups and versioning.
 - [ ] **Old diagnosis codes** (2026-12-18): absences saved before the ICD-10 catalog may hold codes not in it; editing one asks to choose a valid code. The 21 codes `CompanySeeder` uses all exist in the catalog (checked 2026-12-18).
-- [x] **Absences for the `medical` role**: decided and done 2026-12-17 (read, store, update; destroy stays with the manager).
+- [x] **Absences for the `medical` role**: decided and done 2026-12-17 (read, store, update). Deleting is only for the super admin since the manager is read-only (D-048).
 
 - **Observation (no fix needed, 2026-12-17): signatures travel without transparency.** The pad exports a JPEG on a white background (`SignaturePad::toDataUrl`, rule `SignatureImage`), so the stamped signature is a white rectangle, not a transparent stroke. It does not harm the process (the PDF signature cells are white). Reason: DomPDF needs the GD extension to embed a PNG with alpha, and GD is not installed. If that decision changes (GD available, or transparent signatures over a background or stamp), switch the canvas to PNG, drop the white fill and accept `image/png` in `SignatureImage`.
 

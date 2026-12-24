@@ -6,6 +6,12 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- User: who cannot do an action must not see its button. Claude reviewed every write action and link: SISAT boards (`useCanRecordActivity`), trainings, dashboard cards, breadcrumbs and certificates of absences. Fixed a slip of the same day: hiding the pencil of the employee had taken the vulnerability form away from the physician. Checked in a headless browser with the three roles, only reading: 59 activities, no 403 or 404 behind a visible link. Suite 702/702; there are no automatic tests of the buttons.
+- User: only they and the boss are super admins; the data of the employees arrive as CSV.
+- User, from the boss: only we handle the data of the employees, because of the data protection law; more work, but safer (D-065). `CLAUDE.md` updated: it said that client users could get write access.
+- Manager made read-only (D-048), asked by the user: its write access was a communication error. Permissions, buttons of info, workspaces, employees and absences, `AuditLogSeeder` and tests; a new test checks that no route that writes accepts a permission of the manager. Suite 702/702. `RoleSeeder` run on the local database. The frozen demo keeps the old permissions.
+- User: the electronic signature is left here until further notice.
+- User asked whether the physicians could sign a paper giving us possession, not use, of their certificate and password, to save them downloading, signing and uploading. Claude advised against it (articles 15 and 17 of Law 67, D-064) and proposed signing inside SISAT, several documents at once. Waiting for the user; a lawyer should confirm the legal part.
 - Logos in the header of the documents, asked by the user, who added `public/images/logo.jpeg`. The templates pointed to `img/sisag-logo.jpeg`, which did not exist. The bucket waits: it takes longer (user). The user enabled GD, so it is now required and the fallback without it was removed.
 - Electronic signature: the user tested the module, called it a success and asked for the merge; branch deleted (D-063). User: until further notice, these are the changes the users of the system have asked for.
 - User asked for the FirmaEC manuals in an easier format, to consult them and decide: `FIRMAEC.md`. Checked against the usage agreement and the source code, since the manuals are of 2021.

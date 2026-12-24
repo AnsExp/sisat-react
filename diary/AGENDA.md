@@ -6,13 +6,14 @@ Updated: 2026-12-24
 
 ## Dates
 
-- **2026-12-30** — second demo, to a different group: collect feedback again. **Frozen** (user, 2026-12-24): the version already online is the one shown, no redeploy.
+- **2026-12-30** — second demo, to a different group: collect feedback again. **Frozen** (user, 2026-12-24): the version already online is the one shown, no redeploy. **To clarify in the presentation** (user): why we do not keep the electronic signature and password of the physicians; answer ready in `DEMO_SCENARIOS.md`.
 - **After that feedback** — take the demo down from Laravel Cloud, database and files included.
 - **2027-01-10 at the latest** — final document storage (D-042, D-046, D-047).
 
 ## Now
 
 - **Documents, new tables** (D-059): done 2026-12-24; the user recreated the local database. The demo keeps the old code and tables. Any other machine needs `DOCUMENT_KEY` in its `.env` and `migrate:fresh --seed`.
+- **Electronic signature: paused** until further notice (user, 2026-12-24).
 - **Handbook** (`HANDBOOK.md`): the user still has to fill in who holds each account.
 
 ## Next work, in order of importance
@@ -49,7 +50,9 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 **The user**
 - Who holds the domain, the repository, the bucket (provider, region, account) and the database backups: section 7 of `HANDBOOK.md`.
 - Reasons marked `not recorded` in `DECISIONS.md` that only the user knows.
-- Dispensary: who takes over what the manager did and whether the manager sees health data (D-048). For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
+- Trainings: the physician gives them (D-066). Does the safety monitor keep writing them, and does the activity change its person in charge?
+- Whether the manager sees health data (diagnosis codes of the absences, medical activities of the SISAT).
+- Dispensary: for the professional, one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
 - Delete `components/femo/femo-form-dialog.tsx`, which nothing uses?
 - Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
 - Specific instructions for the Annual Occupational Health Plan (D-018).

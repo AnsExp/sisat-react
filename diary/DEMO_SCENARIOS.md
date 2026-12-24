@@ -191,6 +191,18 @@ Además:
 - [ ] Dos usuarios a la vez generando una FEMO.
 - [ ] Alguien que no conoce el sistema hace el escenario 2 sin ayuda. Anotar dónde duda.
 
+## Para aclarar en la presentación del 30
+
+**«¿Les podemos entregar nuestra firma electrónica y la clave para que ustedes se encarguen?»** (pedido del usuario, 24/12/2026: es probable que muchos lo pregunten)
+
+- **Respuesta corta:** «No, y es para protegerlos a ustedes. Su firma electrónica vale como la manuscrita y sirve para cualquier trámite, no solo para SISAT. La ley les pide mantenerla bajo su control, y ustedes responden si fueron descuidados con ella.»
+- **Si insisten con un documento firmado que nos dé solo la posesión:** quien tiene el archivo y la clave puede firmar, y no habría forma de demostrar quién lo hizo. Además, ese papel probaría que la entregaron.
+- **Lo que sí ofrecemos:** firmar dentro de SISAT, sin descargar ni volver a subir. El archivo y la clave se usan en su propia computadora y no llegan a nuestro servidor.
+- **No prometer de más:** la versión congelada para el 30 no incluye la firma. Hoy existe, fuera de la demo, un módulo que firma un PDF a la vez; firmar desde la página de cada documento es lo siguiente. Firmar varios a la vez es una propuesta sin aprobar.
+- **Base:** Ley 67, arts. 15 y 17 (ver `FIRMAEC.md`). Es lectura de Claude: falta que la confirme un abogado.
+
+**El gerente:** en la versión congelada todavía puede crear, editar y eliminar. Desde el 24/12/2026 el sistema lo deja en solo lectura (D-048), pero la demo no lo refleja. Si se muestra ese rol, aclararlo.
+
 ## Hallazgos
 
 Fecha, escenario, qué pasó, gravedad y qué se hizo.

@@ -43,12 +43,13 @@ Los roles se dan por empresa (D-001). La lista exacta está en `app/Enums/Compan
 
 | Rol | En resumen |
 |---|---|
-| **Gerente** (`manager`) | Administra trabajadores, áreas, ausencias, festivos y datos de la empresa. Ve la matriz de riesgos, el botiquín y el SISAT. No abre FEMO, dispensario ni documentos médicos |
+| **Gerente** (`manager`) | **Solo lectura** (D-048). Ve trabajadores, áreas, ausencias, festivos, datos de la empresa, matriz de riesgos, botiquín y SISAT. No abre FEMO, dispensario ni documentos médicos |
 | **Médico** (`medical`) | Firma electrónica, FEMO, dispensario, botiquín, vulnerabilidades, ausencias y actividades médicas del SISAT |
 | **Monitor** (`monitor`) | Matriz de riesgos y actividades de seguridad del SISAT |
 | **Superadministrador** | Todo, en todas las empresas. No es un rol: es `users.is_super_admin` (D-013) |
 
-- Está decidido que el gerente pase a **solo lectura**, pero **aún no se aplicó** (D-048).
+- Por ahora, **solo el superadministrador** crea, edita, importa y despide trabajadores, y administra áreas, cargos, festivos y datos de la empresa. Los datos de los trabajadores los carga únicamente nuestra empresa: el cliente nos los entrega y nosotros creamos la ficha (D-065).
+- La interfaz no muestra botones ni enlaces que el usuario no pueda usar: `useCan` y, en las actividades del SISAT, `useCanRecordActivity` (depende del responsable de la actividad). Quien lo hace cumplir es el servidor.
 - Los permisos tienen la forma `acción.recurso`, se definen en `config/segsa_permission.php` y van en cada ruta. Tras cambiarlos hay que ejecutar `php artisan db:seed --class=RoleSeeder`.
 
 ## 4. Mapa del código

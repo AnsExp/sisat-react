@@ -211,7 +211,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** login leads to the dashboard, and physicians and monitors got a 403.
 
 ## D-031 | 2026-12-17 | The `medical` role reads, registers and edits absences; only the manager deletes them
-- **Status:** active
+- **Status:** active for the `medical` role; the second half is superseded by D-048: only the super admin deletes them
 - **Area:** permissions, absences
 - **Decided by:** not recorded
 - **Why:** not recorded
@@ -348,13 +348,14 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **2026-12-21 (user):** the bucket is already bought; it is connected after the demos.
 
 ## D-048 | 2026-12-23 | The manager role is read-only: sees everything, registers nothing
-- **Status:** active, not implemented
+- **Status:** active, implemented 2026-12-24, when the user confirmed it: the earlier write access was a communication error
 - **Area:** permissions
 - **Decided by:** user (whether it comes from the boss: not recorded)
 - **Why:** not recorded
 - **What:** the manager cannot change anything of the company, only view it.
 - **Consequence:** company info, workspaces, positions, employees (create, edit, dismiss, import), holidays and deleting absences were granted only to the manager, so without a new owner only the super admin can do them. Changes the second half of D-031 (only the manager deletes absences).
-- **Open:** who takes over those tasks; whether "everything" includes health data (diagnoses, FEMO, dispensary visits). Claude recommends that it does not.
+- **Meanwhile:** only the super admin does those tasks.
+- **Open:** employees answered by D-065, the rest stays with the super admin meanwhile; whether "everything" includes health data (diagnoses, FEMO, dispensary visits). Claude recommends that it does not.
 
 ## D-049 | 2026-12-23 | Morbidity comes only from the dispensary; its report is one printed sheet for the manager
 - **Status:** active, not implemented
@@ -487,3 +488,21 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Decided by:** user
 - **Why:** to prevent fraud (user).
 - **Discarded:** remembering the certificate while the page is open; keeping the `.p12` encrypted in the server.
+
+## D-065 | 2026-12-24 | Only our company loads the data of the employees
+- **Status:** active, implemented: only the super admin has the permissions
+- **Area:** permissions, employees, data protection
+- **Decided by:** boss (told by the user)
+- **What:** when a client company hires someone, it gives us the data and we create the record. The manager does not load it.
+- **Why:** the data protection law, according to the boss, and more control over the data of the workers. The user accepts that it means more work for us.
+- **Consequence:** answers who takes over the employees in D-048. The `medical` role does not get those permissions, which Claude had proposed.
+- **Who:** only the user and the boss are super admins, and it stays that way for now (user, 2026-12-24). A role for our staff without clinical data, proposed by Claude, was left out.
+- **Format:** the clients send the data as CSV (user), which the import already reads.
+- **Open:** a lawyer should confirm what the law asks for, contract with the client included.
+
+## D-066 | 2026-12-24 | The occupational physician gives the trainings
+- **Status:** active; the physician already had the permissions
+- **Area:** trainings, permissions
+- **Decided by:** user
+- **Why:** not recorded
+- **Open:** the SISAT activity (3.b) still names the safety monitor as the person in charge, who keeps the access too.
