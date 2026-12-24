@@ -70,7 +70,7 @@
         <tbody>
             <tr>
                 <td style="width: 25%; padding: 0;" rowspan="2">
-                    <img src="{{ public_path('img/sisag-logo.jpeg') }}" alt="Logo SISAG S.A.S." style="width:100%;">
+                    @include('documents.partials.logos')
                 </td>
                 <td style="width: 50%;" rowspan="2">
                     <p style="text-align: center; font-weight: bold;">FORMATO DE EVALUACIÓN Y SEGUIMIENTO DE MEDIDAS DE PROMOCIÓN DE LA SALUD Y PREVENCIÓN DE ENFERMEDADES</p>

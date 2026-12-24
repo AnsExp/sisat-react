@@ -176,7 +176,7 @@
         Página <span class="page"></span>
     </footer>
 
-    <h1>INFORME DE ATENCIONES DEL DISPENSARIO</h1>
+    @include('documents.partials.header', ['title' => 'INFORME DE ATENCIONES DEL DISPENSARIO', 'logoHeight' => 44])
 
     <table>
         <tr>

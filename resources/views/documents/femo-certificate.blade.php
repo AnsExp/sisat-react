@@ -171,7 +171,7 @@
 
 <body>
 
-    <h1>CERTIFICADO - EVALUACIÓN MÉDICA OCUPACIONAL</h1>
+    @include('documents.partials.header', ['title' => 'CERTIFICADO - EVALUACIÓN MÉDICA OCUPACIONAL', 'company' => $employee->company])
 
     <table>
         <tr>

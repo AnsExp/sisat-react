@@ -74,7 +74,7 @@
         <tbody>
             <tr>
                 <td style="width: 25%; padding: 0;">
-                    <img src="{{ public_path('img/sisag-logo.jpeg') }}" alt="Logo SISAG S.A.S." style="width:100%;">
+                    @include('documents.partials.logos')
                 </td>
                 <td style="width: 75%;">
                     <p style="text-align: center; font-weight: bold;">IDENTIFICACIÓN DEL TRABAJADOR O GRUPOS DE EXPOSICIÓN SIMILAR (GES) | COMPONENTE 2.3.b Y 7.a (ARTS. 3.16 Y 29.3)</p>

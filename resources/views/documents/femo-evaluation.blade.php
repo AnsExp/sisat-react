@@ -174,7 +174,7 @@
 
 <body>
     {{-- ===================== Página 1 ===================== --}}
-    <h1>FORMULARIO DE EVALUACIÓN MÉDICA OCUPACIONAL</h1>
+    @include('documents.partials.header', ['title' => 'FORMULARIO DE EVALUACIÓN MÉDICA OCUPACIONAL', 'company' => $employee->company, 'logoHeight' => 26])
 
     <table>
         <tr>

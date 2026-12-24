@@ -68,6 +68,7 @@
 
 <body>
     <header>
+        @include('documents.partials.logos', ['company' => $employee->company])
         <table style="width:100%;">
             <tr>
                 <td style="width:170px; text-align:left;">

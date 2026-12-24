@@ -74,7 +74,7 @@
         <tbody>
             <tr>
                 <td style="width: 25%; padding: 0;">
-                    <img src="{{ public_path('img/sisag-logo.jpeg') }}" alt="Logo SISAG S.A.S." style="width:100%;">
+                    @include('documents.partials.logos')
                 </td>
                 <td style="width: 75%;">
                     <p style="text-align: center; font-weight: bold;">REGISTRO DE ATENCIONES DE SALUD EN EL TRABAJO (COMPONENTE 9.a - ACUERDO MINISTERIAL NRO. 00004-2026)</p>

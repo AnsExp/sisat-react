@@ -480,3 +480,10 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** not to depend on another program (user). The centralized FirmaEC is only for the Executive branch, and the decentralized one needs our own Java server registered by MINTEL.
 - **How (Claude):** it signs in the browser, so the certificate and its password never reach the server: article 15 of the law asks for the exclusive control of the signer.
 - **Pending:** a lawyer should confirm it. Options, law and sources in `FIRMAEC.md`.
+
+## D-064 | 2026-12-24 | The certificate and its password are asked for on every signature
+- **Status:** active
+- **Area:** electronic signature
+- **Decided by:** user
+- **Why:** to prevent fraud (user).
+- **Discarded:** remembering the certificate while the page is open; keeping the `.p12` encrypted in the server.

@@ -26,7 +26,7 @@ El código, `CLAUDE.md` y casi todo el diario están en inglés. La interfaz, es
 
 ## Instalación
 
-**Requisitos:** PHP 8.4 o superior (se desarrolla con 8.6) con `pdo_pgsql`, `pdo_sqlite`, `mbstring`, `openssl` y `zip`; Composer; Node 22 o superior; PostgreSQL.
+**Requisitos:** PHP 8.4 o superior (se desarrolla con 8.6) con `pdo_pgsql`, `pdo_sqlite`, `mbstring`, `openssl`, `zip` y `gd`; Composer; Node 22 o superior; PostgreSQL.
 
 1. Clone el repositorio y cree una base de datos vacía en PostgreSQL.
 2. Copie `.env.example` como `.env` y ponga los datos de su base:
@@ -85,5 +85,6 @@ Los tests usan SQLite en memoria: no tocan su base de datos.
 - **Tests con "Unexpected Inertia asset version":** se compiló el frontend mientras corrían. Repítalos.
 - **Un cambio en `.env` no se nota:** `php artisan optimize:clear`.
 - **Error `DOCUMENT_KEY is missing`:** genere una con `php artisan key:generate --show` y póngala en `.env`.
+- **`composer install` pide `ext-gd`, o falla `imagecreatefromstring()`:** active `extension=gd` en `php.ini` y reinicie el servidor. Se usa para los logos de los PDF.
 - **Falla al guardar, o falta una columna:** la base está desactualizada. Mientras no haya producción, los cambios se hacen en la migración original de cada tabla, así que hay que recrearla con `php artisan migrate:fresh --seed` (borra todo).
 - **`npm run check` marca archivos que usted no tocó:** es conocido; hay archivos antiguos sin formatear.

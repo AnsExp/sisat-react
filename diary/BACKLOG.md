@@ -284,7 +284,7 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 ### Electronic signature
 - **FirmaEC**: options, permission process, technical contract and open questions in `FIRMAEC.md` (2026-12-24). Only the decentralized mode or the desktop application are open to us. The user asked about signing with our own code (option D): possible, to be proved with a test that FirmaEC validates. Our own module was chosen (D-063).
 - [x] Module that signs any PDF in the browser with a `.p12`, at `/electronic-signature` (D-063, 2026-12-24).
-- [ ] To decide (user): remember the certificate while the page is open, or keep the `.p12` encrypted without its password.
+- [x] Decided (user, 2026-12-24): the `.p12` and its password are asked for on every signature, to prevent fraud (D-064).
 - [ ] Before production: use the date of the server for the stamp and the expiry; allow several signatures in one PDF; the legal review by a lawyer.
 - [ ] Sign the important documents with a certificate (`.p12`) so they are legally valid (D-037). Not the drawn signature of the pad, which stays as it is (D-021).
 - [ ] To define with the user: which documents and who signs each; whether the certificate is uploaded each time or kept (Claude recommends never keeping it nor its password); what happens to a document after signing (immutable, addendum).
@@ -298,10 +298,12 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [ ] PHP limits uploads to 2 MB by default (`upload_max_filesize`), below the 5 MB the forms accept: raise it on every machine and check it on the server.
 
 ### Logos on the generated documents
-- [ ] Stamp the logo of the company (`Company::logo`) on the FEMO, the certificate and the dispensary report. DomPDF needs GD for PNG with transparency and WebP: loaded on the user's machine on 2026-12-23, to check on the server.
+- [x] Our logo and the one of the company in the header of the documents (2026-12-24): `App\Support\DocumentLogos` and `documents/partials/`. Used in both FEMO PDFs, the dispensary report and the 93 templates not connected yet.
+- [ ] Enable the GD extension of PHP on the other machines and check it on the server before the next deploy: it is required (`ext-gd` in `composer.json`).
 
 ## Known bugs and debt
 
+- [ ] **Update the PHP packages**: `composer audit` reports 37 advisories in 10 packages (seen 2026-12-24). After the demo of the 30th and before production.
 - [ ] **Audit gaps**: not recorded are query-builder writes, DB cascades (deleting a company or employee removes children with no row each), role assignments (`model_has_roles` pivot) and anything run from console/seeders. Decide whether managers may see their company's log (it shows clinical values, e.g. FEMO snapshots).
 - [ ] **Doctors: screen to link a doctor to a user** (create/edit `doctors`: id card, professional code, specialty, phone, email). Postponed by the user (2026-12-17); today doctors only come from `UsersSeeder`. When done, consider dropping `users.professional_code` and printing more doctor data on the FEMO.
 - [ ] **FEMO diagnosis description comes from the browser** (security, deferred, 2026-12-18): the code is checked against `cies`, but the description travels in a hidden input and is stored as sent. Before production, take it from the catalog on the server.
