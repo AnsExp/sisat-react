@@ -74,7 +74,7 @@ Extends the **FEMO** block under "Started modules".
 - [ ] **Morbidity care** (CRUD done 2026-12-23; medicines handed out and instructions done the same day, D-052; missing: work-relatedness, the visits in the employee timeline): worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
 - [x] **Medication handed out from the kit** automatically **decrements stock**. Done 2026-12-23 (D-052): quantity per medication; dose and frequency are written in the instructions.
 - [ ] **Sick leave automatically becomes an absence.**
-- [ ] **Medicine kit**: inventory with batches, expiry, low-stock and near-expiry alerts. Partial 2026-12-23 (D-050): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Missing: batches and expiry.
+- [x] **Medicine kit** (D-050, 2026-12-23): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Batches and expiry are not wanted (D-054).
 - [ ] **Morbidity dashboard**, exportable as a report (requested 2026-12-23, after the first demo). Dashboard done the same day (`/dispensary/dashboard`); PDF done the same day, only totals and without names. Names left out by decision (D-053). Missing: the company logo.
 - [ ] **Time zone**: the app runs in UTC, so from 19:00 in Ecuador `today()` is tomorrow (default periods, "not in the future" validations, deadlines). Affects the whole system; decide with the user, checking the timestamps already stored.
 - [ ] Use `PeriodBuckets` in the absences and vulnerability dashboards, which have their own copy of that logic.

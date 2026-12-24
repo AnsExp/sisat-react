@@ -44,7 +44,7 @@ User, 2026-12-21: development goes on whatever the demos say. Order proposed by 
 3. **FEMO complete**: evaluation type (pre-employment, periodic, return, exit), states draft / signed / voided, physician signature that makes it immutable, addendum instead of editing, numbered certificate, preload from the last evaluation. Then AUDIT and Fagerström screenings.
 4. **Accidents and indicators**: full accident record (injuries, lost days), corrective actions with owner and deadline (5.a.3), optional due date on case boards (7.d.1, 9.h.1, 10.a.1), where hours worked are stored, IESS frequency and severity indexes with the formula shown.
 5. **Company and professionals**: province and canton (confirmed by the boss), `professionals` + `company_professional`, choosing the signer of a document, worker record fields (shift, contract type), payroll import with `hired_at` and ID card check.
-6. **Medical care**: dispensary (care, medicine kit with stock and expiry, sick leave becomes an absence), vulnerable group checkups and the disability quota, occupational disease deadlines with a working-day traffic light.
+6. **Medical care**: dispensary (care, medicine kit with stock, sick leave becomes an absence), vulnerable group checkups and the disability quota, occupational disease deadlines with a working-day traffic light.
 7. **Waiting on others, slot in when they answer**: PPE own table (user's migration), vaccination per vaccine (boss), IESS employer code (boss), Annual Plan (user's instructions).
 8. **Hardening before production** (see "Required before production"): clinical data separation on the server, LOPDP read audit, confidentiality agreement and data authorization, client data export.
 

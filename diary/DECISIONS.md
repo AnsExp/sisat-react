@@ -394,3 +394,10 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** the sheet is handed to the manager (D-049), and diagnoses are health data.
 - **What:** only totals; the ranking of employees with more cares stays on the screen, for the medical role.
 - **Known limit:** in a small company a diagnosis with a single employee may still point to someone.
+
+## D-054 | 2026-12-23 | The medical kit does not record batches nor expiry dates
+- **Status:** active
+- **Area:** dispensary
+- **Decided by:** user
+- **Why:** it only matters to know how much is available.
+- **Notes:** confirms what D-050 left out. A wrong quantity is corrected with an adjustment, which stays in the kardex.

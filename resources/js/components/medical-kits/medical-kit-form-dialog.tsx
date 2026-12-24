@@ -51,7 +51,7 @@ export default function MedicalKitFormDialog({
                     </DialogTitle>
                     <DialogDescription>
                         {kit
-                            ? 'El stock no se edita aquí: cambia con los movimientos.'
+                            ? 'El stock no se edita aquí: para corregirlo usa “Ajustar”.'
                             : 'Cada presentación se registra por separado y lleva su propio stock.'}
                     </DialogDescription>
                 </DialogHeader>

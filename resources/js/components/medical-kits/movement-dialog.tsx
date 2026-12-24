@@ -45,9 +45,9 @@ const texts: Record<
     },
     adjustment: {
         title: 'Ajustar stock',
-        quantity: 'Cantidad contada',
+        quantity: 'Cantidad que hay en realidad',
         notes: 'Motivo',
-        placeholder: 'Error de conteo…',
+        placeholder: 'Se anotó 70 y llegaron 60…',
         result: (_stock, quantity) => quantity,
     },
 };
@@ -67,7 +67,10 @@ export default function MovementDialog({
     type,
     onClose,
 }: MovementDialogProps) {
-    const [quantity, setQuantity] = useState('');
+    // An adjustment starts from the current stock, to correct it.
+    const [quantity, setQuantity] = useState(
+        type === 'adjustment' ? String(kit.stock) : '',
+    );
     const text = texts[type];
     const result =
         quantity === '' ? null : text.result(kit.stock, Number(quantity));
@@ -109,6 +112,7 @@ export default function MovementDialog({
                                     required
                                     autoFocus
                                     value={quantity}
+                                    onFocus={(event) => event.target.select()}
                                     onChange={(event) =>
                                         setQuantity(event.target.value)
                                     }
@@ -123,6 +127,9 @@ export default function MovementDialog({
                                         <strong className="text-foreground tabular-nums">
                                             {result}
                                         </strong>
+                                        {type === 'adjustment' &&
+                                            result !== kit.stock &&
+                                            ` (${result > kit.stock ? '+' : ''}${result - kit.stock} en el kardex)`}
                                         .
                                     </p>
                                 )}

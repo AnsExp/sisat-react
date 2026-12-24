@@ -1,5 +1,11 @@
 import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { PackagePlus, Pencil, Plus, Search } from 'lucide-react';
+import {
+    ClipboardCheck,
+    PackagePlus,
+    Pencil,
+    Plus,
+    Search,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DataPagination from '@/components/data-pagination';
 import DispensaryTabs from '@/components/dispensary/dispensary-tabs';
@@ -20,7 +26,12 @@ import {
 import { useCan } from '@/hooks/use-can';
 import { usePaginatedProp } from '@/hooks/use-paginated-prop';
 import { index as medicalKitsIndex, show } from '@/routes/medical-kits';
-import type { MedicalKit, MedicalKitFilters, Paginated } from '@/types';
+import type {
+    MedicalKit,
+    MedicalKitFilters,
+    MedicalKitMovementType,
+    Paginated,
+} from '@/types';
 
 type IndexProps = {
     filters: MedicalKitFilters;
@@ -41,7 +52,10 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editing, setEditing] = useState<MedicalKit | null>(null);
-    const [receiving, setReceiving] = useState<MedicalKit | null>(null);
+    const [moving, setMoving] = useState<{
+        kit: MedicalKit;
+        type: MedicalKitMovementType;
+    } | null>(null);
     const canUpdate = can('update.medical-kits');
     const hasFilters = filters.search !== null || filters.low_stock;
 
@@ -194,11 +208,27 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() =>
-                                                    setReceiving(kit)
+                                                    setMoving({
+                                                        kit,
+                                                        type: 'income',
+                                                    })
                                                 }
                                             >
                                                 <PackagePlus />
                                                 Ingreso
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setMoving({
+                                                        kit,
+                                                        type: 'adjustment',
+                                                    })
+                                                }
+                                            >
+                                                <ClipboardCheck />
+                                                Ajustar
                                             </Button>
                                             <Button
                                                 variant="ghost"
@@ -231,11 +261,11 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
                 onOpenChange={setIsFormOpen}
                 kit={editing}
             />
-            {receiving && (
+            {moving && (
                 <MovementDialog
-                    kit={receiving}
-                    type="income"
-                    onClose={() => setReceiving(null)}
+                    kit={moving.kit}
+                    type={moving.type}
+                    onClose={() => setMoving(null)}
                 />
             )}
         </>
