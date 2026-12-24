@@ -377,3 +377,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Decided by:** user
 - **Why:** it does not matter who attends, everything adds up to the company; to know who did it there is the audit module.
 - **Discarded:** a `user_id` in `dispensary_cares` (proposed by Claude).
+
+## D-052 | 2026-12-23 | A care keeps its own copy of the medications handed out, as JSON
+- **Status:** active, implemented
+- **Area:** dispensary
+- **Decided by:** user (`instructions` and `medications` columns, JSON, stock taken out as they are used)
+- **Why:** the medications of a care are not used in calculations, and the care must always show the version handed out, even if the medication is updated later.
+- **What Claude added:** each item is `medical_kit_id`, `medication`, `presentation`, `unit`, `quantity`, copied by the server. Editing a care moves only the difference; what is removed, or a deleted care, goes back to the stock as an adjustment, not an income (confirmed by the user the same day). The kardex notes carry the care number and never the employee, because the manager reads the kardex.
+- **Migration:** the user had added the columns to the original migration; Claude moved them to a new one, because the original was already pushed and run, so `migrate` would have skipped them.
+- **Discarded:** a table linking cares and medications.

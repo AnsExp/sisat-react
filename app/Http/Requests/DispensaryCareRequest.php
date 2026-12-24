@@ -5,6 +5,9 @@ namespace App\Http\Requests;
 use App\Enums\DispensaryCareDisposition;
 use App\Enums\DispensaryCareType;
 use App\Models\Cie;
+use App\Models\DispensaryCare;
+use App\Models\MedicalKit;
+use App\Support\CurrentCompany;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
@@ -12,7 +15,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * A care of the dispensary. The diagnosis is sent by its ICD-10 code. The
- * vital signs are all required, with the same ranges as in the FEMO.
+ * vital signs are all required, with the same ranges as in the FEMO. Of the
+ * medications only the kit and the quantity are sent: the server copies the rest.
  */
 class DispensaryCareRequest extends FormRequest
 {
@@ -37,6 +41,10 @@ class DispensaryCareRequest extends FormRequest
             'reason' => ['required', 'string', 'max:2000'],
             'evaluation_physical' => ['required', 'string', 'max:5000'],
             'diagnosis_code' => ['required', 'string', Rule::exists(Cie::class, 'code')],
+            'instructions' => ['nullable', 'string', 'max:5000'],
+            'medications' => ['nullable', 'array', 'max:20'],
+            'medications.*.medical_kit_id' => ['required', 'integer', 'distinct', Rule::in($this->allowedKitIds())],
+            'medications.*.quantity' => ['required', 'integer', 'min:1', 'max:'.MedicalKitRequest::MAX_QUANTITY],
             'disposition' => ['required', Rule::enum(DispensaryCareDisposition::class)],
             'next_date' => ['nullable', 'date_format:Y-m-d', 'after:date'],
             'vital_signs' => ['required', 'array'],
@@ -57,8 +65,37 @@ class DispensaryCareRequest extends FormRequest
     {
         return [
             ...$this->safe()->only(['date', 'type', 'reason', 'evaluation_physical', 'disposition']),
+            'instructions' => $this->validated('instructions'),
             'next_date' => $this->validated('next_date'),
             'cie_id' => Cie::where('code', $this->validated('diagnosis_code'))->value('id'),
+        ];
+    }
+
+    /**
+     * Everything handed out in the care; none when it is not sent.
+     *
+     * @return list<array{medical_kit_id: int, quantity: int}>
+     */
+    public function medications(): array
+    {
+        return array_map(fn (array $item) => [
+            'medical_kit_id' => (int) $item['medical_kit_id'],
+            'quantity' => (int) $item['quantity'],
+        ], array_values($this->validated('medications') ?? []));
+    }
+
+    /**
+     * The medications of the current company, and those the care already has.
+     *
+     * @return list<int>
+     */
+    private function allowedKitIds(): array
+    {
+        $care = $this->route('dispensaryCare');
+
+        return [
+            ...MedicalKit::where('company_id', CurrentCompany::get($this)?->id)->pluck('id'),
+            ...array_column($care instanceof DispensaryCare ? $care->medications ?? [] : [], 'medical_kit_id'),
         ];
     }
 
@@ -84,6 +121,8 @@ class DispensaryCareRequest extends FormRequest
             'date.before_or_equal' => 'La fecha de la atención no puede ser futura.',
             'next_date.after' => 'El próximo control debe ser posterior a la atención.',
             'diagnosis_code.required' => 'Seleccione el diagnóstico.',
+            'medications.*.medical_kit_id.in' => 'El medicamento no está en el botiquín de la empresa.',
+            'medications.*.medical_kit_id.distinct' => 'El medicamento está repetido.',
             'vital_signs.blood_pressure.regex' => 'La presión arterial debe tener el formato 120/80.',
         ];
     }
@@ -99,6 +138,10 @@ class DispensaryCareRequest extends FormRequest
             'reason' => 'motivo',
             'evaluation_physical' => 'evaluación física',
             'diagnosis_code' => 'diagnóstico',
+            'instructions' => 'indicaciones',
+            'medications' => 'medicamentos',
+            'medications.*.medical_kit_id' => 'medicamento',
+            'medications.*.quantity' => 'cantidad',
             'disposition' => 'disposición',
             'next_date' => 'próximo control',
             'vital_signs.temperature' => 'temperatura',

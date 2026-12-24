@@ -35,6 +35,7 @@ import type {
     DispensaryCareFilters,
     DispensaryCareType,
     DispensaryOption,
+    MedicalKit,
     Paginated,
 } from '@/types';
 
@@ -42,6 +43,7 @@ type IndexProps = {
     filters: DispensaryCareFilters;
     types: DispensaryOption<DispensaryCareType>[];
     dispositions: DispensaryOption<DispensaryCareDisposition>[];
+    kits: MedicalKit[];
     cares: Paginated<DispensaryCare>;
 };
 
@@ -64,6 +66,7 @@ export default function Index({
     filters,
     types,
     dispositions,
+    kits,
     cares,
 }: IndexProps) {
     const can = useCan();
@@ -338,6 +341,7 @@ export default function Index({
                     care={editing}
                     types={types}
                     dispositions={dispositions}
+                    kits={kits}
                     onClose={() => {
                         setIsCreating(false);
                         setEditing(null);
@@ -356,7 +360,7 @@ export default function Index({
                     open
                     onOpenChange={(open) => !open && setDeleting(null)}
                     title="Eliminar atención"
-                    description={`¿Eliminar la atención del ${formatDate(deleting.date)} de ${deleting.employee.full_name}? También se eliminan sus signos vitales.`}
+                    description={`¿Eliminar la atención del ${formatDate(deleting.date)} de ${deleting.employee.full_name}? También se eliminan sus signos vitales${deleting.medications.length > 0 ? ' y los medicamentos entregados vuelven al botiquín' : ''}.`}
                 />
             )}
         </>

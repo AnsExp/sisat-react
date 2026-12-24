@@ -23,6 +23,15 @@ export type VitalSigns = {
     oxygen_saturation: number;
 };
 
+/** Copy of a medication as it was when it was handed out. */
+export type DispensedMedication = {
+    medical_kit_id: number;
+    medication: string;
+    presentation: string;
+    unit: string;
+    quantity: number;
+};
+
 export type DispensaryCare = {
     id: number;
     date: string;
@@ -30,6 +39,8 @@ export type DispensaryCare = {
     type_label: string;
     reason: string;
     evaluation_physical: string;
+    instructions: string | null;
+    medications: DispensedMedication[];
     disposition: DispensaryCareDisposition;
     disposition_label: string;
     next_date: string | null;

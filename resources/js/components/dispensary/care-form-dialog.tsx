@@ -32,7 +32,9 @@ import type {
     DispensaryCareType,
     DispensaryOption,
     Employee,
+    MedicalKit,
 } from '@/types';
+import MedicationsField from './medications-field';
 import { vitalSignFields } from './vital-signs';
 
 type CareFormDialogProps = {
@@ -40,6 +42,8 @@ type CareFormDialogProps = {
     care: DispensaryCare | null;
     types: DispensaryOption<DispensaryCareType>[];
     dispositions: DispensaryOption<DispensaryCareDisposition>[];
+    /** Medications of the company, with their current stock. */
+    kits: MedicalKit[];
     onClose: () => void;
 };
 
@@ -88,6 +92,7 @@ export default function CareFormDialog({
     care,
     types,
     dispositions,
+    kits,
     onClose,
 }: CareFormDialogProps) {
     const [employee, setEmployee] = useState<Employee | undefined>(
@@ -262,6 +267,30 @@ export default function CareFormDialog({
                                         message={errors.diagnosis_code}
                                     />
                                 </CieSearchField>
+
+                                <MedicationsField
+                                    kits={kits}
+                                    handedOut={care?.medications}
+                                    errors={errors}
+                                />
+
+                                <Field>
+                                    <FieldLabel htmlFor="care-instructions">
+                                        Indicaciones al empleado (opcional)
+                                    </FieldLabel>
+                                    <Textarea
+                                        id="care-instructions"
+                                        name="instructions"
+                                        rows={3}
+                                        maxLength={5000}
+                                        placeholder="Dosis, frecuencia, cuidados…"
+                                        defaultValue={care?.instructions ?? ''}
+                                        aria-invalid={
+                                            !!errors.instructions || undefined
+                                        }
+                                    />
+                                    <InputError message={errors.instructions} />
+                                </Field>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <OptionField

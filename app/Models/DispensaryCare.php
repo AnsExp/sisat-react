@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $date
  * @property DispensaryCareType $type
  * @property string $reason
+ * @property string|null $instructions what the employee was told to do
+ * @property list<array{medical_kit_id: int, medication: string, presentation: string, unit: string, quantity: int}>|null $medications copy of what was handed out; it never follows later changes of the medical kit
  * @property string $evaluation_physical
  * @property DispensaryCareDisposition $disposition
  * @property Carbon|null $next_date
@@ -30,6 +32,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'employee_id', 'vital_signs_id', 'cie_id', 'date', 'type',
     'reason', 'evaluation_physical', 'disposition', 'next_date',
+    'instructions', 'medications',
 ])]
 class DispensaryCare extends Model
 {
@@ -40,6 +43,7 @@ class DispensaryCare extends Model
             'type' => DispensaryCareType::class,
             'disposition' => DispensaryCareDisposition::class,
             'next_date' => 'date',
+            'medications' => 'array',
         ];
     }
 

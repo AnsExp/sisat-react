@@ -25,6 +25,8 @@ class DispensaryCareResource extends JsonResource
             'type_label' => $this->type->label(),
             'reason' => $this->reason,
             'evaluation_physical' => $this->evaluation_physical,
+            'instructions' => $this->instructions,
+            'medications' => $this->medications ?? [],
             'disposition' => $this->disposition->value,
             'disposition_label' => $this->disposition->label(),
             'next_date' => $this->next_date?->toDateString(),

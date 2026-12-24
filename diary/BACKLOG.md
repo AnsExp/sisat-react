@@ -71,10 +71,10 @@ Extends the **FEMO** block under "Started modules".
 - [ ] Evaluation states: draft, signed, voided. Each marked "Confidential".
 
 ### Dispensary (07:05–07:59)
-- [ ] **Morbidity care** (CRUD done 2026-12-23; missing: medicines handed out, treatment, work-relatedness, the visits in the employee timeline): worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
-- [ ] **Medication handed out from the kit** automatically **decrements stock** (quantity, dose, frequency).
+- [ ] **Morbidity care** (CRUD done 2026-12-23; medicines handed out and instructions done the same day, D-052; missing: work-relatedness, the visits in the employee timeline): worker, type, reason, current illness, vital signs, ICD-10 diagnosis, work-related (no / possible / yes), treatment.
+- [x] **Medication handed out from the kit** automatically **decrements stock**. Done 2026-12-23 (D-052): quantity per medication; dose and frequency are written in the instructions.
 - [ ] **Sick leave automatically becomes an absence.**
-- [ ] **Medicine kit**: inventory with batches, expiry, low-stock and near-expiry alerts. Partial 2026-12-23 (D-050): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Missing: batches, expiry, and the discharge from a visit.
+- [ ] **Medicine kit**: inventory with batches, expiry, low-stock and near-expiry alerts. Partial 2026-12-23 (D-050): stock, minimum, incomes, discharges, adjustments, kardex and low-stock filter. Missing: batches and expiry.
 - [ ] **Morbidity dashboard**, exportable as a report (requested 2026-12-23, after the first demo).
 - [ ] **Vaccination**: each dose with batch and next dose date. Ties to the pending `immunization-program` decision (one record per worker and vaccine).
 

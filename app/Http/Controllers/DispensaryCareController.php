@@ -8,6 +8,7 @@ use App\Http\Requests\DispensaryCareFiltersRequest;
 use App\Http\Requests\DispensaryCareRequest;
 use App\Http\Resources\DispensaryCareResource;
 use App\Http\Resources\EmployeeResource;
+use App\Http\Resources\MedicalKitResource;
 use App\Http\Services\DispensaryCareService;
 use App\Models\Company;
 use App\Models\DispensaryCare;
@@ -46,6 +47,9 @@ class DispensaryCareController extends Controller
             'types' => $this->options(DispensaryCareType::cases()),
             'dispositions' => $this->options(DispensaryCareDisposition::cases()),
             'employeeOptions' => $this->employeeOptions($request, $company),
+            'kits' => fn () => MedicalKitResource::collection(
+                $company->medicalKits()->orderBy('medication')->orderBy('presentation')->orderBy('id')->get()
+            )->resolve(),
             'cares' => DispensaryCareResource::collection(
                 DispensaryCare::query()
                     ->whereHas('employee', fn (Builder $query) => $query
@@ -66,7 +70,7 @@ class DispensaryCareController extends Controller
     public function store(DispensaryCareRequest $request, Employee $employee): RedirectResponse
     {
         $this->ensureCurrentCompany($request, $employee);
-        $this->service->store($employee, $request->careAttributes(), $request->vitalSigns());
+        $this->service->store($employee, $request->careAttributes(), $request->vitalSigns(), $request->medications(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención registrada.']);
 
@@ -76,7 +80,7 @@ class DispensaryCareController extends Controller
     public function update(DispensaryCareRequest $request, DispensaryCare $dispensaryCare): RedirectResponse
     {
         $this->ensureCurrentCompany($request, $dispensaryCare->employee);
-        $this->service->update($dispensaryCare, $request->careAttributes(), $request->vitalSigns());
+        $this->service->update($dispensaryCare, $request->careAttributes(), $request->vitalSigns(), $request->medications(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención actualizada.']);
 
@@ -86,7 +90,7 @@ class DispensaryCareController extends Controller
     public function destroy(Request $request, DispensaryCare $dispensaryCare): RedirectResponse
     {
         $this->ensureCurrentCompany($request, $dispensaryCare->employee);
-        $this->service->destroy($dispensaryCare);
+        $this->service->destroy($dispensaryCare, $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Atención eliminada.']);
 

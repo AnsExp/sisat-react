@@ -9,7 +9,7 @@ enum MedicalKitMovementType: string
 {
     case INCOME = 'income';
     case DISCHARGE = 'discharge';
-    /** Correction after counting the stock: it can add or take away. */
+    /** Correction after counting the stock or changing a care: it can add or take away. */
     case ADJUSTMENT = 'adjustment';
 
     public function label(): string

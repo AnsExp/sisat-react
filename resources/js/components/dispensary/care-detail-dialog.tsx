@@ -56,6 +56,19 @@ export default function CareDetailDialog({
                     <Detail label="Diagnóstico">
                         {care.diagnosis.code} · {care.diagnosis.description}
                     </Detail>
+                    <Detail label="Medicamentos entregados">
+                        {care.medications.length > 0
+                            ? care.medications
+                                  .map(
+                                      (item) =>
+                                          `${item.medication} ${item.presentation}: ${item.quantity} (${item.unit})`,
+                                  )
+                                  .join('\n')
+                            : 'Ninguno.'}
+                    </Detail>
+                    <Detail label="Indicaciones al empleado">
+                        {care.instructions ?? 'Sin indicaciones.'}
+                    </Detail>
                     <Detail label="Disposición">
                         {care.disposition_label}
                     </Detail>

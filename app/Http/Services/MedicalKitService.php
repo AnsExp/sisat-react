@@ -41,18 +41,29 @@ class MedicalKitService
 
     /**
      * Takes units out; never more than there are.
+     *
+     * @param  string  $errorKey  field of the form that shows the lack of stock
      */
-    public function discharge(MedicalKit $kit, int $quantity, ?string $notes, ?User $user): MedicalKitMovement
+    public function discharge(MedicalKit $kit, int $quantity, ?string $notes, ?User $user, string $errorKey = 'quantity'): MedicalKitMovement
     {
-        return $this->move($kit, MedicalKitMovementType::DISCHARGE, function (int $stock) use ($quantity) {
+        return $this->move($kit, MedicalKitMovementType::DISCHARGE, function (int $stock) use ($quantity, $errorKey) {
             if ($quantity > $stock) {
                 throw ValidationException::withMessages([
-                    'quantity' => "No hay suficiente stock: quedan {$stock}.",
+                    $errorKey => "No hay suficiente stock: quedan {$stock}.",
                 ]);
             }
 
             return -$quantity;
         }, $notes, $user);
+    }
+
+    /**
+     * Returns units that were discharged by mistake. It is an adjustment and
+     * not an income, which is what the company buys.
+     */
+    public function giveBack(MedicalKit $kit, int $quantity, ?string $notes, ?User $user): MedicalKitMovement
+    {
+        return $this->move($kit, MedicalKitMovementType::ADJUSTMENT, fn () => $quantity, $notes, $user);
     }
 
     /**
