@@ -260,12 +260,10 @@ Extends the **SISAT** block under "Started modules".
 - [x] Every `rounded-*` depends on `--radius` (2026-12-23). Before, `rounded-xl`, `2xl`, `3xl`, `xs` and `rounded` were fixed.
 - [x] Added without new dependencies: alert-dialog, tabs, progress, popover, empty, input-group, kbd, scroll-area, switch.
 - [x] Moved: progress bars, delete confirmations (`ConfirmDeleteDialog`), keyboard hint.
-- [ ] Search fields made by hand (diagnosis, CIUO, CIIU, employee, medications, quick search): one shared component. The catalog's one is `command`, which needs `cmdk`: ask the user.
-- [ ] Dates: about 40 native `type="date"` fields. The catalog's `calendar` needs `react-day-picker`: ask the user.
-- [ ] Plain `<button>` (about 25), and plain `<label>` and `<table>` in the FEMO form.
-- [ ] Fixed colors (`bg-green-600`, `text-amber-700`...) in about 35 files: theme colors for success, warning and danger.
-- [ ] Repeated pieces: empty lists with `Empty`, the `StatTile` of four dashboards, the search box of the lists with `InputGroup`.
-- [ ] Charts do not follow the theme: their colors are written as hex (`accidents-chart`, `count-list`, `module-compliance-chart` and the bar charts) and their bar corners are a fixed 4. Use `--chart-1` to `--chart-5` and a shared radius.
+- [x] Done 2026-12-24: search fields (`SearchField`, over `command`), dates (`DatePicker`, over `calendar`), plain buttons, labels and tables, fixed colors, `Empty`, `StatTile`, `SearchInput`, chart colors and bar corners from the theme.
+- [ ] Data lists still made by hand (`<ul>` with borders): move to `Item` when touched.
+- [ ] `components/femo/femo-form-dialog.tsx` is not imported anywhere: delete it if the user agrees.
+- [ ] Look with the user at the risk matrix with hazards and at the FEMO tables; not seen in a browser on 2026-12-24.
 - [ ] The PDFs have their own colors: decide with the user whether they should follow the theme.
 - Left out: the test pages `welcome_1` to `welcome_6`.
 

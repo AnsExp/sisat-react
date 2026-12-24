@@ -1,12 +1,13 @@
 import { Deferred, Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { LayoutDashboard, Plus, Search, X } from 'lucide-react';
+import { LayoutDashboard, Plus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AbsenceFormDialog from '@/components/absences/absence-form-dialog';
 import AbsencesTable from '@/components/absences/absences-table';
+import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
+import SearchInput from '@/components/search-input';
 import TableSkeleton from '@/components/table-skeleton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -136,16 +137,13 @@ export default function Index({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative w-full sm:w-64">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Empleado o cédula"
-                            aria-label="Buscar por empleado o cédula"
-                            className="pl-8"
-                        />
-                    </div>
+                    <SearchInput
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Empleado o cédula"
+                        aria-label="Buscar por empleado o cédula"
+                        className="w-full sm:w-64"
+                    />
                     <Select
                         value={filters.cause ?? allOption}
                         onValueChange={(value) =>
@@ -178,32 +176,30 @@ export default function Index({
                             ))}
                         </SelectContent>
                     </Select>
-                    <Input
-                        type="date"
+                    <DatePicker
                         className="w-40"
                         aria-label="Ausencias desde"
-                        value={filters.from ?? ''}
+                        value={filters.from}
                         max={filters.to ?? undefined}
-                        onChange={(event) =>
+                        onChange={(date) =>
                             applyFilters({
                                 ...filters,
-                                from: event.target.value || null,
+                                from: date || null,
                             })
                         }
                     />
                     <span className="text-sm text-muted-foreground" aria-hidden>
                         a
                     </span>
-                    <Input
-                        type="date"
+                    <DatePicker
                         className="w-40"
                         aria-label="Ausencias hasta"
-                        value={filters.to ?? ''}
+                        value={filters.to}
                         min={filters.from ?? undefined}
-                        onChange={(event) =>
+                        onChange={(date) =>
                             applyFilters({
                                 ...filters,
-                                to: event.target.value || null,
+                                to: date || null,
                             })
                         }
                     />

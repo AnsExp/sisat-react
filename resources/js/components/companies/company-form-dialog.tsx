@@ -1,5 +1,6 @@
 import { Form, router } from '@inertiajs/react';
 import { ChangeEvent, useState, type ReactNode } from 'react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -258,13 +259,18 @@ export default function CompanyFormDialog({
                                         id="ceo-full-name"
                                         name="ceo[full_name]"
                                         required
-                                        defaultValue={company?.ceo?.full_name ?? ''}
+                                        defaultValue={
+                                            company?.ceo?.full_name ?? ''
+                                        }
                                         aria-invalid={
-                                            !!errors['ceo.full_name'] || undefined
+                                            !!errors['ceo.full_name'] ||
+                                            undefined
                                         }
                                         placeholder="Nombres y apellidos"
                                     />
-                                    <InputError message={errors['ceo.full_name']} />
+                                    <InputError
+                                        message={errors['ceo.full_name']}
+                                    />
                                 </Field>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -278,7 +284,9 @@ export default function CompanyFormDialog({
                                             required
                                             inputMode="numeric"
                                             maxLength={10}
-                                            defaultValue={company?.ceo?.id_card ?? ''}
+                                            defaultValue={
+                                                company?.ceo?.id_card ?? ''
+                                            }
                                             aria-invalid={
                                                 !!errors['ceo.id_card'] ||
                                                 undefined
@@ -321,13 +329,17 @@ export default function CompanyFormDialog({
                                             id="ceo-email"
                                             name="ceo[email]"
                                             type="email"
-                                            defaultValue={company?.ceo?.email ?? ''}
+                                            defaultValue={
+                                                company?.ceo?.email ?? ''
+                                            }
                                             aria-invalid={
                                                 !!errors['ceo.email'] ||
                                                 undefined
                                             }
                                         />
-                                        <InputError message={errors['ceo.email']} />
+                                        <InputError
+                                            message={errors['ceo.email']}
+                                        />
                                     </Field>
                                     <Field>
                                         <FieldLabel htmlFor="ceo-phone">
@@ -338,13 +350,17 @@ export default function CompanyFormDialog({
                                             name="ceo[phone]"
                                             type="tel"
                                             maxLength={20}
-                                            defaultValue={company?.ceo?.phone ?? ''}
+                                            defaultValue={
+                                                company?.ceo?.phone ?? ''
+                                            }
                                             aria-invalid={
                                                 !!errors['ceo.phone'] ||
                                                 undefined
                                             }
                                         />
-                                        <InputError message={errors['ceo.phone']} />
+                                        <InputError
+                                            message={errors['ceo.phone']}
+                                        />
                                     </Field>
                                 </div>
 
@@ -352,10 +368,9 @@ export default function CompanyFormDialog({
                                     <FieldLabel htmlFor="ceo-appointed-at">
                                         Fecha de nombramiento (opcional)
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="ceo-appointed-at"
                                         name="ceo[appointed_at]"
-                                        type="date"
                                         defaultValue={
                                             company?.ceo?.appointed_at ?? ''
                                         }

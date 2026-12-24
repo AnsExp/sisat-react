@@ -48,27 +48,23 @@ const eventStyles: Record<
 > = {
     hired: {
         icon: BriefcaseBusiness,
-        className:
-            'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+        className: 'bg-success/10 text-success',
     },
     fired: {
         icon: UserX,
-        className:
-            'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+        className: 'bg-destructive/10 text-destructive',
     },
     femo: {
         icon: Stethoscope,
-        className: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+        className: 'bg-info/10 text-info',
     },
     absence: {
         icon: CalendarOff,
-        className:
-            'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+        className: 'bg-warning/10 text-warning',
     },
     vulnerability_start: {
         icon: ShieldAlert,
-        className:
-            'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+        className: 'bg-primary/10 text-primary',
     },
     vulnerability_end: {
         icon: ShieldCheck,

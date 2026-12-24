@@ -6,6 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -40,9 +41,9 @@ export default function RankingTable({
             </CardHeader>
             <CardContent>
                 {rows.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        {emptyText}
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>{emptyText}</EmptyDescription>
+                    </Empty>
                 ) : (
                     <Table>
                         <TableHeader>

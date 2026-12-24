@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import EmployeeController from '@/actions/App/Http/Controllers/EmployeeController';
+import DatePicker from '@/components/date-picker';
 import CiuoSearchField from '@/components/employees/ciuo-search-field';
 import EmployeeVulnerabilityForm from '@/components/employees/employee-vulnerability-form';
 import InputError from '@/components/input-error';
@@ -222,12 +223,11 @@ export default function EmployeeFormDialog({
                                     <FieldLabel htmlFor="employee-birthday">
                                         Fecha de nacimiento
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="employee-birthday"
                                         name="birthday"
-                                        type="date"
                                         required
-                                        defaultValue={employee?.birthday ?? ''}
+                                        defaultValue={employee?.birthday}
                                         aria-invalid={
                                             !!errors.birthday || undefined
                                         }
@@ -239,12 +239,11 @@ export default function EmployeeFormDialog({
                                     <FieldLabel htmlFor="employee-hire-date">
                                         Fecha de ingreso
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="employee-hire-date"
                                         name="hired_at"
-                                        type="date"
                                         required
-                                        defaultValue={employee?.hired_at ?? ''}
+                                        defaultValue={employee?.hired_at}
                                         aria-invalid={
                                             !!errors.hired_at || undefined
                                         }

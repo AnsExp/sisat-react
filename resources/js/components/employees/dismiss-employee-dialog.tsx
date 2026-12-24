@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { TriangleAlert, UserX } from 'lucide-react';
 import EmployeeController from '@/actions/App/Http/Controllers/EmployeeController';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +15,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import type { Employee } from '@/types';
 
@@ -51,8 +51,8 @@ export default function DismissEmployeeDialog({
                     </DialogTitle>
                     <DialogDescription>
                         Dejará de aparecer en la lista de empleados y de contar
-                        en las métricas desde esa fecha. Su ficha e historial
-                        se conservan, y se puede readmitir desde el filtro
+                        en las métricas desde esa fecha. Su ficha e historial se
+                        conservan, y se puede readmitir desde el filtro
                         «Despedidos».
                     </DialogDescription>
                 </DialogHeader>
@@ -67,10 +67,9 @@ export default function DismissEmployeeDialog({
                                 <FieldLabel htmlFor="fired-at">
                                     Fecha de despido
                                 </FieldLabel>
-                                <Input
+                                <DatePicker
                                     id="fired-at"
                                     name="fired_at"
-                                    type="date"
                                     required
                                     defaultValue={today()}
                                     min={employee.hired_at ?? undefined}

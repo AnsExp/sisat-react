@@ -13,6 +13,12 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupButton,
+    InputGroupInput,
+} from '@/components/ui/input-group';
+import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
@@ -109,28 +115,26 @@ function TwoFactorSetupStep({
                     </div>
 
                     <div className="flex w-full space-x-2">
-                        <div className="flex w-full items-stretch overflow-hidden rounded-xl border border-border">
-                            {!manualSetupKey ? (
-                                <div className="flex h-full w-full items-center justify-center bg-muted p-3">
-                                    <Spinner />
-                                </div>
-                            ) : (
-                                <>
-                                    <input
-                                        type="text"
-                                        readOnly
-                                        value={manualSetupKey}
-                                        className="h-full w-full bg-background p-3 text-foreground outline-none"
-                                    />
-                                    <button
+                        <InputGroup>
+                            <InputGroupInput
+                                readOnly
+                                value={manualSetupKey ?? ''}
+                                aria-label="Código de configuración"
+                            />
+                            <InputGroupAddon align="inline-end">
+                                {manualSetupKey ? (
+                                    <InputGroupButton
+                                        size="icon-xs"
+                                        aria-label="Copiar el código"
                                         onClick={() => copy(manualSetupKey)}
-                                        className="border-l border-border px-3 hover:bg-muted"
                                     >
-                                        <IconComponent className="w-4" />
-                                    </button>
-                                </>
-                            )}
-                        </div>
+                                        <IconComponent />
+                                    </InputGroupButton>
+                                ) : (
+                                    <Spinner />
+                                )}
+                            </InputGroupAddon>
+                        </InputGroup>
                     </div>
                 </>
             )}

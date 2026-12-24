@@ -1,5 +1,6 @@
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -121,17 +122,13 @@ export default function EmployeesFilters({
 
     return (
         <div className="flex flex-col gap-3 rounded-xl border p-3 lg:flex-row lg:flex-wrap lg:items-center">
-            <div className="relative lg:w-72">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                    type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Buscar por nombre o cédula"
-                    aria-label="Buscar por nombre o cédula"
-                    className="pl-8"
-                />
-            </div>
+            <SearchInput
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar por nombre o cédula"
+                aria-label="Buscar por nombre o cédula"
+                className="lg:w-72"
+            />
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center">
                 <Select
@@ -277,9 +274,7 @@ export default function EmployeesFilters({
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value={allOption}>
-                            FEMO: todos
-                        </SelectItem>
+                        <SelectItem value={allOption}>FEMO: todos</SelectItem>
                         {femoOptions.map((option) => (
                             <SelectItem key={option.value} value={option.value}>
                                 {option.label}

@@ -20,6 +20,7 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { barEndRight } from '@/lib/chart-radius';
 import { cn } from '@/lib/utils';
 import type { ModuleCompliance } from '@/types';
 
@@ -106,7 +107,7 @@ export default function ModuleProgressChart({
                         <Bar
                             dataKey="progress"
                             fill="var(--color-progress)"
-                            radius={[0, 4, 4, 0]}
+                            radius={barEndRight()}
                             maxBarSize={22}
                             cursor={onSelect ? 'pointer' : undefined}
                             onClick={(entry) =>

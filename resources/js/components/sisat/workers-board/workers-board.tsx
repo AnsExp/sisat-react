@@ -1,7 +1,8 @@
 import { Deferred, router } from '@inertiajs/react';
-import { FileText, Lock, Plus, Search, Users } from 'lucide-react';
+import { FileText, Lock, Plus, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import DataPagination from '@/components/data-pagination';
+import SearchInput from '@/components/search-input';
 import ActivityHeader from '@/components/sisat/activity-header';
 import ActivityProgress from '@/components/sisat/activity-progress';
 import { formatCaseDate } from '@/components/sisat/case-board/format';
@@ -16,7 +17,13 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -61,9 +68,9 @@ type WorkersBoardProps = WorkersBoardPageProps & {
 const SEARCH_DELAY_MS = 300;
 
 const toneClasses: Record<WorkerStateTone, string> = {
-    ok: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-    warn: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    bad: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400',
+    ok: 'border-success/40 bg-success/10 text-success',
+    warn: 'border-warning/40 bg-warning/10 text-warning',
+    bad: 'border-destructive/40 bg-destructive/10 text-destructive',
 };
 
 /**
@@ -185,16 +192,13 @@ export default function WorkersBoard({
                                 : 'Cargando...'}
                         </CardDescription>
                     </div>
-                    <div className="relative md:w-72">
-                        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Buscar trabajador, cédula o puesto"
-                            className="pl-8"
-                            aria-label="Buscar trabajador"
-                        />
-                    </div>
+                    <SearchInput
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Buscar trabajador, cédula o puesto"
+                        className="md:w-72"
+                        aria-label="Buscar trabajador"
+                    />
                 </CardHeader>
 
                 <div className="flex flex-wrap gap-2 border-b px-5 py-3">
@@ -222,25 +226,29 @@ export default function WorkersBoard({
                 <CardContent className="px-0">
                     <Deferred data="workers" fallback={<TableSkeleton />}>
                         {workers && workers.data.length === 0 ? (
-                            <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                                <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                                    <Users className="size-5" />
-                                </div>
-                                <p className="font-medium">
-                                    {filters.search || filters.filter !== 'all'
-                                        ? 'Sin resultados'
-                                        : board.population
-                                          ? 'Aún no hay registros'
-                                          : 'Aún no hay trabajadores'}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                    {filters.search || filters.filter !== 'all'
-                                        ? 'Prueba con otra búsqueda o filtro.'
-                                        : board.population
-                                          ? `Usa «${board.action}» para registrar el primero.`
-                                          : 'Registra trabajadores en la empresa.'}
-                                </p>
-                            </div>
+                            <Empty>
+                                <EmptyHeader>
+                                    <EmptyMedia variant="icon">
+                                        <Users />
+                                    </EmptyMedia>
+                                    <EmptyTitle>
+                                        {filters.search ||
+                                        filters.filter !== 'all'
+                                            ? 'Sin resultados'
+                                            : board.population
+                                              ? 'Aún no hay registros'
+                                              : 'Aún no hay trabajadores'}
+                                    </EmptyTitle>
+                                    <EmptyDescription>
+                                        {filters.search ||
+                                        filters.filter !== 'all'
+                                            ? 'Prueba con otra búsqueda o filtro.'
+                                            : board.population
+                                              ? `Usa «${board.action}» para registrar el primero.`
+                                              : 'Registra trabajadores en la empresa.'}
+                                    </EmptyDescription>
+                                </EmptyHeader>
+                            </Empty>
                         ) : (
                             workers && (
                                 <Table>

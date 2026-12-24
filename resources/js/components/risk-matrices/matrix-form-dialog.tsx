@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import RiskMatrixController from '@/actions/App/Http/Controllers/RiskMatrixController';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -92,10 +93,9 @@ export default function MatrixFormDialog({
                                     <FieldLabel htmlFor="matrix-evaluated-on">
                                         Evaluada el
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="matrix-evaluated-on"
                                         name="evaluated_on"
-                                        type="date"
                                         required
                                         defaultValue={matrix?.evaluated_on}
                                         aria-invalid={
@@ -108,11 +108,10 @@ export default function MatrixFormDialog({
                                     <FieldLabel htmlFor="matrix-review-on">
                                         Revisión
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="matrix-review-on"
                                         name="review_on"
-                                        type="date"
-                                        defaultValue={matrix?.review_on ?? ''}
+                                        defaultValue={matrix?.review_on}
                                         aria-invalid={
                                             !!errors.review_on || undefined
                                         }

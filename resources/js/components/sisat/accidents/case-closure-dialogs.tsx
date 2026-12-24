@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { formatCaseDate, today } from '@/components/sisat/case-board/format';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -99,10 +101,10 @@ export function CaseCloseDialog({
                                                 !noticePresented;
 
                                             return (
-                                                <label
+                                                <Label
                                                     key={reason.value}
                                                     className={cn(
-                                                        'flex items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5',
+                                                        'flex items-start gap-3 rounded-lg border p-3 leading-normal font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5',
                                                         disabled
                                                             ? 'cursor-not-allowed opacity-50'
                                                             : 'cursor-pointer hover:bg-accent/50',
@@ -123,7 +125,7 @@ export function CaseCloseDialog({
                                                                 : reason.description}
                                                         </span>
                                                     </span>
-                                                </label>
+                                                </Label>
                                             );
                                         })}
                                     </RadioGroup>
@@ -134,10 +136,9 @@ export function CaseCloseDialog({
                                     <FieldLabel htmlFor="closure-date">
                                         Fecha de cierre
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="closure-date"
                                         name="date"
-                                        type="date"
                                         required
                                         min={accident.date ?? undefined}
                                         max={today()}

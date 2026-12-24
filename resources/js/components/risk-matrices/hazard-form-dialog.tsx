@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import RiskMatrixController from '@/actions/App/Http/Controllers/RiskMatrixController';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,6 +13,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -410,9 +412,11 @@ function HazardForm({
                                 </Button>
                             </div>
                             {controls.length === 0 && (
-                                <p className="rounded-lg border border-dashed p-3 text-center text-sm text-muted-foreground">
-                                    Sin controles registrados.
-                                </p>
+                                <Empty className="border p-4 md:p-4">
+                                    <EmptyDescription>
+                                        Sin controles registrados.
+                                    </EmptyDescription>
+                                </Empty>
                             )}
                             {controls.map((control, index) => (
                                 <div
@@ -508,11 +512,10 @@ function HazardForm({
                                 <FieldLabel htmlFor="hazard-target-date">
                                     Fecha objetivo (opcional)
                                 </FieldLabel>
-                                <Input
+                                <DatePicker
                                     id="hazard-target-date"
                                     name="target_date"
-                                    type="date"
-                                    defaultValue={hazard?.target_date ?? ''}
+                                    defaultValue={hazard?.target_date}
                                 />
                                 <InputError message={errors.target_date} />
                             </Field>

@@ -10,10 +10,10 @@ import type { ChartConfig } from '@/components/ui/chart';
 export const absenceColors = {
     medical_days: {
         label: 'Causa médica',
-        theme: { light: '#338ced', dark: '#519ced' },
+        color: 'var(--scale-2)',
     },
     other_days: {
         label: 'Otras causas',
-        theme: { light: '#f47230', dark: '#e76624' },
+        color: 'var(--series-1)',
     },
 } satisfies ChartConfig;

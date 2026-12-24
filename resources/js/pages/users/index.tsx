@@ -57,24 +57,29 @@ export default function Index({ companies, roles, data }: IndexProps) {
                             users={data}
                             renderAction={(user) => (
                                 <>
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         type="button"
                                         onClick={() => setEditingUser(user)}
+                                        className="size-8"
                                         aria-label={`Editar ${user.name}`}
                                     >
-                                        <Pencil size={16} />
-                                    </button>
+                                        <Pencil />
+                                    </Button>
                                     {user.id !== auth.user.id && (
-                                        <button
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
                                             type="button"
                                             onClick={() =>
                                                 setDeletingUser(user)
                                             }
                                             aria-label={`Eliminar ${user.name}`}
-                                            className="text-destructive"
+                                            className="size-8 text-destructive hover:text-destructive"
                                         >
-                                            <Trash2 size={16} />
-                                        </button>
+                                            <Trash2 />
+                                        </Button>
                                     )}
                                 </>
                             )}

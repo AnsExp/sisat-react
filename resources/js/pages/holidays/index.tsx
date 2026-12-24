@@ -164,11 +164,11 @@ export default function Index({ year, years, holidays }: IndexProps) {
                             , {workingDaysOff} de lunes a viernes
                         </span>
                         <LegendItem
-                            className="bg-rose-600 dark:bg-rose-500"
+                            className="bg-destructive"
                             label="Todas las empresas"
                         />
                         <LegendItem
-                            className="bg-sky-600 dark:bg-sky-500"
+                            className="bg-info"
                             label={`Esta empresa (${ownCount})`}
                         />
                     </div>

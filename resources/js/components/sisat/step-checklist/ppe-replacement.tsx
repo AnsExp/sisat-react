@@ -1,22 +1,23 @@
-import { Form } from "@inertiajs/react";
-import { CalendarClock } from "lucide-react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import { CalendarClock } from 'lucide-react';
+import DatePicker from '@/components/date-picker';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
-import sisat from "@/routes/sisat";
-import type { SisatActivity, SisatModule } from "@/types";
-import type { ChecklistItem } from "./types";
+} from '@/components/ui/dialog';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
+import sisat from '@/routes/sisat';
+import type { SisatActivity, SisatModule } from '@/types';
+import type { ChecklistItem } from './types';
 
 /** Days ahead from which a replacement is marked as close. */
 const CLOSE_DAYS = 30;
@@ -24,10 +25,10 @@ const CLOSE_DAYS = 30;
 /** Deliveries listed in the dialog. */
 const DELIVERIES_SHOWN = 5;
 
-const dateFormatter = new Intl.DateTimeFormat("es", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
+const dateFormatter = new Intl.DateTimeFormat('es', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
 });
 
 /** Formats a Y-m-d date without moving it to another day by the time zone. */
@@ -64,8 +65,8 @@ export function PpeReplacementCell({
     onOpen: (item: ChecklistItem) => void;
 }) {
     const replacement = item.replacement;
-    let label = "Definir";
-    let tone = "text-muted-foreground";
+    let label = 'Definir';
+    let tone = 'text-muted-foreground';
 
     if (replacement?.months && !replacement.last_delivery) {
         label = `Cada ${replacement.months} m · sin entrega`;
@@ -77,19 +78,19 @@ export function PpeReplacementCell({
                 : `Vence ${formatDate(replacement.due)}`;
         tone =
             days < 0
-                ? "text-red-700 dark:text-red-300"
+                ? 'text-destructive'
                 : days <= CLOSE_DAYS
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-foreground";
+                  ? 'text-warning'
+                  : 'text-foreground';
     } else if (replacement?.last_delivery) {
-        label = "No se repone";
+        label = 'No se repone';
     }
 
     return (
         <Button
             variant="ghost"
             size="sm"
-            className={cn("whitespace-nowrap tabular-nums", tone)}
+            className={cn('whitespace-nowrap tabular-nums', tone)}
             onClick={() => onOpen(item)}
             title={`Reposición de ${item.name}`}
         >
@@ -130,7 +131,7 @@ export function PpeReplacementDialog({
                     <DialogDescription>
                         {replacement?.due
                             ? `Próxima entrega: ${formatDate(replacement.due)}.`
-                            : "Define cada cuántos meses se entrega de nuevo y registra las entregas."}
+                            : 'Define cada cuántos meses se entrega de nuevo y registra las entregas.'}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -163,7 +164,7 @@ export function PpeReplacementDialog({
                                         type="number"
                                         min={1}
                                         max={120}
-                                        defaultValue={replacement?.months ?? ""}
+                                        defaultValue={replacement?.months ?? ''}
                                         placeholder="No se repone"
                                         aria-invalid={
                                             !!errors.replacement_months ||
@@ -210,10 +211,9 @@ export function PpeReplacementDialog({
                                     Registrar entrega
                                 </FieldLabel>
                                 <div className="flex gap-2">
-                                    <Input
+                                    <DatePicker
                                         id="ppe-delivery-date"
                                         name="date"
-                                        type="date"
                                         required
                                         defaultValue={today()}
                                         max={today()}
@@ -238,7 +238,7 @@ export function PpeReplacementDialog({
                         <p className="text-muted-foreground">
                             {replacement?.last_delivery
                                 ? `Ninguna registrada. Cuenta como entregado el ${formatDate(replacement.last_delivery)}, día en que se marcó «Entregado a expuestos».`
-                                : "Ninguna registrada."}
+                                : 'Ninguna registrada.'}
                         </p>
                     ) : (
                         <ul className="text-muted-foreground tabular-nums">

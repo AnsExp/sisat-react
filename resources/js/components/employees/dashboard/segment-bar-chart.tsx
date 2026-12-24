@@ -12,6 +12,8 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { barEndRight, barEndTop } from '@/lib/chart-radius';
 import { cn } from '@/lib/utils';
 import type { DashboardSegment } from '@/types';
 
@@ -79,9 +81,9 @@ export default function SegmentBarChart<TSegment extends DashboardSegment>({
             </CardHeader>
             <CardContent>
                 {segments.length === 0 ? (
-                    <p className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
-                        {emptyMessage}
-                    </p>
+                    <Empty className="border p-6 md:p-6">
+                        <EmptyDescription>{emptyMessage}</EmptyDescription>
+                    </Empty>
                 ) : (
                     <ChartContainer
                         config={chartConfig}
@@ -176,7 +178,7 @@ export default function SegmentBarChart<TSegment extends DashboardSegment>({
                                 dataKey="employees"
                                 fill="var(--color-employees)"
                                 radius={
-                                    isHorizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]
+                                    isHorizontal ? barEndRight() : barEndTop()
                                 }
                                 maxBarSize={isHorizontal ? 22 : 48}
                                 onClick={(entry) =>

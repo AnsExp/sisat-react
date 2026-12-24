@@ -50,8 +50,8 @@ export default function ControlSummary({
                                 className={cn(
                                     'flex flex-col items-center rounded-md border px-2 py-3 text-center',
                                     index < UPPER_LEVELS
-                                        ? 'border-emerald-500/40 bg-emerald-500/10'
-                                        : 'border-amber-500/40 bg-amber-500/10',
+                                        ? 'border-success/40 bg-success/10'
+                                        : 'border-warning/40 bg-warning/10',
                                 )}
                             >
                                 <span className="text-2xl font-semibold tabular-nums">

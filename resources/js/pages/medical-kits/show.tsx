@@ -177,7 +177,7 @@ export default function Show({ kit, movements }: ShowProps) {
                                     <TableCell className="px-4">
                                         {movement.user ?? '—'}
                                     </TableCell>
-                                    <TableCell className="px-4 text-right text-emerald-700 tabular-nums dark:text-emerald-400">
+                                    <TableCell className="px-4 text-right text-success tabular-nums">
                                         {movement.quantity > 0 &&
                                             movement.quantity}
                                     </TableCell>

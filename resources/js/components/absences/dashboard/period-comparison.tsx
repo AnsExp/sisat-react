@@ -67,7 +67,13 @@ const metrics: {
  * Change against the first period. More absence is worse, so a rise is
  * shown in red and a fall in green.
  */
-function Change({ value, base }: { value: number | null; base: number | null }) {
+function Change({
+    value,
+    base,
+}: {
+    value: number | null;
+    base: number | null;
+}) {
     if (value === null || base === null) {
         return null;
     }
@@ -79,13 +85,7 @@ function Change({ value, base }: { value: number | null; base: number | null }) 
     }
 
     return (
-        <span
-            className={
-                change > 0
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-            }
-        >
+        <span className={change > 0 ? 'text-destructive' : 'text-success'}>
             {signedFormatter.format(change)}
         </span>
     );
@@ -162,7 +162,11 @@ export default function PeriodComparison({
         <div className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {periods.map((period) => (
-                    <PeriodTile key={period.key} period={period} first={first} />
+                    <PeriodTile
+                        key={period.key}
+                        period={period}
+                        first={first}
+                    />
                 ))}
             </div>
 
@@ -178,8 +182,8 @@ export default function PeriodComparison({
                     <CardHeader>
                         <CardTitle>Indicadores por periodo</CardTitle>
                         <CardDescription>
-                            Cambio frente al primer periodo: en rojo si
-                            aumenta el ausentismo, en verde si disminuye
+                            Cambio frente al primer periodo: en rojo si aumenta
+                            el ausentismo, en verde si disminuye
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="overflow-x-auto">

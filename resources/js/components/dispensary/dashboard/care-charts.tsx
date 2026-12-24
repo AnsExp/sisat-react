@@ -24,11 +24,12 @@ import {
     formatBucket,
     formatRange,
 } from '@/components/vulnerability-groups/date-range';
+import { barEndRight, barEndTop } from '@/lib/chart-radius';
 import type { DispensaryDashboardStats } from '@/types';
 
 /** One series: the validated blue of the absences dashboard. */
 const chartConfig = {
-    cares: { label: 'Atenciones', theme: absenceColors.medical_days.theme },
+    cares: { label: 'Atenciones', color: absenceColors.medical_days.color },
 } satisfies ChartConfig;
 
 const rowHeight = 40;
@@ -96,7 +97,7 @@ export function CareTrendChart({
                         <Bar
                             dataKey="cares"
                             fill="var(--color-cares)"
-                            radius={[4, 4, 0, 0]}
+                            radius={barEndTop()}
                             maxBarSize={40}
                         />
                     </BarChart>
@@ -156,7 +157,7 @@ export function CareBreakdownChart({
                         <Bar
                             dataKey="cares"
                             fill="var(--color-cares)"
-                            radius={[0, 4, 4, 0]}
+                            radius={barEndRight()}
                             maxBarSize={22}
                         >
                             <LabelList

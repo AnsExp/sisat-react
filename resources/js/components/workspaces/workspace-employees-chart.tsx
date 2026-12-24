@@ -12,6 +12,7 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { barEndRight } from '@/lib/chart-radius';
 import type { Workspace } from '@/types';
 
 const chartConfig = {
@@ -74,7 +75,7 @@ export default function WorkspaceEmployeesChart({
                         <Bar
                             dataKey="employees"
                             fill="var(--color-employees)"
-                            radius={[0, 4, 4, 0]}
+                            radius={barEndRight()}
                             maxBarSize={24}
                             activeBar={{ opacity: 0.85 }}
                         >

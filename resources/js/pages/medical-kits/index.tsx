@@ -1,11 +1,5 @@
 import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import {
-    ClipboardCheck,
-    PackagePlus,
-    Pencil,
-    Plus,
-    Search,
-} from 'lucide-react';
+import { ClipboardCheck, PackagePlus, Pencil, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DataPagination from '@/components/data-pagination';
 import DispensaryTabs from '@/components/dispensary/dispensary-tabs';
@@ -13,8 +7,8 @@ import Heading from '@/components/heading';
 import MedicalKitFormDialog from '@/components/medical-kits/medical-kit-form-dialog';
 import MovementDialog from '@/components/medical-kits/movement-dialog';
 import StockBadge from '@/components/medical-kits/stock-badge';
+import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -116,16 +110,13 @@ export default function Index({ filters, lowStockCount, kits }: IndexProps) {
                 <DispensaryTabs />
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative w-full sm:w-64">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Medicamento o presentación"
-                            aria-label="Buscar por medicamento o presentación"
-                            className="pl-8"
-                        />
-                    </div>
+                    <SearchInput
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Medicamento o presentación"
+                        aria-label="Buscar por medicamento o presentación"
+                        className="w-full sm:w-64"
+                    />
                     <Button
                         variant={filters.low_stock ? 'default' : 'outline'}
                         aria-pressed={filters.low_stock}

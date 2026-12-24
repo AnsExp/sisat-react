@@ -1,18 +1,25 @@
-import { router } from "@inertiajs/react";
-import { Fragment, useState } from "react";
-import type { ReactNode } from "react";
-import { ListChecks, Paperclip, Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { router } from '@inertiajs/react';
+import { Fragment, useState } from 'react';
+import type { ReactNode } from 'react';
+import { ListChecks, Paperclip, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -20,10 +27,10 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import sisat from "@/routes/sisat";
-import type { SisatActivity, SisatModule } from "@/types";
-import type { ChecklistItem, ChecklistStep } from "./types";
+} from '@/components/ui/table';
+import sisat from '@/routes/sisat';
+import type { SisatActivity, SisatModule } from '@/types';
+import type { ChecklistItem, ChecklistStep } from './types';
 
 type StepChecklistTableProps = {
     module: SisatModule;
@@ -47,9 +54,9 @@ export type ChecklistExtraColumn = {
     cell: (item: ChecklistItem) => ReactNode;
 };
 
-const reachedAtFormatter = new Intl.DateTimeFormat("es", {
-    dateStyle: "short",
-    timeStyle: "short",
+const reachedAtFormatter = new Intl.DateTimeFormat('es', {
+    dateStyle: 'short',
+    timeStyle: 'short',
 });
 
 function isChecked(item: ChecklistItem, step: ChecklistStep): boolean {
@@ -101,7 +108,7 @@ export default function StepChecklistTable({
         router.post(
             sisat.result({ module, activity }).url,
             {
-                step: "toggle",
+                step: 'toggle',
                 result: { id: item.id },
                 stage: step.value,
                 checked,
@@ -114,8 +121,8 @@ export default function StepChecklistTable({
                 onError: (errors) =>
                     toast.error(
                         errors.stage ??
-                            errors["result.id"] ??
-                            "No se pudo guardar el paso.",
+                            errors['result.id'] ??
+                            'No se pudo guardar el paso.',
                     ),
             },
         );
@@ -136,15 +143,17 @@ export default function StepChecklistTable({
 
             <CardContent className="px-0">
                 {items.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                        <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                            <ListChecks className="size-5" />
-                        </div>
-                        <p className="font-medium">{emptyTitle}</p>
-                        <p className="text-sm text-muted-foreground">
-                            {emptyDescription}
-                        </p>
-                    </div>
+                    <Empty>
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <ListChecks />
+                            </EmptyMedia>
+                            <EmptyTitle>{emptyTitle}</EmptyTitle>
+                            <EmptyDescription>
+                                {emptyDescription}
+                            </EmptyDescription>
+                        </EmptyHeader>
+                    </Empty>
                 ) : (
                     <Table>
                         <TableHeader>
@@ -260,7 +269,7 @@ export default function StepChecklistTable({
                                                             </span>
                                                         )}
                                                         <span className="sr-only">
-                                                            Evidencias de{" "}
+                                                            Evidencias de{' '}
                                                             {item.name}
                                                         </span>
                                                     </Button>

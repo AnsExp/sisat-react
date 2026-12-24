@@ -1,9 +1,18 @@
 import { X } from 'lucide-react';
 import { useId, useState } from 'react';
-import type { KeyboardEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import type { DispensedMedication, MedicalKit } from '@/types';
 
 type MedicationsFieldProps = {
@@ -75,19 +84,6 @@ export default function MedicationsField({
         setTerm('');
     };
 
-    // Enter never submits the form around it: it adds the first match.
-    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-
-            const first = matches.find((kit) => available(kit.id) > 0);
-
-            if (first) {
-                add(first);
-            }
-        }
-    };
-
     return (
         <fieldset className="grid gap-3 rounded-lg border p-3">
             <legend className="px-1 text-sm font-medium">
@@ -109,16 +105,16 @@ export default function MedicationsField({
                                 name={`medications[${index}][medical_kit_id]`}
                                 value={row.medical_kit_id}
                             />
-                            <label
+                            <Label
                                 htmlFor={quantityId}
-                                className="grid min-w-0 flex-1 gap-0.5"
+                                className="grid min-w-0 flex-1 gap-0.5 leading-normal font-normal"
                             >
                                 <span className="text-sm">{name}</span>
                                 <span className="text-xs text-muted-foreground">
                                     {row.unit} · Disponible:{' '}
                                     {available(row.medical_kit_id)}
                                 </span>
-                            </label>
+                            </Label>
                             <Input
                                 id={quantityId}
                                 name={`medications[${index}][quantity]`}
@@ -162,38 +158,40 @@ export default function MedicationsField({
                 );
             })}
 
-            <Input
-                value={term}
-                onChange={(event) => setTerm(event.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                    kits.length === 0
-                        ? 'El botiquín no tiene medicamentos registrados'
-                        : 'Buscar en el botiquín, p. ej. paracetamol'
-                }
-                disabled={kits.length === 0}
-                aria-label="Buscar medicamento del botiquín"
-                autoComplete="off"
-            />
-
-            {words.length > 0 && matches.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                    No hay más medicamentos que coincidan con “{term.trim()}”.
-                </p>
-            )}
-
-            {matches.length > 0 && (
-                <ul
-                    aria-label="Medicamentos encontrados"
-                    className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border p-1"
+            <Command
+                shouldFilter={false}
+                label="Buscar medicamento del botiquín"
+                className={cn(
+                    'h-auto border shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+                    words.length === 0 &&
+                        '**:data-[slot=command-input-wrapper]:border-b-0',
+                )}
+            >
+                <CommandInput
+                    value={term}
+                    onValueChange={setTerm}
+                    placeholder={
+                        kits.length === 0
+                            ? 'El botiquín no tiene medicamentos registrados'
+                            : 'Buscar en el botiquín, p. ej. paracetamol'
+                    }
+                    disabled={kits.length === 0}
+                />
+                <CommandList
+                    className={cn('max-h-48', words.length === 0 && 'hidden')}
                 >
-                    {matches.map((kit) => (
-                        <li key={kit.id}>
-                            <button
-                                type="button"
+                    <CommandEmpty className="py-4 text-muted-foreground">
+                        No hay más medicamentos que coincidan con “{term.trim()}
+                        ”.
+                    </CommandEmpty>
+                    <CommandGroup>
+                        {matches.map((kit) => (
+                            <CommandItem
+                                key={kit.id}
+                                value={String(kit.id)}
                                 disabled={available(kit.id) === 0}
-                                onClick={() => add(kit)}
-                                className="flex w-full justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent disabled:opacity-50"
+                                onSelect={() => add(kit)}
+                                className="justify-between"
                             >
                                 <span>
                                     {kit.medication} {kit.presentation}
@@ -203,11 +201,11 @@ export default function MedicationsField({
                                         ? 'Sin stock'
                                         : `${available(kit.id)} · ${kit.unit}`}
                                 </span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
+                </CommandList>
+            </Command>
 
             <InputError message={errors.medications} />
         </fieldset>

@@ -11,14 +11,14 @@ export const complianceStatuses: Record<
     completed: {
         label: 'Completada',
         icon: CircleCheck,
-        text: 'text-emerald-700 dark:text-emerald-400',
-        bar: 'bg-emerald-600 dark:bg-emerald-500',
+        text: 'text-success',
+        bar: 'bg-success',
     },
     in_progress: {
         label: 'En curso',
         icon: CircleDot,
-        text: 'text-amber-700 dark:text-amber-400',
-        bar: 'bg-amber-500 dark:bg-amber-400',
+        text: 'text-warning',
+        bar: 'bg-warning',
     },
     pending: {
         label: 'Pendiente',

@@ -17,6 +17,7 @@ import {
     formatBucket,
     formatRange,
 } from '@/components/vulnerability-groups/date-range';
+import { barEndTop } from '@/lib/chart-radius';
 import type { AbsenceDashboardStats } from '@/types';
 import { absenceColors } from './colors';
 
@@ -97,7 +98,7 @@ export default function TrendChart({
                             fill="var(--color-other_days)"
                             stroke="var(--background)"
                             strokeWidth={2}
-                            radius={[4, 4, 0, 0]}
+                            radius={barEndTop()}
                             maxBarSize={40}
                         />
                     </BarChart>

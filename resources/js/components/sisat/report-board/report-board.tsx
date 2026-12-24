@@ -90,13 +90,14 @@ export default function ReportBoard({
                             </CardHeader>
                             <CardContent className="flex flex-col gap-1 p-2">
                                 {reports.map((report) => (
-                                    <button
+                                    <Button
+                                        variant="ghost"
                                         key={report.id}
                                         type="button"
                                         onClick={() => setSelectedId(report.id)}
                                         aria-pressed={report.id === selected.id}
                                         className={cn(
-                                            'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                                            'h-auto w-full justify-between px-3 text-left font-normal whitespace-normal',
                                             report.id === selected.id &&
                                                 'bg-muted',
                                         )}
@@ -105,7 +106,7 @@ export default function ReportBoard({
                                             {report.period}
                                         </span>
                                         <ReportState report={report} />
-                                    </button>
+                                    </Button>
                                 ))}
                             </CardContent>
                         </Card>
@@ -178,14 +179,14 @@ function ReportState({ report }: { report: Report }) {
     return report.issued ? (
         <Badge
             variant="outline"
-            className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+            className="border-success/40 bg-success/10 text-success"
         >
             Emitido
         </Badge>
     ) : (
         <Badge
             variant="outline"
-            className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+            className="border-warning/40 bg-warning/10 text-warning"
         >
             En elaboración
         </Badge>

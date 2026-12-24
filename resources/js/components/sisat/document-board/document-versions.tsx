@@ -3,6 +3,13 @@ import { formatReachedAt } from '@/components/sisat/case-board/format';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
+import {
     Table,
     TableBody,
     TableCell,
@@ -26,15 +33,17 @@ export default function DocumentVersions({
             </CardHeader>
             <CardContent className="px-0">
                 {versions.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                        <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                            <FileUp className="size-5" />
-                        </div>
-                        <p className="font-medium">Aún no hay versiones</p>
-                        <p className="text-sm text-muted-foreground">
-                            Usa «Subir versión» para adjuntar la primera.
-                        </p>
-                    </div>
+                    <Empty>
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <FileUp />
+                            </EmptyMedia>
+                            <EmptyTitle>Aún no hay versiones</EmptyTitle>
+                            <EmptyDescription>
+                                Usa «Subir versión» para adjuntar la primera.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                    </Empty>
                 ) : (
                     <Table>
                         <TableHeader>

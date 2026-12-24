@@ -1,6 +1,13 @@
 import { CalendarDays, Check, Trash2, TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
+import {
     Table,
     TableBody,
     TableCell,
@@ -25,22 +32,22 @@ const marks = {
     conforming: {
         label: 'Conforme',
         icon: Check,
-        className: 'border-emerald-600 bg-emerald-600 text-white',
+        className: 'border-success bg-success text-white',
     },
     nonconforming: {
         label: 'Con no conformidades',
         icon: TriangleAlert,
-        className: 'border-amber-500 bg-amber-500 text-black',
+        className: 'border-warning bg-warning text-white dark:text-black',
     },
     late: {
         label: 'Atrasada',
         icon: X,
-        className: 'border-red-600 bg-red-600 text-white',
+        className: 'border-destructive bg-destructive text-white',
     },
     due: {
         label: 'Pendiente este mes',
         icon: null,
-        className: 'border-2 border-blue-500',
+        className: 'border-2 border-info',
     },
     future: { label: 'Programada', icon: null, className: 'bg-muted' },
 } as const;
@@ -68,16 +75,18 @@ export default function ScheduleTable({
 }: ScheduleTableProps) {
     if (items.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                    <CalendarDays className="size-5" />
-                </div>
-                <p className="font-medium">El cronograma está vacío</p>
-                <p className="text-sm text-muted-foreground">
-                    Usa «Agregar {itemLabel.toLowerCase()}» para crear el primer
-                    ítem.
-                </p>
-            </div>
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                        <CalendarDays />
+                    </EmptyMedia>
+                    <EmptyTitle>El cronograma está vacío</EmptyTitle>
+                    <EmptyDescription>
+                        Usa «Agregar {itemLabel.toLowerCase()}» para crear el
+                        primer ítem.
+                    </EmptyDescription>
+                </EmptyHeader>
+            </Empty>
         );
     }
 
@@ -191,15 +200,17 @@ function MonthMark({ item, month, onOpen }: MonthMarkProps) {
     }
 
     return (
-        <button
+        <Button
+            variant="ghost"
+            size="icon"
             type="button"
             onClick={onOpen}
             aria-label={label}
             title={label}
-            className="inline-flex cursor-pointer rounded-sm align-middle outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="size-6 rounded-sm align-middle"
         >
             <Mark mark={mark} className="size-6" />
-        </button>
+        </Button>
     );
 }
 

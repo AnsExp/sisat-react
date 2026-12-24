@@ -8,6 +8,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 
 type CountListProps = {
@@ -52,9 +53,9 @@ export default function CountList({
             </CardHeader>
             <CardContent>
                 {rows.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        {emptyMessage}
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>{emptyMessage}</EmptyDescription>
+                    </Empty>
                 ) : (
                     <ul className="flex flex-col gap-3">
                         {rows.map((row) => (
@@ -70,7 +71,7 @@ export default function CountList({
                                 </span>
                                 <span className="h-2 overflow-hidden rounded-full bg-muted">
                                     <span
-                                        className="block h-full rounded-full bg-[#338ced] dark:bg-[#519ced]"
+                                        className="block h-full rounded-full bg-(--scale-2)"
                                         style={{
                                             width: `${(row.count / max) * 100}%`,
                                         }}

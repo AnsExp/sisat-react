@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import type { ComponentProps } from 'react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -112,13 +113,19 @@ export default function MeasureStoreDialog({
                                     maxLength={120}
                                     error={errors.owner}
                                 />
-                                <TextField
-                                    name="due"
-                                    label="Plazo"
-                                    type="date"
-                                    defaultValue={`${new Date().getFullYear()}-12-31`}
-                                    error={errors.due}
-                                />
+                                <Field>
+                                    <FieldLabel htmlFor="measure-due">
+                                        Plazo
+                                    </FieldLabel>
+                                    <DatePicker
+                                        id="measure-due"
+                                        name="due"
+                                        required
+                                        defaultValue={`${new Date().getFullYear()}-12-31`}
+                                        aria-invalid={!!errors.due || undefined}
+                                    />
+                                    <InputError message={errors.due} />
+                                </Field>
                             </div>
 
                             <DialogFooter>

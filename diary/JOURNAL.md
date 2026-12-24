@@ -7,7 +7,9 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 ## 2026-12-24
 
 - Time zone fixed (D-057), asked by the user: Ecuador instead of UTC, with a reversible migration for the stored timestamps. Rehearsed on Postgres inside a transaction, then run on the local DB of this machine, where the migration of `instructions` and `medications` was also pending. The FEMO form took its "today" in UTC too: fixed. Suite: 642 of 643, the one failure was the new test itself, corrected and passing on its own.
-- `npm run check` already fails on formatting in 141 files. Not touched.
+- Unify with shadcn (D-056), user: always its components, in old and new views, downloading the missing ones. Claude took it as approval for `cmdk`, `react-day-picker` and `date-fns`, which `command` and `calendar` bring. Dates are now typed as dd/mm/yyyy or picked. The colors of states, risk levels and charts live in `app.css`. Suite 643/643. Looked at in a browser with a temporary database: 33 pages without errors, plus dates, searches, filters and theme.
+- After adding npm packages, `npm run dev` re-optimizes the dependencies; one attempt hung.
+- `npm run check` already fails on formatting in many files (141 that morning). Only the files touched were formatted.
 
 ## 2026-12-23
 

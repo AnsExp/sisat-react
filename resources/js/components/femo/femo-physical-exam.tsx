@@ -1,4 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 type ExamRegion = { number: number; name: string; items: string[] };
 
@@ -66,10 +67,7 @@ export default function FemoPhysicalExam() {
                     </legend>
                     <div className="grid gap-2">
                         {region.items.map((item, index) => (
-                            <label
-                                key={item}
-                                className="flex items-center gap-2 text-sm"
-                            >
+                            <Label key={item} className="font-normal">
                                 <Checkbox
                                     name={`physical_exam[${region.number}${itemLetter(index)}]`}
                                 />
@@ -77,7 +75,7 @@ export default function FemoPhysicalExam() {
                                     {itemLetter(index)}.
                                 </span>
                                 {item}
-                            </label>
+                            </Label>
                         ))}
                     </div>
                 </fieldset>

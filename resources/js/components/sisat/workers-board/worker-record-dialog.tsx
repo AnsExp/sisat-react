@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { today } from '@/components/sisat/case-board/format';
 import { Button } from '@/components/ui/button';
@@ -135,10 +136,9 @@ export default function WorkerRecordDialog({
                                 <FieldLabel htmlFor="worker-date">
                                     Fecha
                                 </FieldLabel>
-                                <Input
+                                <DatePicker
                                     id="worker-date"
                                     name="date"
-                                    type="date"
                                     required
                                     max={today()}
                                     defaultValue={today()}
@@ -163,10 +163,9 @@ export default function WorkerRecordDialog({
                                                     {field.label}
                                                 </FieldLabel>
                                                 {field.type === 'date' ? (
-                                                    <Input
+                                                    <DatePicker
                                                         id={id}
                                                         name={name}
-                                                        type="date"
                                                         defaultValue={value}
                                                         aria-invalid={
                                                             !!error || undefined

@@ -56,25 +56,30 @@ export default function Index({ companies }: IndexProps) {
                             companies={companies}
                             renderAction={(company) => (
                                 <>
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         type="button"
                                         onClick={() =>
                                             setEditingCompany(company)
                                         }
+                                        className="size-8"
                                         aria-label={`Editar ${company.name}`}
                                     >
-                                        <Pencil size={16} />
-                                    </button>
-                                    <button
+                                        <Pencil />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         type="button"
                                         onClick={() =>
                                             setDeletingCompany(company)
                                         }
                                         aria-label={`Eliminar ${company.name}`}
-                                        className="text-destructive"
+                                        className="size-8 text-destructive hover:text-destructive"
                                     >
-                                        <Trash2 size={16} />
-                                    </button>
+                                        <Trash2 />
+                                    </Button>
                                 </>
                             )}
                         />

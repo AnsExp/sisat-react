@@ -36,7 +36,7 @@ export default function RegisteredCasesCard({
                             {registered} / {identified}
                         </span>
                         {missing > 0 && (
-                            <span className="font-medium text-red-700 dark:text-red-400">
+                            <span className="font-medium text-destructive">
                                 · Faltan al menos {missing} por registrar
                             </span>
                         )}

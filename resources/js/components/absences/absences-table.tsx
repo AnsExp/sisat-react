@@ -5,6 +5,7 @@ import AbsenceController from '@/actions/App/Http/Controllers/AbsenceController'
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import DataPagination from '@/components/data-pagination';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -191,28 +192,32 @@ export default function AbsencesTable({
                                         <TableCell className="px-4 text-right">
                                             <div className="inline-flex items-center gap-3">
                                                 {canUpdate && (
-                                                    <button
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
                                                         type="button"
                                                         onClick={() =>
                                                             setEditing(absence)
                                                         }
                                                         aria-label="Editar ausencia"
-                                                        className="text-muted-foreground hover:text-foreground"
+                                                        className="size-8 text-muted-foreground"
                                                     >
                                                         <Pencil className="size-4" />
-                                                    </button>
+                                                    </Button>
                                                 )}
                                                 {canDestroy && (
-                                                    <button
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
                                                         type="button"
                                                         onClick={() =>
                                                             setDeleting(absence)
                                                         }
                                                         aria-label="Eliminar ausencia"
-                                                        className="text-destructive"
+                                                        className="size-8 text-destructive hover:text-destructive"
                                                     >
                                                         <Trash2 className="size-4" />
-                                                    </button>
+                                                    </Button>
                                                 )}
                                             </div>
                                         </TableCell>

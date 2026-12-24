@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { today } from '@/components/sisat/case-board/format';
 import { Button } from '@/components/ui/button';
@@ -64,10 +65,9 @@ export default function ReportIssueDialog({
                                 <FieldLabel htmlFor="report-date">
                                     Fecha de emisión
                                 </FieldLabel>
-                                <Input
+                                <DatePicker
                                     id="report-date"
                                     name="date"
-                                    type="date"
                                     required
                                     max={today()}
                                     defaultValue={today()}

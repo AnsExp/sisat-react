@@ -73,11 +73,11 @@ export default function HolidayDetailDialog({
                             <div className="flex items-start justify-between gap-2">
                                 <p className="font-medium">{holiday.name}</p>
                                 {holiday.global ? (
-                                    <Badge className="bg-rose-600 text-white dark:bg-rose-500">
+                                    <Badge className="bg-destructive text-white">
                                         Todas las empresas
                                     </Badge>
                                 ) : (
-                                    <Badge className="bg-sky-600 text-white dark:bg-sky-500">
+                                    <Badge className="bg-info text-white">
                                         Esta empresa
                                     </Badge>
                                 )}

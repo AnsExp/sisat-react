@@ -8,9 +8,7 @@ export default function StockBadge({ kit }: { kit: MedicalKit }) {
     }
 
     return kit.is_low_stock ? (
-        <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            Stock bajo
-        </Badge>
+        <Badge className="bg-warning/10 text-warning">Stock bajo</Badge>
     ) : (
         <Badge variant="secondary">Disponible</Badge>
     );

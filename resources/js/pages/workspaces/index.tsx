@@ -11,6 +11,14 @@ import {
     CardDescription,
     CardHeader,
 } from '@/components/ui/card';
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import WorkspaceCard from '@/components/workspaces/workspace-card';
 import WorkspaceEmployeesChart from '@/components/workspaces/workspace-employees-chart';
 import NameFormDialog from '@/components/workspaces/name-form-dialog';
@@ -129,24 +137,30 @@ export default function Index({
                 </div>
 
                 {workspaces.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-16 text-center">
-                        <MapPinned className="size-8 text-muted-foreground" />
-                        <p className="font-medium">
-                            La empresa no tiene áreas de trabajo
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            Cuando registres áreas y cargos, aquí verás su
-                            estructura.
-                        </p>
-                        <Button
-                            variant="outline"
-                            className="mt-2"
-                            onClick={() => setIsWorkspaceDialogOpen(true)}
-                        >
-                            <Plus />
-                            Crear la primera área
-                        </Button>
-                    </div>
+                    <Empty className="border">
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <MapPinned />
+                            </EmptyMedia>
+                            <EmptyTitle>
+                                La empresa no tiene áreas de trabajo
+                            </EmptyTitle>
+                            <EmptyDescription>
+                                Cuando registres áreas y cargos, aquí verás su
+                                estructura.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>
+                            <Button
+                                variant="outline"
+
+                                onClick={() => setIsWorkspaceDialogOpen(true)}
+                            >
+                                <Plus />
+                                Crear la primera área
+                            </Button>
+                        </EmptyContent>
+                    </Empty>
                 ) : (
                     <>
                         <WorkspaceEmployeesChart workspaces={workspaces} />

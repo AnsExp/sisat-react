@@ -104,7 +104,7 @@ export default function StageColumn<TCase extends BoardCase>({
                                             )}
                                         >
                                             {record ? (
-                                                <CircleCheck className="size-3 text-emerald-600 dark:text-emerald-400" />
+                                                <CircleCheck className="size-3 text-success" />
                                             ) : (
                                                 <Clock className="size-3" />
                                             )}

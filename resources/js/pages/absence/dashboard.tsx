@@ -7,6 +7,7 @@ import PeriodComparison from '@/components/absences/dashboard/period-comparison'
 import TrendChart from '@/components/absences/dashboard/trend-chart';
 import Heading from '@/components/heading';
 import PeriodsForm from '@/components/periods-form';
+import StatTile from '@/components/stat-tile';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -15,6 +16,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
     Table,
@@ -44,28 +46,6 @@ const rateFormatter = new Intl.NumberFormat('es', {
     maximumFractionDigits: 2,
 });
 
-function StatTile({
-    label,
-    value,
-    detail,
-}: {
-    label: string;
-    value: string;
-    detail: string;
-}) {
-    return (
-        <Card className="py-4">
-            <CardContent className="flex flex-col px-4">
-                <span className="text-sm text-muted-foreground">{label}</span>
-                <span className="text-2xl font-semibold tabular-nums">
-                    {value}
-                </span>
-                <span className="text-xs text-muted-foreground">{detail}</span>
-            </CardContent>
-        </Card>
-    );
-}
-
 function RankingCard({
     title,
     description,
@@ -87,9 +67,11 @@ function RankingCard({
             </CardHeader>
             <CardContent>
                 {isEmpty ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        Sin ausencias en el periodo.
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>
+                            Sin ausencias en el periodo.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <Table>
                         <TableHeader>

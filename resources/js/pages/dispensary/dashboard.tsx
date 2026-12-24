@@ -7,8 +7,8 @@ import {
 } from '@/components/dispensary/dashboard/care-charts';
 import RankingTable from '@/components/dispensary/dashboard/ranking-table';
 import Heading from '@/components/heading';
+import StatTile from '@/components/stat-tile';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { formatRange } from '@/components/vulnerability-groups/date-range';
@@ -27,28 +27,6 @@ type DashboardProps = {
 };
 
 const emptyText = 'Sin atenciones en el periodo.';
-
-function StatTile({
-    label,
-    value,
-    detail,
-}: {
-    label: string;
-    value: number;
-    detail: string;
-}) {
-    return (
-        <Card className="py-4">
-            <CardContent className="flex flex-col px-4">
-                <span className="text-sm text-muted-foreground">{label}</span>
-                <span className="text-2xl font-semibold tabular-nums">
-                    {value}
-                </span>
-                <span className="text-xs text-muted-foreground">{detail}</span>
-            </CardContent>
-        </Card>
-    );
-}
 
 function DashboardSkeleton() {
     return (

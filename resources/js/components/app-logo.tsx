@@ -6,7 +6,7 @@ export default function AppLogo() {
 
     return (
         <>
-            <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+            <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
             <div className="ml-1 grid flex-1 text-left text-sm">
                 <span className="mb-0.5 truncate leading-tight font-semibold">
                     {name}

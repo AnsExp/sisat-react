@@ -1,4 +1,4 @@
-import { Deferred, router } from "@inertiajs/react";
+import { Deferred, router } from '@inertiajs/react';
 import {
     CalendarDays,
     ChevronLeft,
@@ -8,17 +8,24 @@ import {
     Pencil,
     Plus,
     Trash2,
-} from "lucide-react";
-import { useState } from "react";
-import TrainingController from "@/actions/App/Http/Controllers/TrainingController";
-import ConfirmDeleteDialog from "@/components/confirm-delete-dialog";
-import ActivityHeader from "@/components/sisat/activity-header";
-import ActivityProgress from "@/components/sisat/activity-progress";
-import { participation } from "@/components/sisat/program-board/format";
-import TableSkeleton from "@/components/table-skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from 'lucide-react';
+import { useState } from 'react';
+import TrainingController from '@/actions/App/Http/Controllers/TrainingController';
+import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
+import ActivityHeader from '@/components/sisat/activity-header';
+import ActivityProgress from '@/components/sisat/activity-progress';
+import { participation } from '@/components/sisat/program-board/format';
+import TableSkeleton from '@/components/table-skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -26,18 +33,18 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { cn } from "@/lib/utils";
-import { document } from "@/routes";
-import type { Company, SisatActivity, SisatModule } from "@/types";
-import TrainingExecutionDialog from "./training-execution-dialog";
-import TrainingFormDialog from "./training-form-dialog";
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
+import { document } from '@/routes';
+import type { Company, SisatActivity, SisatModule } from '@/types';
+import TrainingExecutionDialog from './training-execution-dialog';
+import TrainingFormDialog from './training-form-dialog';
 import type {
     Training,
     TrainingOption,
     TrainingProgram,
     TrainingState,
-} from "./types";
+} from './types';
 
 /** Props the server sends to the training page (HealthSafetyTraining). */
 export type TrainingBoardPageProps = {
@@ -59,16 +66,14 @@ type TrainingBoardProps = TrainingBoardPageProps & {
 
 const states: Record<TrainingState, { label: string; className: string }> = {
     done: {
-        label: "Ejecutada",
-        className:
-            "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+        label: 'Ejecutada',
+        className: 'border-success/40 bg-success/10 text-success',
     },
     late: {
-        label: "Atrasada",
-        className:
-            "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400",
+        label: 'Atrasada',
+        className: 'border-destructive/40 bg-destructive/10 text-destructive',
     },
-    planned: { label: "Programada", className: "" },
+    planned: { label: 'Programada', className: '' },
 };
 
 /**
@@ -97,7 +102,7 @@ export default function TrainingBoard({
 
     const changeYear = (nextYear: number) => {
         router.reload({
-            only: ["year", "program"],
+            only: ['year', 'program'],
             data: { year: nextYear },
             onStart: () => setIsChangingYear(true),
             onFinish: () => setIsChangingYear(false),
@@ -130,8 +135,8 @@ export default function TrainingBoard({
 
             <Card
                 className={cn(
-                    "gap-0 py-0 transition-opacity",
-                    isChangingYear && "opacity-50",
+                    'gap-0 py-0 transition-opacity',
+                    isChangingYear && 'opacity-50',
                 )}
                 aria-busy={isChangingYear}
             >
@@ -164,7 +169,7 @@ export default function TrainingBoard({
                         <div className="flex flex-wrap gap-6 text-sm">
                             <div title="Ejecutadas ÷ programadas hasta el mes en curso">
                                 <span className="text-muted-foreground">
-                                    Ejecutadas{" "}
+                                    Ejecutadas{' '}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {totals.executed} de {totals.due}
@@ -172,7 +177,7 @@ export default function TrainingBoard({
                             </div>
                             <div>
                                 <span className="text-muted-foreground">
-                                    Capacitados / convocados{" "}
+                                    Capacitados / convocados{' '}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {participation(
@@ -183,7 +188,7 @@ export default function TrainingBoard({
                             </div>
                             <div title="Eficacia: trabajadores que aprueban ÷ trabajadores evaluados">
                                 <span className="text-muted-foreground">
-                                    Aprobados / evaluados{" "}
+                                    Aprobados / evaluados{' '}
                                 </span>
                                 <span className="font-semibold tabular-nums">
                                     {participation(
@@ -202,18 +207,21 @@ export default function TrainingBoard({
                         fallback={<TableSkeleton rows={5} />}
                     >
                         {program && program.items.length === 0 ? (
-                            <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                                <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                                    <CalendarDays className="size-5" />
-                                </div>
-                                <p className="font-medium">
-                                    No hay capacitaciones programadas en {year}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                    Usa «Programar capacitación» para planificar
-                                    la primera.
-                                </p>
-                            </div>
+                            <Empty>
+                                <EmptyHeader>
+                                    <EmptyMedia variant="icon">
+                                        <CalendarDays />
+                                    </EmptyMedia>
+                                    <EmptyTitle>
+                                        No hay capacitaciones programadas en{' '}
+                                        {year}
+                                    </EmptyTitle>
+                                    <EmptyDescription>
+                                        Usa «Programar capacitación» para
+                                        planificar la primera.
+                                    </EmptyDescription>
+                                </EmptyHeader>
+                            </Empty>
                         ) : (
                             program && (
                                 <Table>
@@ -276,7 +284,7 @@ export default function TrainingBoard({
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
                 title="Eliminar capacitación"
-                description={`¿Eliminar «${deleting?.activity ?? ""}» del programa? Se pierde también su ejecución; los archivos de evidencia se conservan.`}
+                description={`¿Eliminar «${deleting?.activity ?? ''}» del programa? Se pierde también su ejecución; los archivos de evidencia se conservan.`}
             />
         </div>
     );
@@ -322,9 +330,9 @@ function TrainingRow({
             <TableCell className="tabular-nums">
                 {training.evaluated !== null
                     ? participation(training.approved ?? 0, training.evaluated)
-                    : "—"}
+                    : '—'}
             </TableCell>
-            <TableCell>{training.mode_label ?? "—"}</TableCell>
+            <TableCell>{training.mode_label ?? '—'}</TableCell>
             <TableCell className="px-5">
                 <div className="flex items-center justify-end gap-1">
                     {evidence && (
@@ -332,7 +340,7 @@ function TrainingRow({
                             asChild
                             variant="ghost"
                             size="sm"
-                            title={`Evidencia: ${evidence.filename}${training.documents.length > 1 ? ` (y ${training.documents.length - 1} más)` : ""}`}
+                            title={`Evidencia: ${evidence.filename}${training.documents.length > 1 ? ` (y ${training.documents.length - 1} más)` : ''}`}
                         >
                             <a href={document(evidence).url}>
                                 <FileText />
@@ -343,16 +351,16 @@ function TrainingRow({
                         </Button>
                     )}
                     <Button
-                        variant={isExecuted ? "ghost" : "outline"}
+                        variant={isExecuted ? 'ghost' : 'outline'}
                         size="sm"
                         onClick={() => onExecute(training)}
-                        title={isExecuted ? "Corregir ejecución" : undefined}
+                        title={isExecuted ? 'Corregir ejecución' : undefined}
                     >
                         <ClipboardCheck />
                         {isExecuted ? (
                             <span className="sr-only">Corregir ejecución</span>
                         ) : (
-                            "Registrar ejecución"
+                            'Registrar ejecución'
                         )}
                     </Button>
                     <Button

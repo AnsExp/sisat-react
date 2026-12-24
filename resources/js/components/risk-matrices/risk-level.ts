@@ -1,8 +1,4 @@
-import type {
-    HazardConsequence,
-    HazardRiskLevel,
-    Probability,
-} from '@/types';
+import type { HazardConsequence, HazardRiskLevel, Probability } from '@/types';
 
 export const probabilities: Probability[] = ['low', 'medium', 'high'];
 
@@ -36,12 +32,9 @@ export function assessRisk(
 
 /** Background and text of each level, from green to red. */
 export const riskLevelClasses: Record<HazardRiskLevel, string> = {
-    trivial:
-        'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
-    tolerable: 'bg-lime-100 text-lime-900 dark:bg-lime-950 dark:text-lime-200',
-    moderate:
-        'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-    important:
-        'bg-orange-200 text-orange-950 dark:bg-orange-950 dark:text-orange-200',
-    intolerable: 'bg-red-200 text-red-950 dark:bg-red-950 dark:text-red-200',
+    trivial: 'bg-risk-trivial text-risk-foreground',
+    tolerable: 'bg-risk-tolerable text-risk-foreground',
+    moderate: 'bg-risk-moderate text-risk-foreground',
+    important: 'bg-risk-important text-risk-foreground',
+    intolerable: 'bg-risk-intolerable text-risk-foreground',
 };

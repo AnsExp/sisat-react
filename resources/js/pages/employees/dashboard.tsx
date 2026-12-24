@@ -8,15 +8,14 @@ import {
     Venus,
     Mars,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import DashboardFilters, {
     hasDashboardFilters,
 } from '@/components/employees/dashboard/dashboard-filters';
 import SegmentBarChart from '@/components/employees/dashboard/segment-bar-chart';
 import Heading from '@/components/heading';
+import StatTile from '@/components/stat-tile';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
@@ -59,41 +58,6 @@ function filtersQuery(
 
 function percentage(part: number, total: number): string {
     return total === 0 ? '0 %' : `${Math.round((part / total) * 100)} %`;
-}
-
-function StatTile({
-    icon: Icon,
-    label,
-    value,
-    detail,
-}: {
-    icon: LucideIcon;
-    label: string;
-    value: string | number;
-    detail?: string;
-}) {
-    return (
-        <Card className="py-4">
-            <CardContent className="flex items-start gap-3 px-4">
-                <div className="rounded-lg bg-muted p-2 text-muted-foreground">
-                    <Icon className="size-4" />
-                </div>
-                <div className="flex min-w-0 flex-col">
-                    <span className="text-sm text-muted-foreground">
-                        {label}
-                    </span>
-                    <span className="text-2xl font-semibold tabular-nums">
-                        {value}
-                    </span>
-                    {detail && (
-                        <span className="text-xs text-muted-foreground">
-                            {detail}
-                        </span>
-                    )}
-                </div>
-            </CardContent>
-        </Card>
-    );
 }
 
 function DashboardSkeleton() {

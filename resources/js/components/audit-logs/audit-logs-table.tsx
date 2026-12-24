@@ -1,6 +1,7 @@
-import { Eye } from "lucide-react";
-import DataPagination from "@/components/data-pagination";
-import { Badge } from "@/components/ui/badge";
+import { Eye } from 'lucide-react';
+import DataPagination from '@/components/data-pagination';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -8,18 +9,18 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { usePaginatedProp } from "@/hooks/use-paginated-prop";
-import { cn } from "@/lib/utils";
-import type { Paginated } from "@/types";
-import { formatDateTime } from "./audit-log-format";
-import type { AuditLog } from "./types";
+} from '@/components/ui/table';
+import { usePaginatedProp } from '@/hooks/use-paginated-prop';
+import { cn } from '@/lib/utils';
+import type { Paginated } from '@/types';
+import { formatDateTime } from './audit-log-format';
+import type { AuditLog } from './types';
 
 const actionVariant = {
-    created: "default",
-    updated: "secondary",
-    deleted: "destructive",
-    restored: "outline",
+    created: 'default',
+    updated: 'secondary',
+    deleted: 'destructive',
+    restored: 'outline',
 } as const;
 
 export default function AuditLogsTable({
@@ -29,14 +30,14 @@ export default function AuditLogsTable({
     logs: Paginated<AuditLog>;
     onShow: (log: AuditLog) => void;
 }) {
-    const { goToPage, pageUrl, isLoading } = usePaginatedProp("data", "page");
+    const { goToPage, pageUrl, isLoading } = usePaginatedProp('data', 'page');
 
     return (
         <div className="flex flex-col gap-4">
             <div
                 className={cn(
-                    "rounded-xl border transition-opacity",
-                    isLoading && "opacity-50",
+                    'rounded-xl border transition-opacity',
+                    isLoading && 'opacity-50',
                 )}
                 aria-busy={isLoading}
             >
@@ -83,20 +84,23 @@ export default function AuditLogsTable({
                                         </Badge>
                                     </TableCell>
                                     <TableCell className="px-4 text-sm">
-                                        {log.table_label}{" "}
+                                        {log.table_label}{' '}
                                         <span className="text-muted-foreground tabular-nums">
                                             #{log.record_id}
                                         </span>
                                     </TableCell>
                                     <TableCell className="px-4">
                                         <div className="flex justify-end">
-                                            <button
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 type="button"
                                                 onClick={() => onShow(log)}
                                                 aria-label="Ver cambios"
+                                                className="size-8"
                                             >
-                                                <Eye size={16} />
-                                            </button>
+                                                <Eye />
+                                            </Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>

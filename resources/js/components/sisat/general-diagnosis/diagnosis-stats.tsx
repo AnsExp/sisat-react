@@ -17,10 +17,10 @@ type Indicator = {
 /** Color of the coverage bar: green from 80 %, amber from 50 %, else red. */
 function coverageColor(coverage: number): string {
     if (coverage >= 80) {
-        return 'bg-emerald-500';
+        return 'bg-success';
     }
 
-    return coverage >= 50 ? 'bg-amber-500' : 'bg-red-500';
+    return coverage >= 50 ? 'bg-warning' : 'bg-destructive';
 }
 
 /**
@@ -51,24 +51,24 @@ export default function DiagnosisStats({ stats }: { stats: Stats }) {
             value: stats.diagnosed,
             hint: 'Examen de hace menos de un año',
             icon: BadgeCheck,
-            valueClassName: 'text-emerald-600 dark:text-emerald-400',
-            iconClassName: 'text-emerald-500',
+            valueClassName: 'text-success',
+            iconClassName: 'text-success',
         },
         {
             label: 'Sin diagnosticar',
             value: stats.undiagnosed,
             hint: 'Sin examen o con examen vencido',
             icon: CircleAlert,
-            valueClassName: 'text-red-600 dark:text-red-400',
-            iconClassName: 'text-red-500',
+            valueClassName: 'text-destructive',
+            iconClassName: 'text-destructive',
         },
         {
             label: 'Por vencer',
             value: stats.expiring,
             hint: 'Vence en los próximos 30 días',
             icon: Clock,
-            valueClassName: 'text-amber-600 dark:text-amber-400',
-            iconClassName: 'text-amber-500',
+            valueClassName: 'text-warning',
+            iconClassName: 'text-warning',
         },
     ];
 

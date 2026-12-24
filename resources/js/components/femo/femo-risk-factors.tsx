@@ -1,6 +1,14 @@
 import { Fragment } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 
 type RiskGroup = {
     name: string;
@@ -156,27 +164,27 @@ const slug = (text: string): string =>
  */
 export default function FemoRiskFactors() {
     return (
-        <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full min-w-[56rem] border-collapse text-sm">
-                <thead className="bg-muted/50">
-                    <tr>
-                        <th
+        <div className="overflow-hidden rounded-lg border">
+            <Table className="w-full min-w-[56rem] border-collapse text-sm">
+                <TableHeader className="bg-muted/50">
+                    <TableRow>
+                        <TableHead
                             scope="col"
-                            className="w-28 border-b p-2 text-left text-xs font-medium text-muted-foreground"
+                            className="h-auto w-28 border-b p-2 text-left text-xs font-medium whitespace-normal text-muted-foreground"
                         >
                             Factor
-                        </th>
-                        <th
+                        </TableHead>
+                        <TableHead
                             scope="col"
-                            className="border-b p-2 text-left text-xs font-medium text-muted-foreground"
+                            className="h-auto border-b p-2 text-left text-xs font-medium whitespace-normal text-muted-foreground"
                         >
                             Riesgo
-                        </th>
+                        </TableHead>
                         {activityNumbers.map((number) => (
-                            <th
+                            <TableHead
                                 key={number}
                                 scope="col"
-                                className="w-28 border-b border-l p-1.5 align-bottom"
+                                className="h-auto w-28 border-b border-l p-1.5 align-bottom whitespace-normal"
                             >
                                 <span className="mb-1 block text-center text-xs font-medium text-muted-foreground">
                                     Actividad {number}
@@ -188,11 +196,11 @@ export default function FemoRiskFactors() {
                                     placeholder="—"
                                     className="h-8 px-2 text-xs"
                                 />
-                            </th>
+                            </TableHead>
                         ))}
-                    </tr>
-                </thead>
-                <tbody>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
                     {riskGroups.map((group) => {
                         const groupRowCount = group.subgroups.reduce(
                             (count, subgroup) => count + subgroup.risks.length,
@@ -211,26 +219,26 @@ export default function FemoRiskFactors() {
                                         const riskKey = `${slug(group.name)}_${slug(subgroup.name ?? '')}_${slug(risk)}`;
 
                                         return (
-                                            <tr
+                                            <TableRow
                                                 key={risk}
                                                 className={
                                                     isFirstOfGroup
                                                         ? 'border-t-2'
-                                                        : 'border-t'
+                                                        : undefined
                                                 }
                                             >
                                                 {isFirstOfGroup && (
-                                                    <th
+                                                    <TableHead
                                                         scope="rowgroup"
                                                         rowSpan={groupRowCount}
-                                                        className="bg-muted/30 p-2 text-left align-top text-xs font-semibold tracking-wide uppercase"
+                                                        className="h-auto bg-muted/30 p-2 text-left align-top text-xs font-semibold tracking-wide whitespace-normal uppercase"
                                                     >
                                                         {group.name}
-                                                    </th>
+                                                    </TableHead>
                                                 )}
-                                                <th
+                                                <TableHead
                                                     scope="row"
-                                                    className="p-2 text-left font-normal"
+                                                    className="h-auto p-2 text-left font-normal whitespace-normal"
                                                 >
                                                     {subgroup.name &&
                                                         riskIndex === 0 && (
@@ -248,10 +256,10 @@ export default function FemoRiskFactors() {
                                                     ) : (
                                                         risk
                                                     )}
-                                                </th>
+                                                </TableHead>
                                                 {activityNumbers.map(
                                                     (number) => (
-                                                        <td
+                                                        <TableCell
                                                             key={number}
                                                             className="border-l p-2 text-center"
                                                         >
@@ -259,37 +267,37 @@ export default function FemoRiskFactors() {
                                                                 name={`risks[${riskKey}][${number}]`}
                                                                 aria-label={`${risk}, actividad ${number}`}
                                                             />
-                                                        </td>
+                                                        </TableCell>
                                                     ),
                                                 )}
-                                            </tr>
+                                            </TableRow>
                                         );
                                     })}
                                 </Fragment>
                             ),
                         );
                     })}
-                    <tr className="border-t-2 bg-muted/30">
-                        <th
+                    <TableRow className="border-t-2 bg-muted/30">
+                        <TableHead
                             scope="row"
                             colSpan={2}
-                            className="p-2 text-left text-xs font-semibold tracking-wide uppercase"
+                            className="h-auto p-2 text-left text-xs font-semibold tracking-wide whitespace-normal uppercase"
                         >
                             Medidas preventivas
-                        </th>
+                        </TableHead>
                         {activityNumbers.map((number) => (
-                            <td key={number} className="border-l p-1.5">
+                            <TableCell key={number} className="border-l p-1.5">
                                 <Input
                                     name={`preventive_measures[${number}]`}
                                     aria-label={`Medidas preventivas, actividad ${number}`}
                                     placeholder="—"
                                     className="h-8 px-2 text-xs"
                                 />
-                            </td>
+                            </TableCell>
                         ))}
-                    </tr>
-                </tbody>
-            </table>
+                    </TableRow>
+                </TableBody>
+            </Table>
         </div>
     );
 }

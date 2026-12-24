@@ -1,6 +1,5 @@
 import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
 import { CircleCheck, CircleDashed, CircleDot, Layers } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import {
@@ -10,8 +9,10 @@ import {
 } from '@/components/sisat/compliance-status';
 import ModuleCard from '@/components/sisat/module-card';
 import ModuleProgressChart from '@/components/sisat/module-progress-chart';
+import StatTile from '@/components/stat-tile';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type {
@@ -28,43 +29,6 @@ type IndexProps = {
 };
 
 type StatusFilter = ComplianceStatus | 'all';
-
-function StatTile({
-    icon: Icon,
-    label,
-    value,
-    detail,
-    iconClassName,
-}: {
-    icon: LucideIcon;
-    label: string;
-    value: string | number;
-    detail?: string;
-    iconClassName?: string;
-}) {
-    return (
-        <Card className="py-4">
-            <CardContent className="flex items-start gap-3 px-4">
-                <div className="rounded-lg bg-muted p-2 text-muted-foreground">
-                    <Icon className={iconClassName ?? 'size-4'} />
-                </div>
-                <div className="flex min-w-0 flex-col">
-                    <span className="text-sm text-muted-foreground">
-                        {label}
-                    </span>
-                    <span className="text-2xl font-semibold tabular-nums">
-                        {value}
-                    </span>
-                    {detail && (
-                        <span className="text-xs text-muted-foreground">
-                            {detail}
-                        </span>
-                    )}
-                </div>
-            </CardContent>
-        </Card>
-    );
-}
 
 function GlobalProgressCard({ compliance }: { compliance: SisatCompliance }) {
     const { summary } = compliance;
@@ -176,11 +140,13 @@ export default function Index({
                 <Deferred data="compliance" fallback={<SisatSkeleton />}>
                     {compliance &&
                         (compliance.summary.activities === 0 ? (
-                            <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                                Ninguna actividad del SISAT aplica a esta
-                                empresa con su nivel de riesgo y número de
-                                empleados.
-                            </p>
+                            <Empty className="border p-6 md:p-6">
+                                <EmptyDescription>
+                                    Ninguna actividad del SISAT aplica a esta
+                                    empresa con su nivel de riesgo y número de
+                                    empleados.
+                                </EmptyDescription>
+                            </Empty>
                         ) : (
                             <div className="flex flex-col gap-4">
                                 <GlobalProgressCard compliance={compliance} />
@@ -283,10 +249,12 @@ export default function Index({
                                 </div>
 
                                 {visibleModules.length === 0 ? (
-                                    <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                                        Ninguna actividad tiene el estado
-                                        elegido.
-                                    </p>
+                                    <Empty className="border p-6 md:p-6">
+                                        <EmptyDescription>
+                                            Ninguna actividad tiene el estado
+                                            elegido.
+                                        </EmptyDescription>
+                                    </Empty>
                                 ) : (
                                     <div className="flex flex-col gap-3">
                                         {visibleModules.map(

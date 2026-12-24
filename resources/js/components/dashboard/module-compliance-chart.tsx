@@ -6,6 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 import { module as sisatModule } from '@/routes/sisat';
 import type { DashboardStats } from '@/types';
@@ -34,9 +35,11 @@ export default function ModuleComplianceChart({
             </CardHeader>
             <CardContent>
                 {modules.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        Ninguna actividad SISAT aplica a la empresa.
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>
+                            Ninguna actividad SISAT aplica a la empresa.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <ul className="flex flex-col gap-1">
                         {modules.map((module) => {
@@ -65,7 +68,7 @@ export default function ModuleComplianceChart({
                                             aria-label={module.name}
                                         >
                                             <span
-                                                className="block h-full rounded-full bg-[#338ced] dark:bg-[#519ced]"
+                                                className="block h-full rounded-full bg-(--scale-2)"
                                                 style={{
                                                     width: `${progress}%`,
                                                 }}

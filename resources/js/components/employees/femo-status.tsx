@@ -3,12 +3,10 @@ import { cn } from '@/lib/utils';
 import type { Employee, WorkAptitude } from '@/types';
 
 const aptitudeStyles: Record<WorkAptitude, string> = {
-    fit: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300',
-    fit_under_observation:
-        'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300',
-    fit_with_restrictions:
-        'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300',
-    unfit: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300',
+    fit: 'border-success/40 bg-success/10 text-success',
+    fit_under_observation: 'border-info/40 bg-info/10 text-info',
+    fit_with_restrictions: 'border-warning/40 bg-warning/10 text-warning',
+    unfit: 'border-destructive/40 bg-destructive/10 text-destructive',
 };
 
 const dateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });

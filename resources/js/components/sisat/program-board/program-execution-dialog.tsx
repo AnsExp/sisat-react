@@ -1,7 +1,8 @@
-import { Form } from "@inertiajs/react";
-import InputError from "@/components/input-error";
-import { today } from "@/components/sisat/case-board/format";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import DatePicker from '@/components/date-picker';
+import InputError from '@/components/input-error';
+import { today } from '@/components/sisat/case-board/format';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -10,13 +11,13 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
-import sisat from "@/routes/sisat";
-import type { SisatActivity, SisatModule } from "@/types";
-import type { ProgramItem } from "./types";
+} from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import sisat from '@/routes/sisat';
+import type { SisatActivity, SisatModule } from '@/types';
+import type { ProgramItem } from './types';
 
 type ProgramExecutionDialogProps = {
     module: SisatModule;
@@ -53,7 +54,7 @@ export default function ProgramExecutionDialog({
                         action={sisat.result({ module, activity })}
                         transform={(data) => ({
                             ...data,
-                            step: "execute",
+                            step: 'execute',
                             result: { id: item.id },
                         })}
                         options={{ preserveScroll: true }}
@@ -62,16 +63,15 @@ export default function ProgramExecutionDialog({
                     >
                         {({ processing, errors }) => (
                             <>
-                                <InputError message={errors["result.id"]} />
+                                <InputError message={errors['result.id']} />
 
                                 <Field>
                                     <FieldLabel htmlFor="execution-date">
                                         Fecha de ejecución
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="execution-date"
                                         name="date"
-                                        type="date"
                                         required
                                         max={today()}
                                         defaultValue={today()}

@@ -37,12 +37,13 @@ export default function CompanyLogo({ name, url }: CompanyLogoProps) {
 
     return (
         <div className="relative size-20 shrink-0">
-            <button
+            <Button
+                variant="link"
                 type="button"
                 onClick={() => setIsUploadVisible((visible) => !visible)}
                 aria-expanded={isUploadVisible}
                 aria-label="Logo de la empresa"
-                className="flex size-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-primary text-2xl font-semibold text-primary-foreground shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex size-full h-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-primary p-0 text-2xl font-semibold text-primary-foreground shadow-sm outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
                 {url ? (
                     <img
@@ -53,7 +54,7 @@ export default function CompanyLogo({ name, url }: CompanyLogoProps) {
                 ) : (
                     initialsOf(name) || <Building2 className="size-8" />
                 )}
-            </button>
+            </Button>
 
             {isUploadVisible && (
                 <Button

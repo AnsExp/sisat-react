@@ -12,6 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import {
     Tooltip,
     TooltipContent,
@@ -132,14 +133,14 @@ export default function WorkspaceCard({
         })),
         ...(employeesWithoutPosition > 0
             ? [
-                {
-                    key: 'without-position',
-                    position: null,
-                    name: 'Sin cargo asignado',
-                    employees: employeesWithoutPosition,
-                    isUnassigned: true,
-                },
-            ]
+                  {
+                      key: 'without-position',
+                      position: null,
+                      name: 'Sin cargo asignado',
+                      employees: employeesWithoutPosition,
+                      isUnassigned: true,
+                  },
+              ]
             : []),
     ];
 
@@ -182,9 +183,11 @@ export default function WorkspaceCard({
             </CardHeader>
             <CardContent>
                 {rows.length === 0 ? (
-                    <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-                        El área no tiene cargos registrados.
-                    </p>
+                    <Empty className="border p-6 md:p-6">
+                        <EmptyDescription>
+                            El área no tiene cargos registrados.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <ul className="flex flex-col gap-3">
                         {rows.map((row) => {
@@ -297,7 +300,10 @@ export default function WorkspaceCard({
 
             {positionToEdit && (
                 <NameFormDialog
-                    form={PositionController.update.form({ workspace, position: positionToEdit.id, })}
+                    form={PositionController.update.form({
+                        workspace,
+                        position: positionToEdit.id,
+                    })}
                     open
                     onOpenChange={(open) => {
                         if (!open) {
@@ -321,7 +327,10 @@ export default function WorkspaceCard({
 
             {positionToDelete && (
                 <ConfirmDeleteDialog
-                    form={PositionController.destroy.form({ workspace, position: positionToDelete.id, })}
+                    form={PositionController.destroy.form({
+                        workspace,
+                        position: positionToDelete.id,
+                    })}
                     open
                     onOpenChange={(open) => {
                         if (!open) {

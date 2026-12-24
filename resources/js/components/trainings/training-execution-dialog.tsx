@@ -1,8 +1,9 @@
-import { Form } from "@inertiajs/react";
-import TrainingController from "@/actions/App/Http/Controllers/TrainingController";
-import InputError from "@/components/input-error";
-import { today } from "@/components/sisat/case-board/format";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import TrainingController from '@/actions/App/Http/Controllers/TrainingController';
+import DatePicker from '@/components/date-picker';
+import InputError from '@/components/input-error';
+import { today } from '@/components/sisat/case-board/format';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -11,18 +12,18 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/dialog';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import type { Training, TrainingOption } from "./types";
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import type { Training, TrainingOption } from './types';
 
 type TrainingExecutionDialogProps = {
     /** Training being executed; null closes the dialog. */
@@ -53,8 +54,8 @@ export default function TrainingExecutionDialog({
                 <DialogHeader>
                     <DialogTitle>
                         {isExecuted
-                            ? "Corregir ejecución"
-                            : "Registrar ejecución"}
+                            ? 'Corregir ejecución'
+                            : 'Registrar ejecución'}
                     </DialogTitle>
                     <DialogDescription>
                         {training?.activity} · {training?.called} convocados
@@ -76,10 +77,9 @@ export default function TrainingExecutionDialog({
                                         <FieldLabel htmlFor="execution-date">
                                             Fecha de ejecución
                                         </FieldLabel>
-                                        <Input
+                                        <DatePicker
                                             id="execution-date"
                                             name="executed_at"
-                                            type="date"
                                             required
                                             max={today()}
                                             defaultValue={
@@ -215,7 +215,7 @@ export default function TrainingExecutionDialog({
                                     <FieldDescription>
                                         Tamaño máximo: 2 MB.
                                         {training.documents.length > 0 &&
-                                            " Se agrega a las evidencias anteriores."}
+                                            ' Se agrega a las evidencias anteriores.'}
                                     </FieldDescription>
                                     <InputError message={errors.document} />
                                 </Field>
@@ -228,7 +228,7 @@ export default function TrainingExecutionDialog({
                                     </DialogClose>
                                     <Button type="submit" disabled={processing}>
                                         {processing && <Spinner />}
-                                        {isExecuted ? "Guardar" : "Registrar"}
+                                        {isExecuted ? 'Guardar' : 'Registrar'}
                                     </Button>
                                 </DialogFooter>
                             </>

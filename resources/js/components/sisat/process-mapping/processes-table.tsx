@@ -17,6 +17,13 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
+import {
     Table,
     TableBody,
     TableCell,
@@ -43,15 +50,17 @@ type ProcessesTableProps = {
 
 function EmptyProcesses() {
     return (
-        <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <div className="rounded-lg bg-muted p-3 text-muted-foreground">
-                <LayoutGrid className="size-5" />
-            </div>
-            <p className="font-medium">Aún no hay procesos</p>
-            <p className="text-sm text-muted-foreground">
-                Usa «Nuevo proceso» para comenzar el mapeo.
-            </p>
-        </div>
+        <Empty>
+            <EmptyHeader>
+                <EmptyMedia variant="icon">
+                    <LayoutGrid />
+                </EmptyMedia>
+                <EmptyTitle>Aún no hay procesos</EmptyTitle>
+                <EmptyDescription>
+                    Usa «Nuevo proceso» para comenzar el mapeo.
+                </EmptyDescription>
+            </EmptyHeader>
+        </Empty>
     );
 }
 
@@ -141,7 +150,7 @@ export default function ProcessesTable({
                                         ) : (
                                             <Badge
                                                 variant="outline"
-                                                className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                                                className="border-warning/40 bg-warning/10 text-warning"
                                             >
                                                 Pendiente
                                             </Badge>

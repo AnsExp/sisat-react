@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import {
     formatCaseDate,
@@ -140,10 +141,9 @@ function VerificationForm({
                         <FieldLabel htmlFor="verification-date">
                             Fecha de ejecución
                         </FieldLabel>
-                        <Input
+                        <DatePicker
                             id="verification-date"
                             name="date"
-                            type="date"
                             required
                             min={`${month}-01`}
                             max={today()}

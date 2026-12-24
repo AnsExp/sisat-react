@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +14,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -177,10 +177,9 @@ export default function CaseStoreDialog({
                                 <FieldLabel htmlFor="case-date">
                                     {dateLabel}
                                 </FieldLabel>
-                                <Input
+                                <DatePicker
                                     id="case-date"
                                     name="date"
-                                    type="date"
                                     required
                                     max={today()}
                                     aria-invalid={!!errors.date || undefined}

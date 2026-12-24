@@ -19,6 +19,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
+import { barEndRight } from '@/lib/chart-radius';
 import type { AbsenceDashboardStats } from '@/types';
 import { absenceColors } from './colors';
 
@@ -88,7 +89,7 @@ export default function CauseChart({
                         />
                         <Bar
                             dataKey="days"
-                            radius={[0, 4, 4, 0]}
+                            radius={barEndRight()}
                             maxBarSize={22}
                         >
                             {data.map((row) => (

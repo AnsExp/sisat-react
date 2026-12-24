@@ -25,6 +25,12 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+} from '@/components/ui/empty';
 import { Separator } from '@/components/ui/separator';
 import { ageFrom } from '@/lib/age';
 import {
@@ -206,9 +212,13 @@ export default function Show({
                         {can('destroy.employees') && (
                             <div className="sm:ms-auto">
                                 {employee.fired_at ? (
-                                    <ReadmitEmployeeDialog employee={employee} />
+                                    <ReadmitEmployeeDialog
+                                        employee={employee}
+                                    />
                                 ) : (
-                                    <DismissEmployeeDialog employee={employee} />
+                                    <DismissEmployeeDialog
+                                        employee={employee}
+                                    />
                                 )}
                             </div>
                         )}
@@ -265,9 +275,7 @@ export default function Show({
                                             label="Fecha de despido"
                                         >
                                             <span className="text-destructive">
-                                                {formatDate(
-                                                    employee.fired_at,
-                                                )}
+                                                {formatDate(employee.fired_at)}
                                             </span>
                                         </DetailItem>
                                     )}
@@ -345,12 +353,16 @@ export default function Show({
                             </CardHeader>
                             <CardContent>
                                 {documents.length === 0 ? (
-                                    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-8 text-center">
-                                        <FileText className="size-6 text-muted-foreground" />
-                                        <p className="text-sm text-muted-foreground">
-                                            El empleado no tiene documentos.
-                                        </p>
-                                    </div>
+                                    <Empty className="border p-6 md:p-6">
+                                        <EmptyHeader>
+                                            <EmptyMedia variant="icon">
+                                                <FileText />
+                                            </EmptyMedia>
+                                            <EmptyDescription>
+                                                El empleado no tiene documentos.
+                                            </EmptyDescription>
+                                        </EmptyHeader>
+                                    </Empty>
                                 ) : (
                                     <ul className="divide-y rounded-lg border">
                                         {documents.map((document) => (
@@ -360,7 +372,11 @@ export default function Show({
                                             >
                                                 <FileText className="size-4 shrink-0 text-muted-foreground" />
                                                 <a
-                                                    href={documentStorage(document).url}
+                                                    href={
+                                                        documentStorage(
+                                                            document,
+                                                        ).url
+                                                    }
                                                     className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
                                                 >
                                                     {document.filename}

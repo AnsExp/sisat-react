@@ -49,6 +49,17 @@
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+
+    --color-risk-trivial: var(--risk-trivial);
+    --color-risk-tolerable: var(--risk-tolerable);
+    --color-risk-moderate: var(--risk-moderate);
+    --color-risk-important: var(--risk-important);
+    --color-risk-intolerable: var(--risk-intolerable);
+    --color-risk-foreground: var(--risk-foreground);
+
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -93,6 +104,30 @@
     --chart-3: oklch(0.546 0.245 262.881);
     --chart-4: oklch(0.488 0.243 264.376);
     --chart-5: oklch(0.424 0.199 265.638);
+    /* States: good, attention and information. Danger is --destructive. */
+    --success: oklch(0.508 0.118 165.612);
+    --warning: oklch(0.555 0.163 48.998);
+    --info: oklch(0.5 0.134 242.749);
+    /* Levels of the risk matrix, from green to red. */
+    --risk-trivial: oklch(0.95 0.052 163.051);
+    --risk-tolerable: oklch(0.967 0.067 122.328);
+    --risk-moderate: oklch(0.962 0.059 95.617);
+    --risk-important: oklch(0.901 0.076 70.697);
+    --risk-intolerable: oklch(0.885 0.062 18.334);
+    --risk-foreground: oklch(0.25 0.02 60);
+    /* Charts: one hue per category, and one ramp for what has an order. */
+    --series-1: #f47230;
+    --series-2: #00b894;
+    --series-3: #f2a600;
+    --series-4: #ee7fac;
+    --series-5: #008a17;
+    --series-6: #6a4ce2;
+    --series-7: #ec4647;
+    --series-other: #8c8c8c;
+    --scale-1: #84b9f3;
+    --scale-2: #338ced;
+    --scale-3: #1b64be;
+    --scale-4: #0e3d7e;
     --radius: 0.45rem;
     --sidebar: oklch(0.987 0.002 197.1);
     --sidebar-foreground: oklch(0.148 0.004 228.8);
@@ -128,6 +163,30 @@
     --chart-3: oklch(0.546 0.245 262.881);
     --chart-4: oklch(0.488 0.243 264.376);
     --chart-5: oklch(0.424 0.199 265.638);
+    /* States: good, attention and information. Danger is --destructive. */
+    --success: oklch(0.765 0.177 163.223);
+    --warning: oklch(0.828 0.189 84.429);
+    --info: oklch(0.746 0.16 232.661);
+    /* Levels of the risk matrix, from green to red. */
+    --risk-trivial: oklch(0.262 0.051 172.552);
+    --risk-tolerable: oklch(0.36 0.09 131);
+    --risk-moderate: oklch(0.4 0.09 85);
+    --risk-important: oklch(0.42 0.12 48);
+    --risk-intolerable: oklch(0.36 0.13 25);
+    --risk-foreground: oklch(0.96 0.01 90);
+    /* Charts: one hue per category, and one ramp for what has an order. */
+    --series-1: #e76624;
+    --series-2: #00a888;
+    --series-3: #d28e05;
+    --series-4: #e24d8b;
+    --series-5: #0aac23;
+    --series-6: #9887ef;
+    --series-7: #eb6263;
+    --series-other: #8c8c8c;
+    --scale-1: #84b9f3;
+    --scale-2: #519ced;
+    --scale-3: #2370cd;
+    --scale-4: #1757ac;
     --sidebar: oklch(0.218 0.008 223.9);
     --sidebar-foreground: oklch(0.987 0.002 197.1);
     --sidebar-primary: oklch(0.715 0.143 215.221);

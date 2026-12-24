@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -101,10 +102,9 @@ export default function StageAdvanceDialog<TCase extends BoardCase>({
                                     <FieldLabel htmlFor="stage-date">
                                         Fecha
                                     </FieldLabel>
-                                    <Input
+                                    <DatePicker
                                         id="stage-date"
                                         name="date"
-                                        type="date"
                                         required
                                         min={boardCase.date ?? undefined}
                                         max={today()}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import DispensaryCareController from '@/actions/App/Http/Controllers/DispensaryCareController';
 import EmployeeSearchField from '@/components/absences/employee-search-field';
 import CieSearchField from '@/components/cie-search-field';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -122,9 +124,11 @@ export default function CareFormDialog({
                 )}
 
                 {!employee ? (
-                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                        Selecciona un empleado para registrar la atención.
-                    </p>
+                    <Empty className="border p-4 md:p-4">
+                        <EmptyDescription>
+                            Selecciona un empleado para registrar la atención.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <Form
                         key={employee.key}
@@ -144,16 +148,13 @@ export default function CareFormDialog({
                                         <FieldLabel htmlFor="care-date">
                                             Fecha
                                         </FieldLabel>
-                                        <Input
+                                        <DatePicker
                                             id="care-date"
                                             name="date"
-                                            type="date"
                                             required
                                             max={isoDate(new Date())}
                                             value={date}
-                                            onChange={(event) =>
-                                                setDate(event.target.value)
-                                            }
+                                            onChange={(date) => setDate(date)}
                                             aria-invalid={
                                                 !!errors.date || undefined
                                             }
@@ -304,12 +305,11 @@ export default function CareFormDialog({
                                         <FieldLabel htmlFor="care-next-date">
                                             Próximo control (opcional)
                                         </FieldLabel>
-                                        <Input
+                                        <DatePicker
                                             id="care-next-date"
                                             name="next_date"
-                                            type="date"
                                             min={date || undefined}
-                                            defaultValue={care?.next_date ?? ''}
+                                            defaultValue={care?.next_date}
                                             aria-invalid={
                                                 !!errors.next_date || undefined
                                             }

@@ -32,11 +32,11 @@ const openLabels: Record<AccidentType, string> = {
 
 /** Colour of the icon tile of each card. */
 const tones = {
-    sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
-    teal: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
-    indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-    rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-    amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+    info: 'bg-info/10 text-info',
+    success: 'bg-success/10 text-success',
+    primary: 'bg-primary/10 text-primary',
+    destructive: 'bg-destructive/10 text-destructive',
+    warning: 'bg-warning/10 text-warning',
 } as const;
 
 function KpiCard({
@@ -113,7 +113,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
             <KpiCard
                 title="Empleados"
                 icon={Users}
-                tone="sky"
+                tone="info"
                 value={employees.total}
                 hint={
                     employees.new_this_month === 0
@@ -125,7 +125,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
             <KpiCard
                 title="Cumplimiento SISAT"
                 icon={ClipboardCheck}
-                tone="teal"
+                tone="success"
                 value={`${Math.round(sisat.progress)} %`}
                 progress={sisat.progress}
                 hint={`${sisat.completed_modules} de ${sisat.modules} módulos completos`}
@@ -134,7 +134,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
             <KpiCard
                 title="Actividades completadas"
                 icon={ListChecks}
-                tone="indigo"
+                tone="primary"
                 value={`${sisat.completed} / ${sisat.activities}`}
                 progress={
                     sisat.activities > 0
@@ -147,7 +147,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
             <KpiCard
                 title="Accidentes abiertos"
                 icon={TriangleAlert}
-                tone="rose"
+                tone="destructive"
                 value={openTotal}
                 hint={accidents.types
                     .map(
@@ -160,7 +160,7 @@ export default function KpiCards({ stats }: { stats: DashboardStats }) {
             <KpiCard
                 title={`Ausentismo en ${absences.year}`}
                 icon={CalendarX}
-                tone="amber"
+                tone="warning"
                 value={`${absences.lost_days} días`}
                 hint={
                     absences.medical_rate === null

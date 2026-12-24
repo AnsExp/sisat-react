@@ -1,10 +1,11 @@
-import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type { HolidayInYear } from "@/types";
+} from '@/components/ui/tooltip';
+import type { HolidayInYear } from '@/types';
 
 type YearCalendarProps = {
     year: number;
@@ -16,18 +17,18 @@ type YearCalendarProps = {
     canClickFreeDays: boolean;
 };
 
-const monthFormatter = new Intl.DateTimeFormat("es", { month: "long" });
+const monthFormatter = new Intl.DateTimeFormat('es', { month: 'long' });
 
 /** Initials of the week, from Monday as in Ecuador. */
-const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 function pad(value: number): string {
-    return String(value).padStart(2, "0");
+    return String(value).padStart(2, '0');
 }
 
 /** Today as YYYY-MM-DD in local time. */
 function todayKey(): string {
-    return new Date().toLocaleDateString("en-CA");
+    return new Date().toLocaleDateString('en-CA');
 }
 
 /**
@@ -63,13 +64,13 @@ function monthHolidays(
         .map(([key, list]) => [Number(key.slice(-2)), key, list]);
 }
 
-function holidayTone(holidays: HolidayInYear[]): "own" | "global" {
-    return holidays.some((holiday) => !holiday.global) ? "own" : "global";
+function holidayTone(holidays: HolidayInYear[]): 'own' | 'global' {
+    return holidays.some((holiday) => !holiday.global) ? 'own' : 'global';
 }
 
 const DOT = {
-    global: "bg-rose-600 dark:bg-rose-500",
-    own: "bg-sky-600 dark:bg-sky-500",
+    global: 'bg-destructive',
+    own: 'bg-info',
 };
 
 /**
@@ -104,9 +105,9 @@ export default function YearCalendar({
                     <section
                         key={month}
                         className={cn(
-                            "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs",
+                            'flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs',
                             isCurrent &&
-                                "border-primary/50 ring-1 ring-primary/20",
+                                'border-primary/50 ring-1 ring-primary/20',
                         )}
                         aria-label={monthName}
                     >
@@ -116,8 +117,8 @@ export default function YearCalendar({
                             </h3>
                             <span className="text-xs text-muted-foreground tabular-nums">
                                 {count === 0
-                                    ? "Sin festivos"
-                                    : `${count} ${count === 1 ? "festivo" : "festivos"}`}
+                                    ? 'Sin festivos'
+                                    : `${count} ${count === 1 ? 'festivo' : 'festivos'}`}
                             </span>
                         </header>
 
@@ -126,9 +127,9 @@ export default function YearCalendar({
                                 <div
                                     key={index}
                                     className={cn(
-                                        "pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase",
+                                        'pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase',
                                         index >= 5 &&
-                                            "text-muted-foreground/50",
+                                            'text-muted-foreground/50',
                                     )}
                                     aria-hidden
                                 >
@@ -188,51 +189,55 @@ function CalendarDay({
     const isHoliday = holidays.length > 0;
     const tone = holidayTone(holidays);
     const className = cn(
-        "mx-auto flex size-8 items-center justify-center rounded-full tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        'mx-auto flex size-8 items-center justify-center rounded-full tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
         isHoliday
-            ? tone === "own"
-                ? "bg-sky-600 font-semibold text-white shadow-sm hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400"
-                : "bg-rose-600 font-semibold text-white shadow-sm hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400"
+            ? tone === 'own'
+                ? 'bg-info font-semibold text-white shadow-sm hover:bg-info/90 hover:text-white'
+                : 'bg-destructive font-semibold text-white shadow-sm hover:bg-destructive/90 hover:text-white'
             : isWeekend
-              ? "text-muted-foreground/60"
-              : "text-foreground/90",
+              ? 'text-muted-foreground/60'
+              : 'text-foreground/90',
         !isHoliday &&
             canClickFreeDays &&
-            "hover:bg-muted hover:text-foreground",
+            'hover:bg-muted hover:text-foreground',
         isToday &&
             (isHoliday
-                ? "ring-2 ring-primary ring-offset-2 ring-offset-card"
-                : "font-semibold text-primary ring-1 ring-primary ring-inset"),
+                ? 'ring-2 ring-primary ring-offset-2 ring-offset-card'
+                : 'font-semibold text-primary ring-1 ring-primary ring-inset'),
     );
 
     if (!isHoliday) {
         return canClickFreeDays ? (
-            <button
+            <Button
+                variant="ghost"
+                size="icon"
                 type="button"
-                className={className}
+                className={cn('p-0', className)}
                 onClick={() => onClick(dayKey, [])}
                 aria-label={`Registrar un día festivo el ${day}`}
             >
                 {day}
-            </button>
+            </Button>
         ) : (
             <div className={className}>{day}</div>
         );
     }
 
-    const names = holidays.map((holiday) => holiday.name).join(" · ");
+    const names = holidays.map((holiday) => holiday.name).join(' · ');
 
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <button
+                <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
-                    className={className}
+                    className={cn('p-0', className)}
                     onClick={() => onClick(dayKey, holidays)}
                     aria-label={`${day}: ${names}`}
                 >
                     {day}
-                </button>
+                </Button>
             </TooltipTrigger>
             <TooltipContent>{names}</TooltipContent>
         </Tooltip>

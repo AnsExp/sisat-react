@@ -1,28 +1,30 @@
-import { Link } from "@inertiajs/react";
-import type { InertiaLinkProps } from "@inertiajs/react";
+import { Link } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     HardHat,
     HeartPulse,
     Inbox,
     ShieldAlert,
     Stethoscope,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { activity as eppActivity } from "@/routes/epp";
-import { show as employeesShow } from "@/routes/employees";
-import { index as femoIndex } from "@/routes/femo";
-import { activity as sisatActivity } from "@/routes/sisat";
-import { index as vulnerabilityGroupsIndex } from "@/routes/vulnerability-groups";
-import type { DashboardStats, PendingItem, PendingKind } from "@/types";
+} from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { cn } from '@/lib/utils';
+import { activity as eppActivity } from '@/routes/epp';
+import { show as employeesShow } from '@/routes/employees';
+import { index as femoIndex } from '@/routes/femo';
+import { activity as sisatActivity } from '@/routes/sisat';
+import { index as vulnerabilityGroupsIndex } from '@/routes/vulnerability-groups';
+import type { DashboardStats, PendingItem, PendingKind } from '@/types';
 
 /** Rows the tray shows at once. */
 const ROWS = 8;
@@ -31,16 +33,16 @@ const ROWS = 8;
 const CLOSE_DAYS = 7;
 
 const KINDS: Record<PendingKind, { label: string; icon: LucideIcon }> = {
-    iess_notice: { label: "Avisos IESS", icon: ShieldAlert },
-    femo: { label: "FEMO", icon: Stethoscope },
-    vulnerability: { label: "Vulnerabilidad", icon: HeartPulse },
-    ppe: { label: "EPP", icon: HardHat },
+    iess_notice: { label: 'Avisos IESS', icon: ShieldAlert },
+    femo: { label: 'FEMO', icon: Stethoscope },
+    vulnerability: { label: 'Vulnerabilidad', icon: HeartPulse },
+    ppe: { label: 'EPP', icon: HardHat },
 };
 
-const dateFormatter = new Intl.DateTimeFormat("es", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
+const dateFormatter = new Intl.DateTimeFormat('es', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
 });
 
 /** Formats a Y-m-d date without moving it to another day by the time zone. */
@@ -62,7 +64,7 @@ function daysUntil(date: string): number {
 function NeverEvaluatedBadge({ due }: { due: string }) {
     return (
         <span
-            className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="shrink-0 rounded-full border bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
             title={`Ingreso: ${formatDate(due)}`}
         >
             Sin evaluación
@@ -74,20 +76,20 @@ function DueBadge({ due }: { due: string }) {
     const days = daysUntil(due);
     const label =
         days < 0
-            ? `Venció hace ${-days} ${-days === 1 ? "día" : "días"}`
+            ? `Venció hace ${-days} ${-days === 1 ? 'día' : 'días'}`
             : days === 0
-              ? "Vence hoy"
-              : `Vence en ${days} ${days === 1 ? "día" : "días"}`;
+              ? 'Vence hoy'
+              : `Vence en ${days} ${days === 1 ? 'día' : 'días'}`;
 
     return (
         <span
             className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
+                'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums',
                 days <= 0
-                    ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+                    ? 'bg-destructive/10 text-destructive'
                     : days <= CLOSE_DAYS
-                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                      : "bg-muted text-muted-foreground",
+                      ? 'bg-warning/10 text-warning'
+                      : 'bg-muted text-muted-foreground',
             )}
             title={`Fecha límite: ${formatDate(due)}`}
         >
@@ -96,7 +98,7 @@ function DueBadge({ due }: { due: string }) {
     );
 }
 
-function itemHref(item: PendingItem): InertiaLinkProps["href"] | null {
+function itemHref(item: PendingItem): InertiaLinkProps['href'] | null {
     if (item.module_slug && item.activity_slug) {
         return sisatActivity({
             module: item.module_slug,
@@ -121,7 +123,7 @@ function PendingRow({ item }: { item: PendingItem }) {
                 </span>
             </span>
             {/* A FEMO item without a previous evaluation is pending, not overdue. */}
-            {item.kind === "femo" && item.date === null ? (
+            {item.kind === 'femo' && item.date === null ? (
                 <NeverEvaluatedBadge due={item.due} />
             ) : (
                 <DueBadge due={item.due} />
@@ -159,20 +161,17 @@ function KindFilter({
     onClick: () => void;
 }) {
     return (
-        <button
+        <Button
+            size="sm"
+            variant={active ? 'default' : 'outline'}
             type="button"
             onClick={onClick}
             aria-pressed={active}
-            className={cn(
-                "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
-                active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "hover:bg-muted",
-            )}
+            className="h-7 gap-1.5 rounded-full text-xs"
         >
             {label}
             <span className="tabular-nums opacity-70">{total}</span>
-        </button>
+        </Button>
     );
 }
 
@@ -185,7 +184,7 @@ export default function PendingCard({
     pending,
     className,
 }: {
-    pending: DashboardStats["pending"];
+    pending: DashboardStats['pending'];
     className?: string;
 }) {
     const [kind, setKind] = useState<PendingKind | null>(null);
@@ -194,8 +193,8 @@ export default function PendingCard({
         .filter((item) => kind === null || item.kind === kind)
         .slice(0, ROWS);
     const shownTotal = kind === null ? total : pending.totals[kind];
-    const notice = pending.items.find((item) => item.kind === "iess_notice");
-    const listHref: Record<PendingKind, InertiaLinkProps["href"] | null> = {
+    const notice = pending.items.find((item) => item.kind === 'iess_notice');
+    const listHref: Record<PendingKind, InertiaLinkProps['href'] | null> = {
         iess_notice: notice ? itemHref(notice) : null,
         femo: femoIndex(),
         vulnerability: vulnerabilityGroupsIndex(),
@@ -211,10 +210,10 @@ export default function PendingCard({
                 </CardTitle>
                 <CardDescription>
                     Por fecha límite: avisos de accidente al IESS, evaluaciones
-                    FEMO pendientes, vencidas o que vencen en{" "}
+                    FEMO pendientes, vencidas o que vencen en{' '}
                     {pending.femo_months} meses y condiciones de vulnerabilidad
                     que terminan en {pending.vulnerability_days} días y
-                    reposiciones de EPP vencidas o que vencen en{" "}
+                    reposiciones de EPP vencidas o que vencen en{' '}
                     {pending.ppe_days} días
                 </CardDescription>
             </CardHeader>
@@ -238,9 +237,9 @@ export default function PendingCard({
                 </div>
 
                 {items.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        No hay pendientes.
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>No hay pendientes.</EmptyDescription>
+                    </Empty>
                 ) : (
                     <ul className="grid gap-0.5">
                         {items.map((item) => (

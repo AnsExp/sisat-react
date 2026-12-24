@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import AbsenceController from '@/actions/App/Http/Controllers/AbsenceController';
 import CieSearchField from '@/components/cie-search-field';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -96,14 +98,13 @@ export default function AbsenceFormDialog({
                     <FieldLabel htmlFor="absence-starts-on">
                         Primer día de ausencia
                     </FieldLabel>
-                    <Input
+                    <DatePicker
                         id="absence-starts-on"
                         name="starts_on"
-                        type="date"
                         required
                         value={startsOn}
                         max={endsOn || undefined}
-                        onChange={(event) => setStartsOn(event.target.value)}
+                        onChange={(date) => setStartsOn(date)}
                         aria-invalid={!!errors.starts_on || undefined}
                     />
                     <InputError message={errors.starts_on} />
@@ -112,14 +113,13 @@ export default function AbsenceFormDialog({
                     <FieldLabel htmlFor="absence-ends-on">
                         Último día de ausencia
                     </FieldLabel>
-                    <Input
+                    <DatePicker
                         id="absence-ends-on"
                         name="ends_on"
-                        type="date"
                         required
                         value={endsOn}
                         min={startsOn || undefined}
-                        onChange={(event) => setEndsOn(event.target.value)}
+                        onChange={(date) => setEndsOn(date)}
                         aria-invalid={!!errors.ends_on || undefined}
                     />
                     {days !== null && (
@@ -272,9 +272,9 @@ export default function AbsenceFormDialog({
                             key={target.key}
                             {...(absence
                                 ? AbsenceController.update.form({
-                                    employee: target.key,
-                                    absence: absence.id,
-                                })
+                                      employee: target.key,
+                                      absence: absence.id,
+                                  })
                                 : AbsenceController.store.form(target.key))}
                             options={{ preserveScroll: true }}
                             onSuccess={() => handleOpenChange(false)}
@@ -285,9 +285,12 @@ export default function AbsenceFormDialog({
                             }
                         </Form>
                     ) : (
-                        <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                            Selecciona un empleado para registrar la ausencia.
-                        </p>
+                        <Empty className="border p-4 md:p-4">
+                            <EmptyDescription>
+                                Selecciona un empleado para registrar la
+                                ausencia.
+                            </EmptyDescription>
+                        </Empty>
                     )}
                 </div>
             </DialogContent>

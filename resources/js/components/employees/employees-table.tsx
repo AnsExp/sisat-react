@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import DataPagination from '@/components/data-pagination';
+import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -71,17 +72,19 @@ function SortableHead({
                     : 'none'
             }
         >
-            <button
+            <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 onClick={() => onSortChange(column)}
                 className={cn(
-                    '-mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 hover:bg-accent',
+                    '-mx-2 h-7 gap-1.5 px-2',
                     !isActive && 'text-muted-foreground',
                 )}
             >
                 {children}
                 <Icon className="size-3.5" />
-            </button>
+            </Button>
         </TableHead>
     );
 }

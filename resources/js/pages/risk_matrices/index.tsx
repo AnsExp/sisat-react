@@ -6,6 +6,7 @@ import MatrixFormDialog from '@/components/risk-matrices/matrix-form-dialog';
 import RiskLevelBadge from '@/components/risk-matrices/risk-level-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -33,7 +34,9 @@ export default function Index({ matrices, levels }: IndexProps) {
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     setLayoutProps({
-        breadcrumbs: [{ title: 'Matriz de riesgos', href: riskMatrices.index() }],
+        breadcrumbs: [
+            { title: 'Matriz de riesgos', href: riskMatrices.index() },
+        ],
     });
 
     return (
@@ -61,9 +64,11 @@ export default function Index({ matrices, levels }: IndexProps) {
                 </div>
 
                 {matrices.length === 0 ? (
-                    <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                        La empresa todavía no tiene una matriz de riesgos.
-                    </p>
+                    <Empty className="border p-6 md:p-6">
+                        <EmptyDescription>
+                            La empresa todavía no tiene una matriz de riesgos.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <div className="rounded-xl border">
                         <Table>

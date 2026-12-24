@@ -115,8 +115,8 @@ export default function ReportDetail({
                 })}
 
                 {issued && (
-                    <div className="mt-2 flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm">
-                        <CircleCheck className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                    <div className="mt-2 flex items-start gap-2 rounded-lg border border-success/40 bg-success/10 px-3 py-2 text-sm">
+                        <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" />
                         <div className="min-w-0">
                             <p className="break-words">
                                 Emitido el {formatCaseDate(issued.date)} ·

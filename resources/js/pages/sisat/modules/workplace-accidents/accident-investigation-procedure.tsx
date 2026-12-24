@@ -154,7 +154,7 @@ function NoticeDue({ notice }: { notice: AccidentCase['pending_notice'] }) {
                 className={cn(
                     'mt-1 text-xs',
                     notice.is_overdue
-                        ? 'font-medium text-red-700 dark:text-red-400'
+                        ? 'font-medium text-destructive'
                         : 'text-muted-foreground',
                 )}
             >
@@ -185,7 +185,7 @@ function NoticesCard({ notices }: { notices?: Notices }) {
                                 ` (${Math.round((notices.on_time / notices.due) * 100)} %)`}
                         </span>
                         {notices.overdue > 0 && (
-                            <span className="font-medium text-red-700 dark:text-red-400">
+                            <span className="font-medium text-destructive">
                                 · {notices.overdue} sin presentar y fuera de
                                 plazo
                             </span>

@@ -63,11 +63,15 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
         {
             key: 'up_to_date',
             count: femo.up_to_date,
-            className: 'bg-emerald-500',
+            className: 'bg-success',
         },
-        { key: 'expiring', count: femo.expiring, className: 'bg-amber-500' },
-        { key: 'expired', count: femo.expired, className: 'bg-red-500' },
-        { key: 'pending', count: femo.pending, className: 'bg-slate-400' },
+        { key: 'expiring', count: femo.expiring, className: 'bg-warning' },
+        { key: 'expired', count: femo.expired, className: 'bg-destructive' },
+        {
+            key: 'pending',
+            count: femo.pending,
+            className: 'bg-muted-foreground/50',
+        },
     ];
 
     return (
@@ -122,13 +126,13 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                         label="Pendientes"
                         count={femo.pending}
                         href={femoIndex({ query: { femo: 'pending' } })}
-                        className="border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                        className="bg-muted text-muted-foreground"
                     />
                     <FemoState
                         label="Vencidas"
                         count={femo.expired}
                         href={femoIndex({ query: { femo: 'expired' } })}
-                        className="border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+                        className="border-destructive/40 bg-destructive/10 text-destructive"
                     />
                     <FemoState
                         label={`Por vencer en ${femo.expiring_months} meses`}
@@ -139,13 +143,13 @@ export default function FemoCard({ femo }: { femo: DashboardStats['femo'] }) {
                                 femo_months: femo.expiring_months,
                             },
                         })}
-                        className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                        className="border-warning/40 bg-warning/10 text-warning"
                     />
                     <FemoState
                         label="Al día"
                         count={femo.up_to_date}
                         href={femoIndex({ query: { femo: 'up_to_date' } })}
-                        className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                        className="border-success/40 bg-success/10 text-success"
                     />
                 </div>
             </CardContent>

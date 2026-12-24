@@ -16,10 +16,12 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
 import {
     formatBucket,
     formatRange,
 } from '@/components/vulnerability-groups/date-range';
+import { barEndTop } from '@/lib/chart-radius';
 import { cn } from '@/lib/utils';
 import { activity as sisatActivity } from '@/routes/sisat';
 import type { AccidentType, DashboardStats } from '@/types';
@@ -35,10 +37,10 @@ export const accidentsActivity = {
  * dark, all pairs). Orange and teal are below 3:1 on the light surface, so
  * the totals are also written under the title.
  */
-const typeColors: Record<AccidentType, { light: string; dark: string }> = {
-    accident_with_leave: { light: '#f47230', dark: '#e76624' },
-    accident_without_leave: { light: '#6a4ce2', dark: '#9887ef' },
-    incident: { light: '#00b894', dark: '#00a888' },
+const typeColors: Record<AccidentType, string> = {
+    accident_with_leave: 'var(--series-1)',
+    accident_without_leave: 'var(--series-6)',
+    incident: 'var(--series-2)',
 };
 
 type AccidentsChartProps = {
@@ -57,7 +59,7 @@ export default function AccidentsChart({
     const config = Object.fromEntries(
         accidents.types.map((type) => [
             type.key,
-            { label: type.label, theme: typeColors[type.key] },
+            { label: type.label, color: typeColors[type.key] },
         ]),
     ) satisfies ChartConfig;
     const data = accidents.months.map((month) => ({
@@ -101,10 +103,12 @@ export default function AccidentsChart({
             </CardHeader>
             <CardContent>
                 {total === 0 ? (
-                    <p className="py-16 text-center text-sm text-muted-foreground">
-                        No hay accidentes ni incidentes registrados en los
-                        últimos 12 meses.
-                    </p>
+                    <Empty className="p-6 md:p-6">
+                        <EmptyDescription>
+                            No hay accidentes ni incidentes registrados en los
+                            últimos 12 meses.
+                        </EmptyDescription>
+                    </Empty>
                 ) : (
                     <ChartContainer
                         config={config}
@@ -149,7 +153,7 @@ export default function AccidentsChart({
                                     strokeWidth={2}
                                     radius={
                                         type.key === lastType
-                                            ? [4, 4, 0, 0]
+                                            ? barEndTop()
                                             : undefined
                                     }
                                     maxBarSize={32}

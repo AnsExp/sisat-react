@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type {
     Hazard,
@@ -68,7 +69,8 @@ export default function RiskHeatMap({
                             selected?.consequence === consequence;
 
                         return (
-                            <button
+                            <Button
+                                variant="link"
                                 key={consequence}
                                 type="button"
                                 onClick={() =>
@@ -81,7 +83,7 @@ export default function RiskHeatMap({
                                 aria-pressed={isSelected}
                                 aria-label={`${labelOf(options.probabilities, probability)} y ${labelOf(options.consequences, consequence)}: ${labelOf(options.levels, level)}, ${count} peligros`}
                                 className={cn(
-                                    'flex min-h-16 flex-col items-center justify-center rounded-md transition',
+                                    'h-auto min-h-16 flex-col gap-0 p-1 font-normal hover:no-underline',
                                     riskLevelClasses[level],
                                     'hover:ring-2 hover:ring-foreground/30',
                                     isSelected &&
@@ -95,7 +97,7 @@ export default function RiskHeatMap({
                                 <span className="text-xs">
                                     {labelOf(options.levels, level)}
                                 </span>
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>

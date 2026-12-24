@@ -1,23 +1,16 @@
 import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import {
-    Eye,
-    LayoutDashboard,
-    Pencil,
-    Plus,
-    Search,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { Eye, LayoutDashboard, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DispensaryCareController from '@/actions/App/Http/Controllers/DispensaryCareController';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import DataPagination from '@/components/data-pagination';
+import DatePicker from '@/components/date-picker';
 import CareDetailDialog from '@/components/dispensary/care-detail-dialog';
 import CareFormDialog from '@/components/dispensary/care-form-dialog';
 import DispensaryTabs from '@/components/dispensary/dispensary-tabs';
 import Heading from '@/components/heading';
+import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -145,16 +138,13 @@ export default function Index({
                 <DispensaryTabs />
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative w-full sm:w-64">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Empleado o cédula"
-                            aria-label="Buscar por empleado o cédula"
-                            className="pl-8"
-                        />
-                    </div>
+                    <SearchInput
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Empleado o cédula"
+                        aria-label="Buscar por empleado o cédula"
+                        className="w-full sm:w-64"
+                    />
                     <Select
                         value={filters.type ?? allOption}
                         onValueChange={(value) =>
@@ -184,32 +174,30 @@ export default function Index({
                             ))}
                         </SelectContent>
                     </Select>
-                    <Input
-                        type="date"
+                    <DatePicker
                         className="w-40"
                         aria-label="Atenciones desde"
-                        value={filters.from ?? ''}
+                        value={filters.from}
                         max={filters.to ?? undefined}
-                        onChange={(event) =>
+                        onChange={(date) =>
                             applyFilters({
                                 ...filters,
-                                from: event.target.value || null,
+                                from: date || null,
                             })
                         }
                     />
                     <span className="text-sm text-muted-foreground" aria-hidden>
                         a
                     </span>
-                    <Input
-                        type="date"
+                    <DatePicker
                         className="w-40"
                         aria-label="Atenciones hasta"
-                        value={filters.to ?? ''}
+                        value={filters.to}
                         min={filters.from ?? undefined}
-                        onChange={(event) =>
+                        onChange={(date) =>
                             applyFilters({
                                 ...filters,
-                                to: event.target.value || null,
+                                to: date || null,
                             })
                         }
                     />

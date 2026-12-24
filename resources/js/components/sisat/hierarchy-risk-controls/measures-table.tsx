@@ -30,12 +30,11 @@ import type {
     ControlRiskLevel,
 } from './types';
 
-const RED = 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400';
+const RED = 'border-destructive/40 bg-destructive/10 text-destructive';
 
 const levelClassNames: Record<ControlRiskLevel, string> = {
     moderate: '',
-    important:
-        'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    important: 'border-warning/40 bg-warning/10 text-warning',
     intolerable: RED,
 };
 

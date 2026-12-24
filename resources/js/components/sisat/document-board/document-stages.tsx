@@ -65,7 +65,7 @@ export default function DocumentStages({
                 ) : (
                     <Badge
                         variant="outline"
-                        className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                        className="border-success/40 bg-success/10 text-success"
                     >
                         Vigente
                     </Badge>
@@ -86,8 +86,7 @@ export default function DocumentStages({
                                 }
                                 className={cn(
                                     'min-h-16 rounded-lg border px-3 py-2 text-sm',
-                                    isDone &&
-                                        'border-emerald-500/40 bg-emerald-500/10',
+                                    isDone && 'border-success/40 bg-success/10',
                                     isCurrent && 'border-primary',
                                     !isDone &&
                                         !isCurrent &&

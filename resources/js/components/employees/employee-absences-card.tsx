@@ -9,6 +9,12 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+} from '@/components/ui/empty';
 import { formatRange } from '@/components/vulnerability-groups/date-range';
 import { employee as absencesOfEmployee } from '@/routes/absences';
 import type { Absence, Employee } from '@/types';
@@ -50,7 +56,9 @@ export default function EmployeeAbsencesCard({
         <Card className="h-fit">
             <CardHeader>
                 <CardTitle>Ausencias</CardTitle>
-                <CardDescription>Días que no trabajó en {summary.year}</CardDescription>
+                <CardDescription>
+                    Días que no trabajó en {summary.year}
+                </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 <div className="grid grid-cols-3 gap-2">
@@ -69,12 +77,16 @@ export default function EmployeeAbsencesCard({
                 </div>
 
                 {latest.length === 0 ? (
-                    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-6 text-center">
-                        <CalendarOff className="size-5 text-muted-foreground" />
-                        <p className="text-sm text-muted-foreground">
-                            No tiene ausencias registradas.
-                        </p>
-                    </div>
+                    <Empty className="border p-6 md:p-6">
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <CalendarOff />
+                            </EmptyMedia>
+                            <EmptyDescription>
+                                No tiene ausencias registradas.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                    </Empty>
                 ) : (
                     <ul className="divide-y rounded-lg border">
                         {latest.map((absence) => (
@@ -96,7 +108,9 @@ export default function EmployeeAbsencesCard({
                                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                                     <span>{absence.cause_label}</span>
                                     {absence.is_medical && (
-                                        <Badge variant="secondary">Médica</Badge>
+                                        <Badge variant="secondary">
+                                            Médica
+                                        </Badge>
                                     )}
                                 </div>
                             </li>

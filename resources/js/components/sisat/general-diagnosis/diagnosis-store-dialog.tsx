@@ -62,7 +62,7 @@ export default function DiagnosisStoreDialog({
                         <EmployeeSummary employee={employee} />
 
                         <Alert>
-                            <TriangleAlert className="text-amber-500" />
+                            <TriangleAlert className="text-warning" />
                             <AlertDescription>
                                 <p>
                                     Verifique que el documento corresponde a{' '}

@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import HolidayController from '@/actions/App/Http/Controllers/HolidayController';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -102,10 +103,9 @@ function HolidayForm({
 
                     <Field>
                         <FieldLabel htmlFor="holiday-date">Fecha</FieldLabel>
-                        <Input
+                        <DatePicker
                             id="holiday-date"
                             name="date"
-                            type="date"
                             required
                             defaultValue={holiday?.date ?? defaultDate}
                             aria-invalid={!!errors.date || undefined}

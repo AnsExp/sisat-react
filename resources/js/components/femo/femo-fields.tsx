@@ -1,10 +1,12 @@
 import { DatabaseZap, Plus, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
+import DatePicker from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
     Select,
@@ -137,12 +139,22 @@ export function FormField({
                 {label}
                 {fromSystem && <SystemFieldMark />}
             </FieldLabel>
-            <Input
-                id={fieldId}
-                name={fromSystem ? undefined : name}
-                disabled={disabled || fromSystem}
-                {...inputProps}
-            />
+            {inputProps.type === 'date' ? (
+                <DatePicker
+                    id={fieldId}
+                    name={fromSystem ? undefined : name}
+                    disabled={disabled || fromSystem}
+                    required={inputProps.required}
+                    defaultValue={inputProps.defaultValue as string | undefined}
+                />
+            ) : (
+                <Input
+                    id={fieldId}
+                    name={fromSystem ? undefined : name}
+                    disabled={disabled || fromSystem}
+                    {...inputProps}
+                />
+            )}
         </Field>
     );
 }
@@ -250,13 +262,10 @@ export function ChoiceField({
                 className="flex flex-wrap gap-x-5 gap-y-2"
             >
                 {options.map((option) => (
-                    <label
-                        key={option.value}
-                        className="flex items-center gap-2 text-sm"
-                    >
+                    <Label key={option.value} className="font-normal">
                         <RadioGroupItem value={option.value} />
                         {option.label}
-                    </label>
+                    </Label>
                 ))}
             </RadioGroup>
         </Field>
@@ -291,9 +300,9 @@ export function ChoiceCards({
             )}
         >
             {options.map((option) => (
-                <label
+                <Label
                     key={option.value}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 leading-normal font-normal transition-colors hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
                 >
                     <RadioGroupItem value={option.value} className="mt-0.5" />
                     <span className="grid gap-0.5">
@@ -304,7 +313,7 @@ export function ChoiceCards({
                             </span>
                         )}
                     </span>
-                </label>
+                </Label>
             ))}
         </RadioGroup>
     );
@@ -326,19 +335,14 @@ export function CheckboxField({
     disabled?: boolean;
 }) {
     return (
-        <label
-            className={cn(
-                'flex items-center gap-2 text-sm',
-                disabled && 'cursor-not-allowed',
-            )}
-        >
+        <Label className={cn('font-normal', disabled && 'cursor-not-allowed')}>
             <Checkbox
                 name={name}
                 defaultChecked={defaultChecked}
                 disabled={disabled}
             />
             {label}
-        </label>
+        </Label>
     );
 }
 
