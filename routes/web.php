@@ -180,6 +180,9 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
+    // On trial (D-063): it signs in the browser, so there is nothing to send here.
+    Route::inertia('/electronic-signature', 'electronic-signature/index')->name('electronic-signature.index')->middleware('permission:sign.documents');
+
     Route::prefix('/risk-matrices')->group(function () {
 
         Route::get('/', [RiskMatrixController::class, 'index'])->name('risk-matrices.index')->middleware('permission:read.risk-matrices');

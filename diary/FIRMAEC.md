@@ -66,6 +66,14 @@ Pregunta del usuario (24/12/2026). Firmar es aplicar un estándar abierto (PAdES
 
 En los artículos leídos (13 a 20, 29 y 53) no se exige un programa determinado para firmar. El control exclusivo favorece a D1. **Por confirmar con un abogado**, junto con el reglamento de la ley y las normas de salud sobre la FEMO.
 
+**Estado del módulo de prueba** (rama `firma-electronica`, 24/12/2026): pantalla `/electronic-signature`, código en `resources/js/lib/electronic-signature/`, librerías `node-forge` (abre el `.p12`), `pkijs` y `asn1js` (crean la firma) y `pdf-lib` (la coloca en el PDF).
+
+- Comprobado con certificados de prueba: el verificador pyHanko da las firmas por válidas.
+- **Falta lo decisivo:** firmar con un certificado real y verificarlo en FirmaEC.
+- Rechaza los certificados caducados, según la fecha de la computadora. No detecta los revocados: eso exige consultar a la entidad emisora.
+- Límites: una sola firma por PDF, solo certificados RSA en archivo y sin sello de tiempo.
+- **Guardar el certificado** (pregunta del usuario): los artículos leídos no lo prohíben, pero guardar también la clave rompería el control exclusivo del art. 15. Alternativas: recordarlo mientras la página esté abierta (recomendada por Claude) o guardar solo el `.p12` cifrado, sin la clave. Sin decidir.
+
 ## 3. Cómo se firma desde el sistema (B y C)
 
 ```text

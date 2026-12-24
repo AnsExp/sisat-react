@@ -99,6 +99,7 @@ enum CompanyRole: string
                 'read.sisat-confidential',
                 'read.documents',
                 'read.medical-documents',
+                'sign.documents',
             ],
         };
     }

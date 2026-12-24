@@ -15,6 +15,7 @@ import {
     CalendarDays,
     ScrollText,
     Stethoscope,
+    PenLine,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { dispensaryViews } from '@/components/dispensary/dispensary-tabs';
@@ -57,6 +58,7 @@ import employees from '@/routes/employees';
 import riskMatrices from '@/routes/risk-matrices';
 import auditLogs from '@/routes/audit-logs';
 import holidays from '@/routes/holidays';
+import electronicSignature from '@/routes/electronic-signature';
 
 /** One entry for all the views of the panel; see AppSidebar. */
 const dispensaryNavItem: NavItem = {
@@ -121,6 +123,12 @@ const mainNavItems: NavItem[] = [
 ];
 
 const footerNavItems: NavItem[] = [
+    {
+        title: 'Firma electrónica',
+        href: electronicSignature.index(),
+        icon: PenLine,
+        permission: 'sign.documents',
+    },
     {
         title: 'Empresas',
         href: companies.index(),
