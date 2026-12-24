@@ -6,6 +6,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- Electronic signature: the user tested the module, called it a success and asked for the merge; branch deleted (D-063). User: until further notice, these are the changes the users of the system have asked for.
 - User asked for the FirmaEC manuals in an easier format, to consult them and decide: `FIRMAEC.md`. Checked against the usage agreement and the source code, since the manuals are of 2021.
 - Upload form on the employee's page, with type and date (D-062), asked by the user. The three earlier commits of the day are already in `origin/main`, not pushed by Claude. Check that the demo of the 30th still works: it is not known whether Laravel Cloud deploys `main` by itself.
 - User: does not like several migrations for one table. Merged from 36 to 29 files, same schema (D-061).

@@ -47,9 +47,9 @@ async function readFile(value: FormDataEntryValue | null): Promise<Uint8Array> {
 }
 
 /**
- * Signs a PDF with the .p12 certificate of the user, on trial. It is not a
- * form of the server on purpose: the certificate and its password must not
- * leave the browser.
+ * Signs a PDF with the .p12 certificate of the user. It is not a form of the
+ * server on purpose: the certificate and its password must not leave the
+ * browser.
  */
 export default function Index() {
     const [position, setPosition] = useState<StampPosition>('bottom-right');
@@ -130,7 +130,7 @@ export default function Index() {
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <Heading
                     title="Firma electrónica"
-                    description="Módulo en prueba: firma un PDF con tu certificado"
+                    description="Firma un PDF con tu certificado"
                 />
 
                 <div className="grid items-start gap-4 lg:grid-cols-2">

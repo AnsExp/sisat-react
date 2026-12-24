@@ -180,7 +180,7 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
-    // On trial (D-063): it signs in the browser, so there is nothing to send here.
+    // It signs in the browser, so there is nothing to send here (D-063).
     Route::inertia('/electronic-signature', 'electronic-signature/index')->name('electronic-signature.index')->middleware('permission:sign.documents');
 
     Route::prefix('/risk-matrices')->group(function () {

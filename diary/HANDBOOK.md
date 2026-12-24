@@ -31,6 +31,7 @@ Actualizado: 2026-12-24. Si algo de aquí no coincide con el código, manda el c
 | SISAT | `/sisat` | Cumplimiento por módulos y actividades (sección 5) | Las 59 actividades tienen pantalla. Faltan algunos indicadores |
 | Plan Anual | – | Formatos oficiales | **No iniciado**: espera instrucciones (D-018) |
 | Documentos | `/documents/…` | Descarga de evidencias | Funciona. Todos los archivos se guardan cifrados; falta llevarlos a un bucket |
+| Firma electrónica | `/electronic-signature` | Firma un PDF con el certificado `.p12` del usuario, sin enviarlo al servidor. Se verifica en FirmaEC (ver `FIRMAEC.md`) | Funciona. Falta firmar los documentos del sistema desde su propia pantalla |
 | Empresas, información y áreas | `/companies`, `/info`, `/workspaces` | Datos de la empresa, logo, áreas y cargos | Funciona |
 | Días festivos | `/holidays` | Feriados para calcular plazos | Funciona |
 | Usuarios | `/users` | Cuentas y roles por empresa | Funciona, solo superadministrador |
@@ -43,7 +44,7 @@ Los roles se dan por empresa (D-001). La lista exacta está en `app/Enums/Compan
 | Rol | En resumen |
 |---|---|
 | **Gerente** (`manager`) | Administra trabajadores, áreas, ausencias, festivos y datos de la empresa. Ve la matriz de riesgos, el botiquín y el SISAT. No abre FEMO, dispensario ni documentos médicos |
-| **Médico** (`medical`) | FEMO, dispensario, botiquín, vulnerabilidades, ausencias y actividades médicas del SISAT |
+| **Médico** (`medical`) | Firma electrónica, FEMO, dispensario, botiquín, vulnerabilidades, ausencias y actividades médicas del SISAT |
 | **Monitor** (`monitor`) | Matriz de riesgos y actividades de seguridad del SISAT |
 | **Superadministrador** | Todo, en todas las empresas. No es un rol: es `users.is_super_admin` (D-013) |
 

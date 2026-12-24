@@ -1,8 +1,8 @@
 # FirmaEC: guía para decidir la firma electrónica
 
-> **En una línea:** como empresa privada solo podemos usar la modalidad **descentralizada**, que exige un servidor propio registrado en el MINTEL. Mientras tanto, se puede firmar con la aplicación de escritorio.
+> **En una línea:** SISAT firma por su cuenta, en el navegador, con el certificado del médico (opción D1). FirmaEC solo se usa para verificar. El resto de la guía explica por qué se descartaron las otras vías.
 
-- **Estado:** el usuario decidió probar un módulo propio que firma en el navegador (opción D1), en la rama `firma-electronica` (D-063). Si FirmaEC no acepta el resultado, se descarta.
+- **Estado:** se eligió la opción D1, un módulo propio que firma en el navegador (D-063). El usuario lo probó el 24/12/2026, informó que fue un éxito y está en `main`.
 - **Última revisión:** 24/12/2026.
 - **Cómo leer esta guía:** 📄 lo dice el manual (2021) · 🌐 lo dicen el acuerdo de uso o el sitio oficial · 💻 lo dice el código publicado · 💡 es interpretación de Claude, no un hecho.
 
@@ -39,7 +39,7 @@ Lo que vale para A y C:
 
 ### Opción D: firma propia dentro de SISAT 💡
 
-Pregunta del usuario (24/12/2026). Firmar es aplicar un estándar abierto (PAdES) con el certificado del médico; FirmaEC es un programa que lo hace, no el único posible. Sin FirmaEC Web no hay servidor Java ni registro en el MINTEL. Nada de esto está probado todavía.
+Pregunta del usuario (24/12/2026). Firmar es aplicar un estándar abierto (PAdES) con el certificado del médico; FirmaEC es un programa que lo hace, no el único posible. Sin FirmaEC Web no hay servidor Java ni registro en el MINTEL. D1 está hecha; D2 no se ha probado.
 
 | | D1. En el navegador | D2. En nuestro servidor |
 |---|---|---|
@@ -66,10 +66,10 @@ Pregunta del usuario (24/12/2026). Firmar es aplicar un estándar abierto (PAdES
 
 En los artículos leídos (13 a 20, 29 y 53) no se exige un programa determinado para firmar. El control exclusivo favorece a D1. **Por confirmar con un abogado**, junto con el reglamento de la ley y las normas de salud sobre la FEMO.
 
-**Estado del módulo de prueba** (rama `firma-electronica`, 24/12/2026): pantalla `/electronic-signature`, código en `resources/js/lib/electronic-signature/`, librerías `node-forge` (abre el `.p12`), `pkijs` y `asn1js` (crean la firma) y `pdf-lib` (la coloca en el PDF).
+**Estado del módulo** (24/12/2026): pantalla `/electronic-signature`, código en `resources/js/lib/electronic-signature/`, librerías `node-forge` (abre el `.p12`), `pkijs` y `asn1js` (crean la firma) y `pdf-lib` (la coloca en el PDF).
 
 - Comprobado con certificados de prueba: el verificador pyHanko da las firmas por válidas.
-- **Falta lo decisivo:** firmar con un certificado real y verificarlo en FirmaEC.
+- Probado por el usuario, que informó que fue un éxito.
 - **Sello visible** (formato pedido por el usuario, el habitual en Ecuador): QR a la izquierda; a la derecha, en Courier, «Validar únicamente en FirmaEC.», «Firmado electrónicamente por:» y el nombre grande en negrita. El QR lleva las mismas líneas que el de FirmaEC, salvo la última, que dice «Firmado digitalmente con SISAT» porque FirmaEC no es quien firma (Claude). Usa la librería `qrcode-generator`.
 - Rechaza los certificados caducados, según la fecha de la computadora. No detecta los revocados: eso exige consultar a la entidad emisora.
 - Límites: una sola firma por PDF, solo certificados RSA en archivo y sin sello de tiempo.
@@ -202,7 +202,7 @@ Servicio REST **público por HTTPS (443)** llamado obligatoriamente `grabar_arch
 - **Licencia del código** 💻: GPLv3 en `api` y `servicio`, que permite el uso comercial. En `libreria`, el README dice GPLv3 pero el archivo de licencia es AGPLv3: aclararlo antes de modificarla o integrarla en SISAT.
 - La licencia «no comercial» que aparece en los manuales es **del manual**, no del programa.
 
-## 9. Recomendación de Claude 💡
+## 9. Recomendación de Claude 💡 (anterior a la prueba; ya se eligió D1)
 
 1. **Escribir al MINTEL antes de montar nada**, con las preguntas de abajo.
 2. **Empezar por la opción A:** sirve ya y no depende de nadie.

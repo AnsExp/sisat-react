@@ -107,7 +107,7 @@ return [
     // diagnósticos, FEMO, certificados de ausencia y tableros confidenciales.
     'read.documents',
     'read.medical-documents',
-    // Firma electrónica con el certificado propio (en prueba).
+    // Firma electrónica con el certificado propio.
     'sign.documents',
 
     // Usuarios del sistema y sus roles por empresa.

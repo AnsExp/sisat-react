@@ -473,7 +473,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Open (user or boss):** an external FEMO is only filed. It has its own key and does not count as the yearly evaluation nor change the aptitude. The evidence of absence is attached to the employee, not to one absence.
 
 ## D-063 | 2026-12-24 | Electronic signature: try our own module, inside SISAT
-- **Status:** on trial, in the branch `firma-electronica`
+- **Status:** active. The user tested it on 2026-12-24, reported it a success and had it merged into `main`
 - **Area:** electronic signature
 - **Decided by:** user
 - **What:** SISAT signs PDF files in PAdES format with the `.p12` of the signer; it does not issue certificates nor validate signatures, which is left to the official body. A separate module with its own page, in its own branch: merged if FirmaEC accepts what it signs, deleted if not. The user does the test with a real certificate.
