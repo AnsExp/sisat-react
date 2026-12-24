@@ -190,7 +190,7 @@ test('the seeder writes past cares that match the kardex, and does not repeat', 
 
     expect($cares)->toHaveCount(20)
         ->and(DispensaryCare::count())->toBe(20)
-        ->and($cares->max(fn (DispensaryCare $care) => $care->date->toDateString()))->toBeLessThanOrEqual('2026-12-23');
+        ->and($cares->max(fn (DispensaryCare $care) => $care->date->toDateString()))->toBeLessThanOrEqual(today()->toDateString());
 
     $handedOut = $cares->flatMap(fn (DispensaryCare $care) => $care->medications ?? [])->groupBy('medical_kit_id');
     expect($handedOut)->not->toBeEmpty();

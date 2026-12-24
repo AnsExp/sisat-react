@@ -22,6 +22,9 @@ return new class extends Migration
             $table->text('evaluation_physical');
             $table->string('disposition');
             $table->date('next_date')->nullable(true);
+            $table->text('instructions')->nullable(true);
+            // Copy of what was handed out: it does not change with the medical kit.
+            $table->json('medications')->nullable(true);
             $table->timestamps();
         });
     }
