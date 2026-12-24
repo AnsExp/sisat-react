@@ -6,6 +6,15 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- User: does not like several migrations for one table. Merged from 36 to 29 files, same schema (D-061).
+- Seeders share one sample file per company (D-060), asked by the user.
+- User: the FEMO evaluation is a normal document with the key `femo`. Changed before recreating the local database.
+- User wrote the models and migrations of the documents; Claude moved the whole code to them (D-059). Fixed in `DocumentRelationship`: it has no id nor timestamps, so the model says so. A test of the dispensary had yesterday's date written by hand and failed at random: fixed.
+- User: the diary exists so that whoever takes over the project can know its state and answer their doubts the same day, without searching everything again. Claude checked and it did not: no README, handbook, glossary or deploy steps. Wrote `README.md` and `HANDBOOK.md` in Spanish and cleaned the agenda. The user had already tested the installation from zero on their own. `composer setup` now creates `DOCUMENT_KEY` when it is missing.
+- User will write the migrations of the new document tables.
+- User's idea for the documents (proposed, not implemented): `documents` keeps only the company, `key`, `filename` and `filepath`, without `sha256`; a new model relates one document to several models (polymorphic). Why: less work to know whether a document belongs to a company, and less coupling. Claude agrees and suggests adding a UUID for the link, binding each encrypted file to its path (so files can not be swapped without the hash), and moving the FEMO data out of `documents.snapshot` to its own table with the health data encrypted. That last one would change the rule "there is no `femo_evaluations` table": waiting for the user.
+- Document encryption (D-058), asked by the user, who had left `read_document()` as a stub. Every writer goes through the helpers now (FEMO and seeders wrote on their own). A file that is not saved, missing or changed is an error instead of passing unnoticed. The 5,241 local files, not encrypted, still read well. Each machine has its own local `DOCUMENT_KEY`.
+- User: the demo of the 30th stays as it is; next, look into the file system. Claude reviewed the code and proposed (nothing decided): one `DocumentStorage` service, `company_id` and UUID on `documents`, AES-256-GCM in the app with one key per company wrapped by a master key outside the database. Found: `put()` results are never checked (`throw` is false), so a row can be saved without its file; a missing file downloads empty; `process-mapping` and the step checklists accept any file type; the FEMO is also in plain text in `documents.snapshot`, so encrypting only the files does not protect it.
 - Time zone fixed (D-057), asked by the user: Ecuador instead of UTC, with a reversible migration for the stored timestamps. Rehearsed on Postgres inside a transaction, then run on the local DB of this machine, where the migration of `instructions` and `medications` was also pending. The FEMO form took its "today" in UTC too: fixed. Suite: 642 of 643, the one failure was the new test itself, corrected and passing on its own.
 - Unify with shadcn (D-056), user: always its components, in old and new views, downloading the missing ones. Claude took it as approval for `cmdk`, `react-day-picker` and `date-fns`, which `command` and `calendar` bring. Dates are now typed as dd/mm/yyyy or picked. The colors of states, risk levels and charts live in `app.css`. Suite 643/643. Looked at in a browser with a temporary database: 33 pages without errors, plus dates, searches, filters and theme.
 - After adding npm packages, `npm run dev` re-optimizes the dependencies; one attempt hung.
@@ -114,3 +123,42 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 ## 2026-12-15
 
 - Roadmap rebuilt from the Segsa demo. Removed employee vital signs (now per FEMO evaluation). `documents.sha256` no longer unique. Roles and permissions per company.
+
+## Archive of the agenda
+
+Moved from `AGENDA.md` on 2026-12-24, as it was: work done for the first two demos.
+
+### Dates
+
+- **2026-12-19 and 20** — weekend: trial upload to Laravel Cloud.
+- **2026-12-21** — last day to upload the demo to Laravel Cloud and check it.
+- **2026-12-22** — freeze: no new features before the demo.
+- **2026-12-23** — first demo, to a group of professionals: done, a complete success (user). New requirements came out of it for the second demo.
+- **2026-12-24 to 29** — correct what the first group pointed out. Christmas is in between: choose few and clear changes.
+- **2026-12-30** — second demo, to a different group, with those corrections: collect feedback again.
+- **After the first or second demo, by 2027-01-10 at the latest** — define the final document storage: UUID links, one folder per company, files named by hash, encrypted (D-042 option C, D-046).
+
+
+### Second demo (30 Dec)
+
+**Frozen (user, 2026-12-24):** no changes were asked for; the version already online is the one shown. Work goes on with the file system.
+
+1. **Dispensary module** (requested in the first demo): visits of hurt or ill employees, the storeroom medicines, and a morbidity dashboard that can be exported as a report. First version complete on 2026-12-23. See "Dispensary" in `BACKLOG.md`, D-049.
+   - Waiting for the user: who takes over what the manager did and whether the manager sees health data (D-048); correcting a saved visit; who writes the migrations. For the professional: one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
+   - Medicines: done 2026-12-23 (D-050). Visits: CRUD done the same day, with the medicines handed out (they leave the stock) and the instructions to the employee (D-052). A corrected or deleted visit gives the units back to the stock (confirmed). Dashboard by period done the same day. Its PDF too, only totals and without names (D-053). `DispensaryCareSeeder` fills them for the 30th: run it on the server after `migrate`, `RoleSeeder` and `MedicalKitSeeder`. Before the redeploy: back up, then `migrate` and `RoleSeeder` (new permissions). `migrate` also converts the stored timestamps to the time of Ecuador (D-057): deploy the code and migrate together.
+2. Survey of the first demo (6 answers, see `JOURNAL.md` 2026-12-23): very good; what is left of what they asked is the repeated diagnosis alert and the electronic signature.
+
+
+### Now (before 23 Dec)
+
+- [x] **Full walkthrough in the browser** (`DEMO_SCENARIOS.md`), done with the user on 2026-12-18, scenario 2 again after the ICD-10 import (D-043).
+- [x] **Demo on Laravel Cloud** (D-040): deployed by the user on 2026-12-18, users created, own domain (reported 2026-12-21). Not confirmed with the user:
+  - [x] Files: confirmed by the user (2026-12-21): a redeploy wipes the `local` disk and the database keeps pointing to the lost files. No problem for the demo (do not redeploy between creating evidence and showing it); production needs our own separate bucket (D-047).
+  - [x] ID cards: checked by the user on the live site (2026-12-21): an invalid ID card is rejected by the form; acceptable for the demo.
+  - [x] `UsersSeeder` passwords: kept as they are for the demo (user, 2026-12-21: it is a trial, and real users will have other emails).
+  - [x] `APP_DEBUG=false` on the live site: checked by the user (2026-12-23).
+  - [x] Database backup: checked by the user (2026-12-23). It predates the five guests added that day: back up again after the new seed.
+- [x] **Speech, user manual and satisfaction form**: prepared by the user (reported 2026-12-21). Claude drafts from 2026-12-18 as Claude Docs: manual https://claude.ai/artifact/5BaeyJLRwcE7wgRmLrJknQ, script https://claude.ai/artifact/QYyvrD2Ekb5HwSoj8SMKo8, survey https://claude.ai/artifact/EdRVaTpGXkL2Ms5xJhLFif.
+- [x] **Satisfaction form in Google Forms**: built with `references/encuesta-google-forms.gs`; the user closed it on 2026-12-21. The same form for both groups so they can be compared.
+- [ ] **After the feedback of the second demo: take the demo down** from Laravel Cloud, database and files included.
+- [x] **Real companies** (2026-12-18): `CompanySeeder` now seeds the 13 client companies of `references/empresas_clientes.xlsx` (name, RUC, CIIU, address) with random staff (D-044). `UsersSeeder` adds the 3 real professionals (`@segsasas.test`) with the medical role in their companies and fixed random passwords written in the seeder. Local DB not reseeded yet (needs `migrate:fresh --seed`, ask first). `references/empresas_clientes.xlsx` holds ID cards and phones: do not commit it.

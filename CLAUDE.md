@@ -17,6 +17,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 
 | File | Holds | Read it |
 |---|---|---|
+| `HANDBOOK.md` | For whoever takes over the project, in Spanish: module status, maps of code and data, deploy, glossary | When something it describes changes |
 | `AGENDA.md` | Dates, current work, what waits for whom | In full, at the start of every session |
 | `DECISIONS.md` | Each decision with date, who, why and what was discarded | Before touching its area, or when asked |
 | `BACKLOG.md` | Everything pending, by module | The section of the module at hand |
@@ -25,6 +26,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 
 - At the start of a session, first check that the branch is up to date with the remote: the user works from more than one machine.
 - Write things down when they happen, not at the end: opinions the user gives, observations, urgent tasks, decisions.
+- **The diary must let a newcomer understand and run the project the same day.** Keep `README.md` and `HANDBOOK.md` true: a change in modules, roles, tables, setup or deploy updates them in the same piece of work.
 - When finishing a piece of work, add a short journal entry and update the agenda and backlog, including older notes it makes false.
 - Say whose each thing is: user, boss or Claude. Never invent a reason; write `not recorded`.
 - Decisions are never deleted: mark them as superseded and link the new one.
@@ -44,6 +46,8 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 ## Data rules
 
 - **Files are evidence**: never physically delete a document's file. Only its database record may be deleted.
+- **Document files are encrypted** (D-058): save them only with `store_document()` or `put_document()` and read them only with `read_document()`, never with `storage()` directly.
+- **A document belongs to a company** (`company_id`) and is attached to its owners with `$owner->documents()->attach($document)` (D-059). To take it away use `$document->removeFrom($owner)`, which deletes the record only when no owner is left.
 - **Dismissed employees** are marked with `fired_at`, without soft deletes. Lists and counts of current staff use the `working()` scope.
 - **Company isolation**: resolve the company with `CurrentCompany`, never from a submitted id. A record of another company answers 404.
 - **Time zone** is `America/Guayaquil`, fixed in `config/app.php` (D-057). In the frontend, get today with `isoDate(new Date())`, never `toISOString()`, which is UTC.
@@ -64,8 +68,9 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 
 ## Code
 
-- Code, comments, this file and the diary in English; everything the user of the system sees in Spanish.
+- Code, comments, this file and the diary in English, except `README.md`, `HANDBOOK.md` and `DEMO_SCENARIOS.md`, in Spanish; everything the user of the system sees in Spanish.
 - Controllers stay thin: validation in Form Requests, logic in `app/Http/Services`, output through Resources, shared domain helpers in `app/Support`.
+- **One migration per table** while there is no production (D-061): change the one that creates the table instead of adding another. With real data, always a new one.
 - Fixed values are enums with a Spanish `label()`.
 - Every new route in `web.php` carries its `permission:action.resource`, defined in `config/segsa_permission.php` and assigned in `CompanyRole`. The UI hides what the user cannot do with `useCan`, but the server is what enforces it.
 - SISAT activities reuse the generic boards (`components/sisat/`, `*Data`, `*Rules`, `*Result`) before creating new ones.

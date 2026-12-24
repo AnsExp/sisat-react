@@ -239,7 +239,7 @@ Extends the **SISAT** block under "Started modules".
   - Page `femo/form` (route `femo.form`), 7 steps following the official form (sections A–P + certificate). `femo-form-dialog.tsx` is unused.
   - System-computed fields (`fromSystem`) have no `name` and are not submitted; CIUO comes from the employee.
   - [x] Vital signs per evaluation (2026-12-15): weight and height required, blood type and laterality asked each time on purpose; validated by `FemoRequest`, stored in the PDF and `documents.snapshot`. Validation ranges await a physician's review.
-  - [x] PDF: `FemoController::store` validates and fills `documents/femo-evaluation.blade.php` and `documents/femo-certificate.blade.php` (from `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: A–P in 3 pages + certificate). Stored on the `local` disk as an employee document (keys `femo_evaluation` and `femo_certificate`); data in `documents.snapshot`. Checks the employee's company (404). No request logging (health data). No logo yet.
+  - [x] PDF: `FemoController::store` validates and fills `documents/femo-evaluation.blade.php` and `documents/femo-certificate.blade.php` (from `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: A–P in 3 pages + certificate). Stored on the `local` disk as an employee document (keys `femo` and `femo_certificate`); data in `documents.snapshot`. Checks the employee's company (404). No request logging (health data). No logo yet.
   - [x] Form submits to `femo.store` from the last step; server errors show a list and jump to the first step with an error. `femo.form` checks the employee's company.
   - [ ] `App\Support\FemoCatalog` duplicates the lists in `femo-risk-factors.tsx` and `femo-physical-exam.tsx`; send them from the backend.
   - [ ] Blood type and laterality options duplicated in `femo/form.tsx`; `FemoRequest` already uses enums `BloodType`, `Laterality`.
@@ -252,7 +252,7 @@ Extends the **SISAT** block under "Started modules".
   - [ ] Confirmation on cancel or save draft.
   - [x] Certificate generated from the evaluation (`documents/femo-certificate.blade.php`, no diagnoses). Saving returns a zip with both PDFs.
   - [ ] File names are in English (`certification-femo-…`, `evaluation-femo-…`) while the UI is Spanish: confirm with the user.
-  - [ ] Existing databases may still hold documents with the old key `femo_document`, which is no longer in `Document::MEDICAL_KEYS` (security, deferred): migrate them to `femo_evaluation` before production.
+  - [ ] Existing databases may still hold documents with the old key `femo_document`, which is no longer in `Document::MEDICAL_KEYS` (security, deferred): migrate them to `femo` before production.
 
 ## Next work (D-055)
 
@@ -269,11 +269,16 @@ Extends the **SISAT** block under "Started modules".
 
 ### File system
 Reasons and options in D-042 (option C), D-046 and D-047.
-- [ ] Settle with the user: encryption in the app with its own key, which documents, who keeps the key backup; provider region, bucket versioning and backups.
-- [ ] `company_id` and UUID on `documents`; authorize by company, drop `Document::visibleIn`; download links by UUID instead of `/documents/{sha256}`. SISAT formats, which have no company, need their own rule.
-- [ ] One folder per company, files named by hash without extension, encrypted, in our own bucket. Move the existing files and check each hash after moving.
-- [ ] One single service to write and read files. Today they are written by `store_document()` and directly by `FemoService`, and `ZipService` reads them with `storage()->path()`, which only works with local, unencrypted files.
-- [ ] Check the integrity of a file against its `sha256` when it is read, and report the documents whose file is missing.
+- [x] Encryption in the app with `DOCUMENT_KEY`, every document (D-058, 2026-12-24).
+- [ ] Settle with the user: who keeps the key backup; provider region, bucket versioning and backups.
+- [x] User's design of 2026-12-24 (D-059): `documents` with `company_id` and without `sha256`, plus `document_relationships`.
+- [ ] SISAT formats common to every company: `documents.company_id` is required, so they need their own solution if they are ever uploaded.
+- [x] Files with a random name, without extension nor folders, encrypted (D-059).
+- [ ] Move the files to our own bucket (D-047).
+- [x] One single way to write and read files: `store_document()`, `put_document()` and `read_document()` (2026-12-24).
+- [x] Integrity checked when a file is read (2026-12-24).
+- [ ] Report of the documents whose file is missing.
+- [ ] `process-mapping` and the step checklists accept any file type: limit it.
 - [ ] Clears "Files at rest", "Files lost on redeploy" and the `sha256` leftovers below.
 
 ### Electronic signature
@@ -307,7 +312,7 @@ Reasons and options in D-042 (option C), D-046 and D-047.
   - [ ] Favicon: restore `favicon.ico`, `favicon.svg`, `apple-touch-icon.png` in `app.blade.php` from the new logo (`favicon.svg` may use `prefers-color-scheme`).
   - [x] `public/logo.jpeg` deleted.
   - [ ] The FEMO PDF lacks a logo.
-- [ ] **Leftovers from the old unique `documents.sha256`** (now a plain index; the same file may belong to several owners, one copy on disk, download resolves through `Document::visibleIn`): decide what to do with the duplicate-file rejection in `AbsenceRequest`, the `firstOrCreate` in `FemoService` and the "Folio" in `SisatResultSeeder`.
+- [x] **Leftovers from the old unique `documents.sha256`**: gone with the column (D-059).
 - [ ] **`risk-control-systems-followup` progress**: `RiskControlSystemsFollowup` counts the current month as due, the schedule totals don't. Decide which is right.
 - [ ] To decide: the CIUO search offers all 4 levels; seeders assign only level 4. Restrict search and validation to level 4?
 - [x] `EmployeeController::destroy` had no route; the method no longer exists.

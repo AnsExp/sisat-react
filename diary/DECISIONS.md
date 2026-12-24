@@ -29,7 +29,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Notes:** blood type and laterality are asked each time on purpose.
 
 ## D-004 | 2026-12-15 | `documents.sha256` is not unique
-- **Status:** active
+- **Status:** superseded by D-059 (the column no longer exists)
 - **Area:** documents
 - **Decided by:** not recorded
 - **Why:** the same file may belong to several owners, with one copy on disk.
@@ -286,7 +286,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Discarded:** my proposal of making the seeders generate valid ID cards before the demo.
 
 ## D-042 | 2026-12-18 | Document storage stays as it is; review after New Year
-- **Status:** active, to review from 2027-01-04: decide whether to take it up at all
+- **Status:** superseded by D-059
 - **Area:** documents
 - **Decided by:** user
 - **Why:** there is no time to change it before the demos.
@@ -426,3 +426,40 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** `config/app.php` uses `America/Guayaquil`, fixed and not from `.env`, because the stored timestamps depend on it. A migration converts the moments already stored (minus five hours). `hired_at`, `fired_at` and any timestamp at exactly 00:00:00 are plain dates and are not touched.
 - **Discarded:** keeping UTC and converting on each use: about 60 places, easy to forget one.
 - **Limit:** the Galapagos (UTC-6) use the mainland time.
+
+## D-058 | 2026-12-24 | Document files are encrypted in the app with DOCUMENT_KEY
+- **Status:** active; first step of D-046, implemented
+- **Area:** documents, security
+- **Decided by:** user (encrypt in the app, `DOCUMENT_KEY` in the environment file, used by the helpers that save and read); algorithm and format by Claude
+- **Why:** security (D-046). A key apart from `APP_KEY`, so either can change without the other.
+- **What:** `store_document()` / `put_document()` encrypt with AES-256-GCM (`App\Support\DocumentCipher`); `read_document()` decrypts and checks the `sha256` of the original. Files saved before are still read as they are. Company logos are not encrypted: they are shown with a signed URL.
+- **Next, proposed by Claude and accepted by the user in general terms:** one key per company, wrapped by this one, when `documents` has `company_id`. The format has a version byte for that.
+- **Open:** who keeps the copies of the production key; encrypting the files already saved; `documents.snapshot`, still in plain text.
+
+## D-059 | 2026-12-24 | A document belongs to a company and is related to any number of records
+- **Status:** active
+- **Area:** documents
+- **Decided by:** user (tables, models, no `sha256`, what the helpers return); the details marked below by Claude
+- **Why:** less work to know whether a document belongs to a company, and less coupling (user).
+- **What:** `documents` has `company_id`, `key`, `snapshot`, `filename` and `filepath`; `document_relationships` relates it to its owners (polymorphic). `store_document()` returns the `Document`, `read_document()` an array with `filename` and `content`.
+- **Details by Claude:** the file is named with a random uuid, without extension nor folder (user, same day: a folder per company is not needed, since `company_id` already tells the company), and its encryption is tied to that path, so without the hash a file replaced by another is still refused. The download link uses the document id. The JSON of the SISAT activities keeps `{id, filename}`. Removing an owner deletes the record only if it was the last one, never the file. Files that are not encrypted are no longer read.
+- **Consequences:** `company_id` is required, so the SISAT formats common to every company have no place yet (none existed). The same file can be attached to another absence. The "Firma de seguridad" column of the diagnoses, which showed the hash, is gone.
+- **Data:** the user edited the original migration, so an existing database needs `migrate:fresh --seed`.
+- **`snapshot` stays** in `documents` (D-002 remains), in plain text.
+- **FEMO** (user, 2026-12-24): the evaluation is saved as a normal document, with the key `femo` (before, `femo_evaluation`). The certificate keeps `femo_certificate` (Claude): the key decides who can open it, and the manager may open only the certificate.
+
+## D-060 | 2026-12-24 | The seeders share one sample document
+- **Status:** active
+- **Area:** seeders, documents
+- **Decided by:** user
+- **Why:** it is a testing stage and the seeders created about 7,000 documents; the new relations allow reusing one (user).
+- **What:** `SharesSampleDocument` keeps one file and one document per company (a document belongs to one company), attached to every SISAT evidence and training. FEMO and diagnoses keep a row per employee with that same file, because the key, the date and the snapshot of the row decide who opens it and whether it is current (Claude).
+- **Consequence:** several documents may point to the same file. It does no harm: files are never deleted.
+
+## D-061 | 2026-12-24 | One migration per table while there is no production
+- **Status:** active until production
+- **Area:** database
+- **Decided by:** user (does not like several migrations when one gives the same result)
+- **What:** a change to a table goes in the migration that creates it, and the database is recreated. Seven migrations were merged or removed; the schema was compared before and after on Postgres and is the same.
+- **Removed too:** the conversion of the timestamps to the time of Ecuador (D-057), which does nothing on a new database. It is in Git, commit `f92e5b0`.
+- **Limit (Claude):** once there is real data, changes need new migrations again: an edited one does not run where it already ran.
