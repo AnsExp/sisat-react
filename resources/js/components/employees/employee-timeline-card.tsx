@@ -36,7 +36,7 @@ export type TimelineEvent = {
     type: TimelineEventType;
     title: string;
     detail: string | null;
-    documents: { sha256: string; filename: string }[];
+    documents: { id: number; filename: string }[];
 };
 
 /** Events shown before "Ver todo". */
@@ -165,12 +165,10 @@ export default function EmployeeTimelineCard({
                                                     {event.documents.map(
                                                         (file) => (
                                                             <a
-                                                                key={
-                                                                    file.sha256
-                                                                }
+                                                                key={file.id}
                                                                 href={
                                                                     documentStorage(
-                                                                        file.sha256,
+                                                                        file.id,
                                                                     ).url
                                                                 }
                                                                 className="inline-flex max-w-full items-center gap-1 text-xs hover:underline"

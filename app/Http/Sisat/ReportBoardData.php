@@ -66,7 +66,7 @@ class ReportBoardData implements ActivityData
                 'to' => $issued['to'],
                 'document' => $document === null ? null : [
                     'filename' => $document['filename'],
-                    'sha256' => $document['sha256'],
+                    'id' => $document['id'],
                 ],
             ],
         ];

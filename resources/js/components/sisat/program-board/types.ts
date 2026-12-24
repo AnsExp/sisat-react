@@ -7,13 +7,13 @@ export type ProgramBoardConfig = {
 };
 
 /** "done" executed, "late" its month arrived without executing it, "planned". */
-export type ProgramItemState = "done" | "late" | "planned";
+export type ProgramItemState = 'done' | 'late' | 'planned';
 
 export type ProgramExecution = {
     date: string;
     participants: number;
     invited: number;
-    document: { filename: string; sha256: string } | null;
+    document: { filename: string; id: number } | null;
 };
 
 /** An activity programmed in a month of the year. */

@@ -175,7 +175,7 @@ class WorkersBoardData implements ActivityData
                 'notes' => $data['notes'] ?? null,
                 'document' => $document === null ? null : [
                     'filename' => $document['filename'],
-                    'sha256' => $document['sha256'],
+                    'id' => $document['id'],
                 ],
                 'history_count' => count($data['history'] ?? []),
             ],

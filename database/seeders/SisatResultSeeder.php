@@ -19,7 +19,6 @@ use App\Enums\WorkIncidentStatus;
 use App\Enums\WorkIncidentType;
 use App\Models\Absence;
 use App\Models\Company;
-use App\Models\Document;
 use App\Models\Employee;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
@@ -29,8 +28,7 @@ use App\Support\AccidentClosure;
 use App\Support\AccidentNotice;
 use App\Support\ControlSystemSchedule;
 use BackedEnum;
-use Database\Seeders\Concerns\WritesSimplePdf;
-use Illuminate\Database\Eloquent\Model;
+use Database\Seeders\Concerns\SharesSampleDocument;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -47,7 +45,7 @@ use Illuminate\Support\Str;
  */
 class SisatResultSeeder extends Seeder
 {
-    use WritesSimplePdf;
+    use SharesSampleDocument;
 
     private Company $company;
 
@@ -375,10 +373,7 @@ class SisatResultSeeder extends Seeder
             if (fake()->boolean($this->percent())) {
                 $mappedAt = $this->dateAfter($createdAt, 5, 60);
                 $data = $result->data;
-                $data['process_map'] = $this->attachDocument($result, "Mapa de proceso - {$process}.pdf", "Mapa del proceso: {$process}", [
-                    'Entradas, actividades, salidas y responsables del proceso.',
-                    'Peligros asociados a cada actividad y puestos que intervienen.',
-                ], $mappedAt);
+                $data['process_map'] = $this->attachSample($result);
                 $this->updateResult($result, $data, $mappedAt);
             }
         }
@@ -398,11 +393,7 @@ class SisatResultSeeder extends Seeder
             $uploadedAt = fake()->boolean(90) ? $this->pastDate(11) : $this->pastDate(20, 13);
             $name = trim($employee->display_name(true));
 
-            $this->attachDocument($employee, "{$title} - {$name}.pdf", "{$title}", [
-                "Trabajador: {$name}",
-                "Puesto: {$employee->position?->name}",
-                'Conclusión: '.fake()->randomElement(['sin hallazgos relevantes', 'hallazgos leves en seguimiento', 'requiere control en seis meses']),
-            ], $uploadedAt, $key);
+            $this->attachDatedSample($employee, $this->company, $key, "{$title} - {$name}.pdf", $uploadedAt);
         }
     }
 
@@ -601,11 +592,7 @@ class SisatResultSeeder extends Seeder
             $data['status'] = $step->value;
 
             if (fake()->boolean(25)) {
-                $name = $subject['item']['name'] ?? $activity->name;
-                $evidences[] = [...$this->attachDocument($result, Str::slug($step->label()).'-'.Str::random(4).'.pdf', $step->label(), [
-                    Str::limit($name, 90),
-                    'Evidencia del paso registrada por el responsable de la actividad.',
-                ], $at), 'step' => $step->value];
+                $evidences[] = [...$this->attachSample($result), 'step' => $step->value];
             }
         }
 
@@ -710,7 +697,7 @@ class SisatResultSeeder extends Seeder
                 'date' => $at->toDateString(),
                 'details' => $text,
                 'document' => fake()->boolean(35)
-                    ? $this->attachDocument($result, Str::slug($stage).'-'.$result->id.'.pdf', Str::headline($stage), [$text], $at)
+                    ? $this->attachSample($result)
                     : null,
             ];
             $previous = $at;
@@ -764,10 +751,7 @@ class SisatResultSeeder extends Seeder
             $result = $this->createResult($activity, $data, $date);
 
             if (fake()->boolean(10)) {
-                $data['document'] = $this->attachDocument($result, 'Registro-'.Str::slug($employee->display_name(true)).'.pdf', $activity->name, [
-                    'Trabajador: '.trim($employee->display_name(true)),
-                    'Fecha: '.$record['date'],
-                ], $date);
+                $data['document'] = $this->attachSample($result);
                 $this->updateResult($result, $data, $date);
             }
         }
@@ -968,10 +952,7 @@ class SisatResultSeeder extends Seeder
                 'participants' => $participants,
                 'invited' => $invited,
                 'document' => fake()->boolean(40)
-                    ? $this->attachDocument($result, 'Registro de asistencia - '.Str::slug($name).'-'.$result->id.'.pdf', $name, [
-                        "Registro de asistencia: {$participants} de {$invited} trabajadores.",
-                        'Fecha de ejecución: '.$date->toDateString(),
-                    ], $date)
+                    ? $this->attachSample($result)
                     : null,
             ];
 
@@ -1021,10 +1002,7 @@ class SisatResultSeeder extends Seeder
                 $data['issued'] = $this->stamp($issuedAt) + [
                     'date' => $issuedAt->toDateString(),
                     'to' => $recipient,
-                    'document' => $this->attachDocument($result, "Constancia de entrega - {$activity->slug} - {$label}.pdf", "{$activity->name}", [
-                        "Período: {$label}",
-                        "Entregado a: {$recipient}",
-                    ], $issuedAt),
+                    'document' => $this->attachSample($result),
                 ];
                 $at = $issuedAt;
             }
@@ -1064,9 +1042,7 @@ class SisatResultSeeder extends Seeder
             $data['versions'][] = $this->stamp($at) + [
                 'name' => "{$name} v{$version}.0",
                 'notes' => $version === 1 ? 'Versión inicial.' : fake()->randomElement(['Se actualizan responsables y teléfonos de emergencia.', 'Incorpora observaciones del comité paritario.', 'Ajustes tras el último simulacro.']),
-                'document' => $this->attachDocument($result, Str::slug($name)."-v{$version}.pdf", "{$name} v{$version}.0", [
-                    'Documento de la empresa '.$this->company->name.'.',
-                ], $at),
+                'document' => $this->attachSample($result),
             ];
         }
 
@@ -1193,32 +1169,16 @@ class SisatResultSeeder extends Seeder
     }
 
     /**
-     * Saves a PDF as a document of the model, as store_document() does.
+     * Attaches the sample document of the company as an evidence.
      *
-     * @param  list<string>  $lines
-     * @return array{filename: string, filepath: string, sha256: string}
+     * @return array{id: int, filename: string}
      */
-    private function attachDocument(Model $owner, string $filename, string $title, array $lines, Carbon $at, ?string $key = null): array
+    private function attachSample(SisatResult $result): array
     {
-        $content = $this->pdf($title, [
-            ...$lines,
-            '',
-            "Empresa: {$this->company->name}",
-            'Fecha: '.$at->toDateString(),
-            'Folio: '.Str::upper(Str::random(10)),
-        ]);
-        $sha256 = hash('sha256', $content);
-        $document = ['filename' => $filename, 'filepath' => "{$sha256}.pdf", 'sha256' => $sha256];
+        $document = $this->sampleDocument($this->company);
+        $result->documents()->syncWithoutDetaching($document);
 
-        storage()->put($document['filepath'], $content);
-
-        $model = new Document([...$document, 'key' => $key]);
-        $model->documentable()->associate($owner);
-        $model->created_at = $at;
-        $model->updated_at = $at;
-        $model->save();
-
-        return $document;
+        return $document->reference();
     }
 
     /**

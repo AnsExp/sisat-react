@@ -101,7 +101,7 @@ class ProgramBoardData implements ActivityData
                 'invited' => $execution['invited'],
                 'document' => $document === null ? null : [
                     'filename' => $document['filename'],
-                    'sha256' => $document['sha256'],
+                    'id' => $document['id'],
                 ],
             ],
         ];

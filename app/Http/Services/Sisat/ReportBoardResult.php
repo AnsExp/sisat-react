@@ -79,16 +79,16 @@ class ReportBoardResult implements StoresActivityResult
             throw ValidationException::withMessages(['result.id' => 'Completa todas las secciones antes de emitir el informe.']);
         }
 
-        $document = isset($validated['document']) ? store_document($validated['document']) : null;
+        $document = isset($validated['document']) ? store_document($validated['document'], $report->company) : null;
 
         if ($document !== null) {
-            $report->documents()->create($document);
+            $report->documents()->attach($document);
         }
 
         $data['issued'] = Board::stamp() + [
             'date' => $validated['date'],
             'to' => trim($validated['to']),
-            'document' => $document,
+            'document' => $document?->reference(),
         ];
         $report->update(['data' => $data]);
     }

@@ -24,7 +24,7 @@ class WorkersBoardResult implements StoresActivityResult
         $record = Board::records($activity, $company)
             ->first(fn (SisatResult $record) => (int) ($record->data['employee']['id'] ?? 0) === $employeeId);
 
-        $document = isset($validated['document']) ? store_document($validated['document']) : null;
+        $document = isset($validated['document']) ? store_document($validated['document'], $company) : null;
 
         $data = Board::stamp() + [
             'employee' => ['id' => $employeeId],
@@ -32,7 +32,7 @@ class WorkersBoardResult implements StoresActivityResult
             'date' => $validated['date'],
             'fields' => array_intersect_key($validated['fields'] ?? [], $config['fields']),
             'notes' => $validated['notes'] ?? null,
-            'document' => $document,
+            'document' => $document?->reference(),
         ];
 
         $previous = $record?->data;
@@ -52,7 +52,7 @@ class WorkersBoardResult implements StoresActivityResult
         }
 
         if ($document !== null) {
-            $record->documents()->create($document);
+            $record->documents()->attach($document);
         }
 
         return $record;

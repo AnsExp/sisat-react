@@ -18,7 +18,7 @@ export type DocumentVersion = {
     name: string;
     notes: string | null;
     uploaded_at: string;
-    document: { filename: string; sha256: string };
+    document: { filename: string; id: number };
 };
 
 export type DocumentLifecycle = {

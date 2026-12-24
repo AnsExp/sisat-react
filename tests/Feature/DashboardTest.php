@@ -186,10 +186,10 @@ test('the dashboard falls back to the first company when the one in the session 
 function dashboardFemoAt(Employee $employee, string $date, string $key = FemoService::EVALUATION_KEY): void
 {
     $employee->documents()->forceCreate([
+        'company_id' => $employee->company_id,
         'key' => $key,
         'filename' => 'femo.pdf',
         'filepath' => "{$employee->id}-{$date}.pdf",
-        'sha256' => hash('sha256', "{$employee->id}-{$date}"),
         'created_at' => $date,
     ]);
 }

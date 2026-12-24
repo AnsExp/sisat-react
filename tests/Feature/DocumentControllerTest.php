@@ -45,19 +45,15 @@ function documentEmployee(Company $company): Employee
 }
 
 /**
- * Stores the file and attaches it to the owner, as store_document() does.
+ * Stores the file as a document of the company of the owner.
  */
 function attachDocument(Model $owner, string $content, string $filename, ?string $key = null): Document
 {
-    $sha256 = hash('sha256', $content);
-    Storage::disk('local')->put("{$sha256}.pdf", $content);
+    $company = $owner->company ?? $owner->employee->company;
+    $document = put_document($content, $filename, $company, $key);
+    $owner->documents()->attach($document);
 
-    return $owner->documents()->create([
-        'key' => $key,
-        'filename' => $filename,
-        'filepath' => "{$sha256}.pdf",
-        'sha256' => $sha256,
-    ]);
+    return $document;
 }
 
 function sisatActivity(): SisatActivity
@@ -77,7 +73,7 @@ test('a document of the current company is downloaded', function () {
     actingInCompany('manager', $this->company);
     $document = attachDocument(documentEmployee($this->company), '%PDF contrato', 'contrato.pdf');
 
-    $this->get(route('document', $document->sha256))
+    $this->get(route('document', $document))
         ->assertOk()
         ->assertDownload('contrato.pdf');
 });
@@ -86,17 +82,17 @@ test('a document of another company is not found', function () {
     actingInCompany('manager', $this->company);
     $document = attachDocument(documentEmployee($this->otherCompany), '%PDF contrato', 'contrato.pdf');
 
-    $this->get(route('document', $document->sha256))->assertNotFound();
+    $this->get(route('document', $document))->assertNotFound();
 });
 
-test('a file shared with another company is downloaded with the name of the current company', function () {
+test('the same file of two companies gives each one its own document', function () {
     actingInCompany('manager', $this->company);
-    attachDocument(documentEmployee($this->otherCompany), '%PDF procedimiento', 'de-zeta.pdf');
+    $foreign = attachDocument(documentEmployee($this->otherCompany), '%PDF procedimiento', 'de-zeta.pdf');
     $document = attachDocument(documentEmployee($this->company), '%PDF procedimiento', 'de-acme.pdf');
 
-    $this->get(route('document', $document->sha256))
-        ->assertOk()
-        ->assertDownload('de-acme.pdf');
+    expect($document->filepath)->not->toBe($foreign->filepath)->not->toContain('/');
+    $this->get(route('document', $document))->assertDownload('de-acme.pdf');
+    $this->get(route('document', $foreign))->assertNotFound();
 });
 
 test('a document of a sisat result of the company is downloaded', function () {
@@ -104,14 +100,7 @@ test('a document of a sisat result of the company is downloaded', function () {
     $result = SisatResult::forceCreate(['company_id' => $this->company->id, 'sisat_activity_id' => sisatActivity()->id, 'data' => []]);
     $document = attachDocument($result, '%PDF evidencia', 'evidencia.pdf');
 
-    $this->get(route('document', $document->sha256))->assertOk();
-});
-
-test('a sisat format is downloaded by every company', function () {
-    actingInCompany('monitor', $this->otherCompany);
-    $document = attachDocument(sisatActivity(), '%PDF formato', 'formato.pdf');
-
-    $this->get(route('document', $document->sha256))->assertOk();
+    $this->get(route('document', $document))->assertOk();
 });
 
 test('the certificate of an absence reaches the company through the employee', function () {
@@ -123,21 +112,54 @@ test('the certificate of an absence reaches the company through the employee', f
     ]);
     $document = attachDocument($absence, '%PDF certificado', 'certificado.pdf', 'absence_document');
 
-    $this->get(route('document', $document->sha256))->assertOk();
+    $this->get(route('document', $document))->assertOk();
 });
 
 test('a medical document needs the medical documents permission', function (string $role, int $status) {
     actingInCompany($role, $this->company);
     $document = attachDocument(documentEmployee($this->company), '%PDF femo', 'femo.pdf', FemoService::EVALUATION_KEY);
 
-    $this->get(route('document', $document->sha256))->assertStatus($status);
+    $this->get(route('document', $document))->assertStatus($status);
 })->with([
     'medical' => ['medical', 200],
     'manager' => ['manager', 404],
 ]);
 
-test('an unknown sha256 is not found', function () {
+test('an unknown document is not found', function () {
     actingInCompany('manager', $this->company);
 
-    $this->get(route('document', str_repeat('a', 64)))->assertNotFound();
+    $this->get(route('document', 999))->assertNotFound();
+});
+
+test('the download gives the original content of the encrypted file', function () {
+    actingInCompany('manager', $this->company);
+    $document = attachDocument(documentEmployee($this->company), '%PDF contrato', 'contrato.pdf');
+
+    expect($this->get(route('document', $document))->streamedContent())->toBe('%PDF contrato');
+});
+
+test('a missing file is not found and a changed one is an error, never an empty download', function () {
+    actingInCompany('manager', $this->company);
+    $document = attachDocument(documentEmployee($this->company), '%PDF contrato', 'contrato.pdf');
+
+    Storage::disk('local')->put($document->filepath, 'otra cosa');
+    $this->get(route('document', $document))->assertServerError();
+
+    Storage::disk('local')->delete($document->filepath);
+    $this->get(route('document', $document))->assertNotFound();
+});
+
+test('a document is deleted with its last owner, not before', function () {
+    $employee = documentEmployee($this->company);
+    $result = SisatResult::forceCreate(['company_id' => $this->company->id, 'sisat_activity_id' => sisatActivity()->id, 'data' => []]);
+    $document = attachDocument($employee, '%PDF compartido', 'compartido.pdf');
+    $result->documents()->attach($document);
+
+    $document->removeFrom($employee);
+    expect($employee->documents()->exists())->toBeFalse()
+        ->and($result->documents()->sole()->is($document))->toBeTrue();
+
+    $document->removeFrom($result);
+    $this->assertModelMissing($document);
+    Storage::disk('local')->assertExists($document->filepath);
 });

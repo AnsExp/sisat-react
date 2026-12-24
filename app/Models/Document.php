@@ -11,17 +11,16 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $documentable_type
- * @property int $documentable_id
+ * @property int $company_id
+ * @property Company $company
  * @property array<string, mixed>|null $snapshot
  * @property string|null $key
  * @property string $filename
  * @property string $filepath
- * @property string $sha256
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['key', 'snapshot', 'filename', 'filepath', 'sha256'])]
+#[Fillable(['company_id', 'key', 'snapshot', 'filename', 'filepath'])]
 class Document extends Model
 {
     /**
@@ -52,33 +51,14 @@ class Document extends Model
     }
 
     /**
-     * Documents that the user can open in the company: those of its
-     * employees, absences and SISAT results, and the SISAT formats, which are
-     * common to every company. The medical documents need
-     * read.medical-documents.
-     *
-     * The same file can belong to several owners (the sha256 is not unique),
-     * so the owner, and not the file, decides who can open it. Documents
-     * without key are not medical: in SQL "NULL NOT IN (...)" is not true.
+     * Documents of the company that the user can open: the medical ones need
+     * read.medical-documents. Documents without key are not medical: in SQL
+     * "NULL NOT IN (...)" is not true.
      */
     #[Scope]
     protected function visibleIn(Builder $query, Company $company, User $user): void
     {
-        $query->where(fn (Builder $query) => $query
-            ->whereHasMorph(
-                'documentable',
-                [Employee::class, SisatResult::class, Training::class],
-                fn (Builder $owner) => $owner->where('company_id', $company->id),
-            )
-            ->orWhereHasMorph(
-                'documentable',
-                [Absence::class],
-                fn (Builder $absence) => $absence->whereHas(
-                    'employee',
-                    fn (Builder $employee) => $employee->where('company_id', $company->id),
-                ),
-            )
-            ->orWhere('documentable_type', SisatActivity::class))
+        $query->where('company_id', $company->id)
             ->unless(
                 $user->can('read.medical-documents'),
                 fn (Builder $query) => $query->where(fn (Builder $query) => $query
@@ -87,8 +67,36 @@ class Document extends Model
             );
     }
 
-    public function documentable()
+    /**
+     * What the JSON of other records keeps to show and link the document.
+     *
+     * @return array{id: int, filename: string}
+     */
+    public function reference(): array
     {
-        return $this->morphTo();
+        return ['id' => $this->id, 'filename' => $this->filename];
+    }
+
+    /**
+     * Takes the document away from an owner. Its record is deleted when no
+     * other owner is left; its file, never.
+     */
+    public function removeFrom(Model $owner): void
+    {
+        $this->relationships()->whereMorphedTo('documentable', $owner)->delete();
+
+        if ($this->relationships()->doesntExist()) {
+            $this->delete();
+        }
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function relationships()
+    {
+        return $this->hasMany(DocumentRelationship::class);
     }
 }

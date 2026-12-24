@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\CompanyRole;
+use App\Http\Services\FemoService;
 use App\Models\Absence;
 use App\Models\AuditLog;
 use App\Models\Company;
@@ -126,9 +127,8 @@ class AuditLogSeeder extends Seeder
 
     private function femoDocument(Company $company): ?Document
     {
-        return Document::where('key', 'femo_evaluation')
-            ->where('documentable_type', (new Employee)->getMorphClass())
-            ->whereIn('documentable_id', Employee::whereBelongsTo($company)->select('id'))
+        return Document::where('key', FemoService::EVALUATION_KEY)
+            ->whereBelongsTo($company)
             ->inRandomOrder()
             ->first();
     }

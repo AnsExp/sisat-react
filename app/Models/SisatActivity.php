@@ -54,6 +54,6 @@ class SisatActivity extends Model
 
     public function documents()
     {
-        return $this->morphMany(Document::class, 'documentable');
+        return $this->morphToMany(Document::class, 'documentable', 'document_relationships');
     }
 }

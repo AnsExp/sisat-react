@@ -103,6 +103,9 @@ return [
 
     'key' => env('APP_KEY'),
 
+    // Encrypts the document files. Without it they can not be read again.
+    'document_key' => env('DOCUMENT_KEY'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', '')),

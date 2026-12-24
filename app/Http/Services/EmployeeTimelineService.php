@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
  * dismissal, FEMO evaluations (type and aptitude, never diagnoses),
  * absences, vulnerability groups and uploaded documents.
  *
- * @phpstan-type TimelineDocument array{sha256: string, filename: string}
+ * @phpstan-type TimelineDocument array{id: int, filename: string}
  * @phpstan-type TimelineEvent array{date: string, type: string, title: string, detail: string|null, documents: list<TimelineDocument>}
  */
 class EmployeeTimelineService
@@ -137,7 +137,7 @@ class EmployeeTimelineService
             'title' => $title,
             'detail' => $detail,
             'documents' => collect($documents)
-                ->map(fn (Document $document) => ['sha256' => $document->sha256, 'filename' => $document->filename])
+                ->map(fn (Document $document) => $document->reference())
                 ->values()
                 ->all(),
         ];

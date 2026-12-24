@@ -21,11 +21,7 @@ abstract class DiagnosisResult implements StoresActivityResult
     public function store(Company $company, SisatModule $module, SisatActivity $activity, array $validated): SisatResult
     {
         $employee = $company->employees()->findOrFail($validated['employee']['id']);
-        $document = store_document($validated['document']);
-        $employee->documents()->create([
-            'key' => $this->key(),
-            ...$document,
-        ]);
+        $employee->documents()->attach(store_document($validated['document'], $company, $this->key()));
 
         return SisatResult::make();
     }

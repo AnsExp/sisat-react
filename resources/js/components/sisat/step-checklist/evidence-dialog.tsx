@@ -64,7 +64,7 @@ export default function EvidenceDialog({
                     <ul className="divide-y rounded-lg border">
                         {item.evidences.map((evidence) => (
                             <li
-                                key={evidence.sha256}
+                                key={`${evidence.step}-${evidence.id}`}
                                 className="flex items-center gap-3 px-3 py-2 text-sm"
                             >
                                 <FileText className="size-4 shrink-0 text-muted-foreground" />

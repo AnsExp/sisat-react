@@ -64,7 +64,7 @@ class AbsenceService
     public function destroy(Absence $absence): void
     {
         DB::transaction(function () use ($absence) {
-            $absence->documents()->get()->each->delete();
+            $absence->documents()->get()->each->removeFrom($absence);
             $absence->delete();
         });
     }
@@ -114,10 +114,7 @@ class AbsenceService
     private function attachDocuments(Absence $absence, array $documents): void
     {
         foreach ($documents as $document) {
-            $absence->documents()->create([
-                'key' => Absence::DOCUMENT_KEY,
-                ...store_document($document),
-            ]);
+            $absence->documents()->attach(store_document($document, $absence->employee->company, Absence::DOCUMENT_KEY));
         }
     }
 }

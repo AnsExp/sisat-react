@@ -40,20 +40,20 @@ class ProgramBoardResult implements StoresActivityResult
             return $item;
         }
 
-        $document = isset($validated['document']) ? store_document($validated['document']) : null;
+        $document = isset($validated['document']) ? store_document($validated['document'], $company) : null;
 
         $data = $item->data;
         $data['execution'] = Board::stamp() + [
             'date' => $validated['date'],
             'participants' => (int) $validated['participants'],
             'invited' => $data['invited'],
-            'document' => $document,
+            'document' => $document?->reference(),
         ];
 
         $item->update(['data' => $data]);
 
         if ($document !== null) {
-            $item->documents()->create($document);
+            $item->documents()->attach($document);
         }
 
         return $item;

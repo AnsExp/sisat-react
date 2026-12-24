@@ -87,7 +87,7 @@ final class AuditTrail
     }
 
     /**
-     * The company of the record; for records without one (documents, user
+     * The company of the record; for records without one (user
      * data, catalogs), the company the user works on.
      */
     private static function companyOf(Model $model): ?int

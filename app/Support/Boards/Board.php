@@ -5,9 +5,7 @@ namespace App\Support\Boards;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatResult;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 /**
@@ -70,29 +68,6 @@ final class Board
     public static function stamp(): array
     {
         return ['at' => now()->toIso8601String(), 'user_id' => auth()->id()];
-    }
-
-    /**
-     * Guarda una evidencia PDF y devuelve los datos que quedan en el registro.
-     *
-     * @return array{path: string, name: string, sha256: string}|null
-     */
-    public static function storeDocument(?UploadedFile $file, SisatActivity $activity, Company $company, string $prefix): ?array
-    {
-        if (! $file) {
-            return null;
-        }
-
-        $content = $file->getContent();
-        $path = sprintf('%s/%s/%s/%s-%s.pdf', $activity->module->slug, $activity->slug, $company->slug, $prefix, uniqid());
-
-        Storage::disk('local')->put($path, $content);
-
-        return [
-            'path' => $path,
-            'name' => $file->getClientOriginalName(),
-            'sha256' => hash('sha256', $content),
-        ];
     }
 
     /*

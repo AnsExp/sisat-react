@@ -43,7 +43,8 @@ class ZipService
                 continue;
             }
 
-            $zip->addFile(storage()->path($document->filepath), self::uniqueName($document->filename, $names));
+            ['filename' => $name, 'content' => $content] = read_document($document);
+            $zip->addFromString(self::uniqueName($name, $names), $content);
         }
 
         if ($zip->numFiles === 0) {

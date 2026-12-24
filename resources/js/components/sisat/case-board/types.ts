@@ -14,7 +14,7 @@ export type BoardStage = {
 /** Evidence attached when a case reached a stage. */
 export type StageDocument = {
     filename: string;
-    sha256: string;
+    id: number;
 };
 
 /** What happened when a case reached a stage. */

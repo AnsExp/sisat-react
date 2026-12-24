@@ -70,9 +70,6 @@ export default function DiagnosisDocumentsDialog({
                                     Tipo de examen
                                 </TableHead>
                                 <TableHead className="px-3">
-                                    Firma de seguridad
-                                </TableHead>
-                                <TableHead className="px-3">
                                     <span className="sr-only">Acciones</span>
                                 </TableHead>
                             </TableRow>
@@ -81,7 +78,7 @@ export default function DiagnosisDocumentsDialog({
                             {documents.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={5}
+                                        colSpan={3}
                                         className="h-24 text-center text-muted-foreground"
                                     >
                                         Este trabajador aún no tiene documentos.
@@ -105,14 +102,6 @@ export default function DiagnosisDocumentsDialog({
                                             >
                                                 <FileText className="size-4 shrink-0 text-muted-foreground" />
                                                 {shorten(document.filename, 30)}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="px-3">
-                                            <span
-                                                className="font-mono text-xs text-muted-foreground"
-                                                title={document.sha256}
-                                            >
-                                                {shorten(document.sha256, 16)}
                                             </span>
                                         </TableCell>
                                         <TableCell className="px-3">

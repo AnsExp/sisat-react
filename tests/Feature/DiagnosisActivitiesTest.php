@@ -51,7 +51,7 @@ function diagnosisActivity(string $slug): SisatActivity
         $employee = diagnosisEmployee(test()->company, $name, "010203040{$index}");
 
         foreach ($documents[$name] as [$documentKey, $uploadedAt]) {
-            $employee->documents()->forceCreate(['key' => $documentKey, 'filename' => "{$uploadedAt}.pdf", 'filepath' => 'a.pdf', 'sha256' => hash('sha256', $name.$uploadedAt), 'created_at' => $uploadedAt]);
+            $employee->documents()->forceCreate(['company_id' => $employee->company_id, 'key' => $documentKey, 'filename' => "{$uploadedAt}.pdf", 'filepath' => 'a.pdf', 'created_at' => $uploadedAt]);
         }
     }
 
@@ -90,7 +90,7 @@ test('the employees are filtered by a diagnosis of a year ago or less', function
 test('the documents of an employee are only those of the diagnosis, the last first', function (string $slug) {
     $activity = diagnosisActivity($slug);
     $foreign = diagnosisEmployee($this->otherCompany, 'Ajeno', '0999999999');
-    $foreign->documents()->forceCreate(['key' => str_replace('-', '_', $slug), 'filename' => 'x.pdf', 'filepath' => 'x.pdf', 'sha256' => 'x']);
+    $foreign->documents()->forceCreate(['company_id' => $foreign->company_id, 'key' => str_replace('-', '_', $slug), 'filename' => 'x.pdf', 'filepath' => 'x.pdf']);
 
     $expected = [
         'Renovado' => ['2026-02-10 10:00:00.pdf', '2024-01-10 10:00:00.pdf'],
@@ -126,7 +126,7 @@ test('a diagnosis is uploaded with the key of its activity', function (string $s
 test('the progress is the employees with a current diagnosis out of all of them', function (string $slug) {
     $activity = diagnosisActivity($slug);
     $foreign = diagnosisEmployee($this->otherCompany, 'Ajeno', '0999999999');
-    $foreign->documents()->create(['key' => str_replace('-', '_', $slug), 'filename' => 'x.pdf', 'filepath' => 'x.pdf', 'sha256' => 'x']);
+    $foreign->documents()->create(['company_id' => $foreign->company_id, 'key' => str_replace('-', '_', $slug), 'filename' => 'x.pdf', 'filepath' => 'x.pdf']);
 
     // "Actual", "Limite" and "Renovado" out of six employees.
     expect(ActivityCalculator::calculate($this->company, $activity))->toEqual(0.5);

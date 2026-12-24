@@ -68,10 +68,10 @@ class ScheduleBoardResult implements StoresActivityResult
             ]);
         }
 
-        $document = isset($validated['document']) ? store_document($validated['document']) : null;
+        $document = isset($validated['document']) ? store_document($validated['document'], $record->company) : null;
 
         if ($document !== null) {
-            $record->documents()->create($document);
+            $record->documents()->attach($document);
         }
 
         $data = $record->data;
@@ -79,22 +79,21 @@ class ScheduleBoardResult implements StoresActivityResult
             'date' => $validated['date'],
             'outcome' => $validated['outcome'],
             'findings' => $validated['outcome'] === VerificationOutcome::NONCONFORMING->value ? $validated['findings'] : null,
-            'document' => $document,
+            'document' => $document?->reference(),
         ];
         $record->update(['data' => $data]);
     }
 
     /**
-     * The month becomes pending again. Its evidence is removed too, so the
-     * same file can be attached when it is registered again.
+     * The month becomes pending again. Its evidence is removed too.
      */
     private function unverify(SisatResult $record, string $month): void
     {
         $data = $record->data;
-        $sha256 = $data['verifications'][$month]['document']['sha256'] ?? null;
+        $documentId = $data['verifications'][$month]['document']['id'] ?? null;
 
-        if ($sha256 !== null) {
-            $record->documents()->where('sha256', $sha256)->get()->each->delete();
+        if ($documentId !== null) {
+            $record->documents()->find($documentId)?->removeFrom($record);
         }
 
         unset($data['verifications'][$month]);

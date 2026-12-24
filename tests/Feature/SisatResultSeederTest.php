@@ -7,6 +7,7 @@ use App\Models\Absence;
 use App\Models\CIIU;
 use App\Models\Company;
 use App\Models\Document;
+use App\Models\DocumentRelationship;
 use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\Position;
@@ -115,19 +116,18 @@ test('every activity of the company gets presentation results that its page can 
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload->has('compliance')->etc()));
 });
 
-test('the evidences are stored files with their own hash', function () {
+test('the seeded documents share one stored file per company', function () {
     $this->seed(SisatResultSeeder::class);
 
     $documents = Document::all();
 
     expect($documents)->not->toBeEmpty()
-        ->and(Document::where('documentable_type', (new SisatResult)->getMorphClass())->exists())->toBeTrue();
+        ->and(DocumentRelationship::where('documentable_type', (new SisatResult)->getMorphClass())->exists())->toBeTrue();
 
-    foreach ($documents->take(20) as $document) {
-        $content = Storage::disk('local')->get($document->filepath);
+    expect(Storage::disk('local')->allFiles())->toHaveCount($documents->pluck('company_id')->unique()->count());
 
-        expect($content)->toStartWith('%PDF-')
-            ->and(hash('sha256', $content))->toBe($document->sha256);
+    foreach ($documents->unique('company_id') as $document) {
+        expect(read_document($document)['content'])->toStartWith('%PDF-');
     }
 });
 

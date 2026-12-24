@@ -771,10 +771,10 @@ test('changing or removing the vulnerability group ends the one in force', funct
 function femoDocumentAt(Employee $employee, string $date, string $key = FemoService::EVALUATION_KEY): void
 {
     $employee->documents()->forceCreate([
+        'company_id' => $employee->company_id,
         'key' => $key,
         'filename' => 'femo.pdf',
         'filepath' => "{$employee->id}-{$date}.pdf",
-        'sha256' => hash('sha256', "{$employee->id}-{$date}"),
         'created_at' => $date,
     ]);
 }
@@ -986,9 +986,9 @@ test('the employee page shows their history, the latest first', function () {
     $ana->update(['hired_at' => '2020-03-02', 'fired_at' => '2026-12-10']);
     $snapshot = ['evaluation_type' => 'newspaper', 'attended_at' => '2026-02-05', 'aptitude' => 'fit_with_restrictions', 'diagnoses' => [['code' => 'J45']]];
     foreach ([FemoService::EVALUATION_KEY => 'evaluacion.pdf', FemoService::CERTIFICATE_KEY => 'certificado.pdf'] as $key => $filename) {
-        $ana->documents()->create(['key' => $key, 'filename' => $filename, 'filepath' => $filename, 'sha256' => hash('sha256', $filename), 'snapshot' => $snapshot]);
+        $ana->documents()->create(['company_id' => $ana->company_id, 'key' => $key, 'filename' => $filename, 'filepath' => $filename, 'snapshot' => $snapshot]);
     }
-    $ana->documents()->forceCreate(['key' => 'other', 'filename' => 'contrato.pdf', 'filepath' => 'contrato.pdf', 'sha256' => hash('sha256', 'contrato'), 'created_at' => '2020-03-02 10:00']);
+    $ana->documents()->forceCreate(['company_id' => $ana->company_id, 'key' => 'other', 'filename' => 'contrato.pdf', 'filepath' => 'contrato.pdf', 'created_at' => '2020-03-02 10:00']);
     $ana->absence()->create(['starts_on' => '2026-06-01', 'ends_on' => '2026-06-03', 'cause' => 'common_illness']);
     $group = VulnerabilityGroup::forceCreate(['slug' => 'embarazo', 'name' => 'Embarazo']);
     $ana->employeeVulnerability()->create(['vulnerability_group_id' => $group->id, 'valid_from' => '2025-01-10', 'valid_to' => '2025-10-10']);

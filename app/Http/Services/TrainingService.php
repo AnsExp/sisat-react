@@ -82,7 +82,7 @@ class TrainingService
         ]);
 
         if (isset($validated['document'])) {
-            $training->documents()->create(store_document($validated['document']));
+            $training->documents()->attach(store_document($validated['document'], $training->company));
         }
 
         return $training;
@@ -90,7 +90,7 @@ class TrainingService
 
     public function destroy(Training $training): void
     {
-        $training->documents()->get()->each->delete();
+        $training->documents()->get()->each->removeFrom($training);
         $training->delete();
     }
 

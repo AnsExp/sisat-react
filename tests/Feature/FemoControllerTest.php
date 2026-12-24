@@ -290,8 +290,8 @@ test('the femo evaluation and its certificate are saved as documents of the empl
 
     $documents = $employee->documents()->orderBy('key')->get();
     expect($documents->pluck('filename', 'key')->all())->toBe([
+        'femo' => "evaluation-femo-{$employee->id_card}-2026-12-01.pdf",
         'femo_certificate' => "certification-femo-{$employee->id_card}-2026-12-01.pdf",
-        'femo_evaluation' => "evaluation-femo-{$employee->id_card}-2026-12-01.pdf",
     ]);
 
     foreach ($documents as $document) {
@@ -304,9 +304,9 @@ test('the femo evaluation and its certificate are saved as documents of the empl
         ])
             ->and($document->snapshot)->not->toHaveKey('unknown_field')
             ->and($document->snapshot)->not->toHaveKey('worker_signature')
-            ->and(Storage::disk('local')->get($document->filepath))->toContain('/Subtype /Image')
-            ->and(Storage::disk('local')->get($document->filepath))->toStartWith('%PDF')
-            ->and(hash('sha256', Storage::disk('local')->get($document->filepath)))->toBe($document->sha256);
+            ->and(read_document($document)['content'])->toContain('/Subtype /Image')
+            ->and(read_document($document)['content'])->toStartWith('%PDF')
+            ->and($document->company_id)->toBe($employee->company_id);
     }
 
     $zip = new ZipArchive;

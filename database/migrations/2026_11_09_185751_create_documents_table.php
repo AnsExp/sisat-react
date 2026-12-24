@@ -13,12 +13,11 @@ return new class extends Migration
     {
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
-            $table->morphs('documentable');
+            $table->foreignId('company_id')->nullable(false)->constrained('companies')->cascadeOnDelete();
             $table->string('key')->nullable(true);
             $table->jsonb('snapshot')->nullable(true);
             $table->string('filename')->nullable(false);
             $table->string('filepath')->nullable(false);
-            $table->string('sha256')->index(true)->nullable(false);
             $table->timestamps();
         });
     }

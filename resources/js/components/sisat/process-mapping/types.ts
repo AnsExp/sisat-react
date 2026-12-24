@@ -1,7 +1,7 @@
 /** Document with the map of a process. */
 export type ProcessMap = {
     filename: string;
-    sha256: string;
+    id: number;
 };
 
 /** A process of the company registered in the "process mapping" activity. */

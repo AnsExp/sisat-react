@@ -10,7 +10,7 @@ export type ChecklistStep = {
 export type ChecklistEvidence = {
     step: string;
     filename: string;
-    sha256: string;
+    id: number;
 };
 
 /** An item of the board (a GES, an agent, a position...) and its steps. */

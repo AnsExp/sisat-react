@@ -2,6 +2,7 @@
 
 use App\Http\Services\ZipService;
 use App\Models\Document;
+use App\Support\DocumentCipher;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -14,10 +15,10 @@ function zipDocument(string $filename, ?string $content = null): Document
     $filepath = hash('sha256', $filename.$content).'.pdf';
 
     if ($content !== null) {
-        Storage::disk('local')->put($filepath, $content);
+        Storage::disk('local')->put($filepath, DocumentCipher::encrypt($content, $filepath));
     }
 
-    return new Document(['filename' => $filename, 'filepath' => $filepath, 'sha256' => hash('sha256', (string) $content)]);
+    return new Document(['filename' => $filename, 'filepath' => $filepath]);
 }
 
 /**

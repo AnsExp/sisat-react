@@ -2,7 +2,7 @@
 export type TrainingOption = { value: string; label: string };
 
 /** "done" executed, "late" its month arrived without executing it, "planned". */
-export type TrainingState = "done" | "late" | "planned";
+export type TrainingState = 'done' | 'late' | 'planned';
 
 /** A training of the yearly program and, once given, its execution. */
 export type Training = {
@@ -22,7 +22,7 @@ export type Training = {
     evaluated: number | null;
     approved: number | null;
     /** Evidences, the most recent first. */
-    documents: { filename: string; sha256: string }[];
+    documents: { filename: string; id: number }[];
 };
 
 export type TrainingTotals = {

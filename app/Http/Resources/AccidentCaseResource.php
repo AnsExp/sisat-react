@@ -52,7 +52,7 @@ class AccidentCaseResource extends WorkIncidentResource
                 'details' => $closed['details'] ?? null,
                 'document' => $document === null ? null : [
                     'filename' => $document['filename'],
-                    'sha256' => $document['sha256'],
+                    'id' => $document['id'],
                 ],
             ] : null,
             'reopenings' => count($this->data['closure_history'] ?? []),

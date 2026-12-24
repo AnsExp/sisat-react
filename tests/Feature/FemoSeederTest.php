@@ -49,18 +49,19 @@ test('the seeder leaves employees pending, expiring and up to date with the apti
         ->and($upToDate)->toBeGreaterThan(0)
         ->and($company->employees()->whereDoesntHave('documents')->count())->toBeGreaterThan(0);
 
-    $evaluations = Document::query()->where('key', FemoService::EVALUATION_KEY)->with('documentable')->get();
+    $evaluations = Document::query()->where('key', FemoService::EVALUATION_KEY)->with('relationships.documentable')->get();
 
     expect($evaluations)->not->toBeEmpty();
 
     foreach ($evaluations as $evaluation) {
-        $certificate = $evaluation->documentable->documents()->where('key', FemoService::CERTIFICATE_KEY)->sole();
+        $employee = $evaluation->relationships->sole()->documentable;
+        $certificate = $employee->documents()->where('key', FemoService::CERTIFICATE_KEY)->sole();
 
-        expect($evaluation->documentable->work_aptitude->value)->toBe($evaluation->snapshot['aptitude'])
+        expect($employee->work_aptitude->value)->toBe($evaluation->snapshot['aptitude'])
             ->and($evaluation->created_at->lessThan(now()))->toBeTrue()
             ->and($certificate->created_at->equalTo($evaluation->created_at))->toBeTrue()
-            ->and(Storage::disk('local')->get($evaluation->filepath))->toStartWith('%PDF')
-            ->and(Storage::disk('local')->get($certificate->filepath))->toStartWith('%PDF');
+            ->and(read_document($evaluation)['content'])->toStartWith('%PDF')
+            ->and(read_document($certificate)['content'])->toStartWith('%PDF');
     }
 });
 
@@ -70,9 +71,9 @@ test('running the seeder again does not repeat the evaluations', function () {
     createFemoSeederCompany(20);
 
     $this->seed(FemoSeeder::class);
-    $first = Document::query()->orderBy('id')->get(['documentable_id', 'key', 'created_at'])->toArray();
+    $first = Document::query()->orderBy('id')->get(['id', 'key', 'created_at'])->toArray();
 
     $this->seed(FemoSeeder::class);
 
-    expect(Document::query()->orderBy('id')->get(['documentable_id', 'key', 'created_at'])->toArray())->toBe($first);
+    expect(Document::query()->orderBy('id')->get(['id', 'key', 'created_at'])->toArray())->toBe($first);
 });

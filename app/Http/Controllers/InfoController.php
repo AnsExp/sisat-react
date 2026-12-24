@@ -59,9 +59,18 @@ class InfoController extends Controller
     public function updateLogo(CompanyLogoRequest $request)
     {
         $company = CurrentCompany::get($request);
+        $logo = $request->file('logo');
+        // Not a document: it is shown with a signed URL, so it is not encrypted.
+        $filepath = $logo->store('logos', 'local');
+        abort_if($filepath === false, 500);
+
         $company->metadata()->updateOrCreate(
             ['key' => Company::LOGO_KEY],
-            ['value' => store_document($request->file('logo'))],
+            ['value' => [
+                'filename' => $logo->getClientOriginalName(),
+                'filepath' => $filepath,
+                'sha256' => sha256($logo->getContent()),
+            ]],
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Logo de la empresa actualizado.']);

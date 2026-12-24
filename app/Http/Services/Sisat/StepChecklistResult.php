@@ -72,11 +72,11 @@ abstract class StepChecklistResult implements StoresActivityResult
      */
     private function attachEvidence(SisatResult $record, array $validated): SisatResult
     {
-        $document = store_document($validated['document']);
-        $record->documents()->create($document);
+        $document = store_document($validated['document'], $record->company);
+        $record->documents()->attach($document);
 
         $data = $record->data;
-        $data['evidences'][] = [...$document, 'step' => $validated['stage']];
+        $data['evidences'][] = [...$document->reference(), 'step' => $validated['stage']];
         $record->update(['data' => $data]);
 
         return $record;

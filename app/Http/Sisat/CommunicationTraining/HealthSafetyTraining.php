@@ -85,7 +85,7 @@ class HealthSafetyTraining implements ActivityData
             'approved' => $training->approved,
             'documents' => $training->documents
                 ->sortByDesc('id')
-                ->map(fn (Document $document) => ['filename' => $document->filename, 'sha256' => $document->sha256])
+                ->map(fn (Document $document) => $document->reference())
                 ->values()
                 ->all(),
         ];

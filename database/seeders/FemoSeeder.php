@@ -5,11 +5,9 @@ namespace Database\Seeders;
 use App\Enums\EvaluationType;
 use App\Enums\WorkAptitude;
 use App\Http\Services\FemoService;
-use App\Models\Document;
 use App\Models\Employee;
-use Database\Seeders\Concerns\WritesSimplePdf;
+use Database\Seeders\Concerns\SharesSampleDocument;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 
@@ -22,14 +20,14 @@ use Random\Randomizer;
  * - younger: up to date.
  * The employee takes the aptitude of that evaluation.
  *
- * The PDF are small hand-made files (not the real form) so the seed stays
- * fast. Runs after CompanySeeder. The random numbers depend on the employee,
+ * Every document shares the sample PDF of its company (not the real form) so
+ * the seed stays fast. Runs after CompanySeeder. The random numbers depend on the employee,
  * so every run gives the same evaluations; employees that already have one
  * are skipped.
  */
 class FemoSeeder extends Seeder
 {
-    use WritesSimplePdf;
+    use SharesSampleDocument;
 
     /**
      * Share of the employees in each state, and the age range in days of
@@ -93,50 +91,12 @@ class FemoSeeder extends Seeder
             'aptitude' => $aptitude->value,
         ];
 
-        $this->attach($employee, FemoService::EVALUATION_KEY, 'evaluation', 'Evaluación médica ocupacional', $snapshot, $attendedAt, [
-            "Tipo de evaluación: {$type->label()}",
-            "Aptitud: {$aptitude->label()}",
-        ]);
-        $this->attach($employee, FemoService::CERTIFICATE_KEY, 'certification', 'Certificado de aptitud médica ocupacional', $snapshot, $attendedAt, [
-            "Aptitud: {$aptitude->label()}",
-        ]);
+        // The same names FemoService gives them.
+        $name = "femo-{$employee->id_card}-{$attendedAt->toDateString()}.pdf";
+        $this->attachDatedSample($employee, $employee->company, FemoService::EVALUATION_KEY, "evaluation-{$name}", $attendedAt, $snapshot);
+        $this->attachDatedSample($employee, $employee->company, FemoService::CERTIFICATE_KEY, "certification-{$name}", $attendedAt, $snapshot);
 
         $employee->update(['work_aptitude' => $aptitude]);
-    }
-
-    /**
-     * Saves a PDF as a FEMO document of the employee, with the same names
-     * FemoService gives them.
-     *
-     * @param  array<string, string>  $snapshot
-     * @param  list<string>  $lines
-     */
-    private function attach(Employee $employee, string $key, string $prefix, string $title, array $snapshot, Carbon $at, array $lines): void
-    {
-        $content = $this->pdf($title, [
-            "Empleado: {$employee->display_name()}",
-            "Cédula: {$employee->id_card}",
-            "Empresa: {$employee->company->name}",
-            'Fecha de atención: '.$at->toDateString(),
-            ...$lines,
-            '',
-            'Documento de ejemplo generado por el seeder.',
-        ]);
-        $sha256 = hash('sha256', $content);
-
-        storage()->put("{$sha256}.pdf", $content);
-
-        $document = new Document([
-            'key' => $key,
-            'snapshot' => $snapshot,
-            'filename' => "{$prefix}-femo-{$employee->id_card}-{$at->toDateString()}.pdf",
-            'filepath' => "{$sha256}.pdf",
-            'sha256' => $sha256,
-        ]);
-        $document->documentable()->associate($employee);
-        $document->created_at = $at;
-        $document->updated_at = $at;
-        $document->save();
     }
 
     /**

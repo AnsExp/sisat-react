@@ -75,7 +75,7 @@ class CaseResource extends JsonResource
      * Cases saved before the stages were stored use created_at as the
      * moment they were registered.
      *
-     * @return array{reached_at: string, date: string|null, details: string|null, document: array{filename: string, sha256: string}|null}|null
+     * @return array{reached_at: string, date: string|null, details: string|null, document: array{filename: string, id: int}|null}|null
      */
     private function stageData(string $stage, bool $isFirst): ?array
     {
@@ -94,7 +94,7 @@ class CaseResource extends JsonResource
             'details' => $stageData['details'] ?? null,
             'document' => $document === null ? null : [
                 'filename' => $document['filename'],
-                'sha256' => $document['sha256'],
+                'id' => $document['id'],
             ],
         ];
     }

@@ -18,11 +18,8 @@ class DocumentResource extends JsonResource
      *
      * @return array{
      *     id: int,
-     *     documentable_type: string,
-     *     documentable_id: int,
      *     key: string,
      *     filename: string,
-     *     sha256: string,
      *     created_at: string|null,
      *     updated_at: string|null,
      * }
@@ -33,7 +30,6 @@ class DocumentResource extends JsonResource
             'id' => $this->id,
             'key' => $this->key,
             'filename' => $this->filename,
-            'sha256' => $this->sha256,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

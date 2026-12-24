@@ -267,11 +267,11 @@ test('an absence cannot share a day with another absence of the employee', funct
     expect($employee->absence()->count())->toBe(2);
 });
 
-test('a document already in the system or attached twice is rejected', function () {
+test('a document attached twice is rejected, but one already in the system is not', function () {
     Storage::fake('local');
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
-    $employee->documents()->create(['key' => 'other', 'filename' => 'old.pdf', 'filepath' => 'old.pdf', 'sha256' => hash('sha256', '%PDF old')]);
+    $employee->documents()->create(['company_id' => $employee->company_id, 'key' => 'other', 'filename' => 'old.pdf', 'filepath' => 'old.pdf']);
 
     $this->post(route('absences.store', $employee->key), absencePayload([
         'documents' => [
@@ -280,9 +280,8 @@ test('a document already in the system or attached twice is rejected', function 
             UploadedFile::fake()->createWithContent('b.pdf', '%PDF new'),
         ],
     ]))->assertSessionHasErrors([
-        'documents.0' => 'El archivo copia.pdf ya está registrado en el sistema.',
         'documents.2' => 'El archivo b.pdf está adjunto dos veces.',
-    ])->assertSessionDoesntHaveErrors('documents.1');
+    ])->assertSessionDoesntHaveErrors(['documents.0', 'documents.1']);
 
     expect(Absence::count())->toBe(0)
         ->and(Document::count())->toBe(1);
@@ -304,7 +303,7 @@ test('an absence is updated and the documents sent are added to its own', functi
     $this->actingAs(User::factory()->superAdmin()->create());
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
     $absence = createAbsence($employee, '2026-12-01', '2026-12-03', 'common_illness', 'J06.9');
-    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'certificado.pdf', 'sha256' => hash('sha256', 'certificado')]);
+    $absence->documents()->create(['company_id' => $employee->company_id, 'key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'certificado.pdf']);
 
     $this->from(route('absences.employee', $employee->key))
         ->put(route('absences.update', [$employee->key, $absence]), absencePayload([
@@ -346,7 +345,7 @@ test('an updated absence keeps at most five documents in all', function () {
     $employee = createAbsenceEmployee(createAbsenceCompany('alfa', 'Alfa'), 'Ana');
     $absence = createAbsence($employee, '2026-12-01', '2026-12-03');
     foreach (range(1, 4) as $number) {
-        $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => "{$number}.pdf", 'filepath' => "{$number}.pdf", 'sha256' => hash('sha256', (string) $number)]);
+        $absence->documents()->create(['company_id' => $employee->company_id, 'key' => Absence::DOCUMENT_KEY, 'filename' => "{$number}.pdf", 'filepath' => "{$number}.pdf"]);
     }
 
     $this->put(route('absences.update', [$employee->key, $absence]), absencePayload([
@@ -367,9 +366,10 @@ test('an absence is deleted with the records of its documents but never their fi
     $kept = createAbsence($employee, '2026-12-06', '2026-12-07');
     Storage::disk('local')->put('documents/certificado.pdf', 'certificado');
     Storage::disk('local')->put('documents/compartido.pdf', 'compartido');
-    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'documents/certificado.pdf', 'sha256' => hash('sha256', 'certificado')]);
-    $absence->documents()->create(['key' => Absence::DOCUMENT_KEY, 'filename' => 'compartido.pdf', 'filepath' => 'documents/compartido.pdf', 'sha256' => hash('sha256', 'compartido')]);
-    $employee->documents()->create(['key' => 'other', 'filename' => 'compartido.pdf', 'filepath' => 'documents/compartido.pdf', 'sha256' => hash('sha256', 'compartido')]);
+    $absence->documents()->create(['company_id' => $employee->company_id, 'key' => Absence::DOCUMENT_KEY, 'filename' => 'certificado.pdf', 'filepath' => 'documents/certificado.pdf']);
+    $absence->documents()->create(['company_id' => $employee->company_id, 'key' => Absence::DOCUMENT_KEY, 'filename' => 'compartido.pdf', 'filepath' => 'documents/compartido.pdf']);
+    $shared = $absence->documents()->where('filename', 'compartido.pdf')->sole();
+    $employee->documents()->attach($shared);
 
     $this->from(route('absences.index'))
         ->delete(route('absences.destroy', [$employee->key, $absence]))
@@ -377,7 +377,9 @@ test('an absence is deleted with the records of its documents but never their fi
 
     $this->assertModelMissing($absence);
     $this->assertModelExists($kept);
-    expect(Document::pluck('documentable_type')->all())->toBe([Employee::class]);
+    // The shared document stays, now only with its other owner.
+    expect(Document::pluck('id')->all())->toBe([$shared->id])
+        ->and($shared->relationships()->pluck('documentable_type')->all())->toBe([Employee::class]);
     Storage::disk('local')->assertExists('documents/certificado.pdf');
     Storage::disk('local')->assertExists('documents/compartido.pdf');
 });

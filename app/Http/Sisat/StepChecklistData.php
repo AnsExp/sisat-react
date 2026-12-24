@@ -99,7 +99,7 @@ abstract class StepChecklistData implements ActivityData
                 ->map(fn (array $evidence) => [
                     'step' => $evidence['step'],
                     'filename' => $evidence['filename'],
-                    'sha256' => $evidence['sha256'],
+                    'id' => $evidence['id'],
                 ])
                 ->values()
                 ->all(),

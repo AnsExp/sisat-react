@@ -107,14 +107,14 @@ class DocumentBoardResult implements StoresActivityResult
      */
     private function addVersion(SisatResult $record, array $validated): array
     {
-        $document = store_document($validated['document']);
-        $record->documents()->create($document);
+        $document = store_document($validated['document'], $record->company);
+        $record->documents()->attach($document);
 
         $data = $record->data;
         $data['versions'][] = Board::stamp() + [
             'name' => trim($validated['name']),
             'notes' => $validated['notes'] ?? null,
-            'document' => $document,
+            'document' => $document->reference(),
         ];
 
         return $data;

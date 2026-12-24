@@ -201,7 +201,7 @@ test('the process mapping page lists the processes of the company with their map
     $activity->forceFill(['slug' => 'process-mapping'])->save();
     $mapped = SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => [
         'name' => 'Mover producto',
-        'process_map' => ['path' => 'guidance-planning/process-mapping/abc.pdf', 'filename' => 'mapa.pdf', 'sha256' => 'abc'],
+        'process_map' => ['id' => 7, 'filename' => 'mapa.pdf'],
     ]]);
     $pending = SisatResult::forceCreate(['company_id' => $company->id, 'sisat_activity_id' => $activity->id, 'data' => [
         'name' => 'Despachar pedidos',
@@ -222,7 +222,7 @@ test('the process mapping page lists the processes of the company with their map
                 ->where('pagination.meta.total', 2)
                 ->has('pagination.links')
                 ->where('pagination.data', [
-                    ['id' => $mapped->id, 'name' => 'Mover producto', 'process_map' => ['filename' => 'mapa.pdf', 'sha256' => 'abc']],
+                    ['id' => $mapped->id, 'name' => 'Mover producto', 'process_map' => ['id' => 7, 'filename' => 'mapa.pdf']],
                     ['id' => $pending->id, 'name' => 'Despachar pedidos', 'process_map' => null],
                 ])
             )

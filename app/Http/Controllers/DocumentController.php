@@ -9,22 +9,19 @@ use Illuminate\Http\Request;
 class DocumentController extends Controller
 {
     /**
-     * Downloads a document of the current company. The file is looked up by
-     * its sha256 among the documents the user can open: several owners can
-     * share the same file, and any of them gives the same content.
+     * Downloads a document of the current company.
      */
-    public function __invoke(Request $request, string $sha256)
+    public function __invoke(Request $request, Document $document)
     {
         $company = CurrentCompany::get($request);
         abort_if($company === null, 404);
 
-        $document = Document::query()
-            ->where('sha256', $sha256)
-            ->visibleIn($company, $request->user())
-            ->first();
+        abort_unless(Document::query()->visibleIn($company, $request->user())->whereKey($document)->exists(), 404);
+        abort_unless(storage()->exists($document->filepath), 404);
 
-        abort_if($document === null, 404);
+        // Read before answering: a damaged file must be an error, not a broken download.
+        ['filename' => $filename, 'content' => $content] = read_document($document);
 
-        return download($document->filepath, $document->filename);
+        return response()->streamDownload(fn () => print ($content), $filename);
     }
 }

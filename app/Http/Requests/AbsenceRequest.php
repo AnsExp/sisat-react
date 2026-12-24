@@ -103,8 +103,6 @@ class AbsenceRequest extends FormRequest
 
                     if (in_array($hash, $hashes, true)) {
                         $validator->errors()->add("documents.{$index}", "El archivo {$document->getClientOriginalName()} está adjunto dos veces.");
-                    } elseif (Document::where('sha256', $hash)->exists()) {
-                        $validator->errors()->add("documents.{$index}", "El archivo {$document->getClientOriginalName()} ya está registrado en el sistema.");
                     }
 
                     $hashes[] = $hash;

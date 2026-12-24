@@ -7,9 +7,8 @@ use App\Enums\TrainingMode;
 use App\Models\Company;
 use App\Models\Training;
 use Carbon\CarbonImmutable;
-use Database\Seeders\Concerns\WritesSimplePdf;
+use Database\Seeders\Concerns\SharesSampleDocument;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 /**
  * Training program of each company with employees: a few trainings last
@@ -18,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class TrainingSeeder extends Seeder
 {
-    use WritesSimplePdf;
+    use SharesSampleDocument;
 
     public function run(): void
     {
@@ -68,23 +67,8 @@ class TrainingSeeder extends Seeder
             'approved' => (int) round($evaluated * fake()->randomFloat(2, 0.75, 1)),
         ]);
 
-        if (! fake()->boolean(40)) {
-            return;
+        if (fake()->boolean(40)) {
+            $training->documents()->attach($this->sampleDocument($company));
         }
-
-        $content = $this->pdf($training->activity, [
-            "Registro de asistencia: {$participants} de {$training->called} trabajadores.",
-            'Fecha de ejecución: '.$date->toDateString(),
-            '',
-            "Empresa: {$company->name}",
-        ]);
-        $sha256 = hash('sha256', $content);
-        storage()->put("{$sha256}.pdf", $content);
-
-        $training->documents()->create([
-            'filename' => 'Registro de asistencia - '.Str::slug($training->activity)."-{$training->id}.pdf",
-            'filepath' => "{$sha256}.pdf",
-            'sha256' => $sha256,
-        ]);
     }
 }

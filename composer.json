@@ -52,6 +52,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
+            "@php -r \"file_put_contents('.env', preg_replace_callback('/^DOCUMENT_KEY=(?=\\R|\\z)/m', fn () => 'DOCUMENT_KEY=base64:'.base64_encode(random_bytes(32)), file_get_contents('.env')));\"",
             "@php artisan migrate --force",
             "npm install",
             "npm run build"

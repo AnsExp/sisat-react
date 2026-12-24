@@ -30,7 +30,6 @@ export type DiagnosisDocument = {
     created_at: string;
     type: EvaluationType | null;
     filename: string;
-    sha256: string;
 };
 
 /** Indicators of the activity. */

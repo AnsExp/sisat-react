@@ -13,6 +13,6 @@ export type Report = {
     issued: {
         date: string;
         to: string;
-        document: { filename: string; sha256: string } | null;
+        document: { filename: string; id: number } | null;
     } | null;
 };

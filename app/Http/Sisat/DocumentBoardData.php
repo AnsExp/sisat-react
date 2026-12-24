@@ -73,7 +73,7 @@ class DocumentBoardData implements ActivityData
                     'uploaded_at' => $version['at'],
                     'document' => [
                         'filename' => $version['document']['filename'],
-                        'sha256' => $version['document']['sha256'],
+                        'id' => $version['document']['id'],
                     ],
                 ])
                 ->reverse()

@@ -19,7 +19,7 @@ export type Verification = {
     outcome_label: string;
     findings: string | null;
     registered_at: string;
-    document: { filename: string; sha256: string } | null;
+    document: { filename: string; id: number } | null;
 };
 
 export type ScheduleMonth = {

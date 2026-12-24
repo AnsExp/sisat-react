@@ -116,7 +116,7 @@ class ScheduleBoardData implements ActivityData
             'registered_at' => $verification['at'],
             'document' => $document === null ? null : [
                 'filename' => $document['filename'],
-                'sha256' => $document['sha256'],
+                'id' => $document['id'],
             ],
         ];
     }

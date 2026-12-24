@@ -14,7 +14,7 @@ class FemoService
     /**
      * Key of the full evaluation (sections A to P): it has health data.
      */
-    public const EVALUATION_KEY = 'femo_evaluation';
+    public const EVALUATION_KEY = 'femo';
 
     /**
      * Key of the fitness certificate: it never shows diagnoses.
@@ -60,28 +60,13 @@ class FemoService
             $femoEvaluation = Pdf::loadView('documents.femo-evaluation', $params)->setPaper('A4')->output();
             $femoCertification = Pdf::loadView('documents.femo-certificate', $params)->setPaper('A4')->output();
 
-            $evaluationSha256 = sha256($femoEvaluation);
-            $certificationSha256 = sha256($femoCertification);
-
-            $evaluationFilepath = "{$evaluationSha256}.pdf";
-            $certificationFilepath = "{$certificationSha256}.pdf";
-
-            storage()->put($evaluationFilepath, $femoEvaluation);
-            storage()->put($certificationFilepath, $femoCertification);
-
-            $documentCertificate = $employee->documents()->firstOrCreate(['sha256' => $certificationSha256], [
-                'key' => self::CERTIFICATE_KEY,
-                'snapshot' => $evaluation,
-                'filename' => "certification-femo-{$employee->id_card}-{$attendedAt}.pdf",
-                'filepath' => $certificationFilepath,
-            ]);
-
-            $documentEvaluation = $employee->documents()->firstOrCreate(['sha256' => $evaluationSha256], [
-                'key' => self::EVALUATION_KEY,
-                'snapshot' => $evaluation,
-                'filename' => "evaluation-femo-{$employee->id_card}-{$attendedAt}.pdf",
-                'filepath' => $evaluationFilepath,
-            ]);
+            $documentCertificate = put_document(
+                $femoCertification, "certification-femo-{$employee->id_card}-{$attendedAt}.pdf", $employee->company, self::CERTIFICATE_KEY, $evaluation,
+            );
+            $documentEvaluation = put_document(
+                $femoEvaluation, "evaluation-femo-{$employee->id_card}-{$attendedAt}.pdf", $employee->company, self::EVALUATION_KEY, $evaluation,
+            );
+            $employee->documents()->attach([$documentCertificate->id, $documentEvaluation->id]);
 
             $employee->update(['work_aptitude' => $evaluation['aptitude']]);
 

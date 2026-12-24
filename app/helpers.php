@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Company;
+use App\Models\Document;
+use App\Support\DocumentCipher;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -65,34 +68,61 @@ if (! function_exists('download_pdf')) {
     }
 }
 
-if (! function_exists('download')) {
-    function download(string $path, ?string $filename = null)
+if (! function_exists('put_document')) {
+    /**
+     * Encrypts the content, saves it with a random name and creates its
+     * Document. It fails if the file was not saved, so no record is left
+     * without its file. The document still has to be attached to its owners.
+     *
+     * @param  array<string, mixed>|null  $snapshot
+     */
+    function put_document(string $content, string $filename, Company $company, ?string $key = null, ?array $snapshot = null): Document
     {
-        $storage = storage();
+        $filepath = (string) Str::uuid();
 
-        return response()->streamDownload(
-            fn () => print ($storage->get($path)),
-            $filename ?? basename($path),
-        );
+        if (! storage()->put($filepath, DocumentCipher::encrypt($content, $filepath))) {
+            throw new RuntimeException("The document [{$filepath}] could not be saved.");
+        }
+
+        return Document::create([
+            'company_id' => $company->id,
+            'key' => $key,
+            'snapshot' => $snapshot,
+            'filename' => $filename,
+            'filepath' => $filepath,
+        ]);
     }
 }
 
 if (! function_exists('store_document')) {
-    function store_document(UploadedFile $document)
+    /**
+     * Saves an uploaded file, encrypted, and returns its Document.
+     */
+    function store_document(UploadedFile $file, Company $company, ?string $key = null): Document
     {
-        $storage = storage();
+        return put_document($file->getContent(), $file->getClientOriginalName(), $company, $key);
+    }
+}
 
-        $sha256 = sha256($document->getContent());
+if (! function_exists('read_document')) {
+    /**
+     * The name and the original content of a document.
+     *
+     * @return array{filename: string, content: string}
+     *
+     * @throws RuntimeException when the file is missing, was changed or is the one of another document.
+     */
+    function read_document(Document $document): array
+    {
+        $file = storage()->get($document->filepath);
 
-        $storage->put(
-            "{$sha256}.{$document->getClientOriginalExtension()}",
-            $document->getContent()
-        );
+        if ($file === null) {
+            throw new RuntimeException("The file of the document [{$document->id}] is missing.");
+        }
 
         return [
-            'filename' => $document->getClientOriginalName(),
-            'filepath' => "{$sha256}.{$document->getClientOriginalExtension()}",
-            'sha256' => $sha256,
+            'filename' => $document->filename,
+            'content' => DocumentCipher::decrypt($file, $document->filepath),
         ];
     }
 }

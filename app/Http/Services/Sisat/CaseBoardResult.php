@@ -113,7 +113,7 @@ class CaseBoardResult implements StoresActivityResult
     /**
      * Saves the evidence of the stage, if any, as a document of the case.
      *
-     * @return array{filename: string, filepath: string, sha256: string}|null
+     * @return array{id: int, filename: string}|null
      */
     protected function storeDocument(SisatResult $case, ?UploadedFile $document): ?array
     {
@@ -121,9 +121,9 @@ class CaseBoardResult implements StoresActivityResult
             return null;
         }
 
-        $storedDocument = store_document($document);
-        $case->documents()->create($storedDocument);
+        $storedDocument = store_document($document, $case->company);
+        $case->documents()->attach($storedDocument);
 
-        return $storedDocument;
+        return $storedDocument->reference();
     }
 }

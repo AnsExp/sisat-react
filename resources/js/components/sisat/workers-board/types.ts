@@ -39,7 +39,7 @@ export type WorkerRecord = {
     date: string;
     fields: Record<string, string | null>;
     notes: string | null;
-    document: { filename: string; sha256: string } | null;
+    document: { filename: string; id: number } | null;
     /** How many previous records it replaced. */
     history_count: number;
 };
