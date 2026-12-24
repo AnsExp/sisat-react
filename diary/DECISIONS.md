@@ -471,3 +471,12 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** `EmployeeDocumentType` is the key of the document; the date written on it goes in `snapshot.date`. Permission `store.employee-documents` (manager and medical).
 - **Claude's choices:** the list of types; medical types need `read.medical-documents`, except the evidence of an absence, which follows `store.absences` as its form does; the employee's page and history no longer list the documents the user cannot open, because a file name can reveal health data.
 - **Open (user or boss):** an external FEMO is only filed. It has its own key and does not count as the yearly evaluation nor change the aptitude. The evidence of absence is attached to the employee, not to one absence.
+
+## D-063 | 2026-12-24 | Electronic signature: try our own module, inside SISAT
+- **Status:** on trial, in the branch `firma-electronica`
+- **Area:** electronic signature
+- **Decided by:** user
+- **What:** SISAT signs PDF files in PAdES format with the `.p12` of the signer; it does not issue certificates nor validate signatures, which is left to the official body. A separate module with its own page, in its own branch: merged if FirmaEC accepts what it signs, deleted if not. The user does the test with a real certificate.
+- **Why:** not to depend on another program (user). The centralized FirmaEC is only for the Executive branch, and the decentralized one needs our own Java server registered by MINTEL.
+- **How (Claude):** it signs in the browser, so the certificate and its password never reach the server: article 15 of the law asks for the exclusive control of the signer.
+- **Pending:** a lawyer should confirm it. Options, law and sources in `FIRMAEC.md`.

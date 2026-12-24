@@ -282,6 +282,7 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [ ] Clears "Files at rest", "Files lost on redeploy" and the `sha256` leftovers below.
 
 ### Electronic signature
+- **FirmaEC**: options, permission process, technical contract and open questions in `FIRMAEC.md` (2026-12-24). Only the decentralized mode or the desktop application are open to us. The user asked about signing with our own code (option D): possible, to be proved with a test that FirmaEC validates. Decided to try our own module first (D-063).
 - [ ] Sign the important documents with a certificate (`.p12`) so they are legally valid (D-037). Not the drawn signature of the pad, which stays as it is (D-021).
 - [ ] To define with the user: which documents and who signs each; whether the certificate is uploaded each time or kept (Claude recommends never keeping it nor its password); what happens to a document after signing (immutable, addendum).
 - [ ] To research: accepted format in Ecuador (PAdES, validation with FirmaEC), time stamp, and whether it needs a new dependency (ask first).

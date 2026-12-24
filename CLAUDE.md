@@ -22,6 +22,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 | `DECISIONS.md` | Each decision with date, who, why and what was discarded | Before touching its area, or when asked |
 | `BACKLOG.md` | Everything pending, by module | The section of the module at hand |
 | `JOURNAL.md` | What was done, user opinions, observations | When context is needed |
+| `FIRMAEC.md` | Guide to FirmaEC, in Spanish: options, permission, technical data, open questions | Before anything about the electronic signature |
 | `DEMO_SCENARIOS.md` | Walkthrough for the December 2026 demos, in Spanish | Until the demos are over |
 
 - At the start of a session, first check that the branch is up to date with the remote: the user works from more than one machine.
@@ -68,7 +69,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 
 ## Code
 
-- Code, comments, this file and the diary in English, except `README.md`, `HANDBOOK.md` and `DEMO_SCENARIOS.md`, in Spanish; everything the user of the system sees in Spanish.
+- Code, comments, this file and the diary in English, except `README.md`, `HANDBOOK.md`, `FIRMAEC.md` and `DEMO_SCENARIOS.md`, in Spanish; everything the user of the system sees in Spanish.
 - Controllers stay thin: validation in Form Requests, logic in `app/Http/Services`, output through Resources, shared domain helpers in `app/Support`.
 - **One migration per table** while there is no production (D-061): change the one that creates the table instead of adding another. With real data, always a new one.
 - Fixed values are enums with a Spanish `label()`.
