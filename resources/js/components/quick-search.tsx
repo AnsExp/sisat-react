@@ -10,6 +10,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Kbd } from '@/components/ui/kbd';
 import { Spinner } from '@/components/ui/spinner';
 import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
@@ -85,7 +86,10 @@ export default function QuickSearch() {
         }
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            if (
+                (event.ctrlKey || event.metaKey) &&
+                event.key.toLowerCase() === 'k'
+            ) {
                 event.preventDefault();
                 setOpen((isOpen) => !isOpen);
             }
@@ -188,9 +192,7 @@ export default function QuickSearch() {
                 <span className="hidden flex-1 text-left sm:inline">
                     Buscar…
                 </span>
-                <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline">
-                    Ctrl K
-                </kbd>
+                <Kbd className="hidden sm:inline-flex">Ctrl K</Kbd>
             </Button>
 
             <Dialog open={open} onOpenChange={handleOpenChange}>

@@ -18,6 +18,7 @@ Updated: 2026-12-23
 
 User, 2026-12-23 (D-055). Goes before the rest of the development plan.
 
+0. **Unify the views with shadcn** (D-056): started 2026-12-23, the rest in `BACKLOG.md`. The user put it first the same day.
 1. **File system** ("the heart of the system": evidence and reports need rigor and care): D-042 option C, D-046, D-047, by 2027-01-10. See "File system" in `BACKLOG.md`. **First step: settle with the user how to encrypt and who keeps the key.**
 2. **Electronic signature**, as important as the first: the important documents signed electronically, with legal validity (certificate `.p12`, D-037). To define with the user: which documents, who signs, where the certificate is kept.
 3. **Upload files directly to the employee's record** (less important).

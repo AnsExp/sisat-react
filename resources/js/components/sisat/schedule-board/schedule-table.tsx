@@ -196,7 +196,7 @@ function MonthMark({ item, month, onOpen }: MonthMarkProps) {
             onClick={onOpen}
             aria-label={label}
             title={label}
-            className="inline-flex cursor-pointer rounded align-middle outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex cursor-pointer rounded-sm align-middle outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
             <Mark mark={mark} className="size-6" />
         </button>
@@ -215,7 +215,7 @@ function Mark({ mark, className }: MarkProps) {
         <span
             aria-hidden
             className={cn(
-                'flex items-center justify-center rounded border',
+                'flex items-center justify-center rounded-sm border',
                 mark.className,
                 className,
             )}

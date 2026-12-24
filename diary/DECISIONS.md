@@ -409,3 +409,11 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** files are the heart of the system and still have many gaps; evidence and reports must be treated with rigor and care. The electronic signature is equally important.
 - **What:** in this order of importance: 1) file system, 2) electronic signature of the important documents, 3) uploading files directly to the employee's record, 4) company logos on the generated documents. Goes before the rest of the development plan of 2026-12-21.
 - **Notes:** the user wrote that the system must "print electronically" the important documents; Claude understood "sign".
+
+## D-056 | 2026-12-23 | The interface is always built with shadcn components
+- **Status:** active, in progress
+- **Area:** frontend
+- **Decided by:** user
+- **Why:** it makes restyling easy: to have straight corners tomorrow it must be enough to change one parameter, and every view stays coherent.
+- **What:** components from the shadcn catalog, adding the missing ones; nothing made by hand when the catalog has it. The style lives in the theme (`app.css`).
+- **Limit:** `rounded-full` (avatars, badges, progress bars) does not depend on `--radius`, as in shadcn itself.

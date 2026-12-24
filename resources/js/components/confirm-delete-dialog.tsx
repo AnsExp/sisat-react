@@ -2,16 +2,16 @@ import { Form } from '@inertiajs/react';
 import { TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { RouteFormDefinition } from '@/wayfinder';
 
@@ -39,15 +39,17 @@ export default function ConfirmDeleteDialog({
     children,
 }: ConfirmDeleteDialogProps) {
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
+        <AlertDialog open={open} onOpenChange={onOpenChange}>
+            <AlertDialogContent className="sm:max-w-md">
+                <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2">
                         <TriangleAlert className="size-5 text-destructive" />
                         {title}
-                    </DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
-                </DialogHeader>
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                        {description}
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
 
                 <Form
                     {...form}
@@ -63,12 +65,10 @@ export default function ConfirmDeleteDialog({
                                 <InputError key={message} message={message} />
                             ))}
 
-                            <DialogFooter>
-                                <DialogClose asChild>
-                                    <Button type="button" variant="outline">
-                                        Cancelar
-                                    </Button>
-                                </DialogClose>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel type="button">
+                                    Cancelar
+                                </AlertDialogCancel>
                                 <Button
                                     type="submit"
                                     variant="destructive"
@@ -77,11 +77,11 @@ export default function ConfirmDeleteDialog({
                                     {processing && <Spinner />}
                                     Eliminar
                                 </Button>
-                            </DialogFooter>
+                            </AlertDialogFooter>
                         </>
                     )}
                 </Form>
-            </DialogContent>
-        </Dialog>
+            </AlertDialogContent>
+        </AlertDialog>
     );
 }

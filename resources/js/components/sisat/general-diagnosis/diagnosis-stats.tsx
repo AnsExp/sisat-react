@@ -1,6 +1,7 @@
 import { BadgeCheck, CircleAlert, Clock, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { DiagnosisStats as Stats } from './types';
 
@@ -106,21 +107,11 @@ export default function DiagnosisStats({ stats }: { stats: Stats }) {
                 <span className="shrink-0 text-xs text-muted-foreground">
                     Cobertura
                 </span>
-                <div
-                    role="progressbar"
-                    aria-valuenow={coverage}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-                >
-                    <div
-                        className={cn(
-                            'h-full rounded-full transition-all',
-                            coverageColor(coverage),
-                        )}
-                        style={{ width: `${coverage}%` }}
-                    />
-                </div>
+                <Progress
+                    value={coverage}
+                    className="h-1.5 bg-muted"
+                    indicatorProps={{ className: coverageColor(coverage) }}
+                />
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
                     {coverage}%
                 </span>

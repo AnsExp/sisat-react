@@ -23,6 +23,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
   - Asked for: dispensary cares and medicine kardex (done the same day), alert for a repeated diagnosis, electronic signature. "The legal department" was named as what could stop its use.
   - Our open questions: who loads the employees: physician only 3, both 2, manager only 1. Vaccination: one record per worker 4, per vaccine 2. Vulnerable without FEMO: 3 marked as priority in the FEMO list, 3 also in the vulnerable groups notice. Lists on a phone: cards 4, would not use a phone 2. Vital sign limits: fine 4, not reviewed 2.
 - User set the next work, in order (D-055): file system, electronic signature, uploads to the employee's record, company logos on the documents. The repeated diagnosis alert proposed by Claude stays in the backlog.
+- User wants every view built with shadcn, to restyle the system from one place (D-056). Claude tied all the radii to `--radius`, added nine components and moved the first pieces. The rest is in the backlog. The npm package `cn` is legitimate (shadcn's own), the new components import it.
 - Found while testing: `config/app.php` uses UTC, so from 19:00 in Ecuador the server's "today" is already tomorrow. Not changed; in the backlog.
 - Tests run in parallel: `php artisan test --parallel --processes=4`, 1 min 40 s. Never build at the same time: the build replaces the manifest and Inertia tests fail with "Unexpected Inertia asset version".
 

@@ -43,16 +43,6 @@ export default function ModuleCard({
                         <div className="flex min-w-0 flex-col gap-1">
                             <span className="font-semibold">
                                 {module.name}
-                                <Button
-                                    asChild
-                                    className="ms-2 text-xs"
-                                    variant={'outline'}
-                                    size={'sm'}
-                                >
-                                    <Link href={sisat.module({ module })}>
-                                        Ver detalles
-                                    </Link>
-                                </Button>
                             </span>
                             <span className="text-sm text-muted-foreground">
                                 {module.completed} de {total}{' '}

@@ -22,7 +22,7 @@ export default function PendingImplementation({
                 <p className="max-w-md text-sm text-muted-foreground">
                     Esta sección del SISAT todavía no está implementada.
                 </p>
-                <code className="rounded bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+                <code className="rounded-sm bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
                     resources/js/pages/{page}.tsx
                 </code>
             </CardContent>

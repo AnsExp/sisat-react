@@ -57,8 +57,8 @@ function SortableHead({
     const Icon = !isActive
         ? ArrowUpDown
         : direction === 'asc'
-            ? ArrowUp
-            : ArrowDown;
+          ? ArrowUp
+          : ArrowDown;
 
     return (
         <TableHead
@@ -75,7 +75,7 @@ function SortableHead({
                 type="button"
                 onClick={() => onSortChange(column)}
                 className={cn(
-                    '-mx-1 inline-flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent',
+                    '-mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 hover:bg-accent',
                     !isActive && 'text-muted-foreground',
                 )}
             >
@@ -196,7 +196,7 @@ export default function EmployeesTable({
                                         </TableCell>
                                         <TableCell className="px-4">
                                             {employee.email ||
-                                                employee.phone ? (
+                                            employee.phone ? (
                                                 <div className="flex flex-col">
                                                     {employee.email && (
                                                         <span>
@@ -216,10 +216,10 @@ export default function EmployeesTable({
                                         <TableCell className="px-4 whitespace-nowrap text-muted-foreground">
                                             {employee.created_at
                                                 ? registeredAtFormatter.format(
-                                                    new Date(
-                                                        employee.created_at,
-                                                    ),
-                                                )
+                                                      new Date(
+                                                          employee.created_at,
+                                                      ),
+                                                  )
                                                 : '—'}
                                         </TableCell>
                                         <TableCell className="px-4 text-right">

@@ -60,8 +60,8 @@ export default function TwoFactorRecoveryCodes({
                     Códigos de recuperación
                 </CardTitle>
                 <CardDescription>
-                    Te permiten recuperar el acceso si pierdes tu dispositivo
-                    de verificación. Guárdalos en un gestor de contraseñas.
+                    Te permiten recuperar el acceso si pierdes tu dispositivo de
+                    verificación. Guárdalos en un gestor de contraseñas.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -76,7 +76,8 @@ export default function TwoFactorRecoveryCodes({
                             className="size-4"
                             aria-hidden="true"
                         />
-                        {codesAreVisible ? 'Ocultar' : 'Ver'} códigos de recuperación
+                        {codesAreVisible ? 'Ocultar' : 'Ver'} códigos de
+                        recuperación
                     </Button>
 
                     {canRegenerateCodes && (
@@ -134,7 +135,7 @@ export default function TwoFactorRecoveryCodes({
                                                 (_, index) => (
                                                     <div
                                                         key={index}
-                                                        className="h-4 animate-pulse rounded bg-muted-foreground/20"
+                                                        className="h-4 animate-pulse rounded-sm bg-muted-foreground/20"
                                                         aria-hidden="true"
                                                     />
                                                 ),

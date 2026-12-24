@@ -256,6 +256,17 @@ Extends the **SISAT** block under "Started modules".
 
 ## Next work (D-055)
 
+### Unify the interface with shadcn (D-056)
+- [x] Every `rounded-*` depends on `--radius` (2026-12-23). Before, `rounded-xl`, `2xl`, `3xl`, `xs` and `rounded` were fixed.
+- [x] Added without new dependencies: alert-dialog, tabs, progress, popover, empty, input-group, kbd, scroll-area, switch.
+- [x] Moved: progress bars, delete confirmations (`ConfirmDeleteDialog`), keyboard hint.
+- [ ] Search fields made by hand (diagnosis, CIUO, CIIU, employee, medications, quick search): one shared component. The catalog's one is `command`, which needs `cmdk`: ask the user.
+- [ ] Dates: about 40 native `type="date"` fields. The catalog's `calendar` needs `react-day-picker`: ask the user.
+- [ ] Plain `<button>` (about 25), and plain `<label>` and `<table>` in the FEMO form.
+- [ ] Fixed colors (`bg-green-600`, `text-amber-700`...) in about 25 files: theme colors for success, warning and danger.
+- [ ] Repeated pieces: empty lists with `Empty`, the `StatTile` of four dashboards, the search box of the lists with `InputGroup`.
+- Left out: the test pages `welcome_1` to `welcome_6`.
+
 ### File system
 Reasons and options in D-042 (option C), D-046 and D-047.
 - [ ] Settle with the user: encryption in the app with its own key, which documents, who keeps the key backup; provider region, bucket versioning and backups.

@@ -68,6 +68,7 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 - Fixed values are enums with a Spanish `label()`.
 - Every new route in `web.php` carries its `permission:action.resource`, defined in `config/segsa_permission.php` and assigned in `CompanyRole`. The UI hides what the user cannot do with `useCan`, but the server is what enforces it.
 - SISAT activities reuse the generic boards (`components/sisat/`, `*Data`, `*Rules`, `*Result`) before creating new ones.
+- **Always build the interface with shadcn components** (`resources/js/components/ui/`). If one is missing, add it from the catalog (`npx shadcn@latest add <name>`, never overwriting the existing ones) instead of making it by hand. Corners, colors and spacing come from the theme in `resources/css/app.css`: use `rounded-sm` to `rounded-3xl`, never fixed values like `rounded-[6px]`, so one parameter restyles everything (D-056).
 - In the frontend, use the Wayfinder routes and actions instead of written URLs. Those files are generated (`php artisan wayfinder:generate --with-form`): do not edit them.
 - Ask before adding a dependency.
 - Never log health data.

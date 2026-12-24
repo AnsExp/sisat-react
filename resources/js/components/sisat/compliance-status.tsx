@@ -1,5 +1,6 @@
 import { CircleCheck, CircleDashed, CircleDot } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { ComplianceStatus } from '@/types';
 
@@ -66,24 +67,11 @@ export function ComplianceBar({
     className?: string;
 }) {
     return (
-        <div
-            role="progressbar"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className={cn(
-                'h-2 w-full overflow-hidden rounded-full bg-muted',
-                className,
-            )}
-        >
-            <div
-                className={cn(
-                    'h-full rounded-full transition-[width]',
-                    complianceStatuses[status].bar,
-                )}
-                style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
-            />
-        </div>
+        <Progress
+            value={Math.min(Math.max(progress, 0), 100)}
+            className={cn('bg-muted', className)}
+            indicatorProps={{ className: complianceStatuses[status].bar }}
+        />
     );
 }
 

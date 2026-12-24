@@ -4,6 +4,7 @@ import {
     formatPercentage,
 } from '@/components/sisat/compliance-status';
 import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ComplianceStatus } from '@/types';
 
@@ -55,21 +56,18 @@ function AnimatedProgressBar({ percentage }: { percentage: number }) {
     }, [percentage]);
 
     return (
-        <div
-            role="progressbar"
-            aria-valuenow={percentage}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-1 w-full overflow-hidden rounded-full bg-muted"
-        >
-            <div
-                className="h-full rounded-full transition-[width,background-color] duration-1000 ease-out motion-reduce:transition-none"
-                style={{
-                    width: `${shownPercentage}%`,
+        <Progress
+            value={percentage}
+            className="h-1 bg-muted"
+            indicatorProps={{
+                className:
+                    'transition-[transform,background-color] duration-1000 ease-out motion-reduce:transition-none',
+                style: {
+                    transform: `translateX(-${100 - shownPercentage}%)`,
                     backgroundColor: barColor(shownPercentage),
-                }}
-            />
-        </div>
+                },
+            }}
+        />
     );
 }
 
