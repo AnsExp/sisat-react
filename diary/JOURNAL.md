@@ -6,7 +6,9 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-25
 
-- User: the bucket is the one of Laravel Cloud, in a new account of the company (D-071). Work goes on the 28th. Phase 1 of `BUCKET.md` (code) not started: the new dependency still waits for the user's OK.
+- User: the bucket is the one of Laravel Cloud, in a new account of the company (D-071). Work goes on the 28th. Phase 1 of `BUCKET.md` (code) not started: the user approved the new dependency, to be installed on the 28th with the rest.
+- User: the bucket waits until Monday the 28th, because the credentials of the company are at the office; high priority, with a loud reminder that day. One key for every document (D-072), signature module complete (D-073), files in another country accepted (D-074). Deleted `femo-form-dialog.tsx`, which nothing used.
+- Claude left a full-screen reminder for the 28th as a Windows scheduled task (`SISAT bucket reminder`) on the computer used that day, outside the repository. It does not reach other computers; there, the agenda does.
 
 ## 2026-12-24
 

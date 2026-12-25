@@ -2,7 +2,7 @@
 
 > **En una línea:** SISAT firma por su cuenta, en el navegador, con el certificado del médico (opción D1). FirmaEC solo se usa para verificar. El resto de la guía explica por qué se descartaron las otras vías.
 
-- **Estado:** se eligió la opción D1, un módulo propio que firma en el navegador (D-063). El usuario lo probó el 24/12/2026, informó que fue un éxito y está en `main`.
+- **Estado:** se eligió la opción D1, un módulo propio que firma en el navegador (D-063). El usuario lo probó el 24/12/2026, informó que fue un éxito y está en `main`. El 25/12/2026 lo dio por completo (D-073).
 - **Última revisión:** 24/12/2026.
 - **Cómo leer esta guía:** 📄 lo dice el manual (2021) · 🌐 lo dicen el acuerdo de uso o el sitio oficial · 💻 lo dice el código publicado · 💡 es interpretación de Claude, no un hecho.
 

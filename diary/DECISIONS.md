@@ -348,6 +348,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Open:** provider and region (where the health data may be stored, LOPDP), who owns the account, backups and versioning of the bucket.
 - **2026-12-21 (user):** the bucket is already bought; it is connected after the demos.
 - **2026-12-24 (user):** it will be the bucket of Laravel Cloud, and it is the most important work now. Guide in `BUCKET.md`. Account: D-071.
+- **2026-12-25 (user):** the data may be stored in another country: D-074.
 
 ## D-048 | 2026-12-23 | The manager role is read-only: sees everything, registers nothing
 - **Status:** active, implemented 2026-12-24, when the user confirmed it: the earlier write access was a communication error
@@ -437,6 +438,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Why:** security (D-046). A key apart from `APP_KEY`, so either can change without the other.
 - **What:** `store_document()` / `put_document()` encrypt with AES-256-GCM (`App\Support\DocumentCipher`); `read_document()` decrypts and checks the `sha256` of the original. Files saved before are still read as they are. Company logos are not encrypted: they are shown with a signed URL.
 - **Next, proposed by Claude and accepted by the user in general terms:** one key per company, wrapped by this one, when `documents` has `company_id`. The format has a version byte for that.
+- **2026-12-25:** the key per company is discarded, superseded by D-072.
 - **Open:** who keeps the copies of the production key; encrypting the files already saved; `documents.snapshot`, still in plain text.
 
 ## D-059 | 2026-12-24 | A document belongs to a company and is related to any number of records
@@ -555,3 +557,27 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** a Laravel Cloud account in the name of the company, with the bucket of Laravel Cloud itself (D-047). The user stops using the personal one (D-040).
 - **Why:** not recorded
 - **Take care of (Claude):** the demo of 2026-12-30 runs in the personal account, so that one is closed only after the demo and its feedback.
+
+## D-072 | 2026-12-25 | One key for every document
+- **Status:** active, implemented (it is what D-058 already does)
+- **Area:** documents, security
+- **Decided by:** user
+- **What:** every document is encrypted with the same `DOCUMENT_KEY`. There will be no key per company.
+- **Why:** not recorded
+- **Discarded:** one key per company, wrapped by `DOCUMENT_KEY`, proposed by Claude in D-058.
+
+## D-073 | 2026-12-25 | The electronic signature module is complete
+- **Status:** active
+- **Area:** electronic signature
+- **Decided by:** user
+- **What:** the module of `/electronic-signature` (D-063, D-064) is complete as it is. What was left in the backlog is no longer planned: signing the documents of the system from their own page, several signatures in one PDF, date of the server.
+- **Why:** not recorded
+- **How Claude read it:** the user said "el módulo de firma electrónica queda completo"; closing those leftovers is Claude's reading of it. Its known limits stay written in `BACKLOG.md`.
+
+## D-074 | 2026-12-25 | The documents are stored in the bucket of Laravel Cloud, even in another country
+- **Status:** active, not implemented (D-047, D-071)
+- **Area:** documents, legal
+- **Decided by:** user
+- **What:** the files go to the bucket of Laravel Cloud, whatever the country or continent.
+- **Why (user):** the law does not forbid storing data in another country; it asks us for security so that no third party can access them.
+- **Observation (Claude, from memory, not checked):** the LOPDP has rules of its own for international transfers of data, so it may ask for more than security. For the legal review already required before production; it does not stop the bucket.

@@ -31,7 +31,7 @@ Actualizado: 2026-12-24. Si algo de aquí no coincide con el código, manda el c
 | SISAT | `/sisat` | Cumplimiento por módulos y actividades (sección 5) | Las 59 actividades tienen pantalla. Faltan algunos indicadores |
 | Plan Anual | `/info/annual-plan` | PDF del formato de la categoría de la empresa (I a V), lleno con los datos del sistema; se descarga desde `/info` y `/sisat` (gerente y médico) | Funciona (D-067). Lo que el sistema no guarda sale en blanco. Faltan la aprobación y los indicadores T.1 |
 | Documentos | `/documents/…` | Descarga de evidencias | Funciona. Todos los archivos se guardan cifrados; falta llevarlos a un bucket |
-| Firma electrónica | `/electronic-signature` | Firma un PDF con el certificado `.p12` del usuario, sin enviarlo al servidor. Se verifica en FirmaEC (ver `FIRMAEC.md`) | Funciona. Falta firmar los documentos del sistema desde su propia pantalla |
+| Firma electrónica | `/electronic-signature` | Firma un PDF con el certificado `.p12` del usuario, sin enviarlo al servidor. Se verifica en FirmaEC (ver `FIRMAEC.md`) | Completo (D-073) |
 | Empresas, información y áreas | `/companies`, `/info`, `/workspaces` | Datos de la empresa, logo, áreas y cargos | Funciona |
 | Días festivos | `/holidays` | Feriados para calcular plazos | Funciona |
 | Usuarios | `/users` | Cuentas y roles por empresa | Funciona, solo superadministrador |

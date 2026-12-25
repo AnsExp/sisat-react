@@ -240,7 +240,7 @@ Extends the **SISAT** block under "Started modules".
     - [ ] Annual validity: documents older than 12 months (6.a.1) and previous years' training (6.d.1) still count. **Kept as is for now** (user 2026-12-17): still to be defined.
     - [x] Case activities with no cases (accidents, diseases) show 0 %. **Decided 2026-12-17: 100 %**. Done 2026-12-17 for the event boards (flag `empty_complies`); 8.c, 10.a and 10.f are work to do and stay 0 when empty.
 - [ ] **FEMO** — occupational medical evaluation
-  - Page `femo/form` (route `femo.form`), 7 steps following the official form (sections A–P + certificate). `femo-form-dialog.tsx` is unused.
+  - Page `femo/form` (route `femo.form`), 7 steps following the official form (sections A–P + certificate).
   - System-computed fields (`fromSystem`) have no `name` and are not submitted; CIUO comes from the employee.
   - [x] Vital signs per evaluation (2026-12-15): weight and height required, blood type and laterality asked each time on purpose; validated by `FemoRequest`, stored in the PDF and `documents.snapshot`. Validation ranges await a physician's review.
   - [x] PDF: `FemoController::store` validates and fills `documents/femo-evaluation.blade.php` and `documents/femo-certificate.blade.php` (from `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: A–P in 3 pages + certificate). Stored on the `local` disk as an employee document (keys `femo` and `femo_certificate`); data in `documents.snapshot`. Checks the employee's company (404). No request logging (health data). No logo yet.
@@ -266,7 +266,7 @@ Extends the **SISAT** block under "Started modules".
 - [x] Moved: progress bars, delete confirmations (`ConfirmDeleteDialog`), keyboard hint.
 - [x] Done 2026-12-24: search fields (`SearchField`, over `command`), dates (`DatePicker`, over `calendar`), plain buttons, labels and tables, fixed colors, `Empty`, `StatTile`, `SearchInput`, chart colors and bar corners from the theme.
 - [ ] Data lists still made by hand (`<ul>` with borders): move to `Item` when touched.
-- [ ] `components/femo/femo-form-dialog.tsx` is not imported anywhere: delete it if the user agrees.
+- [x] `components/femo/femo-form-dialog.tsx`, which nothing used, deleted (user, 2026-12-25).
 - [ ] Look with the user at the risk matrix with hazards and at the FEMO tables; not seen in a browser on 2026-12-24.
 - [ ] The PDFs have their own colors: decide with the user whether they should follow the theme.
 - Left out: the test pages `welcome_1` to `welcome_6`.
@@ -274,7 +274,8 @@ Extends the **SISAT** block under "Started modules".
 ### File system
 Reasons and options in D-042 (option C), D-046 and D-047.
 - [x] Encryption in the app with `DOCUMENT_KEY`, every document (D-058, 2026-12-24).
-- [ ] Settle with the user: who keeps the key backup; provider region, bucket versioning and backups.
+- [ ] Settle with the user: who keeps the copies of the key; location of the bucket (another country is accepted, D-074), versioning and backups.
+- [x] One key for every document, not one per company (user, 2026-12-25, D-072).
 - [x] User's design of 2026-12-24 (D-059): `documents` with `company_id` and without `sha256`, plus `document_relationships`.
 - [ ] SISAT formats common to every company: `documents.company_id` is required, so they need their own solution if they are ever uploaded.
 - [x] Files with a random name, without extension nor folders, encrypted (D-059).
@@ -290,10 +291,8 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - **FirmaEC**: options, permission process, technical contract and open questions in `FIRMAEC.md` (2026-12-24). Only the decentralized mode or the desktop application are open to us. The user asked about signing with our own code (option D): possible, to be proved with a test that FirmaEC validates. Our own module was chosen (D-063).
 - [x] Module that signs any PDF in the browser with a `.p12`, at `/electronic-signature` (D-063, 2026-12-24).
 - [x] Decided (user, 2026-12-24): the `.p12` and its password are asked for on every signature, to prevent fraud (D-064).
-- [ ] Before production: use the date of the server for the stamp and the expiry; allow several signatures in one PDF; the legal review by a lawyer.
-- [ ] Sign the important documents with a certificate (`.p12`) so they are legally valid (D-037). Not the drawn signature of the pad, which stays as it is (D-021).
-- [ ] To define with the user: which documents and who signs each; whether the certificate is uploaded each time or kept (Claude recommends never keeping it nor its password); what happens to a document after signing (immutable, addendum).
-- [ ] To research: accepted format in Ecuador (PAdES, validation with FirmaEC), time stamp, and whether it needs a new dependency (ask first).
+- [x] Module complete (user, 2026-12-25, D-073). Nothing more is planned.
+- Known limits, for information: the stamp and the expiry use the date of the computer, one signature per PDF, no time stamp, revoked certificates are not detected. No lawyer has reviewed it.
 
 ### Uploads to the employee's record
 - [x] Upload files from the employee's page, with a type and medical or not, so `read.medical-documents` applies (D-062, 2026-12-24).

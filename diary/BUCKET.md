@@ -2,7 +2,7 @@
 
 Paso a paso para que los documentos de SISAT se guarden en un bucket (Laravel Object Storage) y no en el disco del servidor, que se borra en cada publicación (D-047). Fecha límite: **10 de enero de 2027**.
 
-Escrita el 2026-12-24 con la documentación oficial de ese día (enlaces al final) y el código del proyecto. **Aún no se ha ejecutado ningún paso.** Los nombres de los botones van en inglés, como en el panel.
+Escrita el 2026-12-24 con la documentación oficial de ese día (enlaces al final) y el código del proyecto. **Aún no se ha ejecutado ningún paso:** todo espera al lunes 28 de diciembre, en la oficina, donde están las credenciales de la empresa. Los nombres de los botones van en inglés, como en el panel.
 
 ## Antes de empezar
 
@@ -16,7 +16,8 @@ Escrita el 2026-12-24 con la documentación oficial de ese día (enlaces al fina
 |---|---|
 | Cuenta de Laravel Cloud | **Decidido** (usuario, D-071): una a nombre de la empresa, que se crea el 28 de diciembre. La personal se cierra solo después de la demo del 30 |
 | Ubicación (**no se puede cambiar después**) | La misma zona donde corre la aplicación. Si es Estados Unidos: *Jurisdiction* "United States", que garantiza la región. "Automatic" con *Location hint* es solo una preferencia |
-| Datos de salud fuera del Ecuador | Que lo confirme quien haga la revisión legal (LOPDP) antes de cargar datos reales |
+| Datos de salud fuera del Ecuador | **Decidido** (usuario, D-074): se aceptan otros países, con seguridad para que ningún tercero acceda. La revisión legal previa a producción debe mirar las reglas de transferencia internacional de la LOPDP |
+| Clave de cifrado | **Decidido** (usuario, D-072): una sola `DOCUMENT_KEY` para todos los documentos, no una por empresa. Cada entorno tiene la suya |
 | Quién guarda las copias de `DOCUMENT_KEY` | Dos personas, fuera del servidor y del bucket |
 
 ## Fase 1. Preparar el código (en local)
