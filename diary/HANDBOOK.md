@@ -84,7 +84,7 @@ Cinco piezas que conviene conocer antes de tocar nada:
 ## 5. Cómo funciona el SISAT
 
 - Son 10 módulos y 59 actividades, cargados por `SisatSeeder`. Cuáles aplican a una empresa depende de su número de trabajadores y del riesgo de su actividad económica (`ModuleChecker`).
-- Cada actividad tiene un responsable y a veces un personal de apoyo, médico o de seguridad (D-069). El responsable la abre y la registra, el apoyo solo la ve y para el otro rol está bloqueada, con sus evidencias. El gerente ve todas.
+- Cada actividad tiene un responsable y a veces un personal de apoyo, médico o de seguridad (D-069). El responsable la abre y la registra, el apoyo solo la ve y para el otro rol está bloqueada, con sus evidencias. El gerente ve todas. Los grupos vulnerables son solo para los médicos: el monitor no los ve ni en el SISAT ni en el dashboard, y el gerente solo los lee (D-070).
 - El código se encuentra por el nombre. Para `guidance-planning/data-review` hay una clase `GuidancePlanning\DataReview` en cada lugar:
   - `app/Http/Sisat`: qué se muestra
   - `app/Http/Requests/Sisat`: qué se valida
@@ -154,7 +154,7 @@ La versión que está en línea usa las tablas de documentos anteriores. Para pa
 2. Si cambiaron los permisos: `php artisan db:seed --class=RoleSeeder`.
 3. Entre con un usuario de cada rol, suba un documento y descárguelo.
 
-**Cuidado:** cada publicación en Laravel Cloud **borra los archivos** del servidor, pero no la base. En la demo se acepta. En producción irán a un bucket propio, ya comprado y sin conectar (D-047).
+**Cuidado:** cada publicación en Laravel Cloud **borra los archivos** del servidor, pero no la base. En la demo se acepta. En producción irán a un bucket de Laravel Cloud, aún sin conectar (D-047): los pasos están en `BUCKET.md`.
 
 **Para recuperar el sistema hacen falta tres cosas, guardadas por separado:** la base de datos, los archivos y `DOCUMENT_KEY`. Si falta una, los documentos se pierden. `APP_KEY` también se respalda: protege las sesiones y el segundo factor de los usuarios.
 

@@ -4,8 +4,14 @@ What was done, what the user said and what I noticed, newest day first. Read it 
 
 Keep entries to two or three lines. Say whose opinion it is. No health data, passwords or personal data. Entries before 2026-12-18 were moved as they were from `TODO.md`, so they may mention things that changed later.
 
+## 2026-12-25
+
+- User: the bucket is the one of Laravel Cloud, in a new account of the company (D-071). Work goes on the 28th. Phase 1 of `BUCKET.md` (code) not started: the new dependency still waits for the user's OK.
+
 ## 2026-12-24
 
+- User: the bucket is the most important now, and it will be the one of Laravel Cloud. Claude wrote the guide `BUCKET.md` from the official docs and the code; nothing connected yet. Found: `storage()` and the logos have the `local` disk written by hand, so attaching the bucket alone would change nothing. Composer reports 37 advisories in 10 packages: to review.
+- User: the vulnerable groups are only for the physicians, and the trainings stay as they are (D-070). Claude locked the SISAT activity to the monitor and took the groups out of its dashboard, which was showing names and conditions. The manager keeps reading everything (user). `SisatSeeder` run on the local database; it must be run on every other one. Suite 769/769. Not looked at in a browser.
 - User asked for another version of the sidebar. Claude grouped the entries by area (occupational health, safety, compliance, administration), made the company a list with search that stays when collapsed, and marks the module also in its detail pages. `nav-footer.tsx` deleted, nothing used it. Looked at in a browser with the three roles, and the SISAT locks too. User: perfect.
 - Fixed: the header of the dashboard showed "null" after the RUC of a company without email. Button of the annual plan in the SISAT page too, also for the physician, with its own permission `read.annual-plan` (user). `RoleSeeder` run on the local database; it must be run on every other one.
 - User: each role changes the SISAT activities it is in charge of and only reads the ones it supports (D-069). Recording was already enforced; Claude added the lock on reading, with tests in `SisatActivityAccessTest`.

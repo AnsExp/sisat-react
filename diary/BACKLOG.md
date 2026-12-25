@@ -278,7 +278,8 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [x] User's design of 2026-12-24 (D-059): `documents` with `company_id` and without `sha256`, plus `document_relationships`.
 - [ ] SISAT formats common to every company: `documents.company_id` is required, so they need their own solution if they are ever uploaded.
 - [x] Files with a random name, without extension nor folders, encrypted (D-059).
-- [ ] Move the files to our own bucket (D-047).
+- [ ] Move the files to the bucket of Laravel Cloud (D-047), following `BUCKET.md`. Check there the large ZIPs against the HTTP timeout.
+- [ ] Review `composer audit`: 37 advisories in 10 packages (seen 2026-12-24).
 - [x] One single way to write and read files: `store_document()`, `put_document()` and `read_document()` (2026-12-24).
 - [x] Integrity checked when a file is read (2026-12-24).
 - [ ] Report of the documents whose file is missing.

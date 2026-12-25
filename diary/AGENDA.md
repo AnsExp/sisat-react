@@ -2,16 +2,18 @@
 
 What matters now. Read in full at the start of every session, so keep it short: details go to `BACKLOG.md`, reasons to `DECISIONS.md`, history to `JOURNAL.md`.
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 ## Dates
 
+- **2026-12-28** — next session (user): create the Laravel Cloud account of the company, then the bucket (`BUCKET.md`, D-071). **Do not close the personal account before the 30th**: the demo lives there.
 - **2026-12-30** — second demo, to a different group: collect feedback again. **Frozen** (user, 2026-12-24): the version already online is the one shown, no redeploy. **To clarify in the presentation** (user): why we do not keep the electronic signature and password of the physicians; answer ready in `DEMO_SCENARIOS.md`.
 - **After that feedback** — take the demo down from Laravel Cloud, database and files included.
 - **2027-01-10 at the latest** — final document storage (D-042, D-046, D-047).
 
 ## Now
 
+- **Bucket of Laravel Cloud: the most important now** (user, 2026-12-24). Guide ready in `BUCKET.md`; next, phase 1 (code). Do not touch the environment of the demo before the 30th.
 - **Documents, new tables** (D-059): done 2026-12-24; the user recreated the local database. The demo keeps the old code and tables. Any other machine needs `DOCUMENT_KEY` in its `.env` and `migrate:fresh --seed`.
 - **Annual Occupational Health Plan**: the PDF download works (user, 2026-12-24, D-067).
 - **Electronic signature: paused** until further notice (user, 2026-12-24).
@@ -51,7 +53,7 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 **The user**
 - Who holds the domain, the repository, the bucket (provider, region, account) and the database backups: section 7 of `HANDBOOK.md`.
 - Reasons marked `not recorded` in `DECISIONS.md` that only the user knows.
-- **To review** (user, 2026-12-24), two cases of the SISAT locks (D-069): lock `vulnerable-groups-followup` to the safety monitor, who supports it and so reads its health data (Claude recommends it); keep the trainings recorded by both roles (Claude recommends it).
+- Bucket (`BUCKET.md`, table at the start): location and copies of the key. And the OK to add `league/flysystem-aws-s3-v3`.
 - Trainings: the physician gives them (D-066). Does the safety monitor keep writing them, and does the activity change its person in charge?
 - Whether the manager sees health data (diagnosis codes of the absences, medical activities of the SISAT).
 - Dispensary: for the professional, one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.

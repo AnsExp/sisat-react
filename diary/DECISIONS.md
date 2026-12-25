@@ -347,6 +347,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **For the demo:** left as it is (user): losing files there does no harm.
 - **Open:** provider and region (where the health data may be stored, LOPDP), who owns the account, backups and versioning of the bucket.
 - **2026-12-21 (user):** the bucket is already bought; it is connected after the demos.
+- **2026-12-24 (user):** it will be the bucket of Laravel Cloud, and it is the most important work now. Guide in `BUCKET.md`. Account: D-071.
 
 ## D-048 | 2026-12-23 | The manager role is read-only: sees everything, registers nothing
 - **Status:** active, implemented 2026-12-24, when the user confirmed it: the earlier write access was a communication error
@@ -536,4 +537,21 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **How (Claude):** an activity where the role is neither is locked: 403, shown without link in the SISAT page, out of the quick search and the pending list, and its evidence is not downloaded. Its name and progress stay visible. Today it only happens to the monitor, with 18 medical activities without support.
 - **Unchanged:** the manager reads them all (D-048) and the super admin does everything.
 - **Exception kept:** the trainings (3.b) are recorded by both roles, because the physician gives them (D-066) though the safety monitor is in charge.
-- **Open:** the monitor supports `vulnerable-groups-followup`, which has health data.
+- **Answered by D-070:** the monitor no longer supports `vulnerable-groups-followup`.
+
+## D-070 | 2026-12-24 | The vulnerable groups are only for the physicians
+- **Status:** active, implemented
+- **Area:** vulnerable groups, sisat, dashboard, permissions
+- **Decided by:** user
+- **Why:** not recorded
+- **What:** the safety monitor sees nothing of the vulnerable groups. The trainings stay recorded by both roles, as D-069 says (confirmed by the user the same day).
+- **How (Claude):** `vulnerable-groups-followup` has no supporting staff any more, so it is locked for the monitor. The dashboard does not send the monitor the groups nor their pending conditions, which carried names.
+- **The manager keeps its read access** (user, 2026-12-24, asked by Claude): the SISAT activity, the dashboard and the page of the employee stay as they were.
+
+## D-071 | 2026-12-25 | Laravel Cloud moves to an account of the company
+- **Status:** active, not implemented; planned for 2026-12-28
+- **Area:** deploy, documents
+- **Decided by:** user
+- **What:** a Laravel Cloud account in the name of the company, with the bucket of Laravel Cloud itself (D-047). The user stops using the personal one (D-040).
+- **Why:** not recorded
+- **Take care of (Claude):** the demo of 2026-12-30 runs in the personal account, so that one is closed only after the demo and its feedback.
