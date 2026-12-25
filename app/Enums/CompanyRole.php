@@ -37,6 +37,7 @@ enum CompanyRole: string
             CompanyRole::MANAGER => [
                 'read.dashboard',
                 'read.company-info',
+                'read.annual-plan',
                 'read.workspaces',
                 'read.employees',
                 'dashboard.employees',
@@ -80,6 +81,7 @@ enum CompanyRole: string
                 'read.sisat',
                 'update.sisat-medical',
                 'read.sisat-confidential',
+                'read.annual-plan',
                 'read.documents',
                 'read.medical-documents',
                 'sign.documents',

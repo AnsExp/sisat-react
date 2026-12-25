@@ -65,21 +65,21 @@ test('from October on the plan is the one of the next year', function (string $t
     expect(AnnualPlanService::year())->toBe($year);
 })->with([['2026-09-30', 2026], ['2026-10-01', 2027], ['2027-01-02', 2027]]);
 
-test('the manager downloads the plan of their company as a PDF', function () {
+test('the manager and the physician download the plan of their company as a PDF', function (string $role) {
     $this->company->ciiu->update(['level' => RiskLevel::MEDIUM]);
     planEmployees($this->company, 2);
 
-    $response = $this->actingAs(planUser('manager'))->get(route('info.annual-plan'))
+    $response = $this->actingAs(planUser($role))->get(route('info.annual-plan'))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf')
         ->assertDownload('plan-anual-2027-acme.pdf');
 
     expect($response->streamedContent())->toStartWith('%PDF');
-});
+})->with(['manager', 'medical']);
 
-test('the roles without the company page do not download the plan', function (string $role) {
-    $this->actingAs(planUser($role))->get(route('info.annual-plan'))->assertForbidden();
-})->with(['monitor', 'medical']);
+test('the monitor does not download the plan', function () {
+    $this->actingAs(planUser('monitor'))->get(route('info.annual-plan'))->assertForbidden();
+});
 
 test('a company without category has no plan', function () {
     planEmployees($this->company, 2);
@@ -92,6 +92,8 @@ test('a company without category has no plan', function () {
     $this->company->ciiu->update(['level' => RiskLevel::MEDIUM]);
     $this->get(route('info.show'))->assertInertia(fn (Assert $page) => $page
         ->where('annual_plan.category', 'Categoría I'));
+    $this->get(route('sisat.show'))->assertInertia(fn (Assert $page) => $page
+        ->where('annual_plan', ['year' => 2027, 'category' => 'Categoría I']));
 });
 
 test('the format of every category renders without any data', function (CompanyCategory $category) {

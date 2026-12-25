@@ -4,7 +4,6 @@ import {
     CalendarClock,
     CalendarPlus,
     ClipboardList,
-    Download,
     Factory,
     Hash,
     Mail,
@@ -14,6 +13,8 @@ import {
     UserRound,
     Users,
 } from 'lucide-react';
+import AnnualPlanButton from '@/components/annual-plan-button';
+import type { AnnualPlanSummary } from '@/components/annual-plan-button';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -41,8 +42,7 @@ import info from '@/routes/info';
 type ShowProps = {
     company: Company;
     logo_url: string | null;
-    /** Without category the regulation gives no plan to the company. */
-    annual_plan: { year: number; category: string | null };
+    annual_plan: AnnualPlanSummary;
 };
 
 const riskLevelColors: Record<RiskLevel, string> = {
@@ -194,20 +194,7 @@ export default function Info({ company, logo_url, annual_plan }: ShowProps) {
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                            {annual_plan.category ? (
-                                <Button asChild variant="outline">
-                                    <a href={info.annualPlan.url()} download>
-                                        <Download />
-                                        Descargar plan anual {annual_plan.year}
-                                    </a>
-                                </Button>
-                            ) : (
-                                <p className="max-w-64 text-xs text-muted-foreground">
-                                    Sin plan anual: la norma no asigna categoría
-                                    a esta empresa por su número de empleados y
-                                    su nivel de riesgo.
-                                </p>
-                            )}
+                            <AnnualPlanButton plan={annual_plan} />
                             {canUpdate && (
                                 <CompanyFormDialog
                                     open={isEditDialogOpen}

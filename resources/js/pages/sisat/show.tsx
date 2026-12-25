@@ -1,6 +1,8 @@
 import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
 import { CircleCheck, CircleDashed, CircleDot, Layers } from 'lucide-react';
 import { useState } from 'react';
+import AnnualPlanButton from '@/components/annual-plan-button';
+import type { AnnualPlanSummary } from '@/components/annual-plan-button';
 import Heading from '@/components/heading';
 import {
     ComplianceBar,
@@ -26,6 +28,7 @@ import sisat from '@/routes/sisat';
 type IndexProps = {
     currentCompany: Company;
     compliance?: SisatCompliance;
+    annual_plan: AnnualPlanSummary;
 };
 
 type StatusFilter = ComplianceStatus | 'all';
@@ -87,6 +90,7 @@ function SisatSkeleton() {
 export default function Index({
     currentCompany: company,
     compliance,
+    annual_plan,
 }: IndexProps) {
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [openModuleIds, setOpenModuleIds] = useState<number[]>([]);
@@ -132,10 +136,13 @@ export default function Index({
         <>
             <Head title={`SISAT - ${company.name}`} />
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
-                <Heading
-                    title="Cumplimiento SISAT"
-                    description={`Avance de ${company.name} en los módulos y actividades que le aplican${company.ciiu?.level_label ? ` (riesgo ${company.ciiu.level_label.toLowerCase()})` : ''}.`}
-                />
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Cumplimiento SISAT"
+                        description={`Avance de ${company.name} en los módulos y actividades que le aplican${company.ciiu?.level_label ? ` (riesgo ${company.ciiu.level_label.toLowerCase()})` : ''}.`}
+                    />
+                    <AnnualPlanButton plan={annual_plan} />
+                </div>
 
                 <Deferred data="compliance" fallback={<SisatSkeleton />}>
                     {compliance &&

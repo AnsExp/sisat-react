@@ -27,6 +27,9 @@ return [
     'read.company-info',
     'update.company-info',
 
+    // Plan Anual de Salud en el Trabajo en PDF (desde /info y /sisat).
+    'read.annual-plan',
+
     // Administración de empresas (/companies).
     'read.companies',
     'store.companies',

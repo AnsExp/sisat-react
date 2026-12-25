@@ -13,7 +13,9 @@ export default function DashboardHeader({ company }: DashboardHeaderProps) {
                 </h1>
                 <p className="text-sm text-muted-foreground">
                     {company
-                        ? `RUC ${company.ruc} · ${company.email}`
+                        ? [`RUC ${company.ruc}`, company.email]
+                              .filter(Boolean)
+                              .join(' · ')
                         : 'Selecciona una empresa para ver sus indicadores.'}
                 </p>
             </div>

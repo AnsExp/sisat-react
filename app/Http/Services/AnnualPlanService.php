@@ -64,6 +64,20 @@ class AnnualPlanService
     }
 
     /**
+     * What the pages need to offer the plan. Without category the company has
+     * no plan.
+     *
+     * @return array{year: int, category: string|null}
+     */
+    public static function summary(Company $company): array
+    {
+        return [
+            'year' => self::year(),
+            'category' => CompanyCategory::fromCompany($company)?->label(),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function build(Company $company, CompanyCategory $category): array

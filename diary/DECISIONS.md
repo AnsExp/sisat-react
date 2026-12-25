@@ -513,6 +513,7 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Area:** annual plan
 - **Decided by:** not recorded (rebuilt from the code; the session that built it left no notes)
 - **What:** `/info/annual-plan` fills in the format of the category of the company (`config/annual_plan.php`). What the system does not know is left blank. From October on it is the plan of the next year (art. 28).
+- **Who:** the manager and, asked by the user on 2026-12-24, the physician, with `read.annual-plan`; not the monitor. The button is in `/info` and `/sisat`.
 - **Privacy:** it names no employee, and health figures of groups with less than 3 people are not shown.
 - **Category:** high risk companies with less than 50 workers follow category III (Acuerdo 00004-2026, art. 16, as cited in the code). Only the annual plan uses `CompanyCategory::fromCompany`. Confirmed by the user on 2026-12-24.
 - **Why:** not recorded

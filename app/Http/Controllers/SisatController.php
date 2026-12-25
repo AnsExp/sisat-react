@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SisatRequest;
 use App\Http\Resources\CiiuResource;
 use App\Http\Resources\CompanyResource;
+use App\Http\Services\AnnualPlanService;
 use App\Http\Services\SisatProgressService;
 use App\Http\Services\SisatService;
 use App\Http\Sisat\SisatActivityData;
@@ -65,6 +66,7 @@ class SisatController extends Controller
     public function show(Request $request, SisatProgressService $progress): Response
     {
         return Inertia::render('sisat/show', [
+            'annual_plan' => AnnualPlanService::summary(CurrentCompany::get($request)),
             'compliance' => Inertia::defer(fn () => $progress->build(CurrentCompany::get(), $request->user())),
         ]);
     }

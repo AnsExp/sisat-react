@@ -7,7 +7,7 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 ## 2026-12-24
 
 - User asked for another version of the sidebar. Claude grouped the entries by area (occupational health, safety, compliance, administration), made the company a list with search that stays when collapsed, and marks the module also in its detail pages. `nav-footer.tsx` deleted, nothing used it. Looked at in a browser with the three roles, and the SISAT locks too. User: perfect.
-- Seen by Claude: the header of the dashboard shows "null" after the RUC of a company without that data. Not fixed.
+- Fixed: the header of the dashboard showed "null" after the RUC of a company without email. Button of the annual plan in the SISAT page too, also for the physician, with its own permission `read.annual-plan` (user). `RoleSeeder` run on the local database; it must be run on every other one.
 - User: each role changes the SISAT activities it is in charge of and only reads the ones it supports (D-069). Recording was already enforced; Claude added the lock on reading, with tests in `SisatActivityAccessTest`.
 - User: focus on the medical functions now, because the first users are physicians; safety engineers come later, on the same system (D-068).
 - User checked Laravel Cloud: the last deploy is older than the pushes of today, so pushing to `main` does not deploy by itself and the demo of the 30th is intact.
