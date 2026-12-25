@@ -203,7 +203,10 @@ export default function PendingCard({
     const items = pending.items
         .filter((item) => kind === null || item.kind === kind)
         .slice(0, ROWS);
-    const shownTotal = kind === null ? total : pending.totals[kind];
+    const kinds = (Object.keys(KINDS) as PendingKind[]).filter(
+        (key) => pending.totals[key] !== undefined,
+    );
+    const shownTotal = kind === null ? total : (pending.totals[kind] ?? 0);
     const notice = pending.items.find((item) => item.kind === 'iess_notice');
     const listHref: Record<PendingKind, InertiaLinkProps['href'] | null> = {
         iess_notice: notice ? itemHref(notice, can) : null,
@@ -224,9 +227,10 @@ export default function PendingCard({
                 <CardDescription>
                     Por fecha límite: avisos de accidente al IESS, evaluaciones
                     FEMO pendientes, vencidas o que vencen en{' '}
-                    {pending.femo_months} meses y condiciones de vulnerabilidad
-                    que terminan en {pending.vulnerability_days} días y
-                    reposiciones de EPP vencidas o que vencen en{' '}
+                    {pending.femo_months} meses
+                    {pending.totals.vulnerability !== undefined &&
+                        `, condiciones de vulnerabilidad que terminan en ${pending.vulnerability_days} días`}{' '}
+                    y reposiciones de EPP vencidas o que vencen en{' '}
                     {pending.ppe_days} días
                 </CardDescription>
             </CardHeader>
@@ -238,12 +242,12 @@ export default function PendingCard({
                         total={total}
                         onClick={() => setKind(null)}
                     />
-                    {(Object.keys(KINDS) as PendingKind[]).map((key) => (
+                    {kinds.map((key) => (
                         <KindFilter
                             key={key}
                             active={kind === key}
                             label={KINDS[key].label}
-                            total={pending.totals[key]}
+                            total={pending.totals[key] ?? 0}
                             onClick={() => setKind(key)}
                         />
                     ))}
@@ -266,11 +270,11 @@ export default function PendingCard({
                         <span className="mr-auto">
                             {items.length} de {shownTotal}
                         </span>
-                        {(Object.keys(KINDS) as PendingKind[])
+                        {kinds
                             .filter(
                                 (key) =>
                                     (kind === null || kind === key) &&
-                                    pending.totals[key] > 0 &&
+                                    (pending.totals[key] ?? 0) > 0 &&
                                     listHref[key] !== null,
                             )
                             .map((key) => (

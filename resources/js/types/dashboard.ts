@@ -1,7 +1,9 @@
-import type { AbsenceDashboardStats } from "./absence";
+import type { AbsenceDashboardStats } from './absence';
 
 export type AccidentType =
-    "accident_with_leave" | "accident_without_leave" | "incident";
+    | 'accident_with_leave'
+    | 'accident_without_leave'
+    | 'incident';
 
 export type DashboardStats = {
     employees: { total: number; new_this_month: number };
@@ -19,7 +21,7 @@ export type DashboardStats = {
         year: number;
         lost_days: number;
         medical_rate: number | null;
-        trend: AbsenceDashboardStats["trend"];
+        trend: AbsenceDashboardStats['trend'];
     };
     accidents: {
         types: { key: AccidentType; label: string }[];
@@ -32,7 +34,10 @@ export type DashboardStats = {
         /** Cases not closed yet, of any date, by type. */
         open: Record<AccidentType, number>;
     };
-    vulnerability_groups: { slug: string; name: string; employees: number }[];
+    /** Null when the user cannot read them. */
+    vulnerability_groups:
+        | { slug: string; name: string; employees: number }[]
+        | null;
     workspaces: { name: string; employees: number }[];
     /** Employees by FEMO state today; the groups do not overlap. */
     femo: {
@@ -63,14 +68,15 @@ export type DashboardStats = {
     /** Pending items with a deadline, the first ones of each kind. */
     pending: {
         items: PendingItem[];
-        totals: Record<PendingKind, number>;
+        /** Without the kinds the user cannot read. */
+        totals: Partial<Record<PendingKind, number>>;
         femo_months: number;
         vulnerability_days: number;
         ppe_days: number;
     };
 };
 
-export type PendingKind = "iess_notice" | "femo" | "vulnerability" | "ppe";
+export type PendingKind = 'iess_notice' | 'femo' | 'vulnerability' | 'ppe';
 
 export type PendingItem = {
     kind: PendingKind;

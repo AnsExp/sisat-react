@@ -240,9 +240,10 @@ class SisatSeeder extends Seeder
                 ],
                 'vulnerable_groups_followup' => [
                     'label' => 'Identificación y seguimiento de grupos prioritarios y en condición de vulnerabilidad',
+                    // Health data, only for the physicians (D-070).
                     'personal' => [
                         'responsable' => WorkStaff::PROFESSIONAL_MEDICAL,
-                        'support' => WorkStaff::SECURITY_MONITOR,
+                        'support' => null,
                     ],
                 ],
                 'specialized_epidemiological_monitoring' => [

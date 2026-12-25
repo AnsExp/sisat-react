@@ -15,6 +15,7 @@ use App\Models\VulnerabilityGroup;
 use App\Models\Workspace;
 use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
+use Database\Seeders\RoleSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to the login page', function () {
@@ -317,3 +318,27 @@ test('the dashboard counts the cases still open, of any date, by type', function
             ->where('stats.accidents.open', ['accident_with_leave' => 1, 'accident_without_leave' => 1, 'incident' => 1])
         ));
 });
+
+test('the dashboard hides the vulnerability groups from the monitor', function (string $role, bool $sees) {
+    $this->travelTo('2026-12-16 12:00');
+    $this->seed(RoleSeeder::class);
+    $company = createRoleCompany('Alfa');
+    $user = User::factory()->create();
+    assignCompanyRole($user, $company, $role);
+    $employee = createDashboardEmployee($company, 'Carla');
+    $group = VulnerabilityGroup::forceCreate(['slug' => 'embarazo', 'name' => 'Embarazo']);
+    EmployeeVulnerability::forceCreate(['employee_id' => $employee->id, 'vulnerability_group_id' => $group->id, 'valid_from' => '2026-04-01', 'valid_to' => '2026-12-20']);
+
+    $this->actingAs($user)
+        ->withSession(['current_company_id' => $company->id])
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('stats.vulnerability_groups', fn ($groups) => $sees ? count($groups) === 1 : $groups === null)
+            ->where('stats.pending.totals', fn ($totals) => collect($totals)->has('vulnerability') === $sees)
+            ->where('stats.pending.items', fn ($items) => collect($items)->contains('kind', 'vulnerability') === $sees)
+        ));
+})->with([
+    'medical' => ['medical', true],
+    'monitor' => ['monitor', false],
+    'manager' => ['manager', true],
+]);

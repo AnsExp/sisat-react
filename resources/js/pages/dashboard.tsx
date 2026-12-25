@@ -129,27 +129,29 @@ export default function Dashboard({
                                                 : undefined
                                         }
                                     />
-                                    <CountList
-                                        title="Grupos vulnerables"
-                                        description="Empleados con una condición vigente hoy"
-                                        rows={stats.vulnerability_groups.map(
-                                            (group) => ({
-                                                key: group.slug,
-                                                label: group.name,
-                                                count: group.employees,
-                                            }),
-                                        )}
-                                        unit={['empleado', 'empleados']}
-                                        emptyMessage="Ningún empleado tiene una condición de vulnerabilidad vigente."
-                                        link={
-                                            can('read.vulnerability-groups')
-                                                ? {
-                                                      label: 'Ver grupos',
-                                                      href: vulnerabilityGroupsDashboard(),
-                                                  }
-                                                : undefined
-                                        }
-                                    />
+                                    {stats.vulnerability_groups && (
+                                        <CountList
+                                            title="Grupos vulnerables"
+                                            description="Empleados con una condición vigente hoy"
+                                            rows={stats.vulnerability_groups.map(
+                                                (group) => ({
+                                                    key: group.slug,
+                                                    label: group.name,
+                                                    count: group.employees,
+                                                }),
+                                            )}
+                                            unit={['empleado', 'empleados']}
+                                            emptyMessage="Ningún empleado tiene una condición de vulnerabilidad vigente."
+                                            link={
+                                                can('read.vulnerability-groups')
+                                                    ? {
+                                                          label: 'Ver grupos',
+                                                          href: vulnerabilityGroupsDashboard(),
+                                                      }
+                                                    : undefined
+                                            }
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Enums\AccidentInvestigationProcedureType;
+use App\Enums\WorkStaff;
 use App\Models\Absence;
 use App\Models\Company;
 use App\Models\Employee;
@@ -77,7 +78,7 @@ class DashboardService
      *         months: list<array{from: string, to: string, counts: array<string, int>}>,
      *         open: array<string, int>,
      *     },
-     *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>,
+     *     vulnerability_groups: list<array{slug: string, name: string, employees: int}>|null,
      *     workspaces: list<array{name: string, employees: int}>,
      *     femo: array{pending: int, expired: int, expiring: int, up_to_date: int, expiring_months: int},
      *     attention: array{
@@ -86,12 +87,16 @@ class DashboardService
      *         pending_activities: list<array{name: string, slug: string, module: string, module_slug: string}>,
      *         pending_activities_total: int,
      *     },
-     *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability: int, ppe: int}, femo_months: int, vulnerability_days: int, ppe_days: int},
+     *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability?: int, ppe: int}, femo_months: int, vulnerability_days: int, ppe_days: int},
      * }
+     *
+     * The safety monitor does not get the vulnerability groups (D-070).
      */
     public function build(Company $company, User $user): array
     {
         $today = today()->toImmutable();
+        // The manager has no permission for the module, but reads the summary.
+        $readsVulnerability = $user->can('read.vulnerability-groups') || WorkStaff::of($user) === [];
         $sisat = $this->sisatProgress->build($company, $user);
         $absences = $this->absenceDashboard->build($company, $today->startOfYear(), $today);
 
@@ -121,7 +126,7 @@ class DashboardService
                 'trend' => $absences['trend'],
             ],
             'accidents' => $this->accidents($company, $today),
-            'vulnerability_groups' => $this->vulnerabilityGroups($company),
+            'vulnerability_groups' => $readsVulnerability ? $this->vulnerabilityGroups($company) : null,
             'workspaces' => $company->workspaces()
                 ->withCount(['employees' => fn ($query) => $query->working()])
                 ->orderByDesc('employees_count')
@@ -131,7 +136,7 @@ class DashboardService
                 ->all(),
             'femo' => $this->femo($company),
             'attention' => $this->attention($company, $today, $sisat['modules']),
-            'pending' => $this->pending($company, $today),
+            'pending' => $this->pending($company, $today, $readsVulnerability),
         ];
     }
 
@@ -143,17 +148,17 @@ class DashboardService
      *
      * @return array{
      *     items: list<array{kind: string, key: string, title: string, detail: string, due: string, date: string|null, employee_key: string|null, module_slug: string|null, activity_slug: string|null}>,
-     *     totals: array{iess_notice: int, femo: int, vulnerability: int},
+     *     totals: array{iess_notice: int, femo: int, vulnerability?: int, ppe: int},
      *     femo_months: int,
      *     vulnerability_days: int,
      * }
      */
-    private function pending(Company $company, CarbonImmutable $today): array
+    private function pending(Company $company, CarbonImmutable $today, bool $withVulnerability): array
     {
         $groups = [
             'iess_notice' => $this->pendingNotices($company),
             'femo' => $this->pendingFemo($company),
-            'vulnerability' => $this->pendingVulnerabilities($company, $today),
+            ...($withVulnerability ? ['vulnerability' => $this->pendingVulnerabilities($company, $today)] : []),
             'ppe' => $this->pendingPpe($company, $today),
         ];
 

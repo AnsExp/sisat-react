@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\ActivityCalculator;
 use App\Modules\ModuleChecker;
 use Database\Seeders\RoleSeeder;
+use Database\Seeders\SisatSeeder;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -141,3 +142,17 @@ function staffEmployee(Company $company): void
         'hired_at' => '2020-01-01',
     ]);
 }
+
+test('the follow-up of the vulnerable groups is locked for the monitor', function () {
+    $this->seed(SisatSeeder::class);
+    $activity = SisatActivity::findBySlug('vulnerable-groups-followup');
+
+    // The request sets the company the permissions are read from.
+    $monitor = actingAsStaff('monitor');
+    $this->get(route('sisat.activity', [$activity->module, $activity]))->assertForbidden();
+    expect($activity->viewableBy($monitor))->toBeFalse();
+
+    $medical = actingAsStaff('medical');
+    $this->get(route('sisat.activity', [$activity->module, $activity]))->assertOk();
+    expect($activity->recordableBy($medical))->toBeTrue();
+});
