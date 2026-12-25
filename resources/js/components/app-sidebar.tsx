@@ -1,261 +1,234 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Link } from '@inertiajs/react';
 import {
-    LayoutGrid,
-    Landmark,
-    FileText,
-    Info,
-    HeartHandshake,
-    User2,
-    CalendarX,
-    HardHat,
-    GraduationCap,
-    Users,
-    ChartArea,
+    Building2,
     CalendarDays,
+    CalendarX,
+    ClipboardCheck,
+    ClipboardPlus,
+    GraduationCap,
+    HardHat,
+    HeartHandshake,
+    Info,
+    LayoutGrid,
+    PenLine,
     ScrollText,
     Stethoscope,
-    PenLine,
+    TriangleAlert,
+    UserCog,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { CompanySwitcher } from '@/components/company-switcher';
 import { dispensaryViews } from '@/components/dispensary/dispensary-tabs';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { useCan } from '@/hooks/use-can';
-import { useCurrentUrl } from '@/hooks/use-current-url';
 import { dashboard } from '@/routes';
-import currentCompanyRoutes from '@/routes/current-company';
-import type { NavItem } from '@/types';
-import sisat from '@/routes/sisat';
-import vulnerabilityGroups from '@/routes/vulnerability-groups';
-import femo from '@/routes/femo';
-import info from '@/routes/info';
-import companies from '@/routes/companies';
-import users from '@/routes/users';
 import absences from '@/routes/absences';
-import epp from '@/routes/epp';
-import training from '@/routes/training';
-import employees from '@/routes/employees';
-import riskMatrices from '@/routes/risk-matrices';
 import auditLogs from '@/routes/audit-logs';
-import holidays from '@/routes/holidays';
+import companies from '@/routes/companies';
 import electronicSignature from '@/routes/electronic-signature';
+import employees from '@/routes/employees';
+import epp from '@/routes/epp';
+import femo from '@/routes/femo';
+import holidays from '@/routes/holidays';
+import info from '@/routes/info';
+import riskMatrices from '@/routes/risk-matrices';
+import sisat from '@/routes/sisat';
+import training from '@/routes/training';
+import users from '@/routes/users';
+import vulnerabilityGroups from '@/routes/vulnerability-groups';
+import type { NavGroup, NavItem } from '@/types';
 
 /** One entry for all the views of the panel; see AppSidebar. */
 const dispensaryNavItem: NavItem = {
     title: 'Dispensario',
     href: dispensaryViews[0].href,
     icon: Stethoscope,
+    activeOn: dispensaryViews.map((view) => view.href),
 };
 
-const mainNavItems: NavItem[] = [
+/** Entries by area of work; each user sees only the ones they can open. */
+const navGroups: NavGroup[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-        permission: 'read.dashboard',
+        items: [
+            {
+                title: 'Dashboard',
+                href: dashboard(),
+                icon: LayoutGrid,
+                permission: 'read.dashboard',
+            },
+            {
+                title: 'Trabajadores',
+                href: employees.index(),
+                icon: Users,
+                permission: 'read.employees',
+            },
+        ],
     },
     {
-        title: 'Trabajadores',
-        href: employees.index(),
-        icon: Users,
-        permission: 'read.employees',
+        title: 'Salud ocupacional',
+        items: [
+            {
+                title: 'Evaluaciones FEMO',
+                href: femo.index(),
+                icon: ClipboardPlus,
+                permission: 'read.femo',
+            },
+            dispensaryNavItem,
+            {
+                title: 'Ausentismo',
+                href: absences.index(),
+                icon: CalendarX,
+                permission: 'read.absences',
+            },
+            {
+                title: 'Grupos Vulnerables',
+                href: vulnerabilityGroups.index(),
+                icon: HeartHandshake,
+                permission: 'read.vulnerability-groups',
+            },
+        ],
     },
     {
-        title: 'Evaluaciones FEMO',
-        href: femo.index(),
-        icon: FileText,
-        permission: 'read.femo',
+        title: 'Seguridad',
+        items: [
+            {
+                title: 'Matriz de Riesgos',
+                href: riskMatrices.index(),
+                icon: TriangleAlert,
+                permission: 'read.risk-matrices',
+            },
+            {
+                title: 'EPP',
+                href: epp.activity(),
+                icon: HardHat,
+                activeOn: [
+                    sisat.activity({
+                        module: 'information-analysis',
+                        activity: 'ppe-efficiency-evaluation',
+                    }),
+                ],
+                permission: 'read.sisat',
+            },
+            {
+                title: 'Capacitaciones',
+                href: training.activity(),
+                icon: GraduationCap,
+                activeOn: [
+                    sisat.activity({
+                        module: 'communication-training',
+                        activity: 'health-safety-training',
+                    }),
+                ],
+                permission: 'read.sisat',
+            },
+        ],
     },
     {
-        title: 'Ausentismo',
-        href: absences.index(),
-        icon: CalendarX,
-        permission: 'read.absences',
-    },
-    dispensaryNavItem,
-    {
-        title: 'Grupos Vulnerables',
-        href: vulnerabilityGroups.index(),
-        icon: HeartHandshake,
-        permission: 'read.vulnerability-groups',
-    },
-    {
-        title: 'EPP',
-        href: epp.activity(),
-        icon: HardHat,
-        permission: 'read.sisat',
+        title: 'Cumplimiento',
+        items: [
+            {
+                title: 'SISAT y Plan Anual',
+                href: sisat.show(),
+                icon: ClipboardCheck,
+                permission: 'read.sisat',
+            },
+            {
+                title: 'Firma electrónica',
+                href: electronicSignature.index(),
+                icon: PenLine,
+                permission: 'sign.documents',
+            },
+        ],
     },
     {
-        title: 'Matriz de Riesgos',
-        href: riskMatrices.index(),
-        icon: ChartArea,
-        permission: 'read.risk-matrices',
-    },
-    {
-        title: 'Capacitaciones',
-        href: training.activity(),
-        icon: GraduationCap,
-        permission: 'read.sisat',
-    },
-    {
-        title: 'SISAT y Plan Anual',
-        href: sisat.show(),
-        icon: Landmark,
-        permission: 'read.sisat',
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Firma electrónica',
-        href: electronicSignature.index(),
-        icon: PenLine,
-        permission: 'sign.documents',
-    },
-    {
-        title: 'Empresas',
-        href: companies.index(),
-        icon: Landmark,
-        permission: 'read.companies',
-    },
-    {
-        title: 'Información',
-        href: info.show(),
-        icon: Info,
-        permission: 'read.company-info',
-    },
-    {
-        title: 'Días festivos',
-        href: holidays.index(),
-        icon: CalendarDays,
-        permission: 'read.holidays',
-    },
-    {
-        title: 'Usuarios',
-        href: users.index(),
-        icon: User2,
-        permission: 'read.users',
-    },
-    {
-        title: 'Auditoría',
-        href: auditLogs.index(),
-        icon: ScrollText,
-        permission: 'read.audit-logs',
+        title: 'Administración',
+        items: [
+            {
+                title: 'Información',
+                href: info.show(),
+                icon: Info,
+                permission: 'read.company-info',
+            },
+            {
+                title: 'Empresas',
+                href: companies.index(),
+                icon: Building2,
+                permission: 'read.companies',
+            },
+            {
+                title: 'Usuarios',
+                href: users.index(),
+                icon: UserCog,
+                permission: 'read.users',
+            },
+            {
+                title: 'Días festivos',
+                href: holidays.index(),
+                icon: CalendarDays,
+                permission: 'read.holidays',
+            },
+            {
+                title: 'Auditoría',
+                href: auditLogs.index(),
+                icon: ScrollText,
+                permission: 'read.audit-logs',
+            },
+        ],
     },
 ];
 
 export function AppSidebar() {
-    const { currentCompany, allowedCompanies } = usePage().props;
     const can = useCan();
-    const visibleFooterNavItems = footerNavItems.filter(
-        (item) => !item.permission || can(item.permission),
-    );
-    const { isCurrentOrParentUrl } = useCurrentUrl();
     // The entry of the dispensary opens the first view the user can see.
-    const allowedViews = dispensaryViews.filter((view) => can(view.permission));
-    const visibleMainNavItems = mainNavItems.flatMap((item) => {
-        if (item !== dispensaryNavItem) {
-            return !item.permission || can(item.permission) ? [item] : [];
-        }
+    const dispensaryView = dispensaryViews.find((view) => can(view.permission));
 
-        return allowedViews.length === 0
-            ? []
-            : [
-                  {
-                      ...item,
-                      href: allowedViews[0].href,
-                      isActive: allowedViews.some((view) =>
-                          isCurrentOrParentUrl(view.href),
-                      ),
-                  },
-              ];
-    });
-    const [switching, setSwitching] = useState(false);
+    const visibleGroups = navGroups
+        .map((group) => ({
+            ...group,
+            items: group.items.flatMap((item) => {
+                if (item === dispensaryNavItem) {
+                    return dispensaryView
+                        ? [{ ...item, href: dispensaryView.href }]
+                        : [];
+                }
 
-    const switchCompany = (slug: string) => {
-        router.put(
-            currentCompanyRoutes.update(slug),
-            {},
-            {
-                preserveScroll: true,
-                onStart: () => setSwitching(true),
-                onFinish: () => setSwitching(false),
-            },
-        );
-    };
+                return !item.permission || can(item.permission) ? [item] : [];
+            }),
+        }))
+        .filter((group) => group.items.length > 0);
 
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton asChild tooltip="Ir al inicio">
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <CompanySwitcher />
             </SidebarHeader>
 
-            {currentCompany && (
-                <SidebarGroup className="py-0 group-data-[collapsible=icon]:hidden">
-                    <SidebarGroupLabel>Empresa</SidebarGroupLabel>
-                    <Select
-                        value={currentCompany.slug}
-                        onValueChange={switchCompany}
-                        disabled={switching || allowedCompanies.length < 2}
-                    >
-                        <SelectTrigger
-                            title={currentCompany.name}
-                            className="w-full *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate"
-                        >
-                            <SelectValue />
-                        </SelectTrigger>
-                        {/* Long names wrap instead of leaving the screen. */}
-                        <SelectContent
-                            align="start"
-                            className="max-w-[min(24rem,var(--radix-select-content-available-width))]"
-                        >
-                            {allowedCompanies.map((company) => (
-                                <SelectItem
-                                    key={company.id}
-                                    value={company.slug}
-                                >
-                                    {company.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </SidebarGroup>
-            )}
-
-            <SidebarContent>
-                <NavMain items={visibleMainNavItems} />
+            {/* Collapsed, it still scrolls: the icons may not fit. */}
+            <SidebarContent className="gap-0 group-data-[collapsible=icon]:overflow-y-auto">
+                <NavMain groups={visibleGroups} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={visibleFooterNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
