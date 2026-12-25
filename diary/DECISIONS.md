@@ -516,3 +516,23 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **Privacy:** it names no employee, and health figures of groups with less than 3 people are not shown.
 - **Category:** high risk companies with less than 50 workers follow category III (Acuerdo 00004-2026, art. 16, as cited in the code). Only the annual plan uses `CompanyCategory::fromCompany`. Confirmed by the user on 2026-12-24.
 - **Why:** not recorded
+
+## D-068 | 2026-12-24 | Physicians first, safety engineers later
+- **Status:** active
+- **Area:** product
+- **Decided by:** user
+- **What:** the work focuses on the medical functions; later on, safety engineers will be encouraged to use the same system.
+- **Why:** the first users will be physicians.
+- **Consequence:** the safety functions already built stay and keep working.
+- **Open:** when the safety stage starts, and what the engineers need.
+
+## D-069 | 2026-12-24 | The SISAT activities are locked by role
+- **Status:** active
+- **Area:** sisat, permissions
+- **Decided by:** user
+- **What:** each role opens and records the activities it is in charge of, and only reads the ones it supports. The same for the physician and the safety monitor.
+- **Why:** not recorded
+- **How (Claude):** an activity where the role is neither is locked: 403, shown without link in the SISAT page, out of the quick search and the pending list, and its evidence is not downloaded. Its name and progress stay visible. Today it only happens to the monitor, with 18 medical activities without support.
+- **Unchanged:** the manager reads them all (D-048) and the super admin does everything.
+- **Exception kept:** the trainings (3.b) are recorded by both roles, because the physician gives them (D-066) though the safety monitor is in charge.
+- **Open:** the monitor supports `vulnerable-groups-followup`, which has health data.

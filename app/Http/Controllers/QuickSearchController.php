@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\SisatActivity;
+use App\Models\User;
 use App\Support\CurrentCompany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class QuickSearchController extends Controller
 
         return response()->json([
             'employees' => $user->can('read.employees') ? $this->employees($request, $term) : [],
-            'activities' => $user->can('read.sisat') ? $this->activities($term) : [],
+            'activities' => $user->can('read.sisat') ? $this->activities($user, $term) : [],
         ]);
     }
 
@@ -65,11 +66,11 @@ class QuickSearchController extends Controller
 
     /**
      * SISAT activities with a page whose name or module matches every word
-     * of the term, ignoring accents and case.
+     * of the term, ignoring accents and case. Without the ones locked for the user.
      *
      * @return list<array{name: string, module: string, url: string}>
      */
-    private function activities(string $term): array
+    private function activities(User $user, string $term): array
     {
         $words = preg_split('/\s+/', self::normalize($term), flags: PREG_SPLIT_NO_EMPTY);
 
@@ -77,6 +78,7 @@ class QuickSearchController extends Controller
             ->with('module')
             ->orderBy('name')
             ->get()
+            ->filter(fn (SisatActivity $activity) => $activity->viewableBy($user))
             ->filter(fn (SisatActivity $activity) => is_file(resource_path("js/pages/sisat/modules/{$activity->module->slug}/{$activity->slug}.tsx")))
             ->filter(function (SisatActivity $activity) use ($words) {
                 $text = self::normalize("{$activity->name} {$activity->module->name}");

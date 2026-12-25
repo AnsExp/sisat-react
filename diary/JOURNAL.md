@@ -6,6 +6,9 @@ Keep entries to two or three lines. Say whose opinion it is. No health data, pas
 
 ## 2026-12-24
 
+- User: each role changes the SISAT activities it is in charge of and only reads the ones it supports (D-069). Recording was already enforced; Claude added the lock on reading, with tests in `SisatActivityAccessTest`.
+- User: focus on the medical functions now, because the first users are physicians; safety engineers come later, on the same system (D-068).
+- User checked Laravel Cloud: the last deploy is older than the pushes of today, so pushing to `main` does not deploy by itself and the demo of the 30th is intact.
 - Annual Occupational Health Plan as a PDF, downloaded from the company page (D-067). User: it downloads perfectly. The session that built it left no notes, so this was written afterwards from the code. Suite 723/723, Pint and types pass; `npm run check` still fails on formatting (114 files).
 - User: who cannot do an action must not see its button. Claude reviewed every write action and link: SISAT boards (`useCanRecordActivity`), trainings, dashboard cards, breadcrumbs and certificates of absences. Fixed a slip of the same day: hiding the pencil of the employee had taken the vulnerability form away from the physician. Checked in a headless browser with the three roles, only reading: 59 activities, no 403 or 404 behind a visible link. Suite 702/702; there are no automatic tests of the buttons.
 - User: only they and the boss are super admins; the data of the employees arrive as CSV.

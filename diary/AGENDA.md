@@ -51,6 +51,7 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 **The user**
 - Who holds the domain, the repository, the bucket (provider, region, account) and the database backups: section 7 of `HANDBOOK.md`.
 - Reasons marked `not recorded` in `DECISIONS.md` that only the user knows.
+- **To review** (user, 2026-12-24), two cases of the SISAT locks (D-069): lock `vulnerable-groups-followup` to the safety monitor, who supports it and so reads its health data (Claude recommends it); keep the trainings recorded by both roles (Claude recommends it).
 - Trainings: the physician gives them (D-066). Does the safety monitor keep writing them, and does the activity change its person in charge?
 - Whether the manager sees health data (diagnosis codes of the absences, medical activities of the SISAT).
 - Dispensary: for the professional, one storeroom or several, who runs it, controlled medicines, a photo of the current notebook.
@@ -58,7 +59,6 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 - Test rule proposed on 2026-12-18: related tests while working, full suite before calling any code change done. No answer yet.
 - Who keeps the copies of the production `DOCUMENT_KEY` (user or boss), outside the server (D-046, D-058).
 - PPE migration, which also settles PPE per type or per worker (D-025).
-- Detailed instructions to hide the security activities from the physician.
 - Who sees the risk matrices: today monitor all, manager read-only, physician nothing.
 - Whether managers may see their company's audit log (D-036).
 - Grants I added unasked: `read.sisat` and `read.documents` for the three roles, `read.vulnerability-groups` for the physician.

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\WorkStaff;
 use App\Http\Requests\Sisat\SisatRules;
 use App\Models\Company;
 use App\Models\SisatActivity;
@@ -24,17 +23,14 @@ class SisatRequest extends FormRequest
      * The activity must belong to the module and have its own rules: an activity
      * without rules does not take results. Both cases are not found. Then the
      * user needs the permission of the staff in charge of the activity: the
-     * medical activities ask for update.sisat-medical, the others for
-     * update.sisat-security.
+     * supporting staff only reads it.
      */
     public function authorize(): bool
     {
         abort_unless($this->activity()->sisat_module_id === $this->module()->id, 404);
         abort_unless($this->rulesClass() !== null, 404);
 
-        return (bool) $this->user()?->can($this->activity()->responsable === WorkStaff::PROFESSIONAL_MEDICAL
-            ? 'update.sisat-medical'
-            : 'update.sisat-security');
+        return $this->user() !== null && $this->activity()->recordableBy($this->user());
     }
 
     /**

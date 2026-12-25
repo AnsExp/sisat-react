@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeVulnerability;
 use App\Models\SisatActivity;
 use App\Models\SisatResult;
+use App\Models\User;
 use App\Support\AccidentClosure;
 use App\Support\AccidentNotice;
 use App\Support\PpeReplacement;
@@ -88,10 +89,10 @@ class DashboardService
      *     pending: array{items: list<array<string, string|null>>, totals: array{iess_notice: int, femo: int, vulnerability: int, ppe: int}, femo_months: int, vulnerability_days: int, ppe_days: int},
      * }
      */
-    public function build(Company $company): array
+    public function build(Company $company, User $user): array
     {
         $today = today()->toImmutable();
-        $sisat = $this->sisatProgress->build($company);
+        $sisat = $this->sisatProgress->build($company, $user);
         $absences = $this->absenceDashboard->build($company, $today->startOfYear(), $today);
 
         return [
@@ -440,7 +441,7 @@ class DashboardService
 
     /**
      * What needs attention today: employees absent today and SISAT
-     * activities not started. Deadlines go to the pending tray.
+     * activities not started, without the ones locked for the user. Deadlines go to the pending tray.
      *
      * @param  list<array<string, mixed>>  $modules  Modules of SisatProgressService.
      * @return array{
@@ -462,6 +463,7 @@ class DashboardService
         $pendingActivities = collect($modules)
             ->flatMap(fn (array $module) => collect($module['activities'])
                 ->where('status', 'pending')
+                ->where('access', '!=', SisatProgressService::ACCESS_LOCKED)
                 ->map(fn (array $activity) => [
                     'name' => $activity['name'],
                     'slug' => $activity['slug'],

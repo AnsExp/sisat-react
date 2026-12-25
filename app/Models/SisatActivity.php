@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\WorkStaff;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -30,6 +32,46 @@ class SisatActivity extends Model
             'support' => WorkStaff::class,
             'responsable' => WorkStaff::class,
         ];
+    }
+
+    /**
+     * Only the staff in charge of the activity records its results (D-069).
+     */
+    public function recordableBy(User $user): bool
+    {
+        return $user->can($this->responsable->permission());
+    }
+
+    /**
+     * The staff in charge and the supporting staff open the activity; for the
+     * rest of the staff it is locked. Who belongs to no staff, like the
+     * manager, reads them all (D-069).
+     */
+    public function viewableBy(User $user): bool
+    {
+        $staff = WorkStaff::of($user);
+
+        return $staff === []
+            || in_array($this->responsable, $staff, true)
+            || in_array($this->support, $staff, true);
+    }
+
+    /**
+     * Activities locked for the user: the opposite of viewableBy().
+     */
+    #[Scope]
+    protected function lockedFor(Builder $query, User $user): void
+    {
+        $staff = WorkStaff::of($user);
+
+        if ($staff === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->whereNotIn('responsable', $staff)
+            ->where(fn (Builder $query) => $query->whereNull('support')->orWhereNotIn('support', $staff));
     }
 
     public function module()

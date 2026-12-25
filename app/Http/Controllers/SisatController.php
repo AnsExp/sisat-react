@@ -62,10 +62,10 @@ class SisatController extends Controller
     /**
      * SISAT compliance of the company: global, per module and per activity.
      */
-    public function show(SisatProgressService $progress): Response
+    public function show(Request $request, SisatProgressService $progress): Response
     {
         return Inertia::render('sisat/show', [
-            'compliance' => Inertia::defer(fn () => $progress->build(CurrentCompany::get())),
+            'compliance' => Inertia::defer(fn () => $progress->build(CurrentCompany::get(), $request->user())),
         ]);
     }
 
@@ -85,11 +85,13 @@ class SisatController extends Controller
 
     /**
      * Page of a SISAT activity of the company, when the activity has one in
-     * resources/js/pages/sisat/modules/{module}/{activity}.tsx.
+     * resources/js/pages/sisat/modules/{module}/{activity}.tsx. Forbidden for
+     * the staff that is neither in charge of it nor supports it.
      */
-    public function activity(SisatModule $module, SisatActivity $activity): Response
+    public function activity(Request $request, SisatModule $module, SisatActivity $activity): Response
     {
         abort_unless($activity->sisat_module_id === $module->id, 404);
+        abort_unless($activity->viewableBy($request->user()), 403);
 
         if (is_file(resource_path("js/pages/sisat/modules/{$module->slug}/{$activity->slug}.tsx"))) {
             return Inertia::render("sisat/modules/{$module->slug}/{$activity->slug}", SisatActivityData::data(CurrentCompany::get(), $module, $activity));

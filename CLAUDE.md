@@ -61,6 +61,10 @@ The diary is Claude's own: its agenda, memory and notebook. Claude keeps it with
 - The fitness certificate never shows diagnoses.
 - Signatures are stamped on the PDF and never stored on their own, reused or logged. Do not call a drawn signature an "electronic signature".
 
+### SISAT access (D-069)
+
+- The staff in charge of an activity (`responsable`) opens and records it; the supporting staff (`support`) only reads it; for the other staff it is locked, evidence included. Check it with `SisatActivity::recordableBy()` and `viewableBy()`. The manager reads them all.
+
 ### SISAT activity storage
 
 - Activities store their data in `sisat_results.data` by default. Complex ones may have their own tables (training already does; PPE will).

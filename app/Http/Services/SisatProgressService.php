@@ -5,6 +5,7 @@ namespace App\Http\Services;
 use App\Models\Company;
 use App\Models\SisatActivity;
 use App\Models\SisatModule;
+use App\Models\User;
 use App\Modules\ActivityCalculator;
 use App\Modules\CompanyCompliance;
 use App\Modules\ModuleChecker;
@@ -22,6 +23,13 @@ class SisatProgressService
 
     public const PENDING = 'pending';
 
+    /** What the user can do in an activity. */
+    public const ACCESS_RECORD = 'record';
+
+    public const ACCESS_VIEW = 'view';
+
+    public const ACCESS_LOCKED = 'locked';
+
     /**
      * @return array{
      *     progress: float,
@@ -29,13 +37,13 @@ class SisatProgressService
      *     modules: list<array<string, mixed>>,
      * }
      */
-    public function build(Company $company): array
+    public function build(Company $company, User $user): array
     {
         $company->loadMissing('ciiu');
         $modules = $this->modules();
 
         $moduleRows = $modules
-            ->map(fn (SisatModule $module): array => $this->moduleProgress($company, $module))
+            ->map(fn (SisatModule $module): array => $this->moduleProgress($company, $module, $user))
             ->filter(fn (array $module): bool => $module['activities'] !== [])
             ->values();
 
@@ -78,22 +86,22 @@ class SisatProgressService
      *
      * @return array<string, mixed>
      */
-    public function module(Company $company, SisatModule $module): array
+    public function module(Company $company, SisatModule $module, User $user): array
     {
         $company->loadMissing('ciiu');
         $module->loadMissing(['activities' => fn ($query) => $query->orderBy('id')]);
 
-        return $this->moduleProgress($company, $module);
+        return $this->moduleProgress($company, $module, $user);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function moduleProgress(Company $company, SisatModule $module): array
+    private function moduleProgress(Company $company, SisatModule $module, User $user): array
     {
         $applicable = ModuleChecker::activitiesForModule($company, $module);
 
-        $activities = $applicable->map(function (SisatActivity $activity) use ($company): array {
+        $activities = $applicable->map(function (SisatActivity $activity) use ($company, $user): array {
             $progress = round(min(max(ActivityCalculator::calculate($company, $activity), 0), 1) * 100, 1);
 
             return [
@@ -104,6 +112,7 @@ class SisatProgressService
                 'support' => $activity->support?->label(),
                 'progress' => $progress,
                 'status' => $this->status($progress),
+                'access' => $this->access($activity, $user),
             ];
         });
 
@@ -119,6 +128,15 @@ class SisatProgressService
             'notApplicable' => $module->activities->count() - $applicable->count(),
             'activities' => $activities->values()->all(),
         ];
+    }
+
+    private function access(SisatActivity $activity, User $user): string
+    {
+        return match (true) {
+            $activity->recordableBy($user) => self::ACCESS_RECORD,
+            $activity->viewableBy($user) => self::ACCESS_VIEW,
+            default => self::ACCESS_LOCKED,
+        };
     }
 
     private function status(float $progress): string

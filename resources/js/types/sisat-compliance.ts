@@ -9,6 +9,8 @@ export type ActivityCompliance = {
     /** Percentage completed, 0 to 100. */
     progress: number;
     status: ComplianceStatus;
+    /** What the user can do: only the staff in charge records. */
+    access: 'record' | 'view' | 'locked';
 };
 
 export type ModuleCompliance = {

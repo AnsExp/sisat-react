@@ -59,7 +59,8 @@ class Document extends Model
     /**
      * Documents of the company that the user can open: the medical ones need
      * read.medical-documents. Documents without key are not medical: in SQL
-     * "NULL NOT IN (...)" is not true.
+     * "NULL NOT IN (...)" is not true. The evidence of a SISAT activity locked
+     * for the user is not visible either, unless it has another owner.
      */
     #[Scope]
     protected function visibleIn(Builder $query, Company $company, User $user): void
@@ -70,7 +71,18 @@ class Document extends Model
                 fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->whereNull('key')
                     ->orWhereNotIn('key', self::medicalKeys())),
-            );
+            )
+            ->where(fn (Builder $query) => $query
+                ->whereDoesntHave('relationships')
+                ->orWhereHas('relationships', fn (Builder $query) => $query
+                    ->whereNot(fn (Builder $query) => $query
+                        ->where('documentable_type', (new SisatResult)->getMorphClass())
+                        ->whereIn('documentable_id', SisatResult::query()
+                            ->whereIn('sisat_activity_id', SisatActivity::query()->lockedFor($user)->select('id'))
+                            ->select('id')))
+                    ->whereNot(fn (Builder $query) => $query
+                        ->where('documentable_type', (new SisatActivity)->getMorphClass())
+                        ->whereIn('documentable_id', SisatActivity::query()->lockedFor($user)->select('id')))));
     }
 
     /**

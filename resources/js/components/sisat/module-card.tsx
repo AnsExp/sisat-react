@@ -1,18 +1,19 @@
-import { ChevronDown, UserRound, UsersRound } from 'lucide-react';
+import { ChevronDown, Eye, Lock, UserRound, UsersRound } from 'lucide-react';
 import {
     ComplianceBar,
     ComplianceStatusLabel,
     formatPercentage,
 } from '@/components/sisat/compliance-status';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
-import type { ActivityCompliance, Company, ModuleCompliance } from '@/types';
-import { Button } from '@/components/ui/button';
+import type { ActivityCompliance, ModuleCompliance } from '@/types';
 import { Link } from '@inertiajs/react';
 import sisat from '@/routes/sisat';
 
@@ -23,6 +24,62 @@ type ModuleCardProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
 };
+
+const rowClassName =
+    'grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6';
+
+/**
+ * An activity of the module. The ones the user supports are marked as
+ * read-only, and the ones of other staff as locked.
+ */
+function ActivityRow({ activity }: { activity: ActivityCompliance }) {
+    const can = useCan();
+    const isStaff = can('update.sisat-medical') || can('update.sisat-security');
+
+    return (
+        <>
+            <div className="flex min-w-0 flex-col gap-1">
+                <span className="text-sm font-medium">{activity.name}</span>
+                {activity.responsable && (
+                    <span className="flex items-start gap-1 text-xs text-muted-foreground">
+                        <UserRound className="mt-px size-3.5 shrink-0" />
+                        {activity.responsable}
+                        {activity.support && (
+                            <>
+                                <UsersRound className="mt-px size-3.5 shrink-0" />
+                                {activity.support}
+                            </>
+                        )}
+                    </span>
+                )}
+                {activity.access === 'locked' && (
+                    <Badge variant="outline">
+                        <Lock />
+                        Bloqueada para su rol
+                    </Badge>
+                )}
+                {activity.access === 'view' && isStaff && (
+                    <Badge variant="secondary">
+                        <Eye />
+                        Apoyo: solo lectura
+                    </Badge>
+                )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                    <ComplianceStatusLabel status={activity.status} />
+                    <span className="text-sm font-medium tabular-nums">
+                        {formatPercentage(activity.progress)}
+                    </span>
+                </div>
+                <ComplianceBar
+                    progress={activity.progress}
+                    status={activity.status}
+                />
+            </div>
+        </>
+    );
+}
 
 /**
  * A SISAT module with its progress and, when opened, its activities.
@@ -41,9 +98,7 @@ export default function ModuleCard({
                 <CollapsibleTrigger className="flex w-full flex-col gap-3 rounded-xl p-4 text-left hover:bg-accent/50">
                     <div className="flex w-full items-start justify-between gap-4">
                         <div className="flex min-w-0 flex-col gap-1">
-                            <span className="font-semibold">
-                                {module.name}
-                            </span>
+                            <span className="font-semibold">{module.name}</span>
                             <span className="text-sm text-muted-foreground">
                                 {module.completed} de {total}{' '}
                                 {total === 1
@@ -84,47 +139,29 @@ export default function ModuleCard({
                         <ul className="divide-y border-t">
                             {activities.map((activity) => (
                                 <li key={activity.id}>
-                                    <Link
-                                        className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_12rem] sm:items-center sm:gap-6"
-                                        href={sisat.activity({
-                                            module,
-                                            activity,
-                                        })}
-                                    >
-                                        <div className="flex min-w-0 flex-col gap-1">
-                                            <span className="text-sm font-medium">
-                                                {activity.name}
-                                            </span>
-                                            {activity.responsable && (
-                                                <span className="flex items-start gap-1 text-xs text-muted-foreground">
-                                                    <UserRound className="mt-px size-3.5 shrink-0" />
-                                                    {activity.responsable}
-                                                    {activity.support && (
-                                                        <>
-                                                            <UsersRound className="mt-px size-3.5 shrink-0" />
-                                                            {activity.support}
-                                                        </>
-                                                    )}
-                                                </span>
+                                    {activity.access === 'locked' ? (
+                                        <div
+                                            className={cn(
+                                                rowClassName,
+                                                'text-muted-foreground',
                                             )}
+                                        >
+                                            <ActivityRow activity={activity} />
                                         </div>
-                                        <div className="flex flex-col gap-1.5">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <ComplianceStatusLabel
-                                                    status={activity.status}
-                                                />
-                                                <span className="text-sm font-medium tabular-nums">
-                                                    {formatPercentage(
-                                                        activity.progress,
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <ComplianceBar
-                                                progress={activity.progress}
-                                                status={activity.status}
-                                            />
-                                        </div>
-                                    </Link>
+                                    ) : (
+                                        <Link
+                                            className={cn(
+                                                rowClassName,
+                                                'hover:bg-accent/50',
+                                            )}
+                                            href={sisat.activity({
+                                                module,
+                                                activity,
+                                            })}
+                                        >
+                                            <ActivityRow activity={activity} />
+                                        </Link>
+                                    )}
                                 </li>
                             ))}
                         </ul>

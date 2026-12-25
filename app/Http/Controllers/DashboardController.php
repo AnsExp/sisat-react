@@ -20,7 +20,7 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard', [
             'selectedCompanyId' => $company?->id,
-            'stats' => Inertia::defer(fn () => $dashboard->build($company)),
+            'stats' => Inertia::defer(fn () => $dashboard->build($company, $request->user())),
         ]);
     }
 }

@@ -84,7 +84,7 @@ Cinco piezas que conviene conocer antes de tocar nada:
 ## 5. Cómo funciona el SISAT
 
 - Son 10 módulos y 59 actividades, cargados por `SisatSeeder`. Cuáles aplican a una empresa depende de su número de trabajadores y del riesgo de su actividad económica (`ModuleChecker`).
-- Cada actividad tiene un responsable, médico o de seguridad, y eso decide quién puede registrarla.
+- Cada actividad tiene un responsable y a veces un personal de apoyo, médico o de seguridad (D-069). El responsable la abre y la registra, el apoyo solo la ve y para el otro rol está bloqueada, con sus evidencias. El gerente ve todas.
 - El código se encuentra por el nombre. Para `guidance-planning/data-review` hay una clase `GuidancePlanning\DataReview` en cada lugar:
   - `app/Http/Sisat`: qué se muestra
   - `app/Http/Requests/Sisat`: qué se valida

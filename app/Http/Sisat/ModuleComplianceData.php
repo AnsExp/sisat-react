@@ -19,7 +19,7 @@ abstract class ModuleComplianceData implements ModuleData
     public function data(Company $company, SisatModule $module): array
     {
         return [
-            'compliance' => Inertia::defer(fn () => $this->progress->module($company, $module)),
+            'compliance' => Inertia::defer(fn () => $this->progress->module($company, $module, request()->user())),
         ];
     }
 }
