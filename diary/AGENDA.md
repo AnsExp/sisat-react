@@ -2,7 +2,7 @@
 
 What matters now. Read in full at the start of every session, so keep it short: details go to `BACKLOG.md`, reasons to `DECISIONS.md`, history to `JOURNAL.md`.
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## 🚨 HIGH PRIORITY: Monday 2026-12-28, the bucket
 
@@ -25,7 +25,7 @@ Updated: 2026-12-25
 - **Bucket of Laravel Cloud: waits until Monday 2026-12-28** (user, 2026-12-25), all of it, phase 1 (code) included. Still the most important (user, 2026-12-24).
 - **Documents, new tables** (D-059): done 2026-12-24; the user recreated the local database. The demo keeps the old code and tables. Any other machine needs `DOCUMENT_KEY` in its `.env` and `migrate:fresh --seed`.
 - **Annual Occupational Health Plan**: the PDF download works (user, 2026-12-24, D-067).
-- **Electronic signature: complete** (user, 2026-12-25, D-073).
+- **Electronic signature: complete** (user, 2026-12-25, D-073); open to every role and the stamp placed with a click since 2026-12-26 (D-075).
 - **Handbook** (`HANDBOOK.md`): the user still has to fill in who holds each account.
 
 ## Next work, in order of importance

@@ -9,12 +9,12 @@ beforeEach(function () {
     $this->company = createRoleCompany('Acme');
 });
 
-test('only the medical role opens the electronic signature', function (string $role, int $status) {
+test('every role opens the electronic signature', function (string $role) {
     $user = User::factory()->create();
     assignCompanyRole($user, $this->company, $role);
 
-    $this->actingAs($user)->get(route('electronic-signature.index'))->assertStatus($status);
-})->with([['medical', 200], ['manager', 403], ['monitor', 403]]);
+    $this->actingAs($user)->get(route('electronic-signature.index'))->assertOk();
+})->with(['medical', 'manager', 'monitor']);
 
 test('the super admin opens the electronic signature', function () {
     $this->actingAs(User::factory()->superAdmin()->create())

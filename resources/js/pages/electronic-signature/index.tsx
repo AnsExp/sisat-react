@@ -3,6 +3,7 @@ import { Download, LockKeyhole, PenLine, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import Heading from '@/components/heading';
+import StampPositionPicker from '@/components/signature/stamp-position-picker';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,22 +13,21 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+    Field,
+    FieldDescription,
+    FieldLabel,
+    FieldTitle,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { usePdfPage } from '@/hooks/use-pdf-page';
+import { useStampPosition } from '@/hooks/use-stamp-position';
 import {
     openCertificate,
     SignatureError,
 } from '@/lib/electronic-signature/certificate';
-import { signPdf, stampPositions } from '@/lib/electronic-signature/sign-pdf';
-import type { StampPosition } from '@/lib/electronic-signature/sign-pdf';
+import { signPdf } from '@/lib/electronic-signature/sign-pdf';
 import { index as signatureIndex } from '@/routes/electronic-signature';
 
 type SignedFile = {
@@ -52,7 +52,13 @@ async function readFile(value: FormDataEntryValue | null): Promise<Uint8Array> {
  * browser.
  */
 export default function Index() {
-    const [position, setPosition] = useState<StampPosition>('bottom-right');
+    const [position, setPosition] = useStampPosition();
+    const [file, setFile] = useState<File | null>(null);
+    // What the user typed; null while the last page is used.
+    const [pageText, setPageText] = useState<string | null>(null);
+    const page = Number(pageText) || undefined;
+    const pdfPage = usePdfPage(file, page);
+    const { pageCount } = pdfPage;
     const [isSigning, setIsSigning] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [signed, setSigned] = useState<SignedFile | null>(null);
@@ -73,14 +79,13 @@ export default function Index() {
     const sign = async (form: HTMLFormElement) => {
         const data = new FormData(form);
         const document = data.get('document') as File;
-        const page = Number(data.get('page'));
 
         const certificate = await openCertificate(
             await readFile(data.get('certificate')),
             data.get('password') as string,
         );
         const pdf = await signPdf(await readFile(document), certificate, {
-            page: page || undefined,
+            page,
             position,
             reason: (data.get('reason') as string).trim() || undefined,
             location: (data.get('location') as string).trim() || undefined,
@@ -152,6 +157,12 @@ export default function Index() {
                                         name="document"
                                         type="file"
                                         accept=".pdf,application/pdf"
+                                        onChange={(event) => {
+                                            setFile(
+                                                event.target.files?.[0] ?? null,
+                                            );
+                                            setPageText(null);
+                                        }}
                                         required
                                     />
                                 </Field>
@@ -183,49 +194,41 @@ export default function Index() {
                                         required
                                     />
                                 </Field>
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                {file && (
+                                    <Field>
+                                        <FieldTitle id="signature-position">
+                                            Posición del sello en la página
+                                        </FieldTitle>
+                                        <StampPositionPicker
+                                            value={position}
+                                            onChange={setPosition}
+                                            pdfPage={pdfPage}
+                                            labelledBy="signature-position"
+                                        />
+                                    </Field>
+                                )}
+                                {pageCount !== null && (
                                     <Field>
                                         <FieldLabel htmlFor="signature-page">
                                             Página del sello
                                         </FieldLabel>
                                         <Input
                                             id="signature-page"
-                                            name="page"
                                             type="number"
                                             min={1}
-                                            placeholder="La última"
-                                        />
-                                    </Field>
-                                    <Field>
-                                        <FieldLabel htmlFor="signature-position">
-                                            Posición
-                                        </FieldLabel>
-                                        <Select
-                                            value={position}
-                                            onValueChange={(value) =>
-                                                setPosition(
-                                                    value as StampPosition,
+                                            max={pageCount}
+                                            value={pageText ?? pageCount}
+                                            onChange={(event) =>
+                                                setPageText(event.target.value)
+                                            }
+                                            onBlur={() =>
+                                                setPageText(
+                                                    (text) => text || null,
                                                 )
                                             }
-                                        >
-                                            <SelectTrigger id="signature-position">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {Object.entries(
-                                                    stampPositions,
-                                                ).map(([value, label]) => (
-                                                    <SelectItem
-                                                        key={value}
-                                                        value={value}
-                                                    >
-                                                        {label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                        />
                                     </Field>
-                                </div>
+                                )}
                                 <Field>
                                     <FieldLabel htmlFor="signature-reason">
                                         Motivo (opcional)

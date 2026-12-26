@@ -31,7 +31,7 @@ Actualizado: 2026-12-24. Si algo de aquí no coincide con el código, manda el c
 | SISAT | `/sisat` | Cumplimiento por módulos y actividades (sección 5) | Las 59 actividades tienen pantalla. Faltan algunos indicadores |
 | Plan Anual | `/info/annual-plan` | PDF del formato de la categoría de la empresa (I a V), lleno con los datos del sistema; se descarga desde `/info` y `/sisat` (gerente y médico) | Funciona (D-067). Lo que el sistema no guarda sale en blanco. Faltan la aprobación y los indicadores T.1 |
 | Documentos | `/documents/…` | Descarga de evidencias | Funciona. Todos los archivos se guardan cifrados; falta llevarlos a un bucket |
-| Firma electrónica | `/electronic-signature` | Firma un PDF con el certificado `.p12` del usuario, sin enviarlo al servidor. Se verifica en FirmaEC (ver `FIRMAEC.md`) | Completo (D-073) |
+| Firma electrónica | `/electronic-signature` | Firma un PDF con el certificado `.p12` del usuario, sin enviarlo al servidor, con vista previa del sello en la página. Se verifica en FirmaEC (ver `FIRMAEC.md`). La usan todos los roles, sin permiso (D-075) | Completo (D-073) |
 | Empresas, información y áreas | `/companies`, `/info`, `/workspaces` | Datos de la empresa, logo, áreas y cargos | Funciona |
 | Días festivos | `/holidays` | Feriados para calcular plazos | Funciona |
 | Usuarios | `/users` | Cuentas y roles por empresa | Funciona, solo superadministrador |
@@ -44,10 +44,11 @@ Los roles se dan por empresa (D-001). La lista exacta está en `app/Enums/Compan
 | Rol | En resumen |
 |---|---|
 | **Gerente** (`manager`) | **Solo lectura** (D-048). Ve trabajadores, áreas, ausencias, festivos, datos de la empresa, matriz de riesgos, botiquín y SISAT. No abre FEMO, dispensario ni documentos médicos |
-| **Médico** (`medical`) | Firma electrónica, FEMO, dispensario, botiquín, vulnerabilidades, ausencias y actividades médicas del SISAT |
+| **Médico** (`medical`) | FEMO, dispensario, botiquín, vulnerabilidades, ausencias y actividades médicas del SISAT |
 | **Monitor** (`monitor`) | Matriz de riesgos y actividades de seguridad del SISAT |
 | **Superadministrador** | Todo, en todas las empresas. No es un rol: es `users.is_super_admin` (D-013) |
 
+- La **firma electrónica** es para todos los usuarios, sin permiso (D-075).
 - Por ahora, **solo el superadministrador** crea, edita, importa y despide trabajadores, y administra áreas, cargos, festivos y datos de la empresa. Los datos de los trabajadores los carga únicamente nuestra empresa: el cliente nos los entrega y nosotros creamos la ficha (D-065).
 - La interfaz no muestra botones ni enlaces que el usuario no pueda usar: `useCan` y, en las actividades del SISAT, `useCanRecordActivity` (depende del responsable de la actividad). Quien lo hace cumplir es el servidor.
 - Los permisos tienen la forma `acción.recurso`, se definen en `config/segsa_permission.php` y van en cada ruta. Tras cambiarlos hay que ejecutar `php artisan db:seed --class=RoleSeeder`.

@@ -182,8 +182,9 @@ Route::middleware(['auth', 'verified', EnsureUserHasCompany::class])->group(func
 
     });
 
-    // It signs in the browser, so there is nothing to send here (D-063).
-    Route::inertia('/electronic-signature', 'electronic-signature/index')->name('electronic-signature.index')->middleware('permission:sign.documents');
+    // It signs in the browser, so there is nothing to send here (D-063). A tool
+    // for every user, without permission on purpose (D-075).
+    Route::inertia('/electronic-signature', 'electronic-signature/index')->name('electronic-signature.index');
 
     Route::prefix('/risk-matrices')->group(function () {
 

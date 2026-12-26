@@ -84,7 +84,6 @@ enum CompanyRole: string
                 'read.annual-plan',
                 'read.documents',
                 'read.medical-documents',
-                'sign.documents',
             ],
         };
     }

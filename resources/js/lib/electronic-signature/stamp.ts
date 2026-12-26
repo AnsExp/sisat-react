@@ -1,5 +1,4 @@
 import {
-    StandardFonts,
     beginText,
     endText,
     fill,
@@ -7,19 +6,24 @@ import {
     rectangle,
     setFillingGrayscaleColor,
     setFontAndSize,
+    setLineWidth,
+    setTextRenderingMode,
     showText,
+    TextRenderingMode,
 } from 'pdf-lib';
 import type { PDFDocument, PDFFont, PDFOperator, PDFRef } from 'pdf-lib';
 import qrcode from 'qrcode-generator';
+import { embedStampFont } from './stamp-font';
+import { STAMP } from './stamp-placement';
 
-/** Size of the visible stamp, in points. */
-export const STAMP = { width: 212, height: 64 };
-
-const QR_SIZE = 64;
-const TEXT_X = QR_SIZE + 4;
-const SMALL_SIZE = 6;
-const NAME_SIZE = 10;
-const NAME_MIN_SIZE = 6;
+const QR_SIZE = STAMP.height;
+const TEXT_X = QR_SIZE + 3;
+const SMALL_SIZE = 3.8;
+const NAME_SIZE = 6;
+const NAME_MIN_SIZE = 4;
+/** Outline of the name, to make the bold letter a black one. */
+const NAME_STROKE = 0.03;
+const LINE_HEIGHT = 1;
 const NAME_MAX_LINES = 3;
 
 export type StampData = {
@@ -27,6 +31,16 @@ export type StampData = {
     reason?: string;
     location?: string;
     date: Date;
+    /** Degrees the page is turned: 0, 90, 180 or 270. */
+    rotation: number;
+};
+
+/** Turns the stamp against the page, so it is always read upright. */
+const UPRIGHT: Record<number, number[]> = {
+    0: [1, 0, 0, 1, 0, 0],
+    90: [0, 1, -1, 0, 0, 0],
+    180: [-1, 0, 0, -1, 0, 0],
+    270: [0, -1, 1, 0, 0, 0],
 };
 
 /** The date with the time zone of the computer: 2026-12-24T11:50:17.077-05:00 */
@@ -50,7 +64,7 @@ function qrText({ holder, reason, location, date }: StampData): string {
         `LOCALIZACION: ${location ?? ''}`,
         `FECHA: ${isoWithZone(date)}`,
         'VALIDAR CON: https://www.firmadigital.gob.ec',
-        'Firmado digitalmente con SISAT',
+        'Firmado digitalmente con SISAT - SEGSA S.A.S.',
     ].join('\n');
 }
 
@@ -147,9 +161,9 @@ export async function drawStamp(
     document: PDFDocument,
     data: StampData,
 ): Promise<PDFRef> {
-    const regular = await document.embedFont(StandardFonts.Courier);
-    const bold = await document.embedFont(StandardFonts.CourierBold);
-    const name = fitName(writable(data.holder, bold), bold);
+    const regular = await embedStampFont(document);
+    const bold = await embedStampFont(document, true);
+    const name = fitName(writable(data.holder, bold.metrics), bold.metrics);
 
     const lines = [
         ...[
@@ -163,21 +177,26 @@ export async function drawStamp(
             size: name.size,
         })),
     ];
-    const lineHeight = 1.2;
     const textHeight = lines.reduce(
-        (height, { size }) => height + size * lineHeight,
+        (height, { size }) => height + size * LINE_HEIGHT,
         0,
     );
     let y = (STAMP.height + textHeight) / 2;
 
     const text = lines.flatMap(({ text, font, key, size }) => {
-        y -= size * lineHeight;
+        y -= size * LINE_HEIGHT;
 
         return [
             beginText(),
             setFontAndSize(key, size),
+            ...(key === 'F2'
+                ? [
+                      setTextRenderingMode(TextRenderingMode.FillAndOutline),
+                      setLineWidth(size * NAME_STROKE),
+                  ]
+                : []),
             moveText(TEXT_X, y + size * 0.25),
-            showText(font.encodeText(text)),
+            showText(font.metrics.encodeText(text)),
             endText(),
         ];
     });
@@ -185,6 +204,7 @@ export async function drawStamp(
     return document.context.register(
         document.context.formXObject([...drawQr(qrText(data)), ...text], {
             BBox: [0, 0, STAMP.width, STAMP.height],
+            Matrix: UPRIGHT[data.rotation] ?? UPRIGHT[0],
             Resources: { Font: { F1: regular.ref, F2: bold.ref } },
         }),
     );

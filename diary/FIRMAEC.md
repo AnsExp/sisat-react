@@ -66,11 +66,11 @@ Pregunta del usuario (24/12/2026). Firmar es aplicar un estándar abierto (PAdES
 
 En los artículos leídos (13 a 20, 29 y 53) no se exige un programa determinado para firmar. El control exclusivo favorece a D1. **Por confirmar con un abogado**, junto con el reglamento de la ley y las normas de salud sobre la FEMO.
 
-**Estado del módulo** (24/12/2026): pantalla `/electronic-signature`, código en `resources/js/lib/electronic-signature/`, librerías `node-forge` (abre el `.p12`), `pkijs` y `asn1js` (crean la firma) y `pdf-lib` (la coloca en el PDF).
+**Estado del módulo** (26/12/2026): pantalla `/electronic-signature`, código en `resources/js/lib/electronic-signature/`, librerías `node-forge` (abre el `.p12`), `pkijs` y `asn1js` (crean la firma), `pdf-lib` (la coloca en el PDF) y `pdfjs-dist` (muestra la página en la vista previa).
 
 - Comprobado con certificados de prueba: el verificador pyHanko da las firmas por válidas.
 - Probado por el usuario, que informó que fue un éxito.
-- **Sello visible** (formato pedido por el usuario, el habitual en Ecuador): QR a la izquierda; a la derecha, en Courier, «Validar únicamente en FirmaEC.», «Firmado electrónicamente por:» y el nombre grande en negrita. El QR lleva las mismas líneas que el de FirmaEC, salvo la última, que dice «Firmado digitalmente con SISAT» porque FirmaEC no es quien firma (Claude). Usa la librería `qrcode-generator`.
+- **Sello visible** (formato pedido por el usuario, el habitual en Ecuador): QR a la izquierda; a la derecha, en letra de máquina de escribir incluida en el PDF (tipo Courier, de `pdfjs-dist`; `stamp-font.ts`), «Validar únicamente en FirmaEC.», «Firmado electrónicamente por:» y el nombre grande en negrita. El QR lleva las mismas líneas que el de FirmaEC, salvo la última, que dice «Firmado digitalmente con SISAT» porque FirmaEC no es quien firma (Claude). Mide 140 × 42 puntos y el nombre va en negrita engrosada (usuario, 26/12/2026). Usa la librería `qrcode-generator`.
 - Rechaza los certificados caducados, según la fecha de la computadora. No detecta los revocados: eso exige consultar a la entidad emisora.
 - Límites: una sola firma por PDF, solo certificados RSA en archivo y sin sello de tiempo.
 - **Guardar el certificado** (pregunta del usuario): los artículos leídos no lo prohíben, pero guardar también la clave rompería el control exclusivo del art. 15. Alternativas: recordarlo mientras la página esté abierta o guardar solo el `.p12` cifrado, sin la clave. **Decidido por el usuario:** se piden el archivo y la clave en cada firma, para evitar fraudes (D-064).

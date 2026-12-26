@@ -581,3 +581,11 @@ Why things are the way they are. One entry per decision, oldest first, with fixe
 - **What:** the files go to the bucket of Laravel Cloud, whatever the country or continent.
 - **Why (user):** the law does not forbid storing data in another country; it asks us for security so that no third party can access them.
 - **Observation (Claude, from memory, not checked):** the LOPDP has rules of its own for international transfers of data, so it may ask for more than security. For the legal review already required before production; it does not stop the bucket.
+
+## D-075 | 2026-12-26 | The electronic signature is for every user, without a permission
+- **Status:** active, implemented. Amends D-063 and D-073
+- **Area:** electronic signature, permissions
+- **Decided by:** user
+- **What:** any user of the system opens `/electronic-signature`, whatever their role; the permission `sign.documents` is gone. They still need to be logged in and to belong to a company. The position of the stamp is chosen by clicking on the page instead of from a list, and the last one is remembered in the browser (`localStorage`).
+- **Why (user):** it is a useful tool for everyone, a sort of privilege for our users; choosing the position from a text list is tedious.
+- **How (Claude):** the stamp goes where the user clicks on the page (user, same day; it replaced a grid of nine points, never committed), and the arrow keys move it too. The manager stays read-only (D-048): signing sends and stores nothing in the server. The page is drawn in the browser with `pdfjs-dist` (idea of the user, who approved the dependency the same day), with a box of the real size of the stamp. It replaced a portrait or landscape switch, never committed. The user may take the preview out if people do not like it.

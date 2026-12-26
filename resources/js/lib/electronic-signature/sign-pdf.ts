@@ -11,16 +11,9 @@ import type { PDFPage } from 'pdf-lib';
 import { SignatureError } from './certificate';
 import type { SigningCertificate } from './certificate';
 import { createSignature } from './cms';
-import { drawStamp, STAMP } from './stamp';
-
-export const stampPositions = {
-    'bottom-left': 'Abajo a la izquierda',
-    'bottom-right': 'Abajo a la derecha',
-    'top-left': 'Arriba a la izquierda',
-    'top-right': 'Arriba a la derecha',
-} as const;
-
-export type StampPosition = keyof typeof stampPositions;
+import { drawStamp } from './stamp';
+import { placeStamp, STAMP } from './stamp-placement';
+import type { StampPosition } from './stamp-placement';
 
 export type SignOptions = {
     /** Page of the visible stamp, from 1. The last one by default. */
@@ -35,9 +28,6 @@ const SIGNATURE_BYTES = 16_384;
 
 /** Placeholder of the ranges, as wide as the largest value they can take. */
 const RANGE_PLACEHOLDER = 9_999_999_999;
-
-/** Distance from the stamp to the edges of the page. */
-const MARGIN = 36;
 
 /** A date as PDF writes it, with the time zone: D:20261224120000-05'00' */
 function pdfDate(date: Date): string {
@@ -58,16 +48,44 @@ function isSigned(document: PDFDocument): boolean {
         );
 }
 
+/** Degrees the page is turned clockwise when it is shown: 0, 90, 180 or 270. */
+function pageRotation(page: PDFPage): number {
+    return ((page.getRotation().angle % 360) + 360) % 360;
+}
+
+/**
+ * The place of the stamp in the coordinates of the PDF, which are those of
+ * the page before turning it.
+ */
 function stampRectangle(page: PDFPage, position: StampPosition): number[] {
     const box = page.getCropBox();
-    const x = position.endsWith('left')
-        ? box.x + MARGIN
-        : box.x + box.width - MARGIN - STAMP.width;
-    const y = position.startsWith('bottom')
-        ? box.y + MARGIN
-        : box.y + box.height - MARGIN - STAMP.height;
+    const rotation = pageRotation(page);
+    const isTurned = rotation % 180 !== 0;
+    const { x, y } = placeStamp(
+        {
+            width: isTurned ? box.height : box.width,
+            height: isTurned ? box.width : box.height,
+        },
+        position,
+    );
+    const right = x + STAMP.width;
+    const top = y + STAMP.height;
 
-    return [x, y, x + STAMP.width, y + STAMP.height];
+    const [x1, y1, x2, y2] =
+        rotation === 90
+            ? [box.width - top, x, box.width - y, right]
+            : rotation === 180
+              ? [
+                    box.width - right,
+                    box.height - top,
+                    box.width - x,
+                    box.height - y,
+                ]
+              : rotation === 270
+                ? [y, box.height - right, top, box.height - x]
+                : [x, y, right, top];
+
+    return [box.x + x1, box.y + y1, box.x + x2, box.y + y2];
 }
 
 function lastIndexOf(bytes: Uint8Array, text: string): number {
@@ -125,6 +143,7 @@ export async function signPdf(
         reason,
         location,
         date: now,
+        rotation: pageRotation(page),
     });
 
     const signature = context.obj({

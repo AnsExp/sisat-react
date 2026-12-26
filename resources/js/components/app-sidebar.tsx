@@ -147,7 +147,6 @@ const navGroups: NavGroup[] = [
                 title: 'Firma electrónica',
                 href: electronicSignature.index(),
                 icon: PenLine,
-                permission: 'sign.documents',
             },
         ],
     },

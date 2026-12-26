@@ -4,6 +4,10 @@ What was done, what the user said and what I noticed, newest day first. Read it 
 
 Keep entries to two or three lines. Say whose opinion it is. No health data, passwords or personal data. Entries before 2026-12-18 were moved as they were from `TODO.md`, so they may mention things that changed later.
 
+## 2026-12-26
+
+- User's idea: the electronic signature without permission, for every role, and the position of the stamp on a grid that remembers the last one (D-075). Done by Claude: `stamp-position-picker.tsx`, `use-stamp-position.ts`, nine positions. Then the preview of the page behind the points, with `pdfjs-dist` (idea and approval of the user): `use-pdf-page.ts`, `pdf-preview.ts`, `stamp-placement.ts`. Fixed on the way: in pages turned by the PDF (some scans) the stamp fell in another corner and sideways. Then the user preferred to click on the place of the stamp, so the grid is gone. Checked in a headless browser signing five pages (portrait, landscape and turned) with a made-up certificate; not yet validated in FirmaEC. User compared it with a standard signature: stamp reduced to 3/4 and then to 140 × 42 points, with a smaller, heavier name and tighter lines, and the typewriter font now goes inside the PDF, because Courier by name alone changes with each viewer. The demo of the 30th does not have it (frozen).
+
 ## 2026-12-25
 
 - User: the bucket is the one of Laravel Cloud, in a new account of the company (D-071). Work goes on the 28th. Phase 1 of `BUCKET.md` (code) not started: the user approved the new dependency, to be installed on the 28th with the rest.

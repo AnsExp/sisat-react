@@ -292,6 +292,8 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [x] Module that signs any PDF in the browser with a `.p12`, at `/electronic-signature` (D-063, 2026-12-24).
 - [x] Decided (user, 2026-12-24): the `.p12` and its password are asked for on every signature, to prevent fraud (D-064).
 - [x] Module complete (user, 2026-12-25, D-073). Nothing more is planned.
+- [x] Open to every user, and the stamp goes where the user clicks on the preview of the page, remembered (user, 2026-12-26, D-075).
+- [ ] User: validate in FirmaEC a PDF signed with the new stamp and a real certificate, and read its QR (1.5 cm) with a phone, on screen and printed.
 - Known limits, for information: the stamp and the expiry use the date of the computer, one signature per PDF, no time stamp, revoked certificates are not detected. No lawyer has reviewed it.
 
 ### Uploads to the employee's record
