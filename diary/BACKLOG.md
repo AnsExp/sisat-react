@@ -246,7 +246,7 @@ Extends the **SISAT** block under "Started modules".
   - [x] PDF: `FemoController::store` validates and fills `documents/femo-evaluation.blade.php` and `documents/femo-certificate.blade.php` (from `references/FORMULARIO EVALUACIONES OCUPACIONALES 2025 FINAL 2.xls`: A–P in 3 pages + certificate). Stored on the `local` disk as an employee document (keys `femo` and `femo_certificate`); data in `documents.snapshot`. Checks the employee's company (404). No request logging (health data). No logo yet.
   - [x] Form submits to `femo.store` from the last step; server errors show a list and jump to the first step with an error. `femo.form` checks the employee's company.
   - [ ] `App\Support\FemoCatalog` duplicates the lists in `femo-risk-factors.tsx` and `femo-physical-exam.tsx`; send them from the backend.
-  - [ ] Blood type and laterality options duplicated in `femo/form.tsx`; `FemoRequest` already uses enums `BloodType`, `Laterality`.
+  - [ ] Blood type and laterality options duplicated in `femo/form.tsx`; `FemoRequest` already uses enums `BloodType`, `Laterality`. See "Options of the enums from PHP" in "Known bugs and debt".
   - [ ] Priority care: PDF uses groups valid on the care date; screen uses today's.
   - [ ] Store the priority-care groups of the care date in the snapshot too (today only in the PDF).
   - [x] Employee documents are listed in `employees/show` with a download link (route `document`).
@@ -293,7 +293,8 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 - [x] Decided (user, 2026-12-24): the `.p12` and its password are asked for on every signature, to prevent fraud (D-064).
 - [x] Module complete (user, 2026-12-25, D-073). Nothing more is planned.
 - [x] Open to every user, and the stamp goes where the user clicks on the preview of the page, remembered (user, 2026-12-26, D-075).
-- [ ] User: validate in FirmaEC a PDF signed with the new stamp and a real certificate, and read its QR (1.5 cm) with a phone, on screen and printed.
+- [x] A PDF signed with the new stamp validated in FirmaEC (user, 2026-12-26).
+- [ ] User: read the QR of the new stamp (1.5 cm) with a phone, on screen and printed.
 - Known limits, for information: the stamp and the expiry use the date of the computer, one signature per PDF, no time stamp, revoked certificates are not detected. No lawyer has reviewed it.
 
 ### Uploads to the employee's record
@@ -309,6 +310,10 @@ Reasons and options in D-042 (option C), D-046 and D-047.
 
 ## Known bugs and debt
 
+- [ ] **Options of the enums from PHP, to review** (user's idea, 2026-12-26; left pending by the user). Some forms repeat by hand the values and labels of a PHP enum. One source of truth: the controller sends `{ value, label }`, as absences, risk matrices and dispensary already do.
+  - Mirrors found: `Gender` (`employee-form-dialog.tsx`, `employees-filters.tsx`, `employees/dashboard/dashboard-filters.tsx`); `WorkAptitude`, `BloodType`, `Laterality` (`femo/form.tsx`); `EvaluationType` (`femo/form.tsx`, `sisat/general-diagnosis/types.ts`).
+  - Proposed by Claude, not approved yet: a `HasOptions` trait with `options()`, only the lists each page uses (not shared in every page), a test per page and the rule in `CLAUDE.md`. Colors, icons and TypeScript types stay in the frontend; the big FEMO lists (`FemoCatalog`) go apart.
+  - **Already out of step**: `fit_with_restrictions` is "Apto con limitaciones" in the FEMO form and "Apto con restricciones" in `WorkAptitude`. The stored value is the same. To decide which one, checking the official form and with a physician.
 - [ ] **Update the PHP packages**: `composer audit` reports 37 advisories in 10 packages (seen 2026-12-24). After the demo of the 30th and before production.
 - [ ] **Audit gaps**: not recorded are query-builder writes, DB cascades (deleting a company or employee removes children with no row each), role assignments (`model_has_roles` pivot) and anything run from console/seeders. Decide whether managers may see their company's log (it shows clinical values, e.g. FEMO snapshots).
 - [ ] **Doctors: screen to link a doctor to a user** (create/edit `doctors`: id card, professional code, specialty, phone, email). Postponed by the user (2026-12-17); today doctors only come from `UsersSeeder`. When done, consider dropping `users.professional_code` and printing more doctor data on the FEMO.

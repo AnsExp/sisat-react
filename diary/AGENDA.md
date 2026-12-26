@@ -76,6 +76,7 @@ Also pending: deeper reviews of the risk matrix, the worker list and the real da
 - FEMO file names: in English today, while the interface is in Spanish.
 
 **A physician**
+- Name of the aptitude `fit_with_restrictions`: "Apto con limitaciones" or "Apto con restricciones" (see "Options of the enums from PHP" in `BACKLOG.md`).
 - Validation ranges of the vital signs.
 
 ## Required before production
